@@ -1105,8 +1105,8 @@ h1 {
 }
 .quick-view-card-title {
   min-width: 0;
-  font: var(--strata-type-title-medium) var(--strata-font-serif);
-  line-height: 1.3;
+  color: var(--strata-color-text-secondary);
+  font: 400 15px/1.3 var(--strata-font-serif);
 }
 .quick-view-card-stage {
   display: flex;
