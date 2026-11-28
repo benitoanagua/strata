@@ -110,6 +110,17 @@
     ) as Record<string, ControlValue>;
   }
 
+  const largeQuickViewIds = new Set([
+    "card", "modal", "drawer", "bottom-sheet", "popover", "overlay", "data-table",
+    "accordion", "carousel", "grille", "author-box", "comment-thread", "article-header",
+    "entry", "quote", "ticker", "gallery", "page-layout", "toc", "references",
+    "article-nav", "tree", "ranked-list", "index-list", "list", "list-item",
+  ]);
+
+  function quickViewSize(entryId: string): "small" | "large" {
+    return largeQuickViewIds.has(entryId) ? "large" : "small";
+  }
+
   function quickViewDefaults() {
     const base = defaults();
     return selectedEntry && usesRichPreviewFixture(selectedEntry.id)
@@ -472,6 +483,11 @@
               <QuickPreview
                 label={story.title}
                 group={story.group}
+                tagName={entry.tagName}
+                props={story.props}
+                slotHtml={story.slotHtml}
+                slotContent={story.slotContent}
+                size={quickViewSize(entry.id)}
                 selected={selectedQuickViewStoryId === story.id}
                 onSelect={() => selectQuickViewStory(story.id)}
               />
