@@ -1049,7 +1049,7 @@ h1 {
   }
 }
 
-/* Quick view renders every story as a live component in a responsive grid. */
+/* Quick view uses intrinsic flex wrapping; card widths define the density. */
 .quick-view-gallery {
   min-width: 0;
   margin: 14px 0 18px;
@@ -1073,18 +1073,19 @@ h1 {
   white-space: nowrap;
 }
 .quick-view-gallery-track {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-flow: row wrap;
+  align-items: stretch;
   gap: 12px;
   min-width: 0;
-  align-items: stretch;
 }
 .quick-view-card {
   display: flex;
+  flex: 1 1 calc((100% - 36px) / 4);
   flex-direction: column;
   align-items: stretch;
   gap: 10px;
-  min-width: 0;
+  min-width: min(100%, 180px);
   min-height: 150px;
   padding: 12px;
   border: 1px solid var(--strata-color-border-subtle);
@@ -1098,7 +1099,8 @@ h1 {
   background: var(--strata-color-surface-selected);
 }
 .quick-view-card.large {
-  grid-column: span 2;
+  flex-basis: calc((100% - 24px) / 3);
+  min-width: min(100%, 280px);
   min-height: 230px;
 }
 .quick-view-card-heading {
@@ -1192,26 +1194,4 @@ h1 {
 }
 .preview-reset:hover {
   border-color: var(--strata-color-border-strong);
-}
-@media (max-width: 900px) {
-  .quick-view-gallery-track {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .quick-view-card.large {
-    grid-column: span 1;
-  }
-}
-@media (max-width: 640px) {
-  .quick-view-gallery-track {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .quick-view-card,
-  .quick-view-card.large {
-    grid-column: span 1;
-    min-height: 136px;
-    padding: 12px;
-  }
-  .quick-view-card.large .quick-view-card-stage {
-    min-height: 120px;
-  }
 }
