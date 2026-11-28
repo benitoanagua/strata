@@ -138,19 +138,6 @@
     }));
   });
 
-  let selectedQuickViewStoryId = $state<string | null>(null);
-  const selectedQuickViewStory = $derived(
-    quickViewStories.find((story) => story.id === selectedQuickViewStoryId),
-  );
-
-  function selectQuickViewStory(storyId: string) {
-    selectedQuickViewStoryId = storyId;
-  }
-
-  function resetPreview() {
-    selectedQuickViewStoryId = null;
-  }
-
   function presetProps(preset: Record<string, ControlValue>) {
     const next: Record<string, ControlValue> = { ...quickViewDefaults(), ...preset };
     return Object.fromEntries(
@@ -165,7 +152,6 @@
 
   function onHashChange() {
     route = parseHash();
-    selectedQuickViewStoryId = null;
     sidebarOpen = false;
     propertyPopoverOpen = false;
   }
@@ -207,7 +193,6 @@
 
   $effect(() => {
     const entry = selectedEntry;
-    const story = selectedQuickViewStory;
     const host = previewHost;
     if (route.kind !== "component" || !entry || !host) {
       previewHandle?.destroy();
@@ -215,21 +200,17 @@
       mountedTag = "";
       return;
     }
-    const props: Record<string, unknown> = story
-      ? { ...story.props }
-      : {};
-    if (!story) {
-      for (const control of controls) {
-        const value = values[control.name];
-        if (value !== undefined) props[control.name] = value;
-      }
+    const props: Record<string, unknown> = {};
+    for (const control of controls) {
+      const value = values[control.name];
+      if (value !== undefined) props[control.name] = value;
     }
 
     const articleEnhancers = new Set(["toc", "reading-progress", "heading-anchors"]);
     const needsArticleFixture = articleEnhancers.has(entry.id);
     if (needsArticleFixture) props.target = "#strata-catalog-article";
 
-    const storyId = story?.id ?? "__default";
+    const storyId = "__default";
     if (
       previewHandle &&
       mountedTag === entry.tagName &&
@@ -287,8 +268,8 @@
     void mountStrataElement(host, {
       tagName: entry.tagName,
       props,
-      slotHtml: story?.slotHtml ?? entry.slotHtml,
-      slotContent: story?.slotContent ?? entry.slotContent,
+      slotHtml: entry.slotHtml,
+      slotContent: entry.slotContent,
     }).then((handle) => {
       if (mountedTag !== entry.tagName || mountedStoryId !== storyId) {
         handle.destroy();
@@ -458,12 +439,7 @@
               <div class="canvas-labels">
                 <span>PREVIEW AREA</span>
                 <span class="preview-selection">
-                  {#if selectedQuickViewStory}
-                    {selectedQuickViewStory.title.toUpperCase()}
-                    <button type="button" class="preview-reset" onclick={resetPreview}>Reset</button>
-                  {:else}
-                    DEFAULT COMPONENT
-                  {/if}
+                  DEFAULT COMPONENT
                   <span>{prefs.viewport.toUpperCase()} / 01</span>
                 </span>
               </div>
@@ -488,8 +464,6 @@
                 slotHtml={story.slotHtml}
                 slotContent={story.slotContent}
                 size={quickViewSize(entry.id)}
-                selected={selectedQuickViewStoryId === story.id}
-                onSelect={() => selectQuickViewStory(story.id)}
               />
             {/each}
           </div>

@@ -10,8 +10,6 @@
     slotHtml,
     slotContent,
     size = "small",
-    selected = false,
-    onSelect,
   }: {
     label: string;
     group?: string;
@@ -20,8 +18,6 @@
     slotHtml?: string;
     slotContent?: string;
     size?: "small" | "large";
-    selected?: boolean;
-    onSelect?: () => void;
   } = $props();
 
   let stage = $state<HTMLDivElement>();
@@ -53,18 +49,9 @@
   });
 </script>
 
-<article class="quick-view-card" class:large={size === "large"} class:selected>
+<article class="quick-view-card" class:large={size === "large"}>
   <header class="quick-view-card-heading">
     <span class="quick-view-card-title">{label}</span>
-    {#if onSelect}
-      <button
-        class="quick-view-focus"
-        class:active={selected}
-        type="button"
-        aria-pressed={selected}
-        onclick={onSelect}
-      >{selected ? "Focused" : "Focus"}</button>
-    {/if}
   </header>
   <div class="quick-view-card-stage" bind:this={stage}></div>
   <footer class="quick-view-caption">
