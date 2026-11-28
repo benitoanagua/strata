@@ -54,8 +54,4 @@
     <span class="quick-view-card-title">{label}</span>
   </header>
   <div class="quick-view-card-stage" bind:this={stage}></div>
-  <footer class="quick-view-caption">
-    <span>{label}</span>
-    <small>{group}</small>
-  </footer>
 </article>
