@@ -486,14 +486,14 @@ describe("strata-grille source slot contract", () => {
     await flush();
 
     expect(cells[0].style.width).not.toBe("");
-    expect(cells[0].style.borderRightStyle).toContain("solid");
-    expect(cells[0].style.borderBottomStyle).toContain("solid");
-    expect(cells[3].style.borderRightStyle).toBe("");
-    expect(cells[3].style.borderBottomStyle).toBe("");
+    expect(cells[0].style.borderRightStyleStyle).toContain("solid");
+    expect(cells[0].style.borderBottomStyleStyle).toContain("solid");
+    expect(cells[3].style.borderRightStyleStyle).toBe("");
+    expect(cells[3].style.borderBottomStyleStyle).toBe("");
 
     grid.remove();
     expect(cells.every((cell) => cell.style.width === "")).toBe(true);
-    expect(cells.every((cell) => cell.style.borderRightStyle === "")).toBe(true);
+    expect(cells.every((cell) => cell.style.borderRightStyleStyle === "")).toBe(true);
     expect(cells[0].style.color).toBe("rgb(1, 2, 3)");
   });
 });
@@ -519,11 +519,11 @@ describe("strata-grille", () => {
     const items = [...el.querySelectorAll("strata-grille-item")];
     // desktop=2, 4 items → 2x2: items 0,1 get right borders where applicable,
     // items 0,1 get bottom borders (row 1 of 2), item 2 gets right border.
-    expect(items[0].style.borderRightStyle).toContain("solid");
-    expect(items[0].style.borderBottomStyle).toContain("solid");
-    expect(items[2].style.borderRightStyle).toContain("solid");
-    expect(items[3].style.borderRightStyle).toBe("");
-    expect(items[3].style.borderBottomStyle).toBe("");
+    expect(items[0].style.borderRightStyleStyle).toContain("solid");
+    expect(items[0].style.borderBottomStyleStyle).toContain("solid");
+    expect(items[2].style.borderRightStyleStyle).toContain("solid");
+    expect(items[3].style.borderRightStyleStyle).toBe("");
+    expect(items[3].style.borderBottomStyleStyle).toBe("");
     el.remove();
   });
 });
@@ -861,10 +861,10 @@ describe("source parity: Card, Overlay and Grille", () => {
     await grid.updateComplete;
     await flush();
     const items = [...grid.querySelectorAll("strata-grille-item")];
-    expect(items[0].style.borderRightStyle).toContain("solid");
-    expect(items[0].style.borderBottomStyle).toContain("solid");
-    expect(items[3].style.borderRightStyle).toBe("");
-    expect(items[3].style.borderBottomStyle).toBe("");
+    expect(items[0].style.borderRightStyleStyle).toContain("solid");
+    expect(items[0].style.borderBottomStyleStyle).toContain("solid");
+    expect(items[3].style.borderRightStyleStyle).toBe("");
+    expect(items[3].style.borderBottomStyleStyle).toBe("");
     expect(first.style.color).toBe("red");
     grid.remove();
     expect(first.style.width).toBe("77px");
