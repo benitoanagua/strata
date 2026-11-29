@@ -198,12 +198,11 @@ test("every component is selectable and mounts a real element", async ({
   }
   for (const id of entryIds) {
     await page.evaluate((hash) => (location.hash = hash), `#/${id}`);
-    const mounted = page.locator(".preview-stage > *").first();
-    await expect
-      .poll(() => mounted.evaluate((el) => el.tagName.toLowerCase()), {
-        timeout: 5_000,
-      })
-      .toBe(`strata-${id}`);
+    const launcher = page.locator(".preview-stage > .preview-launch");
+    if (await launcher.count()) await launcher.click();
+    await expect(page.locator(`.preview-stage > strata-${id}`)).toBeAttached({
+      timeout: 5_000,
+    });
   }
   expect(pageErrors).toEqual([]);
 });
