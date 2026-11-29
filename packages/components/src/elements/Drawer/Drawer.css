@@ -5,11 +5,13 @@
   display: block;
   visibility: hidden;
   pointer-events: none;
+  transition: visibility 280ms;
+  transition-delay: 280ms;
 }
 
 :host([open]) {
   visibility: visible;
-  pointer-events: auto;
+  transition-delay: 0s;
 }
 
 .strata-drawer-backdrop {
