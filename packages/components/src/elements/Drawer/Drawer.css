@@ -1,6 +1,15 @@
 :host {
-  position: relative;
+  position: fixed;
+  inset: 0;
   z-index: 60;
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+:host([open]) {
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .strata-drawer-backdrop {
@@ -8,7 +17,12 @@
   inset: 0;
   z-index: 0;
   background: color-mix(in srgb, var(--strata-color-black) 24%, transparent);
-  animation: strata-drawer-backdrop-in 220ms ease-out both;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+:host([open]) .strata-drawer-backdrop {
+  opacity: 1;
 }
 
 .strata-drawer {
@@ -18,50 +32,55 @@
   display: flex;
   flex-direction: column;
   width: min(26rem, calc(100vw - 2rem));
-  height: 100dvh;
+  height: 100%;
   box-sizing: border-box;
   padding: 1.25rem;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--strata-color-surface-page);
   color: var(--strata-color-text-primary);
   border: 0;
   border-left: 1px solid var(--strata-color-border-strong);
   border-radius: 0;
-  box-shadow: -10px 0 28px color-mix(in srgb, var(--strata-color-black) 10%, transparent);
-  animation: strata-drawer-enter 240ms cubic-bezier(.2,.7,.2,1) both;
+  transform: translateX(100%);
+  transition: transform 280ms cubic-bezier(.2,.7,.2,1);
+  will-change: transform;
 }
 
-.strata-drawer[hidden],
-.strata-drawer-backdrop[hidden] {
-  display: none;
+:host([position="left"]) .strata-drawer {
+  inset: 0 auto 0 0;
+  border-left: 0;
+  border-right: 1px solid var(--strata-color-border-strong);
+  transform: translateX(-100%);
 }
 
-.strata-drawer header {
+:host([open]) .strata-drawer {
+  transform: translateX(0);
+}
+
+.strata-drawer__header {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 0 0 1rem;
   margin: 0 0 1rem;
   border-bottom: 1px solid var(--strata-color-border-subtle);
+}
+
+.strata-drawer__title {
+  margin: 0;
+  color: var(--strata-color-text-primary);
   font: var(--strata-type-title-medium) var(--strata-font-serif);
 }
 
-.strata-drawer > slot {
-  display: block;
+.strata-drawer__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
   color: var(--strata-color-text-primary);
   font: var(--strata-type-body-medium) var(--strata-font-serif);
   line-height: 1.6;
-}
-
-@keyframes strata-drawer-enter {
-  from { opacity: .92; transform: translateX(100%); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes strata-drawer-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 @media (max-width: 640px) {
@@ -74,6 +93,7 @@
 @media (prefers-reduced-motion: reduce) {
   .strata-drawer,
   .strata-drawer-backdrop {
-    animation: none !important;
+    transition: none;
+    will-change: auto;
   }
 }
