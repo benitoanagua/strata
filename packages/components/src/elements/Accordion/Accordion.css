@@ -7,6 +7,8 @@
   border-radius: 0;
 }
 
+:host { display: block; width: 100%; }
+
 .strata-accordion-item {
   background-color: transparent;
 
@@ -30,7 +32,7 @@
   border-radius: 0;
 }
 
-.strata-accordion-item[open] {
+:host([open]) .strata-accordion-item {
   background-color: transparent;
 
   border-bottom-color: color-mix(
@@ -72,7 +74,7 @@
 }
 @media (min-width: 769px) {
   .strata-accordion-item__header {
-    padding: 1.5rem;
+    padding: 1rem;
   }
 }
 
@@ -102,13 +104,13 @@
   );
 }
 
-.strata-accordion-item[open] .strata-accordion-item__header {
+:host([open]) .strata-accordion-item .strata-accordion-item__header {
   border-left-color: var(--strata-color-action-primary);
 
   background-color: transparent;
 }
 
-.strata-accordion-item[open] .strata-accordion-item__header:hover {
+:host([open]) .strata-accordion-item .strata-accordion-item__header:hover {
   background-color: color-mix(
     in srgb,
     var(--strata-color-surface-subtle) 30%,
@@ -132,7 +134,7 @@
   transition-duration: 200ms;
 }
 
-.strata-accordion-item[open] .strata-accordion-item__label {
+:host([open]) .strata-accordion-item .strata-accordion-item__label {
   color: var(--strata-color-action-primary);
 }
 
@@ -155,9 +157,8 @@
   color: var(--strata-color-text-primary);
 }
 
-.strata-accordion-item[open] .strata-accordion-item__icon {
+:host([open]) .strata-accordion-item .strata-accordion-item__icon {
   transform: rotate(180deg);
-
   color: var(--strata-color-action-primary);
 }
 
@@ -204,7 +205,7 @@
 }
 @media (min-width: 769px) {
   .strata-accordion-item__content {
-    padding: 1.5rem;
+    padding: 1rem;
   }
 }
 
@@ -267,7 +268,7 @@
   );
 }
 
-.strata-accordion--separated .strata-accordion-item[open] {
+.strata-accordion--separated :host([open]) .strata-accordion-item {
   border-color: color-mix(
     in srgb,
     var(--strata-color-action-primary) 60%,
@@ -302,7 +303,7 @@
     transition-property: none;
   }
 
-  .strata-accordion-item[open] .strata-accordion-item__icon {
+  :host([open]) .strata-accordion-item .strata-accordion-item__icon {
     animation: none !important;
   }
 }
