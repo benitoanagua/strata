@@ -24,7 +24,7 @@ export class StrataSkeleton extends LitElement {
     .skeleton--circle {
       aspect-ratio: 1;
       height: auto;
-      border-radius: 50%;
+      clip-path: circle(50%);
     }
 
     @keyframes strata-skeleton-pulse {
