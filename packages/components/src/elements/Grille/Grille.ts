@@ -16,6 +16,8 @@ export class StrataGrille extends LitElement implements GrilleProps {
   @query(".strata-grille__container") private containerElement!: HTMLElement;
   @query("slot") private slotElement!: HTMLSlotElement;
   private resizeObserver?: ResizeObserver;
+  private readonly originalStyles = new WeakMap<HTMLElement, string>();
+  private readonly managed = new Set<HTMLElement>();
 
   connectedCallback() {
     super.connectedCallback();
@@ -38,6 +40,16 @@ export class StrataGrille extends LitElement implements GrilleProps {
     super.disconnectedCallback();
     this.resizeObserver?.disconnect();
     window.removeEventListener("resize", this.updateGrid);
+    this.restoreManaged();
+  }
+
+  private restoreManaged() {
+    for (const item of this.managed) {
+      const original = this.originalStyles.get(item) ?? "";
+      if (original) item.setAttribute("style", original);
+      else item.removeAttribute("style");
+    }
+    this.managed.clear();
   }
 
   private updateGrid = () => {
@@ -45,6 +57,16 @@ export class StrataGrille extends LitElement implements GrilleProps {
     const items = this.slotElement.assignedElements().filter(
       (item): item is HTMLElement => item instanceof HTMLElement,
     );
+    const current = new Set(items);
+    for (const item of this.managed) {
+      if (!current.has(item)) {
+        const original = this.originalStyles.get(item) ?? "";
+        if (original) item.setAttribute("style", original);
+        else item.removeAttribute("style");
+        this.managed.delete(item);
+      }
+    }
+
     const columns = Math.max(1, Math.floor(
       Number(window.innerWidth < 768 ? this.mobile : this.desktop) || 1,
     ));
@@ -58,20 +80,22 @@ export class StrataGrille extends LitElement implements GrilleProps {
     this.containerElement.style.setProperty("--strata-grille-columns", String(columns));
     this.containerElement.style.setProperty("--strata-grille-gap", `${gap}px`);
     items.forEach((item, index) => {
+      if (!this.managed.has(item)) {
+        this.originalStyles.set(item, item.getAttribute("style") ?? "");
+        this.managed.add(item);
+      }
       const col = index % columns;
       const row = Math.floor(index / columns);
       const lastRow = Math.floor((items.length - 1) / columns);
       item.style.boxSizing = "border-box";
       item.style.minWidth = "0";
-      item.style.padding = "0";
-      item.style.margin = "0";
-      item.style.border = "0";
       item.style.borderRight = col < columns - 1 && index < items.length - 1
-        ? `1px solid ${border}` : "0";
-      item.style.borderBottom = row < lastRow ? `1px solid ${border}` : "0";
+        ? `1px solid ${border}` : "";
+      item.style.borderBottom = row < lastRow ? `1px solid ${border}` : "";
+      item.style.paddingTop = "0";
       item.style.paddingRight = col < columns - 1 ? `${gap / 2}px` : "0";
-      item.style.paddingLeft = col > 0 ? `${gap / 2}px` : "0";
       item.style.paddingBottom = row < lastRow ? `${gap}px` : "0";
+      item.style.paddingLeft = col > 0 ? `${gap / 2}px` : "0";
     });
   };
 
