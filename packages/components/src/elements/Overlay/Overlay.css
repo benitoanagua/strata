@@ -156,7 +156,7 @@
   max-width: 100%;
   color: var(--overlay-ink);
   text-decoration: underline;
-  text-decoration-color: transparent;
+  text-decoration-color: color-mix(in srgb, var(--overlay-ink) 45%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.16em;
   border-radius: 1px;
