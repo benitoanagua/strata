@@ -463,7 +463,7 @@
             <span class="quick-view-gallery-count">{quickViewStories.length} stories</span>
           </header>
           <div class="quick-view-gallery-track">
-            {#each quickViewStories as story (story.id)}
+            {#each quickViewStories as story (`${entry.id}:${story.id}`)}
               <QuickPreview
                 label={story.title}
                 group={story.group}
