@@ -253,6 +253,7 @@ describe("strata-grille contract", () => {
     // Adding a third item makes it the last cell of row 1 → gains bottom border.
     const c = document.createElement("div");
     grid.append(c);
+    await flush();
     grid
       .shadowRoot?.querySelector("slot")
       ?.dispatchEvent(new Event("slotchange", { bubbles: true }));
@@ -264,6 +265,7 @@ describe("strata-grille contract", () => {
     expect(c.style.borderBottomStyle).toBe("");
     // Removing it restores the previous layout.
     c.remove();
+    await flush();
     grid
       .shadowRoot?.querySelector("slot")
       ?.dispatchEvent(new Event("slotchange", { bubbles: true }));
