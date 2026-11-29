@@ -13,6 +13,7 @@ export class StrataDrawer extends StrataElement {
 
   private previouslyFocused: HTMLElement | null = null;
   private previousBodyOverflow = "";
+  private bodyScrollLocked = false;
   private handleEscape = (event: KeyboardEvent) => {
     if (event.key === "Escape" && this.open) this.open = false;
   };
@@ -36,8 +37,11 @@ export class StrataDrawer extends StrataElement {
         document.activeElement instanceof HTMLElement
           ? document.activeElement
           : null;
-      this.previousBodyOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
+      if (!this.bodyScrollLocked) {
+        this.previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        this.bodyScrollLocked = true;
+      }
       queueMicrotask(() => {
         const closeButton = this.renderRoot.querySelector<HTMLElement>(
           "strata-close-button",
@@ -58,8 +62,10 @@ export class StrataDrawer extends StrataElement {
   }
 
   private restoreBodyScroll() {
+    if (!this.bodyScrollLocked) return;
     document.body.style.overflow = this.previousBodyOverflow;
     this.previousBodyOverflow = "";
+    this.bodyScrollLocked = false;
   }
 
   private closeDrawer() {
