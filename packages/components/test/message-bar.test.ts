@@ -29,6 +29,19 @@ describe("strata-message-bar", () => {
     bar.remove();
   });
 
+  it("keeps closed content inert and hidden from assistive technology", async () => {
+    const bar = await mount();
+    const region = bar.shadowRoot?.querySelector(".strata-message-bar");
+    expect(region?.getAttribute("aria-hidden")).toBe("true");
+    expect(region?.hasAttribute("inert")).toBe(true);
+
+    bar.open = true;
+    await bar.updateComplete;
+    expect(region?.getAttribute("aria-hidden")).toBe("false");
+    expect(region?.hasAttribute("inert")).toBe(false);
+    bar.remove();
+  });
+
   it("uses assertive announcements for warning and error tones", async () => {
     const bar = await mount();
     bar.open = true;
