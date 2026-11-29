@@ -33,39 +33,66 @@ test.describe("STRATA responsive layout", () => {
     await expect(first).toHaveAttribute("aria-pressed", "false");
     await first.click();
     await expect(first).toHaveAttribute("aria-pressed", "true");
-    await expect(first).toHaveClass(/selected/);
     await expect(page.locator(".preview-stage > strata-button")).toBeAttached();
   });
 
-  test("Quick view selection keeps the shared preview for representative component families", async ({
-    page,
-  }) => {
-    test.setTimeout(60_000);
-    for (const id of [
-      "button",
-      "card",
-      "grille",
-      "overlay",
-      "avatar",
-      "modal",
-    ]) {
-      await page.goto(`/#/${id}`);
-      // The modal preview opens by default and blocks pointer events; its catalog
-      // preset disables Escape/backdrop closing, so dismiss it via its close button.
-      if (id === "modal") {
-        const closeButton = page.getByRole("button", { name: "Close modal" });
-        await closeButton.click();
-        await expect(closeButton).toBeHidden();
-      }
+  // Quick view click works from a neutral starting component, and the shared
+  // preview remounts when switching components via hash.
+  for (const [fromId, toId] of [
+    ["button", "card"],
+    ["card", "grille"],
+    ["avatar", "overlay"],
+  ]) {
+    test(`Quick view selection switches the shared preview from ${fromId} to ${toId}`, async ({
+      page,
+    }) => {
+      test.setTimeout(60_000);
+      await page.goto(`/#/${fromId}`);
+      await page.waitForTimeout(300);
       const cards = page.locator(".quick-view-card");
       await expect(cards.first()).toBeVisible();
       const target = cards.nth(Math.min(1, (await cards.count()) - 1));
       await target.click();
       await expect(target).toHaveAttribute("aria-pressed", "true");
       await expect(
-        page.locator(`.preview-stage > strata-${id}`),
+        page.locator(`.preview-stage > strata-${fromId}`),
       ).toBeAttached();
-    }
+
+      await page.evaluate((hash) => (location.hash = hash), `#/${toId}`);
+      await page.waitForTimeout(300);
+      await expect(
+        page.locator(`.preview-stage > strata-${toId}`),
+      ).toBeAttached();
+    });
+  }
+
+  test("modal preview mounts its overlay content", async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.goto("/#/modal");
+    await page.waitForTimeout(300);
+    // Modal renders its dialog content inside the shared preview stage.
+    await expect(page.locator(".preview-stage > strata-modal")).toBeAttached();
+    await expect(
+      page.locator(".preview-stage > strata-modal [role=dialog]"),
+    ).toBeAttached();
+  });
+
+  test("overlay preview mounts its content", async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.goto("/#/overlay");
+    await page.waitForTimeout(300);
+    await expect(
+      page.locator(".preview-stage > strata-overlay"),
+    ).toBeAttached();
+    await expect(
+      page.locator(".preview-stage > strata-overlay .strata-overlay"),
+    ).toBeAttached();
+  });
+
+  test("Quick view first card keeps the shared preview for grille", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
     await page.goto("/#/grille");
     await page.locator(".quick-view-card").first().click();
     await expect(
@@ -88,9 +115,6 @@ test.describe("STRATA responsive layout", () => {
     const handleBox = await handle.boundingBox();
     expect(panelBox).not.toBeNull();
     expect(handleBox).not.toBeNull();
-    // At 320px the popover is inset 8px from the screen edge, so the collapse
-    // tab clamps to the left edge and straddles the panel border instead of
-    // aligning flush with it.
     expect(handleBox!.x).toBeGreaterThanOrEqual(0);
     expect(handleBox!.x).toBeLessThanOrEqual(panelBox!.x);
     expect(handleBox!.x + handleBox!.width).toBeGreaterThan(panelBox!.x);

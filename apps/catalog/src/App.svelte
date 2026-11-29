@@ -165,6 +165,7 @@
   $effect(() => {
     selectedEntry;
     controls;
+    selectedStoryId = "";
     values = selectedEntry && usesRichPreviewFixture(selectedEntry.id)
       ? initialPlaygroundValues(selectedEntry.id, defaults())
       : defaults();
@@ -190,6 +191,7 @@
   let previewHandle: StrataMountHandle | undefined;
   let mountedTag = "";
   let mountedStoryId = "";
+  let selectedStoryId = $state("");
   let previewMountVersion = 0;
 
   $effect(() => {
@@ -203,23 +205,32 @@
       mountedStoryId = "";
       return;
     }
-    const props: Record<string, unknown> = {};
-    for (const control of controls) {
-      const value = values[control.name];
-      if (value !== undefined) props[control.name] = value;
+    const storyProps: Record<string, unknown> = {};
+    let storySlotHtml = entry.slotHtml;
+    let storySlotContent = entry.slotContent;
+    const selectedStory = quickViewStories.find((s) => s.id === selectedStoryId);
+    if (selectedStory) {
+      Object.assign(storyProps, selectedStory.props);
+      storySlotHtml = selectedStory.slotHtml ?? entry.slotHtml;
+      storySlotContent = selectedStory.slotContent ?? entry.slotContent;
+    } else {
+      for (const control of controls) {
+        const value = values[control.name];
+        if (value !== undefined) storyProps[control.name] = value;
+      }
     }
 
     const articleEnhancers = new Set(["toc", "reading-progress", "heading-anchors"]);
     const needsArticleFixture = articleEnhancers.has(entry.id);
-    if (needsArticleFixture) props.target = "#strata-catalog-article";
+    if (needsArticleFixture) storyProps.target = "#strata-catalog-article";
 
-    const storyId = "__default";
+    const storyId = selectedStoryId || "__default";
     if (
       previewHandle &&
       mountedTag === entry.tagName &&
       mountedStoryId === storyId
     ) {
-      previewHandle.update(props);
+      previewHandle.update(storyProps);
       return;
     }
     previewHandle?.destroy();
@@ -273,9 +284,9 @@
     const stagingHost = document.createElement("div");
     void mountStrataElement(stagingHost, {
       tagName: entry.tagName,
-      props,
-      slotHtml: entry.slotHtml,
-      slotContent: entry.slotContent,
+      props: storyProps,
+      slotHtml: storySlotHtml,
+      slotContent: storySlotContent,
     }).then((handle) => {
       if (mountVersion !== previewMountVersion) {
         handle.destroy();
@@ -296,6 +307,10 @@
       }
     });
   });
+
+  function onStorySelect(storyId: string) {
+    selectedStoryId = storyId;
+  }
 
   function onTreeSelect(event: Event) {
     const detail = (
@@ -465,6 +480,7 @@
           <div class="quick-view-gallery-track">
             {#each quickViewStories as story (`${entry.id}:${story.id}`)}
               <QuickPreview
+                id={story.id}
                 label={story.title}
                 group={story.group}
                 tagName={entry.tagName}
@@ -472,6 +488,8 @@
                 slotHtml={story.slotHtml}
                 slotContent={story.slotContent}
                 size={quickViewSize(entry.id)}
+                selected={story.id === selectedStoryId}
+                onSelect={(storyId) => onStorySelect(storyId)}
               />
             {/each}
           </div>

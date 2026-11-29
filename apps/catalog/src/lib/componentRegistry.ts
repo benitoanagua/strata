@@ -955,6 +955,24 @@ export const catalog: readonly CatalogEntry[] = [
     ],
     a11y: "Button with an accessible label describing the action.",
   },
+  {
+    id: "close-button",
+    name: "CloseButton",
+    category: "Surfaces",
+    tagName: "strata-close-button",
+    description:
+      "Shared close affordance for floating surfaces. Renders an accessible button that emits a composed `strata-close` event.",
+    maturity: "stable",
+    controls: [text("label", "Label", "Close")],
+    events: [
+      {
+        name: "strata-close",
+        description:
+          "Fired when the close button is activated; bubbles and crosses shadow boundaries.",
+      },
+    ],
+    a11y: "Native <button type=button> named by aria-label; the decorative icon is aria-hidden.",
+  },
 
   // ── Data & Content ─────────────────────────────────────────────────────
   {

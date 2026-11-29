@@ -5,22 +5,32 @@
   let {
     label,
     group = "States",
+    id,
     tagName,
     props,
     slotHtml,
     slotContent,
     size = "small",
+    selected = false,
+    onSelect,
   }: {
     label: string;
     group?: string;
+    id: string;
     tagName: string;
     props: Record<string, unknown>;
     slotHtml?: string;
     slotContent?: string;
     size?: "small" | "large";
+    selected?: boolean;
+    onSelect?: (storyId: string) => void;
   } = $props();
 
   let stage = $state<HTMLDivElement>();
+
+  function handleClick() {
+    onSelect?.(id);
+  }
 
   onMount(() => {
     let active = true;
@@ -49,7 +59,14 @@
   });
 </script>
 
-<article class="quick-view-card" class:large={size === "large"}>
+<article
+  role="button"
+  class="quick-view-card"
+  class:large={size === "large"}
+  class:selected={selected}
+  aria-pressed={selected}
+  onclick={handleClick}
+>
   <header class="quick-view-card-heading">
     <span class="quick-view-card-title">{label}</span>
   </header>

@@ -3,6 +3,7 @@ export const STRATA_COMPONENT_CATALOG = [
   "button",
   "card",
   "carousel",
+  "close-button",
   "grille",
   "logo",
   "modal",
