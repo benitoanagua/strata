@@ -29,7 +29,7 @@ export class StrataDrawer extends StrataElement {
       this.closeDrawer();
       return;
     }
-    if (event.key !== "Tab") return;
+    if (event.key !== "Tab" || !this.overlay) return;
 
     const panel = this.renderRoot.querySelector<HTMLElement>(".strata-drawer");
     if (!panel) return;
@@ -67,24 +67,30 @@ export class StrataDrawer extends StrataElement {
   }
 
   protected updated(changed: Map<string, unknown>) {
-    if (!changed.has("open")) return;
+    if (!changed.has("open") && !changed.has("overlay")) return;
     if (this.open) {
-      this.previouslyFocused =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
-      if (!this.bodyScrollLocked) {
+      if (changed.has("open")) {
+        this.previouslyFocused =
+          document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
+      }
+      if (this.overlay && !this.bodyScrollLocked) {
         this.previousBodyOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         this.bodyScrollLocked = true;
+      } else if (!this.overlay) {
+        this.restoreBodyScroll();
       }
-      queueMicrotask(() => {
-        const closeButton = this.renderRoot.querySelector<HTMLElement>("strata-close-button");
-        const panel = this.renderRoot.querySelector<HTMLElement>(".strata-drawer");
-        (closeButton ?? panel)?.focus();
-      });
-      this.dispatchEvent(new CustomEvent("drawer-open", { bubbles: true, composed: true }));
-    } else {
+      if (changed.has("open")) {
+        queueMicrotask(() => {
+          const closeButton = this.renderRoot.querySelector<HTMLElement>("strata-close-button");
+          const panel = this.renderRoot.querySelector<HTMLElement>(".strata-drawer");
+          (closeButton ?? panel)?.focus();
+        });
+        this.dispatchEvent(new CustomEvent("drawer-open", { bubbles: true, composed: true }));
+      }
+    } else if (changed.has("open")) {
       this.restoreBodyScroll();
       this.restoreFocus();
       this.dispatchEvent(new CustomEvent("drawer-close", { bubbles: true, composed: true }));
