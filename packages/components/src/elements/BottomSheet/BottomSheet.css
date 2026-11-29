@@ -1,0 +1,80 @@
+:host {
+  position: relative;
+  z-index: 60;
+}
+
+.strata-bottom-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: color-mix(in srgb, var(--strata-color-black) 24%, transparent);
+  animation: strata-bottom-sheet-backdrop-in 220ms ease-out both;
+}
+
+.strata-bottom-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min( min(72dvh, 42rem), calc(100dvh - 1rem));
+  box-sizing: border-box;
+  padding: 1.25rem max(1.25rem, env(safe-area-inset-right)) calc(1.25rem + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  overflow-y: auto;
+  background: var(--strata-color-surface-page);
+  color: var(--strata-color-text-primary);
+  border: 0;
+  border-top: 1px solid var(--strata-color-border-strong);
+  border-radius: var(--strata-radius-large) var(--strata-radius-large) 0 0;
+  box-shadow: 0 -10px 28px color-mix(in srgb, var(--strata-color-black) 10%, transparent);
+  animation: strata-bottom-sheet-enter 240ms cubic-bezier(.2,.7,.2,1) both;
+}
+
+.strata-bottom-sheet[hidden],
+.strata-bottom-sheet-backdrop[hidden] {
+  display: none;
+}
+
+.strata-bottom-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0 1rem;
+  margin: 0 0 1rem;
+  border-bottom: 1px solid var(--strata-color-border-subtle);
+  font: var(--strata-type-title-medium) var(--strata-font-serif);
+}
+
+.strata-bottom-sheet > slot {
+  display: block;
+  color: var(--strata-color-text-primary);
+  font: var(--strata-type-body-medium) var(--strata-font-serif);
+  line-height: 1.6;
+}
+
+@keyframes strata-bottom-sheet-enter {
+  from { opacity: .92; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes strata-bottom-sheet-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .strata-bottom-sheet {
+    max-height: calc(88dvh - env(safe-area-inset-top));
+    padding: 1rem max(1rem, env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    border-radius: var(--strata-radius-medium) var(--strata-radius-medium) 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strata-bottom-sheet,
+  .strata-bottom-sheet-backdrop {
+    animation: none !important;
+  }
+}
