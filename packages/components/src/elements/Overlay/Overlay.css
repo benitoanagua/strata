@@ -137,8 +137,7 @@
 @media (min-width: 769px) {
   .strata-overlay__content {
     padding: var(--strata-space-4);
-    margin: var(--strata-space-2);
-  }
+    margin: var(--strata-space-2);  }
 }
 
 .strata-overlay__content:hover {
@@ -277,8 +276,7 @@
   .strata-overlay--box-background .strata-overlay__content,
   .strata-overlay--box-border .strata-overlay__content {
     border-width: var(--strata-border-small);
-    border-style: solid;
-  }
+    border-style: solid;  }
 }
 
 .strata-overlay:focus-within .strata-overlay__content {
@@ -418,18 +416,31 @@
     transparent
   );
 }
-.strata-overlay--theme-auto.strata-overlay--fill-gradient.strata-overlay--position-bottom::before {
-  background-image: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--strata-color-surface-page) 88%, transparent),
+
+/* Contrast safeguards: overlay copy must remain legible over variable imagery. */
+.strata-overlay--fill-full::before {
+  background-color: color-mix(
+    in srgb,
+    var(--strata-color-black) 72%,
     transparent
   );
 }
-.strata-overlay--theme-auto.strata-overlay--fill-gradient.strata-overlay--position-center::before {
-  background-image: linear-gradient(
-    to top,
-    transparent,
-    color-mix(in srgb, var(--strata-color-surface-page) 88%, transparent) 50%,
+
+.strata-overlay--theme-light.strata-overlay--fill-full::before {
+  background-color: color-mix(
+    in srgb,
+    var(--strata-color-white) 88%,
     transparent
   );
+}
+
+.strata-overlay--box-background .strata-overlay__content {
+  background-color: var(--strata-color-surface-raised);
+  border-color: var(--strata-color-border-strong);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.strata-overlay--theme-light.strata-overlay--box-background .strata-overlay__content {
+  color: var(--strata-color-text-primary);
 }
