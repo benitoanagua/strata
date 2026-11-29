@@ -346,7 +346,7 @@ describe("strata-drawer off-canvas behavior", () => {
     const panel = drawer.shadowRoot?.querySelector(".strata-drawer") as HTMLElement;
     expect(panel.getAttribute("role")).toBe("dialog");
     expect(panel.getAttribute("aria-labelledby")).toBe("strata-drawer-title");
-    expect(document.activeElement?.tagName.toLowerCase()).toBe("strata-close-button");
+    expect(drawer.shadowRoot?.activeElement?.tagName.toLowerCase()).toBe("strata-close-button");
     drawer.open = false;
     await drawer.updateComplete;
     expect(document.activeElement).toBe(trigger);
@@ -371,7 +371,7 @@ describe("strata-drawer off-canvas behavior", () => {
     );
     expect(drawer.open).toBe(true);
     drawer.closeOnOverlay = true;
-    drawer.querySelector(".strata-drawer-backdrop")?.dispatchEvent(
+    drawer.shadowRoot?.querySelector(".strata-drawer-backdrop")?.dispatchEvent(
       new MouseEvent("click", { bubbles: true }),
     );
     expect(drawer.open).toBe(false);
