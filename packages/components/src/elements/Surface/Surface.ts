@@ -20,42 +20,42 @@ export class StrataSurface extends LitElement {
       border-color: var(--strata-color-border-subtle);
     }
 
-    /* Print-inspired surface variants, rendered only with CSS backgrounds. */
+    /* Print-inspired textures stay low-contrast so slotted content remains readable. */
     :host([variant="ink"]) .strata-surface {
       color: var(--strata-color-surface-raised);
       background-color: var(--strata-color-text-primary);
     }
     :host([variant="halftone-am"]) .strata-surface {
       background-image: radial-gradient(
-        var(--strata-color-text-primary) 1px,
-        transparent 1.15px
+        color-mix(in srgb, var(--strata-color-text-primary) 13%, transparent) 0.55px,
+        transparent 0.8px
       );
-      background-size: 6px 6px;
+      background-size: 8px 8px;
     }
     :host([variant="stochastic-fm"]) .strata-surface {
       background-image:
-        radial-gradient(var(--strata-color-text-primary) 0.65px, transparent 0.95px),
-        radial-gradient(var(--strata-color-text-primary) 0.5px, transparent 0.85px),
-        radial-gradient(var(--strata-color-text-primary) 0.75px, transparent 1.05px);
-      background-size: 13px 17px, 19px 23px, 29px 31px;
+        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 12%, transparent) 0.45px, transparent 0.8px),
+        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 9%, transparent) 0.4px, transparent 0.75px),
+        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 11%, transparent) 0.5px, transparent 0.85px);
+      background-size: 17px 21px, 23px 29px, 31px 27px;
       background-position: 0 0, 7px 11px, 13px 5px;
     }
     :host([variant="line-screen-0"]) .strata-surface {
       background-image: repeating-linear-gradient(
         0deg,
         transparent 0,
-        transparent 5px,
-        var(--strata-color-text-primary) 5.5px,
-        transparent 6px
+        transparent 7px,
+        color-mix(in srgb, var(--strata-color-text-primary) 11%, transparent) 7.5px,
+        transparent 8px
       );
     }
     :host([variant="line-screen-45"]) .strata-surface {
       background-image: repeating-linear-gradient(
         45deg,
         transparent 0,
-        transparent 6px,
-        var(--strata-color-text-primary) 6.5px,
-        transparent 7px
+        transparent 8px,
+        color-mix(in srgb, var(--strata-color-text-primary) 12%, transparent) 8.5px,
+        transparent 9px
       );
     }
     :host([variant="crosshatch"]) .strata-surface {
@@ -63,28 +63,28 @@ export class StrataSurface extends LitElement {
         repeating-linear-gradient(
           45deg,
           transparent 0,
-          transparent 6px,
-          var(--strata-color-text-primary) 6.5px,
-          transparent 7px
+          transparent 8px,
+          color-mix(in srgb, var(--strata-color-text-primary) 10%, transparent) 8.5px,
+          transparent 9px
         ),
         repeating-linear-gradient(
           135deg,
           transparent 0,
-          transparent 6px,
-          var(--strata-color-text-primary) 6.5px,
-          transparent 7px
+          transparent 8px,
+          color-mix(in srgb, var(--strata-color-text-primary) 10%, transparent) 8.5px,
+          transparent 9px
         );
     }
     :host([variant="frosted"]) .strata-surface {
       background-color: color-mix(
         in srgb,
-        var(--strata-color-surface-raised) 88%,
+        var(--strata-color-surface-raised) 96%,
         var(--strata-color-text-primary)
       );
       background-image:
-        radial-gradient(var(--strata-color-border-subtle) 0.55px, transparent 1px),
-        radial-gradient(var(--strata-color-border-subtle) 0.4px, transparent 0.9px);
-      background-size: 5px 7px, 11px 13px;
+        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 7%, transparent) 0.45px, transparent 0.85px),
+        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 5%, transparent) 0.35px, transparent 0.8px);
+      background-size: 7px 9px, 13px 15px;
       background-position: 0 0, 4px 6px;
     }
   `;
