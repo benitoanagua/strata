@@ -20,23 +20,23 @@ export class StrataSurface extends LitElement {
       border-color: var(--strata-color-border-subtle);
     }
 
-    /* Print-inspired textures stay low-contrast so slotted content remains readable. */
+    /* Print-inspired textures use a restrained mid-contrast so the material remains visible without competing with content. */
     :host([variant="ink"]) .strata-surface {
       color: var(--strata-color-surface-raised);
       background-color: var(--strata-color-text-primary);
     }
     :host([variant="halftone-am"]) .strata-surface {
       background-image: radial-gradient(
-        color-mix(in srgb, var(--strata-color-text-primary) 13%, transparent) 0.55px,
+        color-mix(in srgb, var(--strata-color-text-primary) 24%, transparent) 0.65px,
         transparent 0.8px
       );
       background-size: 8px 8px;
     }
     :host([variant="stochastic-fm"]) .strata-surface {
       background-image:
-        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 12%, transparent) 0.45px, transparent 0.8px),
-        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 9%, transparent) 0.4px, transparent 0.75px),
-        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 11%, transparent) 0.5px, transparent 0.85px);
+        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 22%, transparent) 0.5px, transparent 0.8px),
+        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 17%, transparent) 0.45px, transparent 0.75px),
+        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 20%, transparent) 0.55px, transparent 0.85px);
       background-size: 17px 21px, 23px 29px, 31px 27px;
       background-position: 0 0, 7px 11px, 13px 5px;
     }
@@ -45,7 +45,7 @@ export class StrataSurface extends LitElement {
         0deg,
         transparent 0,
         transparent 7px,
-        color-mix(in srgb, var(--strata-color-text-primary) 11%, transparent) 7.5px,
+        color-mix(in srgb, var(--strata-color-text-primary) 21%, transparent) 7.5px,
         transparent 8px
       );
     }
@@ -54,7 +54,7 @@ export class StrataSurface extends LitElement {
         45deg,
         transparent 0,
         transparent 8px,
-        color-mix(in srgb, var(--strata-color-text-primary) 12%, transparent) 8.5px,
+        color-mix(in srgb, var(--strata-color-text-primary) 22%, transparent) 8.5px,
         transparent 9px
       );
     }
@@ -64,7 +64,7 @@ export class StrataSurface extends LitElement {
           45deg,
           transparent 0,
           transparent 8px,
-          color-mix(in srgb, var(--strata-color-text-primary) 10%, transparent) 8.5px,
+          color-mix(in srgb, var(--strata-color-text-primary) 18%, transparent) 8.5px,
           transparent 9px
         ),
         repeating-linear-gradient(
@@ -82,8 +82,8 @@ export class StrataSurface extends LitElement {
         var(--strata-color-text-primary)
       );
       background-image:
-        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 7%, transparent) 0.45px, transparent 0.85px),
-        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 5%, transparent) 0.35px, transparent 0.8px);
+        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 12%, transparent) 0.45px, transparent 0.85px),
+        radial-gradient(color-mix(in srgb, var(--strata-color-text-primary) 9%, transparent) 0.35px, transparent 0.8px);
       background-size: 7px 9px, 13px 15px;
       background-position: 0 0, 4px 6px;
     }
