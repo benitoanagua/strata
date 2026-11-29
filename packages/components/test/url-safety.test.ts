@@ -83,17 +83,17 @@ describe("URL safety contract", () => {
     overlay.remove();
   });
 
-  it("strata-overlay quotes the background image URL so it cannot break out of the declaration", async () => {
+  it("strata-overlay renders feature images as semantic images, not CSS backgrounds", async () => {
     const overlay = (await mount("strata-overlay")) as HTMLElement & {
       feature_image: string;
       updateComplete: Promise<unknown>;
     };
     overlay.feature_image = 'x.jpg");position:fixed;top:0';
     await overlay.updateComplete;
-    const style =
-      overlay.querySelector(".strata-overlay")?.getAttribute("style") ?? "";
-    expect(style).toContain('url("x.jpg);position:fixed;top:0")');
-    expect(style.match(/url\(/g)?.length).toBe(1);
+    const image = overlay.querySelector<HTMLImageElement>(".strata-overlay__image");
+    expect(image).toBeTruthy();
+    expect(image?.getAttribute("src")).toBe('x.jpg");position:fixed;top:0');
+    expect(overlay.querySelector(".strata-overlay")?.getAttribute("style") ?? "").not.toContain("background");
     overlay.remove();
   });
 
