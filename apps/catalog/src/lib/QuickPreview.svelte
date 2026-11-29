@@ -26,7 +26,7 @@
     onSelect?: (storyId: string) => void;
   } = $props();
 
-  const isFloating = ["strata-modal", "strata-drawer", "strata-popover"].includes(tagName);
+  const isFloating = ["strata-modal", "strata-drawer", "strata-message-bar", "strata-popover"].includes(tagName);
   let stage = $state<HTMLDivElement>();
   let handle: StrataMountHandle | undefined;
   let mounting = $state(false);
@@ -54,7 +54,7 @@
         slotHtml,
         slotContent,
       });
-      for (const eventName of ["modal-close", "drawer-close", "popover-close"]) {
+      for (const eventName of ["modal-close", "drawer-close", "message-bar-close", "popover-close"]) {
         handle.element.addEventListener(eventName, () => {
           // The launcher remains mounted and can reopen the same instance.
           mounting = false;
