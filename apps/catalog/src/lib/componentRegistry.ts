@@ -655,6 +655,14 @@ export const catalog: readonly CatalogEntry[] = [
     controls: [
       select("size", "Size", "medium", ["small", "medium", "large", "hero"]),
       bool("outlined", "Outlined"),
+      select("texture", "CSS texture", "plain", [
+        "plain",
+        "halftone",
+        "stochastic",
+        "lines",
+        "crosshatch",
+        "grain",
+      ]),
     ],
     slotContent: "Surface content",
   },
