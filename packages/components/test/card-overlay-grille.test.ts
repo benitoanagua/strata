@@ -111,7 +111,7 @@ describe("strata-card contract", () => {
 });
 
 describe("strata-overlay contract", () => {
-  it("renders defaults: h1, center/center, full fill, background box, auto theme", async () => {
+  it("renders defaults: h2, center/center, full fill, background box, auto theme", async () => {
     const overlay = (await mount("strata-overlay")) as HTMLElement & {
       title: string;
       updateComplete: Promise<unknown>;
@@ -128,7 +128,7 @@ describe("strata-overlay contract", () => {
       true,
     );
     expect(root.classList.contains("strata-overlay--theme-auto")).toBe(true);
-    expect(overlay.querySelector("h1")?.textContent).toBe("Hero");
+    expect(overlay.querySelector("h2")?.textContent).toBe("Hero");
     overlay.remove();
   });
 
@@ -292,5 +292,37 @@ describe("strata-grille contract", () => {
     expect(cells[0].style.borderBottom).toContain("solid");
     expect(cells[1].style.borderBottom).toBe("");
     grid.remove();
+  });
+});
+
+
+describe("strata-overlay accessibility", () => {
+  it("renders a semantic article and omits unsafe title links", async () => {
+    const overlay = (await mount("strata-overlay")) as HTMLElement & { title: string; url: string; updateComplete: Promise<unknown> };
+    overlay.title = "Accessible headline";
+    overlay.url = "javascript:alert(1)";
+    await overlay.updateComplete;
+    expect(overlay.querySelector("article.strata-overlay")).not.toBeNull();
+    expect(overlay.querySelector("h2")?.textContent).toBe("Accessible headline");
+    expect(overlay.querySelector(".strata-overlay__title-link")).toBeNull();
+    overlay.remove();
+  });
+  it("supports informative and decorative feature image alternatives", async () => {
+    const overlay = (await mount("strata-overlay")) as HTMLElement & { feature_image: string; image_alt: string; updateComplete: Promise<unknown> };
+    overlay.feature_image = "/cover.jpg";
+    await overlay.updateComplete;
+    expect(overlay.querySelector("img")?.getAttribute("alt")).toBe("");
+    overlay.image_alt = "A river crossing a wide valley";
+    await overlay.updateComplete;
+    expect(overlay.querySelector("img")?.getAttribute("alt")).toBe("A river crossing a wide valley");
+    overlay.remove();
+  });
+  it("labels metadata as a list", async () => {
+    const overlay = (await mount("strata-overlay")) as HTMLElement & { show_meta: boolean; author_name: string; updateComplete: Promise<unknown> };
+    overlay.show_meta = true;
+    overlay.author_name = "Ana Ríos";
+    await overlay.updateComplete;
+    expect(overlay.querySelector('ul[aria-label="Article metadata"] li')?.textContent).toBe("Ana Ríos");
+    overlay.remove();
   });
 });
