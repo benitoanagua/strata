@@ -39,7 +39,7 @@ export const STRATA_COMPONENT_CATALOG = [
   "tooltip",
   "popover",
   "drawer",
-  "bottom-sheet",
+  "message-bar",
   "list",
   "list-item",
   "spinner",
