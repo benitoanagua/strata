@@ -18,6 +18,7 @@
   z-index: 0;
   background: color-mix(in srgb, var(--strata-color-black) 24%, transparent);
   opacity: 0;
+  pointer-events: auto;
   transition: opacity 240ms ease;
 }
 
@@ -42,6 +43,7 @@
   border-left: 1px solid var(--strata-color-border-strong);
   border-radius: 0;
   transform: translateX(100%);
+  pointer-events: auto;
   transition: transform 280ms cubic-bezier(.2,.7,.2,1);
   will-change: transform;
 }
