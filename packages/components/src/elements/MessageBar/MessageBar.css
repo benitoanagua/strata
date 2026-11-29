@@ -15,6 +15,7 @@
 
 :host([open]) {
   visibility: visible;
+  pointer-events: auto;
   transition-delay: 0s;
 }
 
