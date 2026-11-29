@@ -326,3 +326,70 @@ describe("strata-overlay accessibility", () => {
     overlay.remove();
   });
 });
+
+
+describe("strata-drawer off-canvas behavior", () => {
+  it("renders a labelled dialog and moves focus into the panel", async () => {
+    const trigger = document.createElement("button");
+    trigger.textContent = "Open drawer";
+    document.body.appendChild(trigger);
+    trigger.focus();
+    const drawer = (await mount("strata-drawer")) as HTMLElement & {
+      open: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    drawer.open = true;
+    await drawer.updateComplete;
+    await flush();
+    const panel = drawer.querySelector(".strata-drawer") as HTMLElement;
+    expect(panel.getAttribute("role")).toBe("dialog");
+    expect(panel.getAttribute("aria-labelledby")).toBe("strata-drawer-title");
+    expect(document.activeElement?.tagName.toLowerCase()).toBe("strata-close-button");
+    drawer.open = false;
+    await drawer.updateComplete;
+    expect(document.activeElement).toBe(trigger);
+    drawer.remove();
+    trigger.remove();
+  });
+
+  it("supports left placement and configurable backdrop dismissal", async () => {
+    const drawer = (await mount("strata-drawer")) as HTMLElement & {
+      open: boolean;
+      position: "left" | "right";
+      closeOnOverlay: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    drawer.position = "left";
+    drawer.closeOnOverlay = false;
+    drawer.open = true;
+    await drawer.updateComplete;
+    expect(drawer.getAttribute("position")).toBe("left");
+    drawer.querySelector(".strata-drawer-backdrop")?.dispatchEvent(
+      new MouseEvent("click", { bubbles: true }),
+    );
+    expect(drawer.open).toBe(true);
+    drawer.closeOnOverlay = true;
+    drawer.querySelector(".strata-drawer-backdrop")?.dispatchEvent(
+      new MouseEvent("click", { bubbles: true }),
+    );
+    expect(drawer.open).toBe(false);
+    drawer.remove();
+  });
+
+  it("respects disabled Escape dismissal", async () => {
+    const drawer = (await mount("strata-drawer")) as HTMLElement & {
+      open: boolean;
+      escClose: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    drawer.escClose = false;
+    drawer.open = true;
+    await drawer.updateComplete;
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(drawer.open).toBe(true);
+    drawer.escClose = true;
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(drawer.open).toBe(false);
+    drawer.remove();
+  });
+});
