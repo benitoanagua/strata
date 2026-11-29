@@ -42,10 +42,10 @@
 }
 
 :host([tone="neutral"]) .strata-message-bar { --message-accent: var(--strata-color-text-primary); }
-:host([tone="info"]) .strata-message-bar { --message-accent: var(--strata-color-focus-ring); }
-:host([tone="success"]) .strata-message-bar { --message-accent: var(--strata-color-status-success); }
-:host([tone="warning"]) .strata-message-bar { --message-accent: var(--strata-color-status-warning); }
-:host([tone="error"]) .strata-message-bar { --message-accent: var(--strata-color-status-error); }
+:host([tone="info"]) .strata-message-bar { --message-accent: var(--strata-tag-blue-ink); }
+:host([tone="success"]) .strata-message-bar { --message-accent: var(--strata-tag-green-ink); }
+:host([tone="warning"]) .strata-message-bar { --message-accent: var(--strata-tag-yellow-ink); }
+:host([tone="error"]) .strata-message-bar { --message-accent: var(--strata-tag-red-ink); }
 
 .strata-message-bar__accent {
   flex: 0 0 5px;
