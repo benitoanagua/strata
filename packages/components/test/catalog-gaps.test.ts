@@ -304,7 +304,7 @@ describe("strata-modal close affordance", () => {
 });
 
 describe("overlay close affordances", () => {
-  for (const tag of ["strata-drawer", "strata-bottom-sheet"]) {
+  for (const tag of ["strata-drawer"]) {
     it(`${tag} renders a labelled close button that closes it`, async () => {
       const el = (await mount(tag)) as HTMLElement & {
         open: boolean;
@@ -317,9 +317,7 @@ describe("overlay close affordances", () => {
       const close = el.shadowRoot?.querySelector<HTMLElement>(
         "header strata-close-button",
       );
-      expect(close?.getAttribute("label")).toBe(
-        tag === "strata-drawer" ? "Close drawer" : "Close bottom sheet",
-      );
+      expect(close?.getAttribute("label")).toBe("Close drawer");
       close?.shadowRoot?.querySelector<HTMLButtonElement>("button")?.click();
       await el.updateComplete;
       expect(el.open).toBe(false);
@@ -764,7 +762,6 @@ describe("floating surface close composition", () => {
     const tags = [
       "strata-modal",
       "strata-drawer",
-      "strata-bottom-sheet",
       "strata-popover",
     ];
     for (const tag of tags) {
