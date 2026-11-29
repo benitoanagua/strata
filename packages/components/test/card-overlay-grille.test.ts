@@ -202,8 +202,8 @@ describe("strata-grille contract", () => {
     document.body.appendChild(grid);
     await grid.updateComplete;
     await flush();
-    expect(cell.style.borderRight).toBe("");
-    expect(cell.style.borderBottom).toBe("");
+    expect(cell.style.borderRightStyle).toBe("");
+    expect(cell.style.borderBottomStyle).toBe("");
     grid.remove();
     expect(cell.style.width).toBe("");
   });
@@ -220,19 +220,19 @@ describe("strata-grille contract", () => {
     await grid.updateComplete;
     await flush();
     // 2 columns, 4 items: cell 0 has right+bottom borders.
-    expect(cells[0].style.borderRight).toContain("solid");
-    expect(cells[0].style.borderBottom).toContain("solid");
+    expect(cells[0].style.borderRightStyle).toContain("solid");
+    expect(cells[0].style.borderBottomStyle).toContain("solid");
     // Switch to 4 columns: single row → no bottom borders remain.
     grid.desktop = 4;
     await grid.updateComplete;
     await flush();
     for (const cell of cells) {
-      expect(cell.style.borderBottom).toBe("");
+      expect(cell.style.borderBottomStyle).toBe("");
     }
     grid.remove();
     for (const cell of cells) {
-      expect(cell.style.borderRight).toBe("");
-      expect(cell.style.borderBottom).toBe("");
+      expect(cell.style.borderRightStyle).toBe("");
+      expect(cell.style.borderBottomStyle).toBe("");
     }
   });
 
@@ -248,8 +248,8 @@ describe("strata-grille contract", () => {
     document.body.appendChild(grid);
     await grid.updateComplete;
     await flush();
-    expect(a.style.borderRight).toContain("solid");
-    expect(a.style.borderBottom).toBe("");
+    expect(a.style.borderRightStyle).toContain("solid");
+    expect(a.style.borderBottomStyle).toBe("");
     // Adding a third item makes it the last cell of row 1 → gains bottom border.
     const c = document.createElement("div");
     grid.append(c);
@@ -258,10 +258,10 @@ describe("strata-grille contract", () => {
       ?.dispatchEvent(new Event("slotchange", { bubbles: true }));
     await flush();
     await flush();
-    expect(a.style.borderBottom).toContain("solid");
+    expect(a.style.borderBottomStyle).toContain("solid");
     // c sits in column 0 of row 2: column divider but no bottom divider.
-    expect(c.style.borderRight).toContain("solid");
-    expect(c.style.borderBottom).toBe("");
+    expect(c.style.borderRightStyle).toContain("solid");
+    expect(c.style.borderBottomStyle).toBe("");
     // Removing it restores the previous layout.
     c.remove();
     grid
@@ -269,7 +269,7 @@ describe("strata-grille contract", () => {
       ?.dispatchEvent(new Event("slotchange", { bubbles: true }));
     await flush();
     await flush();
-    expect(a.style.borderBottom).toBe("");
+    expect(a.style.borderBottomStyle).toBe("");
     expect(c.style.width).toBe("");
     grid.remove();
   });
@@ -289,8 +289,8 @@ describe("strata-grille contract", () => {
     await grid.updateComplete;
     await flush();
     // 0 columns is clamped to 1: stacked cells get bottom borders.
-    expect(cells[0].style.borderBottom).toContain("solid");
-    expect(cells[1].style.borderBottom).toBe("");
+    expect(cells[0].style.borderBottomStyle).toContain("solid");
+    expect(cells[1].style.borderBottomStyle).toBe("");
     grid.remove();
   });
 });
