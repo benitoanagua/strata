@@ -42,7 +42,9 @@ async function seedViewerPrefs(page: Page, surface: string) {
 async function openComponent(page: Page, entryId: string, surface: string) {
   await seedViewerPrefs(page, surface);
   await page.goto(`/#/${entryId}`, { waitUntil: "domcontentloaded" });
-  const preview = page.locator(".preview-stage > *").last();
+  const launcher = page.locator(".preview-stage > .preview-launch");
+  if (await launcher.count()) await launcher.click();
+  const preview = page.locator(`.preview-stage > strata-${entryId}`);
   await expect(preview).toBeAttached();
   // Shadow-DOM CSS animations (e.g. strata-modal's 300ms transitions) are not
   // covered by Playwright's `animations: "disabled"`, so wait them out before
@@ -67,7 +69,9 @@ test.describe("STRATA component axe coverage", () => {
           }, fixture);
           await page.waitForTimeout(200);
         } else {
-          const preview = page.locator(".preview-stage > *").last();
+          const launcher = page.locator(".preview-stage > .preview-launch");
+          if (await launcher.count()) await launcher.click();
+          const preview = page.locator(`.preview-stage > strata-${entry.id}`);
           await expect(preview).toBeAttached();
           await page.waitForTimeout(150);
         }
