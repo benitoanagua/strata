@@ -4,52 +4,93 @@ import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Drawer.css?inline";
 import { StrataElement } from "../StrataBase.js";
 
+type DrawerPosition = "left" | "right";
+
 @customElement("strata-drawer")
 export class StrataDrawer extends StrataElement {
   static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
 
   @property({ type: Boolean, reflect: true }) open = false;
   @property({ type: String }) title = "Drawer";
+  @property({ type: String, reflect: true }) position: DrawerPosition = "right";
+  @property({ type: Boolean, reflect: true }) overlay = true;
+  @property({ type: Boolean, attribute: "close-on-overlay" }) closeOnOverlay = true;
+  @property({ type: Boolean, attribute: "esc-close" }) escClose = true;
 
   private previouslyFocused: HTMLElement | null = null;
   private previousBodyOverflow = "";
   private bodyScrollLocked = false;
-  private handleEscape = (event: KeyboardEvent) => {
-    if (event.key === "Escape" && this.open) this.open = false;
+  private readonly titleId = "strata-drawer-title";
+
+  private handleKeydown = (event: KeyboardEvent) => {
+    if (!this.open) return;
+    if (event.key === "Escape" && this.escClose) {
+      event.preventDefault();
+      this.closeDrawer();
+      return;
+    }
+    if (event.key !== "Tab" || !this.overlay) return;
+
+    const panel = this.renderRoot.querySelector<HTMLElement>(".strata-drawer");
+    if (!panel) return;
+    const focusable = Array.from(
+      panel.querySelectorAll<HTMLElement>(
+        'strata-close-button, a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((element) => element.getAttribute("aria-hidden") !== "true");
+    if (focusable.length === 0) {
+      event.preventDefault();
+      panel.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
   };
 
   connectedCallback() {
     super.connectedCallback();
-    window.addEventListener("keydown", this.handleEscape);
+    document.addEventListener("keydown", this.handleKeydown);
   }
 
   disconnectedCallback() {
-    window.removeEventListener("keydown", this.handleEscape);
+    document.removeEventListener("keydown", this.handleKeydown);
     this.restoreFocus();
     this.restoreBodyScroll();
     super.disconnectedCallback();
   }
 
   protected updated(changed: Map<string, unknown>) {
-    if (!changed.has("open")) return;
+    if (!changed.has("open") && !changed.has("overlay")) return;
     if (this.open) {
-      this.previouslyFocused =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
-      if (!this.bodyScrollLocked) {
+      if (changed.has("open")) {
+        this.previouslyFocused =
+          document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
+      }
+      if (this.overlay && !this.bodyScrollLocked) {
         this.previousBodyOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         this.bodyScrollLocked = true;
+      } else if (!this.overlay) {
+        this.restoreBodyScroll();
       }
-      queueMicrotask(() => {
-        const closeButton = this.renderRoot.querySelector<HTMLElement>(
-          "strata-close-button",
-        );
-        closeButton?.focus();
-      });
-      this.dispatchEvent(new CustomEvent("drawer-open", { bubbles: true, composed: true }));
-    } else {
+      if (changed.has("open")) {
+        queueMicrotask(() => {
+          const closeButton = this.renderRoot.querySelector<HTMLElement>("strata-close-button");
+          const panel = this.renderRoot.querySelector<HTMLElement>(".strata-drawer");
+          (closeButton ?? panel)?.focus();
+        });
+        this.dispatchEvent(new CustomEvent("drawer-open", { bubbles: true, composed: true }));
+      }
+    } else if (changed.has("open")) {
       this.restoreBodyScroll();
       this.restoreFocus();
       this.dispatchEvent(new CustomEvent("drawer-close", { bubbles: true, composed: true }));
@@ -57,7 +98,7 @@ export class StrataDrawer extends StrataElement {
   }
 
   private restoreFocus() {
-    this.previouslyFocused?.focus();
+    if (this.previouslyFocused?.isConnected) this.previouslyFocused.focus();
     this.previouslyFocused = null;
   }
 
@@ -68,30 +109,34 @@ export class StrataDrawer extends StrataElement {
     this.bodyScrollLocked = false;
   }
 
-  private closeDrawer() {
+  private closeDrawer = () => {
     this.open = false;
-  }
+  };
 
   render() {
     return html`
-      <div
-        class="strata-drawer-backdrop"
-        ?hidden=${!this.open}
-        aria-hidden="true"
-        @click=${this.closeDrawer}
-      ></div>
+      ${this.overlay
+        ? html`<div
+            class="strata-drawer-backdrop"
+            ?inert=${!this.open}
+            aria-hidden="true"
+            @click=${() => this.closeOnOverlay && this.closeDrawer()}
+          ></div>`
+        : ""}
       <aside
         class="strata-drawer"
-        ?hidden=${!this.open}
         role="dialog"
-        aria-modal="true"
-        aria-label=${this.title || "Drawer"}
+        aria-modal=${this.overlay ? "true" : "false"}
+        aria-labelledby=${this.titleId}
+        aria-hidden=${!this.open ? "true" : "false"}
+        ?inert=${!this.open}
+        tabindex="-1"
       >
-        <header>
-          <strong>${this.title}</strong>
+        <header class="strata-drawer__header">
+          <h2 id=${this.titleId} class="strata-drawer__title">${this.title}</h2>
           <strata-close-button label="Close drawer" @strata-close=${this.closeDrawer}></strata-close-button>
         </header>
-        <slot></slot>
+        <div class="strata-drawer__body"><slot></slot></div>
       </aside>
     `;
   }

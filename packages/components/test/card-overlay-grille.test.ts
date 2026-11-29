@@ -202,8 +202,8 @@ describe("strata-grille contract", () => {
     document.body.appendChild(grid);
     await grid.updateComplete;
     await flush();
-    expect(cell.style.borderRight).toBe("");
-    expect(cell.style.borderBottom).toBe("");
+    expect(cell.style.borderRightStyle).toBe("");
+    expect(cell.style.borderBottomStyle).toBe("");
     grid.remove();
     expect(cell.style.width).toBe("");
   });
@@ -220,19 +220,19 @@ describe("strata-grille contract", () => {
     await grid.updateComplete;
     await flush();
     // 2 columns, 4 items: cell 0 has right+bottom borders.
-    expect(cells[0].style.borderRight).toContain("solid");
-    expect(cells[0].style.borderBottom).toContain("solid");
+    expect(cells[0].style.borderRightStyle).toContain("solid");
+    expect(cells[0].style.borderBottomStyle).toContain("solid");
     // Switch to 4 columns: single row → no bottom borders remain.
     grid.desktop = 4;
     await grid.updateComplete;
     await flush();
     for (const cell of cells) {
-      expect(cell.style.borderBottom).toBe("");
+      expect(cell.style.borderBottomStyle).toBe("");
     }
     grid.remove();
     for (const cell of cells) {
-      expect(cell.style.borderRight).toBe("");
-      expect(cell.style.borderBottom).toBe("");
+      expect(cell.style.borderRightStyle).toBe("");
+      expect(cell.style.borderBottomStyle).toBe("");
     }
   });
 
@@ -248,28 +248,30 @@ describe("strata-grille contract", () => {
     document.body.appendChild(grid);
     await grid.updateComplete;
     await flush();
-    expect(a.style.borderRight).toContain("solid");
-    expect(a.style.borderBottom).toBe("");
+    expect(a.style.borderRightStyle).toContain("solid");
+    expect(a.style.borderBottomStyle).toBe("");
     // Adding a third item makes it the last cell of row 1 → gains bottom border.
     const c = document.createElement("div");
     grid.append(c);
+    await flush();
     grid
-      .querySelector("slot")
+      .shadowRoot?.querySelector("slot")
       ?.dispatchEvent(new Event("slotchange", { bubbles: true }));
     await flush();
     await flush();
-    expect(a.style.borderBottom).toContain("solid");
+    expect(a.style.borderBottomStyle).toContain("solid");
     // c sits in column 0 of row 2: column divider but no bottom divider.
-    expect(c.style.borderRight).toContain("solid");
-    expect(c.style.borderBottom).toBe("");
+    expect(c.style.borderRightStyle).toContain("solid");
+    expect(c.style.borderBottomStyle).toBe("");
     // Removing it restores the previous layout.
     c.remove();
+    await flush();
     grid
-      .querySelector("slot")
+      .shadowRoot?.querySelector("slot")
       ?.dispatchEvent(new Event("slotchange", { bubbles: true }));
     await flush();
     await flush();
-    expect(a.style.borderBottom).toBe("");
+    expect(a.style.borderBottomStyle).toBe("");
     expect(c.style.width).toBe("");
     grid.remove();
   });
@@ -289,8 +291,8 @@ describe("strata-grille contract", () => {
     await grid.updateComplete;
     await flush();
     // 0 columns is clamped to 1: stacked cells get bottom borders.
-    expect(cells[0].style.borderBottom).toContain("solid");
-    expect(cells[1].style.borderBottom).toBe("");
+    expect(cells[0].style.borderBottomStyle).toContain("solid");
+    expect(cells[1].style.borderBottomStyle).toBe("");
     grid.remove();
   });
 });
@@ -324,5 +326,72 @@ describe("strata-overlay accessibility", () => {
     await overlay.updateComplete;
     expect(overlay.querySelector('ul[aria-label="Article metadata"] li')?.textContent).toBe("Ana Ríos");
     overlay.remove();
+  });
+});
+
+
+describe("strata-drawer off-canvas behavior", () => {
+  it("renders a labelled dialog and moves focus into the panel", async () => {
+    const trigger = document.createElement("button");
+    trigger.textContent = "Open drawer";
+    document.body.appendChild(trigger);
+    trigger.focus();
+    const drawer = (await mount("strata-drawer")) as HTMLElement & {
+      open: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    drawer.open = true;
+    await drawer.updateComplete;
+    await flush();
+    const panel = drawer.shadowRoot?.querySelector(".strata-drawer") as HTMLElement;
+    expect(panel.getAttribute("role")).toBe("dialog");
+    expect(panel.getAttribute("aria-labelledby")).toBe("strata-drawer-title");
+    expect(drawer.shadowRoot?.activeElement?.tagName.toLowerCase()).toBe("strata-close-button");
+    drawer.open = false;
+    await drawer.updateComplete;
+    expect(document.activeElement).toBe(trigger);
+    drawer.remove();
+    trigger.remove();
+  });
+
+  it("supports left placement and configurable backdrop dismissal", async () => {
+    const drawer = (await mount("strata-drawer")) as HTMLElement & {
+      open: boolean;
+      position: "left" | "right";
+      closeOnOverlay: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    drawer.position = "left";
+    drawer.closeOnOverlay = false;
+    drawer.open = true;
+    await drawer.updateComplete;
+    expect(drawer.getAttribute("position")).toBe("left");
+    drawer.shadowRoot?.querySelector(".strata-drawer-backdrop")?.dispatchEvent(
+      new MouseEvent("click", { bubbles: true }),
+    );
+    expect(drawer.open).toBe(true);
+    drawer.closeOnOverlay = true;
+    drawer.shadowRoot?.querySelector(".strata-drawer-backdrop")?.dispatchEvent(
+      new MouseEvent("click", { bubbles: true }),
+    );
+    expect(drawer.open).toBe(false);
+    drawer.remove();
+  });
+
+  it("respects disabled Escape dismissal", async () => {
+    const drawer = (await mount("strata-drawer")) as HTMLElement & {
+      open: boolean;
+      escClose: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    drawer.escClose = false;
+    drawer.open = true;
+    await drawer.updateComplete;
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(drawer.open).toBe(true);
+    drawer.escClose = true;
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(drawer.open).toBe(false);
+    drawer.remove();
   });
 });
