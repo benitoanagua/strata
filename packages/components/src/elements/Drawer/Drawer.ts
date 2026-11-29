@@ -121,8 +121,7 @@ export class StrataDrawer extends StrataElement {
         class="strata-drawer"
         role="dialog"
         aria-modal=${this.overlay ? "true" : "false"}
-        aria-labelledby=${this.title ? this.titleId : nothing}
-        aria-label=${this.title ? nothing : "Drawer"}
+        aria-labelledby=${this.titleId}
         aria-hidden=${!this.open ? "true" : "false"}
         ?inert=${!this.open}
         tabindex="-1"
