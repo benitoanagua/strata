@@ -897,6 +897,7 @@ export const catalog: readonly CatalogEntry[] = [
       "title",
       "url",
       "feature_image",
+      "image_alt",
       "tag_name",
       "author_name",
       "published_at",
