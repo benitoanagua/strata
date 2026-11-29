@@ -254,7 +254,7 @@ describe("strata-grille contract", () => {
     const c = document.createElement("div");
     grid.append(c);
     grid
-      .querySelector("slot")
+      .shadowRoot?.querySelector("slot")
       ?.dispatchEvent(new Event("slotchange", { bubbles: true }));
     await flush();
     await flush();
@@ -265,7 +265,7 @@ describe("strata-grille contract", () => {
     // Removing it restores the previous layout.
     c.remove();
     grid
-      .querySelector("slot")
+      .shadowRoot?.querySelector("slot")
       ?.dispatchEvent(new Event("slotchange", { bubbles: true }));
     await flush();
     await flush();
