@@ -758,7 +758,7 @@ describe("floating surface close composition", () => {
     modal.remove();
   });
 
-  it("uses the same close element in Modal, Drawer, BottomSheet and Popover", async () => {
+  it("uses the shared close element in Modal, Drawer and Popover", async () => {
     const tags = [
       "strata-modal",
       "strata-drawer",
