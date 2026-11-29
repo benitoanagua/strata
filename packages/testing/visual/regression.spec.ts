@@ -69,6 +69,7 @@ test.describe("STRATA responsive layout", () => {
   test("modal preview mounts its overlay content", async ({ page }) => {
     test.setTimeout(60_000);
     await page.goto("/#/modal");
+    await page.locator(".preview-stage > .preview-launch").click();
     await page.waitForTimeout(300);
     // Modal renders its dialog content inside the shared preview stage.
     await expect(page.locator(".preview-stage > strata-modal")).toBeAttached();
