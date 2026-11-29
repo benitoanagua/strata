@@ -9,149 +9,99 @@ export class StrataGrille extends LitElement implements GrilleProps {
   static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
 
   @property({ type: Number }) desktop: GrilleProps["desktop"] = 3;
-  @property({ type: Number }) mobile: GrilleProps["mobile"] = 3;
+  @property({ type: Number }) mobile: GrilleProps["mobile"] = 1;
   @property({ type: String }) gap: Gap = "large";
   @property({ type: String }) color: NonNullable<GrilleProps["color"]> = "soft";
 
-  @query(".strata-grille__container", true)
-  private containerElement!: HTMLElement;
-
-  @query("slot", true)
-  private slotElement!: HTMLSlotElement;
-
+  @query(".strata-grille__container") private containerElement!: HTMLElement;
+  @query("slot") private slotElement!: HTMLSlotElement;
   private resizeObserver?: ResizeObserver;
   private readonly originalStyles = new WeakMap<HTMLElement, string>();
-  private readonly managedElements = new Set<HTMLElement>();
-  private readonly handleResize = () => this.gridRendering();
+  private readonly managed = new Set<HTMLElement>();
 
   connectedCallback() {
     super.connectedCallback();
-    window.addEventListener("resize", this.handleResize);
+    window.addEventListener("resize", this.updateGrid);
   }
 
   firstUpdated() {
-    if (typeof ResizeObserver === "function" && this.containerElement) {
-      this.resizeObserver = new ResizeObserver(this.handleResize);
+    if (typeof ResizeObserver === "function") {
+      this.resizeObserver = new ResizeObserver(this.updateGrid);
       this.resizeObserver.observe(this.containerElement);
     }
-    this.gridRendering();
+    this.updateGrid();
   }
 
   updated() {
-    this.gridRendering();
+    this.updateGrid();
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.resizeObserver?.disconnect();
-    window.removeEventListener("resize", this.handleResize);
-    this.restoreManagedElements();
+    window.removeEventListener("resize", this.updateGrid);
+    this.restoreManaged();
   }
 
-  private grid(
-    columns: number,
-    index: number,
-    length: number,
-  ): { rows: number; row: number; col: number } {
-    const count = Math.max(1, Math.floor(Number(columns) || 1));
-    const rows = Math.ceil(length / count);
-    const row = Math.floor(index / count) + 1;
-    const col = index % count;
-    return { rows, row, col };
-  }
-
-  private rememberAndRestore(element: HTMLElement) {
-    let original = this.originalStyles.get(element);
-    if (original === undefined) {
-      original = element.getAttribute("style") ?? "";
-      this.originalStyles.set(element, original);
+  private restoreManaged() {
+    for (const item of this.managed) {
+      const original = this.originalStyles.get(item) ?? "";
+      if (original) item.setAttribute("style", original);
+      else item.removeAttribute("style");
     }
-    // Restore the complete inline style attribute before applying grid
-    // geometry. This preserves consumer styles and clears every declaration
-    // (including shorthands) owned by a previous grid pass.
-    if (original) element.setAttribute("style", original);
-    else element.removeAttribute("style");
+    this.managed.clear();
   }
 
-  private restoreManagedElements() {
-    for (const element of this.managedElements) {
-      this.rememberAndRestore(element);
-    }
-    this.managedElements.clear();
-  }
-
-  private gridRendering = () => {
-    if (!this.slotElement || !this.containerElement) return;
-
-    // Match the source Vue component contract: every direct element child
-    // participates in the grid, not only the optional Strata wrapper element.
-    const elements = this.slotElement
-      .assignedElements()
-      .filter(
-        (element): element is HTMLElement => element instanceof HTMLElement,
-      );
-    const current = new Set(elements);
-
-    // Restore styles for items removed from the slot, and preserve consumer
-    // inline styles before applying this component's layout declarations.
-    for (const element of this.managedElements) {
-      if (!current.has(element)) {
-        this.rememberAndRestore(element);
-        this.managedElements.delete(element);
+  private updateGrid = () => {
+    if (!this.containerElement || !this.slotElement) return;
+    const items = this.slotElement.assignedElements().filter(
+      (item): item is HTMLElement => item instanceof HTMLElement,
+    );
+    const current = new Set(items);
+    for (const item of this.managed) {
+      if (!current.has(item)) {
+        const original = this.originalStyles.get(item) ?? "";
+        if (original) item.setAttribute("style", original);
+        else item.removeAttribute("style");
+        this.managed.delete(item);
       }
     }
 
-    const isMobile = window.innerWidth < 768;
-    const columns = Math.max(
-      1,
-      Math.floor(Number(isMobile ? this.mobile : this.desktop) || 1),
-    );
+    const columns = Math.max(1, Math.floor(
+      Number(window.innerWidth < 768 ? this.mobile : this.desktop) || 1,
+    ));
     const gap = this.gap === "small" ? 8 : this.gap === "medium" ? 16 : 24;
-    const width = this.containerElement.clientWidth;
-    const itemWidth = Math.max(
-      0,
-      Math.floor((width - 2 * gap * (columns - 1)) / columns),
-    );
-    const borderColor =
-      this.color === "muted"
-        ? "var(--strata-color-border-strong)"
-        : this.color === "hard"
-          ? "var(--strata-color-text-primary)"
-          : "var(--strata-color-border-subtle)";
+    const border = this.color === "muted"
+      ? "var(--strata-color-border-strong)"
+      : this.color === "hard"
+        ? "var(--strata-color-text-primary)"
+        : "var(--strata-color-border-subtle)";
 
-    elements.forEach((element, index) => {
-      this.rememberAndRestore(element);
-      this.managedElements.add(element);
-
-      const position = this.grid(columns, index, elements.length);
-      const hasRight = position.col < columns - 1;
-      const hasBottom = position.row < position.rows;
-
-      element.style.boxSizing = "content-box";
-      element.style.width = `${Math.max(0, itemWidth - (hasRight ? 1 : 0))}px`;
-
-      if (hasRight) {
-        element.style.paddingRight = `${gap}px`;
-        element.style.marginRight = `${gap}px`;
-        element.style.borderRight = `1px solid ${borderColor}`;
+    this.containerElement.style.setProperty("--strata-grille-columns", String(columns));
+    this.containerElement.style.setProperty("--strata-grille-gap", `${gap}px`);
+    items.forEach((item, index) => {
+      if (!this.managed.has(item)) {
+        this.originalStyles.set(item, item.getAttribute("style") ?? "");
+        this.managed.add(item);
       }
-      if (hasBottom) {
-        element.style.paddingBottom = `${gap}px`;
-        element.style.marginBottom = `${gap}px`;
-        element.style.borderBottom = `1px solid ${borderColor}`;
-      }
-      if (hasRight && hasBottom) {
-        const corner = Math.round((2 * gap * Math.sqrt(2)) / 4 + 1);
-        element.style.borderImage = `linear-gradient(315deg, transparent ${corner}px, ${borderColor} 0) 1`;
-      }
+      const col = index % columns;
+      const row = Math.floor(index / columns);
+      const lastRow = Math.floor((items.length - 1) / columns);
+      item.style.boxSizing = "border-box";
+      item.style.minWidth = "0";
+      item.style.borderRight = col < columns - 1 && index < items.length - 1
+        ? `1px solid ${border}` : "";
+      item.style.borderBottom = row < lastRow ? `1px solid ${border}` : "";
+      item.style.paddingTop = "0";
+      item.style.paddingRight = col < columns - 1 ? `${gap / 2}px` : "0";
+      item.style.paddingBottom = row < lastRow ? `${gap}px` : "0";
+      item.style.paddingLeft = col > 0 ? `${gap / 2}px` : "0";
     });
   };
 
   render() {
-    return html`
-      <div class="strata-grille__container">
-        <slot @slotchange=${this.gridRendering}></slot>
-      </div>
-    `;
+    return html`<div class="strata-grille__container">
+      <slot @slotchange=${this.updateGrid}></slot>
+    </div>`;
   }
 }

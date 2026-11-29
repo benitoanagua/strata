@@ -137,8 +137,7 @@
 .strata-card__container--responsive-row {
   flex-direction: column;
 }
-.strata-card__container--row-reverse {
-  flex-direction: row-reverse;
+.strata-card__container--row-reverse {  flex-direction: row-reverse;
 }
 .strata-card__container--responsive-row-reverse {
   flex-direction: column-reverse;
@@ -277,8 +276,7 @@
   .strata-card--inline-mobile .strata-card__figure--one-third {
     width: 33.333333%;
   }
-  .strata-card--inline-mobile .strata-card__figure--two-fifths {
-    width: 40%;
+  .strata-card--inline-mobile .strata-card__figure--two-fifths {    width: 40%;
   }
   .strata-card--inline-mobile .strata-card__figure--one-half {
     width: 50%;
@@ -294,9 +292,11 @@
 }
 
 /* Source parity: responsive media placement and media-width options. */
-.strata-card__container--responsive-row,
-.strata-card__container--responsive-row-reverse {
+.strata-card__container--responsive-row {
   flex-direction: row;
+}
+.strata-card__container--responsive-row-reverse {
+  flex-direction: row-reverse;
 }
 .strata-card__figure--full {
   flex: 0 0 100%;
