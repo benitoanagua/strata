@@ -93,21 +93,14 @@
   width: 100%;
   max-width: 32rem;
 
-  background-color: color-mix(
-    in srgb,
-    var(--strata-color-surface-page) 95%,
-    transparent
-  );
+  background-color: var(--strata-color-surface-page);
 
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 
   border-width: var(--strata-border-large);
-  border-color: color-mix(
-    in srgb,
-    var(--strata-color-border-strong) 40%,
-    transparent
-  );
+  border-style: solid;
+  border-color: var(--strata-color-border-strong);
 
   border-radius: var(--strata-radius-large);
 
@@ -424,7 +417,7 @@
 
   background-color: transparent;
 
-  color: var(--strata-color-text-secondary);
+  color: var(--strata-color-text-primary);
   font-family: var(--strata-font-serif);
 
   overflow-y: auto;

@@ -225,6 +225,52 @@
     if (needsArticleFixture) storyProps.target = "#strata-catalog-article";
 
     const storyId = selectedStoryId || "__default";
+    const isFloatingSurface = [
+      "strata-modal",
+      "strata-drawer",
+      "strata-bottom-sheet",
+      "strata-popover",
+    ].includes(entry.tagName);
+
+    if (isFloatingSurface) {
+      previewHandle?.destroy();
+      previewHandle = undefined;
+      host.replaceChildren();
+      host.style.cssText = "";
+      mountedTag = entry.tagName;
+      mountedStoryId = storyId;
+
+      const launcher = document.createElement("button");
+      launcher.type = "button";
+      launcher.className = "preview-launch";
+      launcher.textContent = `Open ${entry.name}`;
+      launcher.setAttribute("aria-label", `Open ${entry.name} preview`);
+      launcher.addEventListener("click", async () => {
+        if (previewHandle) return;
+        try {
+          const handle = await mountStrataElement(host, {
+            tagName: entry.tagName,
+            props: { ...storyProps, open: true },
+            slotHtml: storySlotHtml,
+            slotContent: storySlotContent,
+          });
+          previewHandle = handle;
+          const closeEvents = ["modal-close", "drawer-close", "bottom-sheet-close", "popover-close"];
+          for (const eventName of closeEvents) {
+            handle.element.addEventListener(eventName, () => {
+              handle.destroy();
+              if (previewHandle === handle) previewHandle = undefined;
+            }, { once: true });
+          }
+        } catch {
+          launcher.textContent = "Preview unavailable";
+          launcher.disabled = true;
+        }
+      });
+      host.appendChild(launcher);
+      return;
+    }
+
     if (
       previewHandle &&
       mountedTag === entry.tagName &&

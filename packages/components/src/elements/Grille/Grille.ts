@@ -88,10 +88,13 @@ export class StrataGrille extends LitElement implements GrilleProps {
       const row = Math.floor(index / columns);
       const lastRow = Math.floor((items.length - 1) / columns);
       item.style.boxSizing = "border-box";
+      item.style.width = "100%";
       item.style.minWidth = "0";
       item.style.borderRight = col < columns - 1 && index < items.length - 1
-        ? `1px solid ${border}` : "";
-      item.style.borderBottom = row < lastRow ? `1px solid ${border}` : "";
+        ? "1px solid currentColor" : "";
+      item.style.borderRightColor = col < columns - 1 && index < items.length - 1 ? border : "";
+      item.style.borderBottom = row < lastRow ? "1px solid currentColor" : "";
+      item.style.borderBottomColor = row < lastRow ? border : "";
       item.style.paddingTop = "0";
       item.style.paddingRight = col < columns - 1 ? `${gap / 2}px` : "0";
       item.style.paddingBottom = row < lastRow ? `${gap}px` : "0";
