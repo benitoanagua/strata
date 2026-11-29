@@ -26,9 +26,8 @@
     onSelect?: (storyId: string) => void;
   } = $props();
 
-  const isFloating = ["strata-modal", "strata-drawer", "strata-bottom-sheet"].includes(tagName);
+  const isFloating = ["strata-modal", "strata-drawer", "strata-popover"].includes(tagName);
   let stage = $state<HTMLDivElement>();
-  let opened = $state(false);
   let handle: StrataMountHandle | undefined;
   let mounting = false;
 
@@ -37,9 +36,12 @@
   }
 
   async function openPreview() {
-    if (mounting || handle) return;
+    if (mounting) return;
+    if (handle) {
+      (handle.element as HTMLElement & { open?: boolean }).open = true;
+      return;
+    }
     mounting = true;
-    opened = true;
     await tick();
     if (!stage) {
       mounting = false;
@@ -52,6 +54,12 @@
         slotHtml,
         slotContent,
       });
+      for (const eventName of ["modal-close", "drawer-close", "popover-close"]) {
+        handle.element.addEventListener(eventName, () => {
+          // The launcher remains mounted and can reopen the same instance.
+          mounting = false;
+        });
+      }
     } catch {
       if (stage) {
         stage.textContent = "Preview unavailable";
@@ -100,12 +108,12 @@
   <header class="quick-view-card-heading">
     <span class="quick-view-card-title">{label}</span>
   </header>
-  {#if isFloating && !opened}
+  {#if isFloating}
     <button class="quick-preview-open" type="button" onclick={(event) => { event.stopPropagation(); void openPreview(); }} disabled={mounting}>
       {mounting ? "Abriendo…" : "Abrir"}
     </button>
-  {/if}
-  {#if !isFloating || opened}
+    <div class="quick-view-card-stage" bind:this={stage}></div>
+  {:else}
     <div class="quick-view-card-stage" bind:this={stage}></div>
   {/if}
 </article>
