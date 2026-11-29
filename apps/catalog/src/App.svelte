@@ -228,6 +228,7 @@
     const isFloatingSurface = [
       "strata-modal",
       "strata-drawer",
+      "strata-message-bar",
       "strata-popover",
     ].includes(entry.tagName);
 
@@ -263,7 +264,7 @@
             slotContent: storySlotContent,
           });
           previewHandle = handle;
-          for (const eventName of ["modal-close", "drawer-close", "popover-close"]) {
+          for (const eventName of ["modal-close", "drawer-close", "message-bar-close", "popover-close"]) {
             handle.element.addEventListener(eventName, () => {
               launcher.disabled = false;
               launcher.textContent = `Open ${entry.name}`;
