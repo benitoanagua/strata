@@ -266,7 +266,7 @@
             slotContent: storySlotContent,
           });
           previewHandle = handle;
-          const closeEvents = ["modal-close", "drawer-close", "popover-close"];
+          const closeEvents = ["modal-close", "drawer-close", "bottom-sheet-close", "popover-close"];
           for (const eventName of closeEvents) {
             handle.element.addEventListener(eventName, () => {
               launcher.disabled = false;
