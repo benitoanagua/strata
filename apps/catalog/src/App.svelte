@@ -245,8 +245,6 @@
       launcher.className = "preview-launch";
       launcher.textContent = `Open ${entry.name}`;
       launcher.setAttribute("aria-label", `Open ${entry.name} preview`);
-      const surfaceStage = document.createElement("div");
-      surfaceStage.className = "preview-floating-stage";
       let mounting = false;
 
       launcher.addEventListener("click", async () => {
@@ -259,7 +257,7 @@
         launcher.disabled = true;
         launcher.textContent = `Opening ${entry.name}…`;
         try {
-          const handle = await mountStrataElement(surfaceStage, {
+          const handle = await mountStrataElement(host, {
             tagName: entry.tagName,
             props: { ...storyProps, open: true },
             slotHtml: storySlotHtml,
@@ -282,7 +280,7 @@
           mounting = false;
         }
       });
-      host.append(launcher, surfaceStage);
+      host.appendChild(launcher);
       return;
     }
 
