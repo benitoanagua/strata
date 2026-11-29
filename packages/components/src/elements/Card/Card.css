@@ -137,7 +137,8 @@
 .strata-card__container--responsive-row {
   flex-direction: column;
 }
-.strata-card__container--row-reverse {  flex-direction: row-reverse;
+.strata-card__container--row-reverse {
+  flex-direction: row-reverse;
 }
 .strata-card__container--responsive-row-reverse {
   flex-direction: column-reverse;
@@ -276,7 +277,8 @@
   .strata-card--inline-mobile .strata-card__figure--one-third {
     width: 33.333333%;
   }
-  .strata-card--inline-mobile .strata-card__figure--two-fifths {    width: 40%;
+  .strata-card--inline-mobile .strata-card__figure--two-fifths {
+    width: 40%;
   }
   .strata-card--inline-mobile .strata-card__figure--one-half {
     width: 50%;

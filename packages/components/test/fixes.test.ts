@@ -13,34 +13,6 @@ function flush() {
 }
 
 describe("overlay accessibility fixes", () => {
-  it("bottom-sheet exposes a single dialog role and an accessible name", async () => {
-    const el = await mount<HTMLElement & { open: boolean }>(
-      "strata-bottom-sheet",
-    );
-    el.setAttribute("title", "Opciones");
-    el.open = true;
-    await flush();
-    const section = el.shadowRoot?.querySelector("[role=dialog]");
-    expect(section).toBeTruthy();
-    expect(el.shadowRoot?.querySelectorAll("[role=dialog]").length).toBe(1);
-    expect(section?.getAttribute("aria-label")).toBe("Opciones");
-    el.remove();
-  });
-
-  it("bottom-sheet falls back to a label and closes on Escape", async () => {
-    const el = await mount<HTMLElement & { open: boolean }>(
-      "strata-bottom-sheet",
-    );
-    el.open = true;
-    await flush();
-    const section = el.shadowRoot?.querySelector("[role=dialog]");
-    expect(section?.getAttribute("aria-label")).toBe("Bottom sheet");
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    await flush();
-    expect(el.open).toBe(false);
-    el.remove();
-  });
-
   it("drawer moves focus inside on open and restores it on close", async () => {
     const trigger = document.createElement("button");
     document.body.appendChild(trigger);

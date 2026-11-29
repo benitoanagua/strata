@@ -46,7 +46,7 @@ export { StrataDateField } from "./DateField/DateField.js";
 export { StrataTooltip } from "./Tooltip/Tooltip.js";
 export { StrataPopover } from "./Popover/Popover.js";
 export { StrataDrawer } from "./Drawer/Drawer.js";
-export { StrataBottomSheet } from "./BottomSheet/BottomSheet.js";
+export { StrataMessageBar } from "./MessageBar/MessageBar.js";
 export { StrataList } from "./List/List.js";
 export { StrataListItem } from "./ListItem/ListItem.js";
 export { StrataSpinner } from "./Spinner/Spinner.js";
@@ -174,7 +174,7 @@ declare global {
     "strata-tooltip": import("./Tooltip/Tooltip.js").StrataTooltip;
     "strata-popover": import("./Popover/Popover.js").StrataPopover;
     "strata-drawer": import("./Drawer/Drawer.js").StrataDrawer;
-    "strata-bottom-sheet": import("./BottomSheet/BottomSheet.js").StrataBottomSheet;
+    "strata-message-bar": import("./MessageBar/MessageBar.js").StrataMessageBar;
     "strata-list": import("./List/List.js").StrataList;
     "strata-list-item": import("./ListItem/ListItem.js").StrataListItem;
     "strata-spinner": import("./Spinner/Spinner.js").StrataSpinner;

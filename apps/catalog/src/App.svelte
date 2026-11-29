@@ -111,7 +111,7 @@
   }
 
   const largeQuickViewIds = new Set([
-    "card", "modal", "drawer", "bottom-sheet", "popover", "overlay", "data-table",
+    "card", "modal", "drawer", "popover", "overlay", "data-table",
     "accordion", "carousel", "grille", "author-box", "comment-thread", "article-header",
     "entry", "quote", "ticker", "gallery", "page-layout", "toc", "references",
     "article-nav", "tree", "ranked-list", "index-list", "list", "list-item",
@@ -228,7 +228,6 @@
     const isFloatingSurface = [
       "strata-modal",
       "strata-drawer",
-      "strata-bottom-sheet",
       "strata-popover",
     ].includes(entry.tagName);
 
@@ -264,8 +263,7 @@
             slotContent: storySlotContent,
           });
           previewHandle = handle;
-          const closeEvents = ["modal-close", "drawer-close", "bottom-sheet-close", "popover-close"];
-          for (const eventName of closeEvents) {
+          for (const eventName of ["modal-close", "drawer-close", "popover-close"]) {
             handle.element.addEventListener(eventName, () => {
               launcher.disabled = false;
               launcher.textContent = `Open ${entry.name}`;
@@ -652,7 +650,7 @@
               <h3>Keyboard & focus</h3>
               <ul>
                 <li>Interactive elements are native controls or expose button/link roles.</li>
-                <li>Overlays (dialog, modal, drawer, bottom-sheet) trap focus, close on Escape and restore focus.</li>
+                <li>Overlays (dialog, modal and drawer) trap focus, close on Escape and restore focus.</li>
                 <li>Tabs, menus, trees and accordions support arrow-key navigation where applicable.</li>
                 <li>Reduced-motion preferences are respected by animated components.</li>
               </ul>

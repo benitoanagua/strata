@@ -1148,7 +1148,6 @@ h1 {
   border-color: var(--strata-color-border-strong);
 }
 
-
 /* Consistent catalog launch controls for floating surfaces. */
 .preview-launch,
 .quick-preview-open {
@@ -1165,7 +1164,11 @@ h1 {
   font: 600 11px/1.2 var(--strata-font-sans);
   letter-spacing: 0.02em;
   cursor: pointer;
-  transition: color var(--strata-motion-fast), background-color var(--strata-motion-fast), border-color var(--strata-motion-fast), transform var(--strata-motion-fast);
+  transition:
+    color var(--strata-motion-fast),
+    background-color var(--strata-motion-fast),
+    border-color var(--strata-motion-fast),
+    transform var(--strata-motion-fast);
 }
 .preview-launch:hover,
 .quick-preview-open:hover {
@@ -1174,12 +1177,21 @@ h1 {
   color: var(--strata-color-text-primary);
 }
 .preview-launch:active,
-.quick-preview-open:active { transform: translateY(1px); }
+.quick-preview-open:active {
+  transform: translateY(1px);
+}
 .preview-launch:focus-visible,
 .quick-preview-open:focus-visible {
   outline: 2px solid var(--strata-color-focus-ring);
   outline-offset: 3px;
 }
 .preview-launch:disabled,
-.quick-preview-open:disabled { opacity: 0.55; cursor: not-allowed; }
-.quick-preview-open { width: 100%; min-height: 32px; padding: 6px 12px; }
+.quick-preview-open:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.quick-preview-open {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 12px;
+}
