@@ -686,6 +686,7 @@ export const catalog: readonly CatalogEntry[] = [
       "title",
       "url",
       "feature_image",
+      "image_alt",
       "tag_name",
       "author_name",
       "published_at",
@@ -910,7 +911,7 @@ export const catalog: readonly CatalogEntry[] = [
       "fill",
     ],
     controls: [
-      num("heading", "Heading level", 1),
+      num("heading", "Heading level", 2),
       text("title", "Title", "Overlay title"),
       text("url", "Url", "/article"),
       text(
@@ -918,6 +919,7 @@ export const catalog: readonly CatalogEntry[] = [
         "Feature image",
         "https://picsum.photos/seed/strata-overlay/1200/900",
       ),
+      text("image_alt", "Image alt", ""),
       text("tag_name", "Tag", "Reportaje"),
       text("author_name", "Author", "Ana Ríos"),
       text("published_at", "Published", "12 Nov 2026"),
@@ -939,9 +941,9 @@ export const catalog: readonly CatalogEntry[] = [
       bool("monochrome", "Monochrome images", true),
       select("theme", "Theme", "auto", ["auto", "light", "dark"]),
     ],
-    a11y: "Title renders at a configurable heading level over the media.",
+    a11y: "Article landmark with configurable heading; title is linked only when URL is safe and non-empty. Informative images accept image-alt; empty alt marks decorative imagery. Metadata is a labelled list and visible copy sits on an opaque token surface for stable contrast.",
     notes:
-      "Mirrors the Vue Overlay content API and Post field mappings. Monochrome is a Strata presentation extension (default true); theme supports auto/light/dark and defaults to auto. Font group and legacy dark-image treatment are intentionally not playground controls.",
+      "Mirrors the Vue Overlay content API and Post field mappings. Monochrome is a Strata presentation extension (default true); theme supports auto/light/dark and defaults to auto. Text remains on a solid token surface in every box/fill variant for contrast; transparent removes the frame, not the readable surface. Use image-alt for informative images; leave empty for decorative imagery.",
   },
   {
     id: "theme-toggle",
