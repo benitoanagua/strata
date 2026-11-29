@@ -76,9 +76,11 @@ export class StrataOverlay extends BaseClass {
           ${this.show_category && this.tag_name
             ? html`<span class="strata-overlay__category">${this.tag_name}</span>`
             : ""}
-          ${url
-            ? html`<a href="${url}" class="strata-overlay__title-link">${this.renderTitle()}</a>`
-            : this.renderTitle("strata-overlay__title")}
+          ${this.title
+            ? url
+              ? html`<a href="${url}" class="strata-overlay__title-link">${this.renderTitle()}</a>`
+              : this.renderTitle("strata-overlay__title")
+            : ""}
           ${this.show_meta
             ? html`
                 <ul class="strata-overlay__meta" aria-label="Article metadata">
