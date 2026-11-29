@@ -9,6 +9,8 @@ export interface OverlayProps {
   title: string;
   url: string;
   feature_image: string;
+  /** Alternative text for informative images; empty means decorative. */
+  image_alt?: string;
   /** Apply grayscale to the background image without affecting text. */
   monochrome?: boolean;
   /** Resolve theme from design tokens by default, or force a theme. */
