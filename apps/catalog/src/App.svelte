@@ -190,14 +190,17 @@
   let previewHandle: StrataMountHandle | undefined;
   let mountedTag = "";
   let mountedStoryId = "";
+  let previewMountVersion = 0;
 
   $effect(() => {
     const entry = selectedEntry;
     const host = previewHost;
+    const mountVersion = ++previewMountVersion;
     if (route.kind !== "component" || !entry || !host) {
       previewHandle?.destroy();
       previewHandle = undefined;
       mountedTag = "";
+      mountedStoryId = "";
       return;
     }
     const props: Record<string, unknown> = {};
@@ -265,13 +268,16 @@
 
     mountedTag = entry.tagName;
     mountedStoryId = storyId;
-    void mountStrataElement(host, {
+    // Mount off-DOM first: whenDefined() is async, so a stale component must
+    // never append itself after a newer route has already rendered.
+    const stagingHost = document.createElement("div");
+    void mountStrataElement(stagingHost, {
       tagName: entry.tagName,
       props,
       slotHtml: entry.slotHtml,
       slotContent: entry.slotContent,
     }).then((handle) => {
-      if (mountedTag !== entry.tagName || mountedStoryId !== storyId) {
+      if (mountVersion !== previewMountVersion) {
         handle.destroy();
         return;
       }
@@ -280,9 +286,11 @@
         handle.element.style.flex = entry.id === "reading-progress" ? "0 0 100%" : "0 0 220px";
         if (entry.id === "heading-anchors") handle.element.style.display = "none";
         host.insertBefore(handle.element, article);
+      } else {
+        host.appendChild(handle.element);
       }
     }).catch(() => {
-      if (mountedTag === entry.tagName && mountedStoryId === storyId) {
+      if (mountVersion === previewMountVersion) {
         host.textContent = "Preview unavailable";
         host.setAttribute("role", "status");
       }
