@@ -245,29 +245,44 @@
       launcher.className = "preview-launch";
       launcher.textContent = `Open ${entry.name}`;
       launcher.setAttribute("aria-label", `Open ${entry.name} preview`);
+      const surfaceStage = document.createElement("div");
+      surfaceStage.className = "preview-floating-stage";
+      let mounting = false;
+
       launcher.addEventListener("click", async () => {
-        if (previewHandle) return;
+        if (mounting) return;
+        if (previewHandle) {
+          (previewHandle.element as HTMLElement & { open?: boolean }).open = true;
+          return;
+        }
+        mounting = true;
+        launcher.disabled = true;
+        launcher.textContent = `Opening ${entry.name}…`;
         try {
-          const handle = await mountStrataElement(host, {
+          const handle = await mountStrataElement(surfaceStage, {
             tagName: entry.tagName,
             props: { ...storyProps, open: true },
             slotHtml: storySlotHtml,
             slotContent: storySlotContent,
           });
           previewHandle = handle;
-          const closeEvents = ["modal-close", "drawer-close", "bottom-sheet-close", "popover-close"];
+          const closeEvents = ["modal-close", "drawer-close", "popover-close"];
           for (const eventName of closeEvents) {
             handle.element.addEventListener(eventName, () => {
-              handle.destroy();
-              if (previewHandle === handle) previewHandle = undefined;
-            }, { once: true });
+              launcher.disabled = false;
+              launcher.textContent = `Open ${entry.name}`;
+            });
           }
+          launcher.disabled = false;
+          launcher.textContent = `Open ${entry.name}`;
         } catch {
           launcher.textContent = "Preview unavailable";
           launcher.disabled = true;
+        } finally {
+          mounting = false;
         }
       });
-      host.appendChild(launcher);
+      host.append(launcher, surfaceStage);
       return;
     }
 
