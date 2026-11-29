@@ -1,5 +1,6 @@
 import { LitElement, html, css } from "lit";
 import { customElement, property } from "lit/decorators.js";
+
 @customElement("strata-skeleton")
 export class StrataSkeleton extends LitElement {
   static styles = css`
@@ -7,28 +8,49 @@ export class StrataSkeleton extends LitElement {
       display: block;
       width: 100%;
     }
-    .strata-skeleton {
+
+    .skeleton {
+      display: block;
       height: var(--strata-space-4);
       background: var(--strata-color-gray-200);
-      animation: pulse 1.2s ease-in-out infinite;
+      animation: strata-skeleton-pulse 1.2s ease-in-out infinite;
     }
-    @keyframes pulse {
-      50% {
-        opacity: 0.45;
-      }
+
+    .skeleton--text {
+      height: 0.75em;
+      border-radius: var(--strata-radius-micro);
     }
+
+    .skeleton--circle {
+      aspect-ratio: 1;
+      height: auto;
+      border-radius: 50%;
+    }
+
+    @keyframes strata-skeleton-pulse {
+      50% { opacity: 0.45; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .strata-skeleton {
-        animation: none;
-      }
+      .skeleton { animation: none; }
     }
   `;
-  @property() width = "100%";
+
+  @property({ type: String }) width = "100%";
+  @property({ type: String }) height = "var(--strata-space-4)";
+  @property({ type: String }) variant: "rectangular" | "text" | "circle" = "rectangular";
+  @property({ type: Number }) lines = 1;
+
   render() {
-    return html`<div
-      class="skeleton"
-      style="width:${this.width}"
-      aria-hidden="true"
-    ></div>`;
+    const count = Math.max(1, Math.min(20, Math.floor(this.lines || 1)));
+    const className = this.variant === "text" ? "skeleton skeleton--text" :
+      this.variant === "circle" ? "skeleton skeleton--circle" : "skeleton";
+    return html`
+      <div role="status" aria-label="Loading" style="width:${this.width};">
+        ${Array.from({ length: count }, (_, index) => html`
+          <div class="${className}" style="height:${this.variant === "circle" ? "auto" : this.height}; ${index < count - 1 ? "margin-bottom: var(--strata-space-2);" : ""}" aria-hidden="true"></div>
+        `)}
+      </div>
+    `;
   }
 }
