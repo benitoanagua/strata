@@ -29,7 +29,7 @@
   const isFloating = ["strata-modal", "strata-drawer", "strata-popover"].includes(tagName);
   let stage = $state<HTMLDivElement>();
   let handle: StrataMountHandle | undefined;
-  let mounting = false;
+  let mounting = $state(false);
 
   function handleClick() {
     onSelect?.(id);

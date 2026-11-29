@@ -32,15 +32,33 @@
   --overlay-focus: var(--strata-color-white);
 }
 
-.strata-overlay--align-start { justify-content: flex-start; }
-.strata-overlay--align-center { justify-content: center; }
-.strata-overlay--align-end { justify-content: flex-end; }
-.strata-overlay--position-top { align-items: flex-start; }
-.strata-overlay--position-center { align-items: center; }
-.strata-overlay--position-bottom { align-items: flex-end; }
-.strata-overlay--aspect-square { aspect-ratio: 1 / 1; }
-.strata-overlay--aspect-video { aspect-ratio: 16 / 9; }
-.strata-overlay--aspect-monitor { aspect-ratio: 4 / 3; }
+.strata-overlay--align-start {
+  justify-content: flex-start;
+}
+.strata-overlay--align-center {
+  justify-content: center;
+}
+.strata-overlay--align-end {
+  justify-content: flex-end;
+}
+.strata-overlay--position-top {
+  align-items: flex-start;
+}
+.strata-overlay--position-center {
+  align-items: center;
+}
+.strata-overlay--position-bottom {
+  align-items: flex-end;
+}
+.strata-overlay--aspect-square {
+  aspect-ratio: 1 / 1;
+}
+.strata-overlay--aspect-video {
+  aspect-ratio: 16 / 9;
+}
+.strata-overlay--aspect-monitor {
+  aspect-ratio: 4 / 3;
+}
 
 .strata-overlay__image {
   position: absolute;
@@ -75,22 +93,41 @@
 }
 
 .strata-overlay--fill-gradient.strata-overlay--position-top::before {
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--strata-color-black) 48%, transparent), transparent 72%);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--strata-color-black) 48%, transparent),
+    transparent 72%
+  );
 }
 
 .strata-overlay--fill-gradient.strata-overlay--position-center::before {
-  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--strata-color-black) 24%, transparent) 50%, transparent);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--strata-color-black) 24%, transparent) 50%,
+    transparent
+  );
 }
 
 .strata-overlay--fill-gradient.strata-overlay--position-bottom::before {
-  background: linear-gradient(to top, color-mix(in srgb, var(--strata-color-black) 48%, transparent), transparent 72%);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--strata-color-black) 48%, transparent),
+    transparent 72%
+  );
 }
 
 .strata-overlay--theme-light.strata-overlay--fill-gradient::before {
-  background-image: linear-gradient(to bottom, color-mix(in srgb, var(--strata-color-white) 72%, transparent), transparent 72%);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--strata-color-white) 72%, transparent),
+    transparent 72%
+  );
 }
 
-.strata-overlay--fill-none::before { content: none; }
+.strata-overlay--fill-none::before {
+  content: none;
+}
 
 .strata-overlay__content {
   position: relative;
@@ -108,12 +145,10 @@
   background: var(--overlay-panel);
   border: var(--strata-border-small) solid var(--overlay-border);
   border-radius: var(--strata-radius-small);
-
 }
 
 .strata-overlay--box-border .strata-overlay__content {
   border-width: var(--strata-border-medium);
-
 }
 
 .strata-overlay--box-background .strata-overlay__content {
@@ -156,7 +191,11 @@
   max-width: 100%;
   color: var(--overlay-ink);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--overlay-ink) 45%, transparent);
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--overlay-ink) 45%,
+    transparent
+  );
   text-decoration-thickness: 1px;
   text-underline-offset: 0.16em;
   border-radius: 0;

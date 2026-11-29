@@ -25,12 +25,19 @@
   align-items: stretch;
   gap: var(--strata-space-4);
   width: 100%;
-  padding: var(--strata-space-3) max(var(--strata-space-4), env(safe-area-inset-right)) var(--strata-space-3) max(var(--strata-space-4), env(safe-area-inset-left));
+  padding: var(--strata-space-3)
+    max(var(--strata-space-4), env(safe-area-inset-right)) var(--strata-space-3)
+    max(var(--strata-space-4), env(safe-area-inset-left));
   color: var(--strata-color-text-primary);
-  background: color-mix(in srgb, var(--message-accent) 10%, var(--strata-color-surface-raised));
-  border-block: var(--strata-border-medium) solid var(--strata-color-border-subtle);
+  background: color-mix(
+    in srgb,
+    var(--message-accent) 10%,
+    var(--strata-color-surface-raised)
+  );
+  border-block: var(--strata-border-medium) solid
+    var(--strata-color-border-subtle);
   transform: translateY(-100%);
-  transition: transform 220ms cubic-bezier(.2,.7,.2,1);
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 :host([position="bottom"]) .strata-message-bar {
@@ -41,11 +48,21 @@
   transform: translateY(0);
 }
 
-:host([tone="neutral"]) .strata-message-bar { --message-accent: var(--strata-color-text-primary); }
-:host([tone="info"]) .strata-message-bar { --message-accent: var(--strata-tag-blue-ink); }
-:host([tone="success"]) .strata-message-bar { --message-accent: var(--strata-tag-green-ink); }
-:host([tone="warning"]) .strata-message-bar { --message-accent: var(--strata-tag-yellow-ink); }
-:host([tone="error"]) .strata-message-bar { --message-accent: var(--strata-tag-red-ink); }
+:host([tone="neutral"]) .strata-message-bar {
+  --message-accent: var(--strata-color-text-primary);
+}
+:host([tone="info"]) .strata-message-bar {
+  --message-accent: var(--strata-tag-blue-ink);
+}
+:host([tone="success"]) .strata-message-bar {
+  --message-accent: var(--strata-tag-green-ink);
+}
+:host([tone="warning"]) .strata-message-bar {
+  --message-accent: var(--strata-tag-yellow-ink);
+}
+:host([tone="error"]) .strata-message-bar {
+  --message-accent: var(--strata-tag-red-ink);
+}
 
 .strata-message-bar__accent {
   flex: 0 0 var(--strata-space-1);
@@ -96,7 +113,8 @@ strata-close-button {
 @media (max-width: 640px) {
   .strata-message-bar {
     gap: var(--strata-space-2);
-    padding-inline: max(var(--strata-space-3), env(safe-area-inset-left)) max(var(--strata-space-3), env(safe-area-inset-right));
+    padding-inline: max(var(--strata-space-3), env(safe-area-inset-left))
+      max(var(--strata-space-3), env(safe-area-inset-right));
   }
   .strata-message-bar__content {
     flex-direction: column;
