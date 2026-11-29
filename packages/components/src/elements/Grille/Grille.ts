@@ -90,7 +90,7 @@ export class StrataGrille extends LitElement implements GrilleProps {
       item.style.boxSizing = "border-box";
       item.style.width = "100%";
       item.style.minWidth = "0";
-      const hasRightDivider = col < columns - 1 && index < items.length - 1;
+      const hasRightDivider = col < columns - 1;
       const hasBottomDivider = row < lastRow;
       // Set longhand declarations independently: DOM test environments do not
       // consistently parse shorthand values containing currentColor/var().
