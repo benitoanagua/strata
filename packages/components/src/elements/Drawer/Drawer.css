@@ -27,7 +27,6 @@
   border: 0;
   border-left: 1px solid var(--strata-color-border-strong);
   border-radius: 0;
-  box-shadow: -10px 0 28px color-mix(in srgb, var(--strata-color-black) 10%, transparent);
   animation: strata-drawer-enter 240ms cubic-bezier(.2,.7,.2,1) both;
 }
 
