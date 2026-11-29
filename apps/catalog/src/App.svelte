@@ -652,7 +652,7 @@
               <h3>Keyboard & focus</h3>
               <ul>
                 <li>Interactive elements are native controls or expose button/link roles.</li>
-                <li>Overlays (dialog, modal, drawer, bottom-sheet) trap focus, close on Escape and restore focus.</li>
+                <li>Overlays (dialog, modal and drawer) trap focus, close on Escape and restore focus.</li>
                 <li>Tabs, menus, trees and accordions support arrow-key navigation where applicable.</li>
                 <li>Reduced-motion preferences are respected by animated components.</li>
               </ul>
