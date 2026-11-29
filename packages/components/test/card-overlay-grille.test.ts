@@ -159,8 +159,8 @@ describe("strata-overlay contract", () => {
     let root = overlay.querySelector(".strata-overlay") as HTMLElement;
     expect(root.classList.contains("strata-overlay--has-image")).toBe(true);
     expect(root.classList.contains("strata-overlay--monochrome")).toBe(true);
-    expect(root.style.getPropertyValue("--strata-overlay-image")).toContain(
-      "sample.jpg",
+    expect(overlay.querySelector("img.strata-overlay__image")?.getAttribute("src")).toBe(
+      "/sample.jpg",
     );
     overlay.monochrome = false;
     overlay.theme = "dark";
