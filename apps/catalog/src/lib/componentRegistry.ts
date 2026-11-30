@@ -1068,40 +1068,60 @@ export const catalog: readonly CatalogEntry[] = [
     a11y: "Header buttons expose aria-expanded; Enter/Space toggles; single-open by default.",
   },
   {
-    id: "carousel",
-    name: "Carousel",
+    id: "content-slider",
+    name: "ContentSlider",
     category: "Data & Content",
-    tagName: "strata-carousel",
-    description: "Cycles through a set of slides with arrows, dots and swipe.",
+    tagName: "strata-content-slider",
+    description: "A responsive horizontal track for browsing multiple content items.",
     maturity: "beta",
     controls: [
-      num("desktop", "Desktop slides", 1),
-      num("mobile", "Mobile slides", 1),
-      select("gap", "Gap", "medium", [
-        "none",
-        "small",
-        "medium",
-        "large",
-        "xlarge",
-      ]),
+      num("desktop", "Desktop items", 3),
+      num("mobile", "Mobile items", 1),
+      select("gap", "Gap", "medium", ["small", "medium", "large"]),
+      bool("autoPlay", "Auto play"),
       num("interval", "Interval (ms)", 5000),
-      bool("autoPlay", "Auto play", false),
       bool("showArrows", "Show arrows", true),
-      bool("showDots", "Show dots", true),
+      select("navigation", "Navigation", "counter", ["counter", "dots", "none"]),
+      bool("loop", "Loop"),
+      text("label", "Accessible label", "Featured content"),
     ],
     slotHtml:
-      '<strata-carousel-item><article style="padding:20px;border:1px solid var(--strata-color-border-subtle);min-height:150px"><small>01 / FEATURE</small><h3>Editorial story</h3><p>Lead content with a clear title and summary.</p></article></strata-carousel-item>' +
-      '<strata-carousel-item><article style="padding:20px;border:1px solid var(--strata-color-border-subtle);min-height:150px"><small>02 / IMAGE</small><div style="height:70px;background:var(--strata-color-surface-selected);margin:12px 0"></div><h3>Visual feature</h3></article></strata-carousel-item>' +
-      '<strata-carousel-item><article style="padding:20px;border:1px solid var(--strata-color-border-subtle);min-height:150px"><small>03 / BRIEF</small><h3>Short briefing</h3><p>Three distinct blocks make navigation visible.</p></article></strata-carousel-item>' +
-      '<strata-carousel-item><article style="padding:20px;border:1px solid var(--strata-color-border-subtle);min-height:150px"><small>04 / NOTES</small><h3>Field notes</h3><p>A final slide to demonstrate the next control.</p></article></strata-carousel-item>',
-    slots: [{ name: "default", description: "strata-carousel-item children." }],
+      '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>01 / FIELD</small><h3>Editorial story</h3><p>A distinct item in a continuous horizontal sequence.</p></article>' +
+      '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>02 / IMAGE</small><h3>Visual feature</h3><p>Browse several items without losing the next item from view.</p></article>' +
+      '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>03 / BRIEF</small><h3>Short briefing</h3><p>Spacing and visible item count adapt to the viewport.</p></article>' +
+      '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>04 / NOTES</small><h3>Field notes</h3><p>Native scrolling, snap points and keyboard navigation.</p></article>',
+    slots: [{ name: "default", description: "Content items (any elements); each direct child is one item." }],
     events: [
-      { name: "carousel-change", description: "Fired when the slide changes." },
-      {
-        name: "carousel-navigation",
-        description: "Fired on arrow/dDot navigation.",
-      },
+      { name: "strata-content-slider-change", detail: "{ index, total, visible, source }", description: "Fired when the visible item group changes." },
     ],
+    a11y: "Named region with keyboard arrow navigation, focusable scroll viewport and native touch/trackpad scrolling.",
+  },
+  {
+    id: "slideshow",
+    name: "Slideshow",
+    category: "Data & Content",
+    tagName: "strata-slideshow",
+    description: "A single active slide with editorial navigation and optional transitions.",
+    maturity: "beta",
+    controls: [
+      select("animation", "Animation", "fade", ["fade", "slide"]),
+      select("ratio", "Aspect ratio", "16 / 9", ["16 / 9", "4 / 3", "3 / 2", "1 / 1"]),
+      bool("autoPlay", "Auto play"),
+      num("interval", "Interval (ms)", 5000),
+      bool("showArrows", "Show arrows", true),
+      select("navigation", "Navigation", "dots", ["dots", "counter", "none"]),
+      bool("loop", "Loop", true),
+      text("label", "Accessible label", "Featured stories"),
+    ],
+    slotHtml:
+      '<article style="box-sizing:border-box;display:grid;align-content:end;min-height:100%;padding:clamp(24px,5vw,64px);color:white;background:linear-gradient(transparent,rgba(0,0,0,.72)),url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400) center/cover"><small>01 / LANDSCAPE</small><h2 style="font-size:clamp(28px,5vw,56px)">A wider view</h2><p>One story takes the full stage.</p></article>' +
+      '<article style="box-sizing:border-box;display:grid;align-content:end;min-height:100%;padding:clamp(24px,5vw,64px);color:white;background:linear-gradient(transparent,rgba(0,0,0,.72)),url(https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1400) center/cover"><small>02 / FOREST</small><h2 style="font-size:clamp(28px,5vw,56px)">Into the green</h2><p>Move between complete visual compositions.</p></article>' +
+      '<article style="box-sizing:border-box;display:grid;align-content:end;min-height:100%;padding:clamp(24px,5vw,64px);color:white;background:linear-gradient(transparent,rgba(0,0,0,.72)),url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400) center/cover"><small>03 / HORIZON</small><h2 style="font-size:clamp(28px,5vw,56px)">Beyond the horizon</h2><p>Editorial imagery with clear navigation.</p></article>',
+    slots: [{ name: "default", description: "Slides; each direct child is one complete slide." }],
+    events: [
+      { name: "strata-slideshow-change", detail: "{ index, total, source }", description: "Fired when the active slide changes." },
+    ],
+    a11y: "Named slideshow region with slide descriptions, keyboard arrow navigation, labelled controls and reduced-motion support.",
   },
   {
     id: "grille",
