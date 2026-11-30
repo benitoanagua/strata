@@ -53,9 +53,9 @@ export class StrataGallery extends StrataElement {
 
   private open(event: Event) {
     if (!this.lightbox) return;
-    const target = event.composedPath().find((node) => node instanceof HTMLElement) as HTMLElement | undefined;
+    const path = event.composedPath();
     const items = this.items();
-    const hit = items.findIndex((item) => item === target || item.contains(event.target as Node));
+    const hit = items.findIndex((item) => path.includes(item) || item.contains(event.target as Node));
     if (hit < 0 || !this.media(items[hit])) return;
     this.index = hit;
     this.previouslyFocused = document.activeElement as HTMLElement;
