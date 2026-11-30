@@ -126,7 +126,6 @@ export class StrataCard extends BaseClass {
   }
 
   private getFigureClass() {
-    if (this.media_width === "is-none") return "strata-card__figure--none";
     if (this.media_width === "is-full") return "strata-card__figure--full";
     const isHorizontal =
       this.media_align === "left" || this.media_align === "right";
@@ -170,8 +169,7 @@ export class StrataCard extends BaseClass {
         <div class="strata-card__container ${this.getFlexClass()}">
           ${
             this.is_media &&
-            this.feature_image &&
-            this.media_width !== "is-none"
+            this.feature_image
               ? html`
                   <figure class="strata-card__figure ${this.getFigureClass()}">
                     <a href="${url}">
@@ -249,12 +247,10 @@ export class StrataCard extends BaseClass {
             </a>
 
             ${
-              this.show_excerpt
-                ? html`<p class="strata-card__excerpt">${this.excerpt}</p>`
-                : ""
+              this.excerpt ? html`<p class="strata-card__excerpt">${this.excerpt}</p>` : ""
             }
             ${
-              (this.published_at || this.reading_time) && this.density !== "minimal"
+              (this.published_at || this.reading_time)
                 ? html`
                     <div class="strata-card__meta">
                       ${this.published_at ? html`<span class="strata-card__meta-item">${this.published_at}</span>` : ""}
