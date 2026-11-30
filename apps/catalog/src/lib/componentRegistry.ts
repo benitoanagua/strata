@@ -679,7 +679,7 @@ export const catalog: readonly CatalogEntry[] = [
     category: "Surfaces",
     tagName: "strata-card",
     description:
-      "An editorial card with optional media, metadata and responsive media placement.",
+      "An editorial card with feature media and metadata and responsive media placement.",
     maturity: "beta",
     controlAllowlist: [
       "heading",
@@ -695,7 +695,6 @@ export const catalog: readonly CatalogEntry[] = [
       "author_profile_image",
       "tag_url",
       "excerpt",
-      "is_media",
       "media_align",
       "media_width",
       "aspect_ratio",
@@ -724,9 +723,6 @@ export const catalog: readonly CatalogEntry[] = [
         "Feature image",
         "https://picsum.photos/seed/strata-card/1200/900",
       ),
-      bool("is_media", "Media", false, {
-        feature_image: "https://picsum.photos/seed/strata-card/1200/900",
-      }),
       select("media_align", "Media align", "left", [
         "left",
         "right",
@@ -754,7 +750,7 @@ export const catalog: readonly CatalogEntry[] = [
         "gallery",
       ]),
     ],
-    a11y: "Title renders as a configurable heading level (h1–h6). Media is optional and metadata and excerpt render when supplied; media width always reserves a visible image area when media is enabled.",
+    a11y: "Title renders as a configurable heading level (h1–h6). Media renders when a feature image is supplied and metadata and excerpt render when supplied; media width always reserves a visible image area when media is enabled.",
     notes:
       "Mirrors the Vue Card content API. Catalog-only monochrome image treatment defaults to grayscale; theme colors inherit the active design tokens. Elevation and font group remain component API options but are intentionally not playground controls.",
   },
