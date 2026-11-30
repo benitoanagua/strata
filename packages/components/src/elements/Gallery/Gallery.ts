@@ -35,10 +35,13 @@ export class StrataGallery extends StrataElement {
         display:flex; flex-direction:column; gap:var(--strata-space-3);
       }
       dialog::backdrop { background:var(--strata-color-black); opacity:.88; }
-      .bar { display:flex; justify-content:space-between; align-items:center; flex:0 0 auto; min-height:2.5rem; }
+      .bar { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; flex:0 0 auto; min-height:2.5rem; }
+      .bar .counter { grid-column:1; justify-self:start; }
+      .bar .close { grid-column:3; justify-self:end; }
       .counter { color:var(--strata-color-text-secondary); font:var(--strata-type-label-small) var(--strata-font-mono); letter-spacing:.08em; }
       .stage { flex:1 1 auto; min-height:0; min-width:0; display:grid; grid-template-columns:2.75rem minmax(0,1fr) 2.75rem; align-items:center; justify-items:center; gap:var(--strata-space-3); touch-action:pan-y; }
       .stage > img, .stage > video { display:block; width:auto; height:auto; max-width:100%; max-height:calc(100dvh - 9rem); object-fit:contain; margin:auto; transition:opacity .22s ease, transform .22s ease; }
+      .stage > img { flex:0 1 auto; min-width:0; min-height:0; }
       .stage > button { width:2.5rem; height:2.5rem; min-width:2.5rem; min-height:2.5rem; border:1px solid var(--strata-color-border-subtle); color:var(--strata-color-text-secondary); background:var(--strata-color-surface-page); }
       .stage > button:hover { color:var(--strata-color-text-primary); background:var(--strata-color-surface-hover); }
       .caption { flex:0 0 auto; margin:0; text-align:center; color:var(--strata-color-text-secondary); font:var(--strata-type-reading-small) var(--strata-font-serif); }
@@ -85,6 +88,7 @@ export class StrataGallery extends StrataElement {
   @property({ type: Boolean, attribute: "pause-on-hover" }) pauseOnHover = true;
   @state() private index = -1;
   private previouslyFocused: HTMLElement | null = null;
+  private dialogWasOpened = false;
   private autoplayTimer?: number;
   private swipeStart: { x: number; y: number } | null = null;
 
@@ -140,6 +144,7 @@ export class StrataGallery extends StrataElement {
       if (dialog && !dialog.open) {
         if (typeof dialog.showModal === "function") dialog.showModal();
         else dialog.setAttribute("open", "");
+        this.dialogWasOpened = true;
       }
       this.renderRoot.querySelector<HTMLButtonElement>(".close")?.focus();
     });
@@ -177,7 +182,14 @@ export class StrataGallery extends StrataElement {
     const dialog = this.renderRoot.querySelector("dialog");
     if (dialog?.open && typeof dialog.close === "function") dialog.close();
     else dialog?.removeAttribute("open");
+    this.resetLightboxState();
+  };
+
+  private resetLightboxState = () => {
+    this.stopAutoplay();
     this.index = -1;
+    this.swipeStart = null;
+    this.dialogWasOpened = false;
     this.updateComplete.then(() => this.previouslyFocused?.focus());
   };
 
@@ -212,7 +224,7 @@ export class StrataGallery extends StrataElement {
         <slot @slotchange=${this.onSlotChange}></slot>
       </div>
       ${this.lightbox ? html`
-        <dialog aria-label=${this.label} @close=${() => { this.index = -1; }} @keydown=${this.onKey}>
+        <dialog aria-label=${this.label} @close=${this.resetLightboxState} @keydown=${this.onKey}>
           <div class="bar">
             ${this.showCounter ? html`<span class="counter">${this.index + 1} / ${items.length}</span>` : nothing}
             <button class="close" type="button" aria-label="Close gallery" @click=${this.close}><iconify-icon icon="carbon:close"></iconify-icon></button>
