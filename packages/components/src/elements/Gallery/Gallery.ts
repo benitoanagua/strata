@@ -48,7 +48,7 @@ export class StrataGallery extends StrataElement {
       .navigation { display:flex; flex:0 0 auto; justify-content:center; align-items:center; gap:var(--strata-space-2); flex-wrap:wrap; }
       .navigation button { overflow:hidden; border:1px solid var(--strata-color-border-subtle); color:var(--strata-color-text-secondary); }
       .navigation button[aria-current="true"] { border-color:var(--strata-color-border-strong); outline:1px solid var(--strata-color-focus-ring); outline-offset:2px; }
-      .navigation.dots button { width:.5rem; height:.5rem; min-width:.5rem; min-height:.5rem; padding:0; border:0; border-radius:2px; background:var(--strata-color-border-strong); }
+      .navigation.dots button { width:.5rem; height:.5rem; min-width:.5rem; min-height:.5rem; padding:0; border:0; border-radius:1px; background:var(--strata-color-border-strong); }
       .navigation.dots button[aria-current="true"] { background:var(--strata-color-text-primary); outline:1px solid var(--strata-color-focus-ring); }
       .navigation.thumbnails button { width:3.25rem; height:2.25rem; min-width:3.25rem; min-height:2.25rem; padding:0; }
       .navigation img { display:block; width:100%; height:100%; object-fit:cover; }
