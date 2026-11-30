@@ -1,5 +1,5 @@
 import { css, html } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
 type SortablePointer = {
@@ -36,7 +36,6 @@ export class StrataSortable extends StrataElement {
   @property({ type: Number }) duration = 150;
   @property({ type: Number }) threshold = 5;
   @property({ type: Boolean }) animation = true;
-  @state() private dragging: HTMLElement | null = null;
 
   private pointer: SortablePointer | null = null;
   private cleanupTimer: number | undefined;
@@ -97,7 +96,6 @@ export class StrataSortable extends StrataElement {
       const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
       if (distance < Math.max(0, this.threshold)) return;
       drag.active = true;
-      this.dragging = drag.item;
       drag.item.setAttribute("data-sortable-dragging", "");
       this.dispatchSortableEvent("strata-sort-start", { item: drag.item, from: this });
     }
@@ -106,7 +104,7 @@ export class StrataSortable extends StrataElement {
     if (!targetHost) return;
     const target = targetHost.ownerDocument.elementFromPoint(event.clientX, event.clientY)
       ?.closest<HTMLElement>("*");
-    const targetItem = targetHost.items().find((item) => item === target || item.contains(target));
+    const targetItem = target ? targetHost.items().find((item) => item === target || item.contains(target)) : undefined;
     if (!targetItem || targetItem === drag.item) {
       if (!targetHost.items().length) targetHost.append(drag.item);
       return;
@@ -129,7 +127,6 @@ export class StrataSortable extends StrataElement {
     this.items().forEach((item) => item.removeAttribute("data-sortable-over"));
     const destination = drag.item.closest("strata-sortable");
     drag.item.removeAttribute("data-sortable-dragging");
-    this.dragging = null;
     this.pointer = null;
     if (!drag.active || !(destination instanceof StrataSortable)) return;
     destination.items().forEach((item) => item.removeAttribute("data-sortable-over"));
