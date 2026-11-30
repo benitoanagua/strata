@@ -18,9 +18,20 @@ export class StrataSortable extends StrataElement {
     :host { display:block; min-width:0; }
     .list { display:grid; gap:var(--strata-space-2); min-height:1px; }
     ::slotted(*) { cursor:grab; touch-action:pan-y; }
-    ::slotted([data-sortable-dragging]) { opacity:.48; cursor:grabbing; }
-    ::slotted([data-sortable-over]) { outline:2px dashed var(--strata-color-focus-ring); outline-offset:2px; }
-    ::slotted(:focus-visible) { outline:2px solid var(--strata-color-focus-ring); outline-offset:2px; }
+    ::slotted([data-sortable-dragging]) {
+      opacity:.42;
+      cursor:grabbing;
+    }
+    /* A quiet insertion cue, using the same hairline language as the rest of STRATA. */
+    ::slotted([data-sortable-over]) {
+      outline:0;
+      box-shadow:inset 2px 0 0 var(--strata-color-border-strong);
+      background:var(--strata-color-surface-hover);
+    }
+    ::slotted(:focus-visible) {
+      outline:1px solid var(--strata-color-focus-ring);
+      outline-offset:2px;
+    }
     :host([disabled]) ::slotted(*) { cursor:default; }
     @media (prefers-reduced-motion:no-preference) {
       ::slotted([data-sortable-animate]) { animation: sortable-settle var(--_sortable-duration,150ms) ease; }
