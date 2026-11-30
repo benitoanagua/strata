@@ -11,8 +11,9 @@ export class StrataGallery extends StrataElement {
     strataComponentStyles,
     css`
       .grid { column-count: var(--_cols, 3); column-gap: var(--strata-space-4); }
-      ::slotted(figure) { break-inside: avoid; margin: 0 0 var(--strata-space-4); cursor: zoom-in; }
-      ::slotted(figure img), ::slotted(figure video), ::slotted(img), ::slotted(video) {
+      ::slotted(figure) { display:inline-block; width:100%; break-inside: avoid; margin: 0 0 var(--strata-space-4); cursor: zoom-in; }
+      ::slotted(img), ::slotted(video) { cursor: zoom-in; }
+      ::slotted(img), ::slotted(video) {
         display: block; width: 100%; max-width: 100%; height: auto;
       }
       dialog {
@@ -42,7 +43,7 @@ export class StrataGallery extends StrataElement {
   @state() private index = -1;
   private previouslyFocused: HTMLElement | null = null;
 
-  private items(): HTMLElement[] {
+  private onSlotChange = () => {\n    this.items().forEach((item) => {\n      if (item.matches("figure, img, video") && !item.hasAttribute("tabindex")) item.tabIndex = 0;\n      if (item.matches("figure, img, video") && !item.hasAttribute("role")) item.setAttribute("role", "button");\n    });\n    this.requestUpdate();\n  };\n\n  private items(): HTMLElement[] {
     const slot = this.renderRoot.querySelector("slot");
     return (slot?.assignedElements({ flatten: true }) ?? []) as HTMLElement[];
   }
