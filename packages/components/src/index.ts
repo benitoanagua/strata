@@ -2,7 +2,7 @@ export * from "./types/controls.js";
 export * from "./types/accordion.js";
 export * from "./types/button.js";
 export * from "./types/card.js";
-export * from "./types/content-slider.js";
+export * from "./types/carousel.js";
 export * from "./types/slideshow.js";
 export * from "./types/sticky.js";
 export * from "./types/events.js";
