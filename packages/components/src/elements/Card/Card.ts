@@ -27,8 +27,6 @@ export class StrataCard extends BaseClass {
   @property({ type: Boolean }) elevation = false;
   @property({ type: String, attribute: "font-group" }) font_group:
     "default" | "supplement" | "sans" | "serif" = "default";
-  @property({ type: String }) icon: "none" | "photo" | "video" | "gallery" =
-    "none";
   /** Images default to grayscale for the editorial monochrome system. */
   @property({ type: Boolean }) monochrome = true;
   @property({ type: String, attribute: "feature-image" }) feature_image = "";
@@ -175,39 +173,7 @@ export class StrataCard extends BaseClass {
                         class="${this.getImageClasses()} ${this.monochrome ? "strata-card__image--monochrome" : ""}"
                       />
                     </a>
-                    ${
-                      this.icon === "photo"
-                        ? html`<span
-                              class="strata-card__media-shade"
-                              aria-hidden="true"
-                            ></span
-                            ><iconify-icon
-                              class="strata-card__media-icon"
-                              icon="carbon:grid"
-                              aria-hidden="true"
-                            ></iconify-icon>`
-                        : this.icon === "video"
-                          ? html`<span
-                                class="strata-card__media-shade"
-                                aria-hidden="true"
-                              ></span
-                              ><iconify-icon
-                                class="strata-card__media-icon"
-                                icon="carbon:play"
-                                aria-hidden="true"
-                              ></iconify-icon>`
-                          : this.icon === "gallery"
-                            ? html`<span
-                                  class="strata-card__media-shade"
-                                  aria-hidden="true"
-                                ></span
-                                ><iconify-icon
-                                  class="strata-card__media-icon"
-                                  icon="carbon:grid"
-                                  aria-hidden="true"
-                                ></iconify-icon>`
-                            : ""
-                    }
+
                   </figure>
                 `
               : ""
