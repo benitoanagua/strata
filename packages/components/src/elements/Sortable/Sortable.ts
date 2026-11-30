@@ -166,11 +166,18 @@ export class StrataSortable extends StrataElement {
   }
 
   private hostFromPoint(x: number, y: number): StrataSortable | null {
-    const target = this.ownerDocument.elementFromPoint(x, y);
-    const host = target?.closest("strata-sortable");
-    if (!(host instanceof StrataSortable) || host.disabled) return null;
-    if (host !== this && (!this.group || host.group !== this.group)) return null;
-    return host;
+    const targets = this.ownerDocument.elementsFromPoint(x, y);
+    for (const target of targets) {
+      const directHost = target.closest("strata-sortable");
+      const rootHost = target.getRootNode() instanceof ShadowRoot
+        ? (target.getRootNode() as ShadowRoot).host
+        : null;
+      const host = directHost ?? (rootHost instanceof StrataSortable ? rootHost : null);
+      if (!(host instanceof StrataSortable) || host.disabled) continue;
+      if (host !== this && (!this.group || host.group !== this.group)) continue;
+      return host;
+    }
+    return null;
   }
 
   private onPointerDown = (event: PointerEvent) => {
