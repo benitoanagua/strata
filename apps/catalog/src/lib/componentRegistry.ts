@@ -1440,7 +1440,7 @@ export const catalog: readonly CatalogEntry[] = [
     category: "Editorial",
     tagName: "strata-filters",
     description:
-      "Badge-based category filters with view and sort toggles; emits strata-change.",
+      "Composable category, search and facet filters with view and sort controls.",
     maturity: "beta",
     controls: [
       list("items", "Items (JSON or pipe)", "Historia|Ciencia|Arte|Geografía"),
@@ -1458,8 +1458,8 @@ export const catalog: readonly CatalogEntry[] = [
     events: [
       {
         name: "strata-change",
-        detail: "{ value, view, sort }",
-        description: "Fired when a chip or tool toggles.",
+        detail: "{ category, view, sort, search, filters }",
+        description: "Fired when a category, search, facet or view control changes.",
       },
     ],
     a11y: "Chips use aria-pressed; view/sort tools are toggle buttons.",
@@ -1515,9 +1515,9 @@ export const catalog: readonly CatalogEntry[] = [
       text("label", "Label", "Gallery"),
     ],
     slotHtml:
-      '<figure><div style="height:120px;background:var(--strata-color-surface-selected)"></div><figcaption>Figura 1</figcaption></figure>' +
-      '<figure><div style="height:180px;background:var(--strata-color-surface-hover)"></div><figcaption>Figura 2</figcaption></figure>' +
-      '<figure><div style="height:90px;background:var(--strata-color-surface-selected)"></div><figcaption>Figura 3</figcaption></figure>',
+      '<figure><img alt="Montañas al amanecer" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=640"></img><figcaption>Montañas al amanecer</figcaption></figure>' +
+      '<figure><img alt="Costa rocosa" src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=640"></img><figcaption>Costa rocosa</figcaption></figure>' +
+      '<figure><img alt="Bosque" src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=640"></img><figcaption>Bosque</figcaption></figure>',
     slots: [{ name: "default", description: "figure children." }],
     a11y: "Lightbox is a dialog with Close/Previous/Next buttons and Escape support.",
   },
