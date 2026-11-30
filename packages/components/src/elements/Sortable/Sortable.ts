@@ -159,6 +159,7 @@ export class StrataSortable extends StrataElement {
     if (this.disabled || event.button !== 0 || this.pointer) return;
     const item = this.itemFromEvent(event);
     if (!item) return;
+    if (this.handleVisibility === "press") this.setHandleVisibility(item, true);
     const target = event.target;
     if (target instanceof Element) {
       const isHandle = Boolean(this.handle && target.closest(this.handle));
@@ -214,6 +215,7 @@ export class StrataSortable extends StrataElement {
     const destination = drag.item.closest("strata-sortable");
     drag.item.removeAttribute("data-sortable-dragging");
     this.pointer = null;
+    if (drag.source.handleVisibility === "press") drag.source.setHandleVisibility(drag.item, false);
     if (!drag.active || !(destination instanceof StrataSortable)) return;
     destination.items().forEach((item) => item.removeAttribute("data-sortable-over"));
 
