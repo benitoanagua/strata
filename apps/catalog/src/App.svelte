@@ -345,10 +345,11 @@
 
     mountedTag = entry.tagName;
     mountedStoryId = storyId;
-    // Mount off-DOM first: whenDefined() is async, so a stale component must
-    // never append itself after a newer route has already rendered.
-    const stagingHost = document.createElement("div");
-    void mountStrataElement(stagingHost, {
+    // Mount into the real preview host so layout-dependent components
+    // (ResizeObserver, container queries and percentage sizing) measure their
+    // actual dimensions on first render. A stale async mount removes only its
+    // own element if the user has already navigated elsewhere.
+    void mountStrataElement(host, {
       tagName: entry.tagName,
       props: storyProps,
       slotHtml: storySlotHtml,
@@ -363,14 +364,11 @@
         handle.element.style.flex = entry.id === "reading-progress" ? "0 0 100%" : "0 0 220px";
         if (entry.id === "heading-anchors") handle.element.style.display = "none";
         host.insertBefore(handle.element, article);
-      } else {
-        host.appendChild(handle.element);
-        if (entry.id === "sticky") {
-          const tail = document.createElement("div");
-          tail.textContent = "END OF STICKY CONTAINER";
-          tail.style.cssText = "height:300px;display:flex;align-items:flex-end;padding:16px;color:var(--strata-color-text-secondary);font:9px var(--strata-font-mono);";
-          host.appendChild(tail);
-        }
+      } else if (entry.id === "sticky") {
+        const tail = document.createElement("div");
+        tail.textContent = "END OF STICKY CONTAINER";
+        tail.style.cssText = "height:300px;display:flex;align-items:flex-end;padding:16px;color:var(--strata-color-text-secondary);font:9px var(--strata-font-mono);";
+        host.appendChild(tail);
       }
     }).catch(() => {
       if (mountVersion === previewMountVersion) {
