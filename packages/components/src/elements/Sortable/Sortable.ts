@@ -13,6 +13,7 @@ type SortablePointer = {
   ghost?: HTMLElement;
   originParent: HTMLElement;
   originNext: Node | null;
+  originalDisplay: string;
   offsetX: number;
   offsetY: number;
 };
@@ -191,6 +192,7 @@ export class StrataSortable extends StrataElement {
       startX: event.clientX, startY: event.clientY, active: false,
       originParent: item.parentElement ?? this,
       originNext: item.nextSibling,
+      originalDisplay: item.style.display,
       offsetX: event.clientX - rect.left,
       offsetY: event.clientY - rect.top,
     };
@@ -252,7 +254,7 @@ export class StrataSortable extends StrataElement {
       ].join(";");
       this.ownerDocument.body.append(ghost);
       drag.ghost = ghost;
-      drag.item.style.visibility = "hidden";
+      drag.item.style.display = "none";
       this.dispatchSortableEvent("strata-sort-start", { item: drag.item, from: this });
     }
     event.preventDefault();
@@ -262,14 +264,29 @@ export class StrataSortable extends StrataElement {
     }
     const targetHost = this.hostFromPoint(event.clientX, event.clientY);
     if (!targetHost || !drag.placeholder) return;
-    const target = targetHost.ownerDocument.elementFromPoint(event.clientX, event.clientY)
-      ?.closest<HTMLElement>("*");
-    const targetItem = target ? targetHost.items().find((item) => item === target || item.contains(target)) : undefined;
-    if (!targetItem) {
-      if (targetHost.items().length === 0) targetHost.append(drag.placeholder);
+    const targetItems = targetHost.items();
+    if (!targetItems.length) {
+      targetHost.append(drag.placeholder);
       return;
     }
-    if (targetItem === drag.item || targetItem === drag.placeholder) return;
+    const targetItem = targetItems.find((item) => {
+      const rect = item.getBoundingClientRect();
+      return event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top && event.clientY <= rect.bottom;
+    }) ?? targetItems.reduce<HTMLElement | null>((nearest, item) => {
+      if (!nearest) return item;
+      const rect = item.getBoundingClientRect();
+      const nearestRect = nearest.getBoundingClientRect();
+      const vertical = rect.height >= rect.width;
+      const distance = vertical
+        ? Math.abs(event.clientY - (rect.top + rect.height / 2))
+        : Math.abs(event.clientX - (rect.left + rect.width / 2));
+      const nearestDistance = vertical
+        ? Math.abs(event.clientY - (nearestRect.top + nearestRect.height / 2))
+        : Math.abs(event.clientX - (nearestRect.left + nearestRect.width / 2));
+      return distance < nearestDistance ? item : nearest;
+    }, null);
+    if (!targetItem || targetItem === drag.item) return;
     const rect = targetItem.getBoundingClientRect();
     const vertical = rect.height >= rect.width;
     const after = vertical
@@ -288,7 +305,7 @@ export class StrataSortable extends StrataElement {
     const destination = drag.placeholder?.closest("strata-sortable") ?? drag.item.closest("strata-sortable");
     drag.item.removeAttribute("data-sortable-dragging");
     if (this.dragClass) drag.item.classList.remove(...this.dragClass.split(/\\s+/).filter(Boolean));
-    drag.item.style.visibility = "";
+    drag.item.style.display = drag.originalDisplay;
     this.removeAttribute("data-sortable-active");
     this.removeAttribute("data-sortable-pending");
     this.pointer = null;
@@ -364,7 +381,7 @@ export class StrataSortable extends StrataElement {
     this.removeAttribute("data-sortable-active");
     this.removeAttribute("data-sortable-pending");
     if (this.pointer) {
-      this.pointer.item.style.visibility = "";
+      this.pointer.item.style.display = this.pointer.originalDisplay;
       this.pointer.item.removeAttribute("data-sortable-dragging");
       if (this.dragClass) this.pointer.item.classList.remove(...this.dragClass.split(/\\s+/).filter(Boolean));
       this.pointer.placeholder?.remove();
