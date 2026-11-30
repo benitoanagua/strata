@@ -25,6 +25,7 @@ export class StrataOverlay extends BaseClass {
   /** Empty image alt text marks the feature image as decorative. */
   @property({ type: String, attribute: "image-alt" }) image_alt = "";
   @property({ type: String, attribute: "tag-name" }) tag_name = "";
+  @property({ type: String, attribute: "tag-url" }) tag_url = "";
   @property({ type: String, attribute: "author-name" }) author_name = "";
   @property({ type: String, attribute: "published-at" }) published_at = "";
   @property({ type: String, attribute: "reading-time" }) reading_time = "";
@@ -57,6 +58,7 @@ export class StrataOverlay extends BaseClass {
 
   render() {
     const url = safeHref(this.url);
+    const tagUrl = safeHref(this.tag_url);
     const image = safeHref(this.feature_image);
     return html`
       <article class="${this.getOverlayClasses()}">
@@ -65,7 +67,7 @@ export class StrataOverlay extends BaseClass {
           : ""}
         <div class="strata-overlay__content">
           ${this.tag_name
-            ? html`<span class="strata-overlay__category">${this.tag_name}</span>`
+            ? html`<span class="strata-overlay__category">${tagUrl ? html`<strata-button label="${this.tag_name}" href="${tagUrl}" variant="text" size="small" color="primary"></strata-button>` : html`<strata-badge label="${this.tag_name}"></strata-badge>`}</span>`
             : ""}
           ${this.title
             ? url
