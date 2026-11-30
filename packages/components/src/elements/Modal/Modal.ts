@@ -2,12 +2,7 @@ import { LitElement, html, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Modal.css?inline";
-import type {
-  ModalSize,
-  ModalPosition,
-  ModalVariant,
-  ModalAnimation,
-} from "../../types/modal.js";
+import type { ModalSize } from "../../types/modal.js";
 
 @customElement("strata-modal")
 export class StrataModal extends LitElement {
