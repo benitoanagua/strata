@@ -96,7 +96,7 @@ describe("strata-card contract", () => {
     card.remove();
   });
 
-  it("renders feature media without decorative icon or shade overlays", async () => {
+  it("keeps the feature image as the only media layer", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
       feature_image: string;
       updateComplete: Promise<unknown>;
@@ -106,8 +106,7 @@ describe("strata-card contract", () => {
 
     const figure = card.querySelector("figure.strata-card__figure");
     expect(figure?.querySelector("img.strata-card__image")).not.toBeNull();
-    expect(figure?.querySelector(".strata-card__media-shade")).toBeNull();
-    expect(figure?.querySelector(".strata-card__media-icon")).toBeNull();
+    expect(figure?.children).toHaveLength(1);
     card.remove();
   });
 
