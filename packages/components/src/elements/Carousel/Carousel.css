@@ -1,5 +1,6 @@
 :host {
   display: block;
+  width: 100%;
   min-width: 0;
 }
 
@@ -13,14 +14,19 @@
 
 .viewport {
   display: flex;
+  align-items: stretch;
   gap: var(--gap);
+  width: 100%;
   min-width: 0;
   overflow-x: auto;
+  overflow-y: hidden;
   overscroll-behavior-inline: contain;
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1px;
   scrollbar-width: none;
   padding: 1px 1px 4px;
   outline-offset: 4px;
+  -webkit-overflow-scrolling: touch;
   cursor: grab;
 }
 
@@ -28,17 +34,23 @@
   cursor: grabbing;
 }
 
+.viewport:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+}
+
 .viewport::-webkit-scrollbar {
   display: none;
 }
 
 .viewport ::slotted(*) {
+  display: block;
   box-sizing: border-box;
-  flex: 0 0 calc(
-    (100% - (var(--desktop) - 1) * var(--gap)) / var(--desktop)
-  );
+  flex: 0 0 var(--desktop-basis, 33.333333%);
+  width: var(--desktop-basis, 33.333333%);
   min-width: 0;
+  max-width: 100%;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .controls {
@@ -80,7 +92,7 @@
   font-size: 1.15rem;
   cursor: pointer;
   transition:
-    background-color 0.18s ease,
+    background-color var(--strata-motion-fast) ease,
     border-color var(--strata-motion-fast) ease;
 }
 
@@ -124,12 +136,10 @@
   opacity: 1;
 }
 
-/* Respond to the carousel's available width, not the browser window. */
 @container strata-carousel (max-width: 719px) {
   .viewport ::slotted(*) {
-    flex-basis: calc(
-      (100% - (var(--mobile) - 1) * var(--gap)) / var(--mobile)
-    );
+    flex-basis: var(--mobile-basis, 100%);
+    width: var(--mobile-basis, 100%);
   }
 
   .controls {
