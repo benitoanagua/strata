@@ -92,14 +92,21 @@ export class StrataGrille extends LitElement implements GrilleProps {
       item.style.minWidth = "0";
       const hasRightDivider = col < columns - 1;
       const hasBottomDivider = row < lastRow;
-      // Set longhand declarations independently: DOM test environments do not
-      // consistently parse shorthand values containing currentColor/var().
-      item.style.borderRightWidth = hasRightDivider ? "1px" : "";
-      item.style.borderRightStyle = hasRightDivider ? "solid" : "";
-      item.style.borderRightColor = hasRightDivider ? border : "";
-      item.style.borderBottomWidth = hasBottomDivider ? "1px" : "";
-      item.style.borderBottomStyle = hasBottomDivider ? "solid" : "";
-      item.style.borderBottomColor = hasBottomDivider ? border : "";
+      // Draw dividers as inset background rules rather than borders.
+      // The half-gap inset keeps horizontal and vertical rules from touching
+      // at cell corners, matching the editorial grid treatment.
+      const divider = hasRightDivider || hasBottomDivider ? border : "transparent";
+      const verticalHeight = hasRightDivider ? `calc(100% - ${gap / 2}px)` : "0";
+      const horizontalWidth = hasBottomDivider ? `calc(100% - ${gap / 2}px)` : "0";
+      item.style.borderRight = "0";
+      item.style.borderBottom = "0";
+      item.style.backgroundImage = [
+        hasRightDivider ? `linear-gradient(${divider}, ${divider})` : "none",
+        hasBottomDivider ? `linear-gradient(${divider}, ${divider})` : "none",
+      ].join(", ");
+      item.style.backgroundSize = `1px ${verticalHeight}, ${horizontalWidth} 1px`;
+      item.style.backgroundPosition = "right top, left bottom";
+      item.style.backgroundRepeat = "no-repeat";
       item.style.paddingTop = "0";
       item.style.paddingRight = col < columns - 1 ? `${gap / 2}px` : "0";
       item.style.paddingBottom = row < lastRow ? `${gap}px` : "0";
