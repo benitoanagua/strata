@@ -269,8 +269,7 @@
   overflow: hidden;
 }
 /* In horizontal cards, keep the media frame at the image's intrinsic ratio.
-   Flex items stretch by default; that made the shade/icon cover the full
-   height of the text column instead of the image itself. */
+   Flex items stretch by default, which can make the frame fill the text column. */
 .strata-card__container--row .strata-card__figure,
 .strata-card__container--row-reverse .strata-card__figure,
 .strata-card__container--responsive-row .strata-card__figure,
