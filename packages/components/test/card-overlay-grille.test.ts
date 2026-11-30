@@ -404,3 +404,64 @@ describe("strata-card editorial layout", () => {
     card.remove();
   });
 });
+
+describe("strata-card variant consistency", () => {
+  it("maps horizontal, reversed and bottom media placements without losing orientation", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & {
+      feature_image: string; media_align: string; media_width: string;
+      inline_mobile: boolean; updateComplete: Promise<unknown>;
+    };
+    card.feature_image = "/feature.jpg";
+    const cases = [
+      ["left", "is-one-third", false, "strata-card__container--responsive-row", "strata-card__figure--one-third"],
+      ["right", "is-one-quarter", false, "strata-card__container--responsive-row-reverse", "strata-card__figure--one-quarter"],
+      ["left", "is-half", true, "strata-card__container--row", "strata-card__figure--one-half"],
+      ["right", "is-two-fifths", true, "strata-card__container--row-reverse", "strata-card__figure--two-fifths"],
+      ["bottom", "is-half", false, "strata-card__container--column-reverse", "strata-card__figure--flexible"],
+      ["left", "is-full", false, "strata-card__container--column", "strata-card__figure--full"],
+      ["bottom", "is-full", false, "strata-card__container--column-reverse", "strata-card__figure--full"],
+    ] as const;
+    for (const [align, width, inline, containerClass, figureClass] of cases) {
+      card.media_align = align;
+      card.media_width = width;
+      card.inline_mobile = inline;
+      await card.updateComplete;
+      expect(card.querySelector(".strata-card__container")?.classList.contains(containerClass)).toBe(true);
+      expect(card.querySelector("figure")?.classList.contains(figureClass)).toBe(true);
+    }
+    card.remove();
+  });
+
+  it("applies every size and density modifier and keeps optional surface treatments independent", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & {
+      size: string; density: string; bordered: boolean; elevation: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    for (const size of ["small", "medium", "large", "hero"]) {
+      card.size = size; await card.updateComplete;
+      expect(card.querySelector(".strata-card")?.classList.contains(`strata-card--size-${size}`)).toBe(true);
+    }
+    for (const density of ["normal", "compact", "minimal"]) {
+      card.density = density; await card.updateComplete;
+      expect(card.querySelector(".strata-card")?.classList.contains(`strata-card--density-${density}`)).toBe(true);
+    }
+    card.bordered = true; card.elevation = true; await card.updateComplete;
+    expect(card.querySelector(".strata-card")?.classList.contains("strata-card--bordered")).toBe(true);
+    expect(card.querySelector(".strata-card")?.classList.contains("strata-card--elevated")).toBe(true);
+    card.remove();
+  });
+
+  it("sets aspect ratio on the frame and accepts a dedicated alternative description", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & {
+      feature_image: string; image_alt: string; aspect_ratio: string;
+      updateComplete: Promise<unknown>;
+    };
+    card.feature_image = "/feature.jpg"; card.image_alt = "Fence across a field";
+    for (const ratio of ["monitor", "square", "video"]) {
+      card.aspect_ratio = ratio; await card.updateComplete;
+      expect(card.querySelector("figure")?.classList.contains(`strata-card__figure--ratio-${ratio}`)).toBe(true);
+    }
+    expect(card.querySelector("img")?.getAttribute("alt")).toBe("Fence across a field");
+    card.remove();
+  });
+});
