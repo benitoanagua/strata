@@ -73,9 +73,14 @@ const curated: Record<string, CatalogStory[]> = {
     story("photo", "Photo", "Composition", { variant: "photo" }),
   ],
   modal: [
-    story("minimal", "Minimal", "Appearance", { variant: "minimal" }),
-    story("bordered", "Bordered", "Appearance", { variant: "bordered" }),
-    story("large", "Large", "Responsive", { size: "large" }),
+    story("compact-confirmation", "Compact confirmation", "Composition", {
+      size: "small",
+      title: "Discard changes?",
+    }),
+    story("long-form", "Long-form dialog", "Composition", {
+      size: "large",
+      title: "Terms of service",
+    }),
   ],
   checkbox: [
     story("unchecked", "Unchecked", "States", { checked: false }),
@@ -89,6 +94,7 @@ export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
   const stories: CatalogStory[] = [story("default", "Default", "Base", {})];
 
   for (const control of entry.controls) {
+    if (entry.id === "modal" && ["size", "position", "variant", "animation"].includes(control.name)) continue;
     if (control.type === "select" && control.options?.length) {
       for (const option of control.options) {
         if (option === control.defaultValue) continue;
