@@ -1014,9 +1014,15 @@ export const catalog: readonly CatalogEntry[] = [
     name: "List",
     category: "Data & Content",
     tagName: "strata-list",
-    description: "A vertical stack of list items.",
+    description: "Flexible list rows with surface, bordered and compact presentations.",
     maturity: "stable",
-    controls: [bool("divided", "Divided")],
+    controls: [
+      select("variant", "Variant", "plain", ["plain", "surface", "bordered"]),
+      select("density", "Density", "comfortable", ["comfortable", "compact"]),
+      num("columns", "Columns", 1),
+      bool("divided", "Divided"),
+      text("label", "Label", "List"),
+    ],
     slotHtml:
       '<strata-list-item title="First item" description="Supporting text."></strata-list-item>' +
       '<strata-list-item title="Second item" description="Supporting text."></strata-list-item>' +
