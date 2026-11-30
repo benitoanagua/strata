@@ -24,6 +24,7 @@ export class StrataFilterBar extends StrataElement {
     .tool { display:inline-grid; place-items:center; width:2rem; height:2rem; border:0; border-radius:var(--strata-radius-small); background:transparent; color:var(--strata-color-text-secondary); cursor:pointer; }
     .tool:hover, .tool[aria-pressed="true"] { background:var(--strata-color-surface-selected); color:var(--strata-color-text-primary); }
     .tool:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--strata-color-focus-ring); outline-offset:2px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     .search { min-width:10rem; max-width:16rem; height:2.25rem; padding-inline:var(--strata-space-3); border:1px solid var(--strata-color-border); border-radius:var(--strata-radius-small); background:var(--strata-color-surface-page); color:var(--strata-color-text-primary); font:var(--strata-type-label-medium) var(--strata-font-sans); }
     select { min-height:2.25rem; max-width:100%; padding-inline:var(--strata-space-3); border:1px solid var(--strata-color-border); border-radius:var(--strata-radius-small); background:var(--strata-color-surface-page); color:var(--strata-color-text-primary); font:var(--strata-type-label-medium) var(--strata-font-sans); }
   `];
