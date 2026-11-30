@@ -45,26 +45,37 @@ export class StrataGrille extends LitElement implements GrilleProps {
     this.restoreManaged();
   }
 
+  private restoreItem(item: HTMLElement) {
+    const original = this.originalStyles.get(item) ?? "";
+    if (original) item.setAttribute("style", original);
+    else item.removeAttribute("style");
+  }
+
   private restoreManaged() {
-    for (const item of this.managed) {
-      const original = this.originalStyles.get(item) ?? "";
-      if (original) item.setAttribute("style", original);
-      else item.removeAttribute("style");
-    }
+    for (const item of this.managed) this.restoreItem(item);
     this.managed.clear();
   }
 
+  private createDivider(kind: "vertical" | "horizontal", left: number, top: number, width: number, height: number) {
+    const line = document.createElement("span");
+    line.className = `strata-grille__divider strata-grille__divider--${kind}`;
+    line.style.left = `${left}px`;
+    line.style.top = `${top}px`;
+    line.style.width = `${width}px`;
+    line.style.height = `${height}px`;
+    this.dividersElement.append(line);
+  }
+
   private updateGrid = () => {
-    if (!this.containerElement || !this.itemsElement || !this.slotElement) return;
+    if (!this.containerElement || !this.itemsElement || !this.slotElement || !this.dividersElement) return;
     const items = this.slotElement.assignedElements().filter(
       (item): item is HTMLElement => item instanceof HTMLElement,
     );
     const current = new Set(items);
     for (const item of this.managed) {
       if (!current.has(item)) {
-        const original = this.originalStyles.get(item) ?? "";
-        if (original) item.setAttribute("style", original);
-        else item.removeAttribute("style");
+        this.resizeObserver?.unobserve(item);
+        this.restoreItem(item);
         this.managed.delete(item);
       }
     }
@@ -88,6 +99,7 @@ export class StrataGrille extends LitElement implements GrilleProps {
       if (!this.managed.has(item)) {
         this.originalStyles.set(item, item.getAttribute("style") ?? "");
         this.managed.add(item);
+        this.resizeObserver?.observe(item);
       }
       item.style.boxSizing = "border-box";
       item.style.width = "100%";
@@ -107,21 +119,43 @@ export class StrataGrille extends LitElement implements GrilleProps {
       item.style.backgroundRepeat = "";
     });
 
-    // Dividers are independent tracks overlaid on the grid. Their geometry
-    // comes from grid track boundaries, never from an individual cell height.
+    // Each rule belongs to a single cell boundary. Separate spans deliberately
+    // stop at the grid gaps so horizontal and vertical rules never intersect.
     this.dividersElement.replaceChildren();
+    const containerRect = this.containerElement.getBoundingClientRect();
+    const rects = items.map((item) => {
+      const rect = item.getBoundingClientRect();
+      return {
+        left: rect.left - containerRect.left,
+        right: rect.right - containerRect.left,
+        top: rect.top - containerRect.top,
+        bottom: rect.bottom - containerRect.top,
+      };
+    });
     const rowCount = Math.ceil(items.length / columns);
-    for (let column = 1; column < columns; column += 1) {
-      const line = document.createElement("span");
-      line.className = "strata-grille__divider strata-grille__divider--vertical";
-      line.style.left = `calc((100% - ${gap * (columns - 1)}px) * ${column / columns} + ${gap * (column - 0.5)}px)`;
-      this.dividersElement.append(line);
+
+    for (let row = 0; row < rowCount; row += 1) {
+      const firstIndex = row * columns;
+      const countInRow = Math.min(columns, items.length - firstIndex);
+      for (let column = 0; column < countInRow - 1; column += 1) {
+        const before = rects[firstIndex + column];
+        const after = rects[firstIndex + column + 1];
+        const x = (before.right + after.left) / 2;
+        this.createDivider("vertical", x, Math.min(before.top, after.top), 1,
+          Math.max(before.bottom, after.bottom) - Math.min(before.top, after.top));
+      }
     }
-    for (let row = 1; row < rowCount; row += 1) {
-      const line = document.createElement("span");
-      line.className = "strata-grille__divider strata-grille__divider--horizontal";
-      line.style.top = `calc((100% - ${gap * (rowCount - 1)}px) * ${row / rowCount} + ${gap * (row - 0.5)}px)`;
-      this.dividersElement.append(line);
+
+    for (let row = 0; row < rowCount - 1; row += 1) {
+      for (let column = 0; column < columns; column += 1) {
+        const beforeIndex = row * columns + column;
+        const afterIndex = beforeIndex + columns;
+        if (afterIndex >= items.length) continue;
+        const before = rects[beforeIndex];
+        const after = rects[afterIndex];
+        const y = (before.bottom + after.top) / 2;
+        this.createDivider("horizontal", before.left, y, before.right - before.left, 1);
+      }
     }
   };
 
