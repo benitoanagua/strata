@@ -131,8 +131,8 @@ export class StrataCarousel extends LitElement {
       style=${"--desktop:" + this.normalizeItems(this.desktop) + ";--mobile:" + this.normalizeItems(this.mobile) + ";--gap:" + this.gapSize}>
       <div class="viewport" tabindex="0" aria-label="Carousel items" @scroll=${this.onScroll}><slot @slotchange=${this.refresh}></slot></div>
       ${canMove ? html`<div class="controls">${this.renderNavigation()}${this.showArrows ? html`<div class="arrows">
-        <button type="button" aria-label="Previous items" ?disabled=${!this.loop && this.index === 0} @click=${this.previous}>←</button>
-        <button type="button" aria-label="Next items" ?disabled=${!this.loop && this.index === this.maxIndex} @click=${this.next}>→</button>
+        <button type="button" class="strata-carousel__arrow" aria-label="Previous items" ?disabled=${!this.loop && this.index === 0} @click=${this.previous}>←</button>
+        <button type="button" class="strata-carousel__arrow" aria-label="Next items" ?disabled=${!this.loop && this.index === this.maxIndex} @click=${this.next}>→</button>
       </div>` : ""}</div>` : ""}
     </section>`;
   }
