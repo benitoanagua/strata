@@ -21,6 +21,7 @@
 }
 .strata-card__container {
   display: flex;
+  gap: var(--strata-space-4);
 }
 .strata-card__content {
   flex: 1 1 0;
@@ -245,7 +246,6 @@
   border-radius: 0;
 }
 .strata-card--elevated .strata-card__container {
-  gap: 0;
   padding: 0;
 }
 .strata-card--font-default .strata-card__title-link,
@@ -343,7 +343,7 @@
   flex-direction: row-reverse;
 }
 .strata-card__figure--full {
-  flex: 0 0 100%;
+  flex: 0 0 auto;
   width: 100%;
 }
 .strata-card--density-compact .strata-card__content {
@@ -379,7 +379,6 @@
   padding-inline: 0;
 }
 .strata-card--elevated .strata-card__container {
-  gap: 0;
   padding: 0;
 }
 .strata-card--elevated-media-left .strata-card__figure {
