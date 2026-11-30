@@ -43,7 +43,7 @@ export class StrataGallery extends StrataElement {
       .navigation { display:flex; justify-content:center; gap:var(--strata-space-2); margin-top:var(--strata-space-3); flex-wrap:wrap; }
       .navigation button { overflow:hidden; border:1px solid var(--strata-color-border); }
       .navigation button[aria-current="true"] { outline:2px solid var(--strata-color-focus-ring); outline-offset:2px; }
-      .navigation.dots button { min-width:.65rem; min-height:.65rem; width:.65rem; height:.65rem; padding:0; border-radius:50%; background:var(--strata-color-text-tertiary); }
+      .navigation.dots button { min-width:.65rem; min-height:.65rem; width:.65rem; height:.65rem; padding:0; clip-path:circle(50%); background:var(--strata-color-text-tertiary); }
       .navigation.thumbnails button { width:3.5rem; height:2.5rem; padding:0; }
       .navigation img { width:100%; height:100%; object-fit:cover; }
       .stage img, .stage video { display: block; max-width: 100%; max-height: 78vh; margin: 0 auto; }
