@@ -575,6 +575,8 @@ describe("strata-slideshow", () => {
     el.append(first, second);
     document.body.append(el);
     await el.updateComplete;
+    el.shadowRoot?.querySelector("slot")?.dispatchEvent(new Event("slotchange"));
+    await el.updateComplete;
     await flush();
 
     expect(first.getAttribute("role")).toBe("group");
