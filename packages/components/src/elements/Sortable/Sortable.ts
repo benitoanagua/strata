@@ -23,7 +23,8 @@ export class StrataSortable extends StrataElement {
     ::slotted(:focus-visible) { outline:2px solid var(--strata-color-focus-ring); outline-offset:2px; }
     :host([disabled]) ::slotted(*) { cursor:default; }
     @media (prefers-reduced-motion:no-preference) {
-      ::slotted([data-sortable-animate]) { animation: sortable-settle var(--_sortable-duration,150ms) ease; }\n    @keyframes sortable-settle { from { transform:translateY(5px); } to { transform:translateY(0); } }
+      ::slotted([data-sortable-animate]) { animation: sortable-settle var(--_sortable-duration,150ms) ease; }
+    @keyframes sortable-settle { from { transform:translateY(5px); } to { transform:translateY(0); } }
     }
   `];
 
@@ -74,8 +75,9 @@ export class StrataSortable extends StrataElement {
     if (!item) return;
     const target = event.target;
     if (target instanceof Element) {
-      if (this.noDrag && target.closest(this.noDrag)) return;
-      if (this.handle && !target.closest(this.handle)) return;
+      const isHandle = Boolean(this.handle && target.closest(this.handle));
+      if (this.handle && !isHandle) return;
+      if (!isHandle && this.noDrag && target.closest(this.noDrag)) return;
     } else if (this.handle) return;
 
     this.pointer = {
@@ -129,6 +131,7 @@ export class StrataSortable extends StrataElement {
     this.dragging = null;
     this.pointer = null;
     if (!drag.active || !(destination instanceof StrataSortable)) return;
+    destination.items().forEach((item) => item.removeAttribute("data-sortable-over"));
 
     if (destination !== drag.source) {
       drag.source.emitOrder();
@@ -147,7 +150,7 @@ export class StrataSortable extends StrataElement {
     if (this.cleanupTimer) window.clearTimeout(this.cleanupTimer);
     this.cleanupTimer = window.setTimeout(() => {
       destination.items().forEach((item) => item.removeAttribute("data-sortable-animate"));
-      destination.items().forEach((item) => item.toggleAttribute("data-sortable-animate", destination.animation));
+      requestAnimationFrame(() => destination.items().forEach((item) => item.toggleAttribute("data-sortable-animate", destination.animation)));
     }, Math.max(0, destination.duration));
   };
 
@@ -165,6 +168,8 @@ export class StrataSortable extends StrataElement {
       event.key === "ArrowUp" ? target : item,
     );
     item.focus();
+    item.removeAttribute("data-sortable-animate");
+    requestAnimationFrame(() => item.toggleAttribute("data-sortable-animate", this.animation));
     this.emitOrder();
     this.dispatchSortableEvent("strata-sort-moved", { item, order: this.items(), input: "keyboard" });
   };
