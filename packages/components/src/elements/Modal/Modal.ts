@@ -16,9 +16,6 @@ export class StrataModal extends LitElement {
   @property({ type: Boolean, reflect: true }) open = false;
   @property({ type: String }) title = "";
   @property({ type: String }) size: ModalSize = "medium";
-  @property({ type: String }) position: ModalPosition = "center";
-  @property({ type: String }) variant: ModalVariant = "default";
-  @property({ type: String }) animation: ModalAnimation = "slide-up";
   @property({ type: Boolean, attribute: "close-on-overlay" })
   closeOnOverlay = true;
   @property({ type: Boolean, attribute: "close-on-escape" })
@@ -198,12 +195,7 @@ export class StrataModal extends LitElement {
     const classes = [
       "strata-modal",
       `strata-modal--${this.size}`,
-      `strata-modal--${this.variant}`,
     ];
-
-    if (this.animation !== "slide-up") {
-      classes.push(`strata-modal--${this.animation}`);
-    }
 
     if (this.isClosing) {
       classes.push("strata-modal--closing");
@@ -213,13 +205,7 @@ export class StrataModal extends LitElement {
   }
 
   private getContainerClasses() {
-    const classes = ["strata-modal-container"];
-
-    if (this.position !== "center") {
-      classes.push(`strata-modal-container--${this.position}`);
-    }
-
-    return classes.join(" ");
+    return "strata-modal-container";
   }
 
   private getOverlayClasses() {
