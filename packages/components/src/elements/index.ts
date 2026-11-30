@@ -6,7 +6,7 @@ export { StrataAccordionItem } from "./Accordion/AccordionItem.js";
 export { StrataButton } from "./Button/Button.js";
 export { StrataCloseButton } from "./CloseButton/CloseButton.js";
 export { StrataCard } from "./Card/Card.js";
-export { StrataContentSlider } from "./ContentSlider/ContentSlider.js";
+export { StrataCarousel } from "./Carousel/Carousel.js";
 export { StrataSlideshow } from "./Slideshow/Slideshow.js";
 export { StrataSticky } from "./Sticky/Sticky.js";
 export { StrataGrille } from "./Grille/Grille.js";
@@ -136,7 +136,7 @@ declare global {
     "strata-button": import("./Button/Button.js").StrataButton;
     "strata-close-button": import("./CloseButton/CloseButton.js").StrataCloseButton;
     "strata-card": import("./Card/Card.js").StrataCard;
-    "strata-content-slider": import("./ContentSlider/ContentSlider.js").StrataContentSlider;
+    "strata-carousel": import("./Carousel/Carousel.js").StrataCarousel;
     "strata-slideshow": import("./Slideshow/Slideshow.js").StrataSlideshow;
     "strata-sticky": import("./Sticky/Sticky.js").StrataSticky;
     "strata-grille": import("./Grille/Grille.js").StrataGrille;
