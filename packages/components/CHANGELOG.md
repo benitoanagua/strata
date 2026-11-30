@@ -8,11 +8,11 @@
 
 ### Added
 
-- Add `strata-content-slider` for responsive multi-item horizontal browsing and `strata-slideshow` for single-slide editorial presentations. Both expose keyboard navigation, optional autoplay, reduced-motion handling and typed change events.
+- Add `strata-carousel` for responsive multi-item horizontal browsing and `strata-slideshow` for single-slide editorial presentations. Both expose keyboard navigation, optional autoplay, reduced-motion handling and typed change events.
 
 ### Breaking changes
 
-- Replace the former combined media-navigation API with `strata-content-slider` for multi-item tracks or `strata-slideshow` for one active slide.
+- Replace the former combined media-navigation API with `strata-carousel` for multi-item tracks or `strata-slideshow` for one active slide.
 
 ## 5.0.0
 
