@@ -1,4 +1,21 @@
-export type CarouselGap = "0" | "small" | "medium" | "large";
-export interface CarouselChangeDetail { index: number; total: number; visible: number; source: "next" | "previous" | "scroll" | "dot"; }
+export type CarouselChangeSource =
+  | "next"
+  | "previous"
+  | "scroll"
+  | "dot"
+  | "refresh";
+
+export interface CarouselChangeDetail {
+  index: number;
+  total: number;
+  visible: number;
+  source: CarouselChangeSource;
+}
+
 export type CarouselChangeEvent = CustomEvent<CarouselChangeDetail>;
-declare global { interface HTMLElementEventMap { "strata-carousel-change": CarouselChangeEvent; } }
+
+declare global {
+  interface HTMLElementEventMap {
+    "strata-carousel-change": CarouselChangeEvent;
+  }
+}
