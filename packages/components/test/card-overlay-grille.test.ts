@@ -366,3 +366,41 @@ describe("strata-drawer off-canvas behavior", () => {
     drawer.remove();
   });
 });
+
+
+describe("strata-card editorial layout", () => {
+  it("keeps category, author, title, excerpt and metadata in a consistent content column", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & {
+      title: string; feature_image: string; tag_name: string; author_name: string;
+      excerpt: string; published_at: string; reading_time: string;
+      media_width: string; aspect_ratio: string; updateComplete: Promise<unknown>;
+    };
+    card.title = "Editorial headline";
+    card.feature_image = "/feature.jpg";
+    card.tag_name = "Reportaje";
+    card.author_name = "Ana Ríos";
+    card.excerpt = "A supporting description for the story.";
+    card.published_at = "12 Nov 2026";
+    card.reading_time = "5 min read";
+    card.media_width = "is-one-third";
+    card.aspect_ratio = "video";
+    await card.updateComplete;
+    expect(card.querySelector(".strata-card__content")).toBeTruthy();
+    expect(card.querySelector(".strata-card__category")).toBeTruthy();
+    expect(card.querySelector(".strata-card__author")).toBeTruthy();
+    expect(card.querySelector(".strata-card__title-link h3")?.textContent).toBe("Editorial headline");
+    expect(card.querySelector(".strata-card__excerpt")?.textContent).toContain("supporting description");
+    expect(card.querySelectorAll(".strata-card__meta-item")).toHaveLength(2);
+    expect(card.querySelector(".strata-card__figure--one-third")).toBeTruthy();
+    expect(card.querySelector("img.strata-card__image--video")).toBeTruthy();
+    card.remove();
+  });
+
+  it("keeps optional metadata absent when no values are supplied", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & { updateComplete: Promise<unknown> };
+    expect(card.querySelector(".strata-card__category")).toBeNull();
+    expect(card.querySelector(".strata-card__author")).toBeNull();
+    expect(card.querySelector(".strata-card__meta")).toBeNull();
+    card.remove();
+  });
+});
