@@ -61,11 +61,11 @@ describe("strata-card contract", () => {
     card.remove();
   });
 
-  it("renders supplied category and metadata without visibility toggles", async () => {
+  it("renders supplied category and metadata automatically", async () => {
     const card = (await mount("strata-card")) as HTMLElement & { title: string; tag_name: string; author_name: string; published_at: string; reading_time: string; updateComplete: Promise<unknown> };
     card.title = "Metadata card"; card.tag_name = "Reportaje"; card.tag_url = "/category/reportaje"; card.author_name = "Ana"; card.published_at = "2026-01-01"; card.reading_time = "4 min";
     await card.updateComplete;
-    expect(card.querySelector(".strata-card__category strata-button")?.getAttribute("href")).toBe("/category/reportaje");
+    expect(card.querySelector(".strata-card__category-link")?.getAttribute("href")).toBe("/category/reportaje");
     expect(card.querySelector(".strata-card__author")?.textContent).toContain("Ana");
     expect([...card.querySelectorAll(".strata-card__meta-item")].map((item) => item.textContent)).toEqual(["2026-01-01", "4 min"]);
     card.published_at = ""; card.reading_time = ""; await card.updateComplete;
@@ -75,12 +75,10 @@ describe("strata-card contract", () => {
 
   it("uses monochrome media by default and supports opting out", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
-      is_media: boolean;
       feature_image: string;
       monochrome: boolean;
       updateComplete: Promise<unknown>;
     };
-    card.is_media = true;
     card.feature_image = "/sample.jpg";
     await card.updateComplete;
     expect(
@@ -150,11 +148,11 @@ describe("strata-overlay contract", () => {
     expect(root.className).not.toContain("theme-dark");
     overlay.remove();
   });
-  it("renders category and each metadata value when supplied without visibility toggles", async () => {
+  it("renders category and each metadata value automatically when supplied", async () => {
     const overlay = (await mount("strata-overlay")) as HTMLElement & { tag_name: string; author_name: string; published_at: string; reading_time: string; updateComplete: Promise<unknown> };
     overlay.tag_name = "Reportaje"; overlay.tag_url = "/category/reportaje"; overlay.author_name = "Ana"; overlay.published_at = "2026-01-01"; overlay.reading_time = "4 min";
     await overlay.updateComplete;
-    expect(overlay.querySelector(".strata-overlay__category strata-button")?.getAttribute("href")).toBe("/category/reportaje");
+    expect(overlay.querySelector(".strata-overlay__category-link")?.getAttribute("href")).toBe("/category/reportaje");
     expect([...overlay.querySelectorAll(".strata-overlay__meta-item")].map((item) => item.textContent)).toEqual(["Ana", "2026-01-01", "4 min"]);
     overlay.author_name = "";
     await overlay.updateComplete;
