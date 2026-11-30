@@ -119,7 +119,7 @@
 
 .strata-carousel__dot[data-active] {
   width: 1.35rem;
-  border-radius: 1rem;
+  border-radius: 50%;
   background: var(--strata-color-text-primary);
   opacity: 1;
 }
