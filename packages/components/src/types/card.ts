@@ -21,7 +21,6 @@ export interface CardProps {
   /** Apply grayscale to the feature image; defaults to true. */
   monochrome?: boolean;
   feature_image: string;
-  image_alt?: string;
   tag_name: string;
   tag_url: string;
   author_name: string;

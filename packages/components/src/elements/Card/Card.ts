@@ -1,5 +1,5 @@
-import { LitElement, html, unsafeCSS } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { LitElement, html, PropertyValues, unsafeCSS } from "lit";
+import { customElement, property, state, query } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Card.css?inline";
 import type {
@@ -32,7 +32,6 @@ export class StrataCard extends BaseClass {
   /** Images default to grayscale for the editorial monochrome system. */
   @property({ type: Boolean }) monochrome = true;
   @property({ type: String, attribute: "feature-image" }) feature_image = "";
-  @property({ type: String, attribute: "image-alt" }) image_alt = "";
   @property({ type: String, attribute: "tag-name" }) tag_name = "";
   @property({ type: String, attribute: "tag-url" }) tag_url = "";
   @property({ type: String, attribute: "author-name" }) author_name = "";
@@ -53,8 +52,44 @@ export class StrataCard extends BaseClass {
   @property({ type: String, attribute: "published-at" }) published_at = "";
   @property({ type: Boolean, reflect: true }) bordered = false;
 
+  @state() private imageSize = { width: 0, height: 0 };
+
+  @query("img") private imageElement?: HTMLImageElement;
+
+  private imageObserver?: ResizeObserver;
+
   protected createRenderRoot() {
     return this;
+  }
+
+  protected updated(changedProperties: PropertyValues) {
+    super.updated(changedProperties);
+    this.setupObservers();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.cleanupObservers();
+  }
+
+  private setupObservers() {
+    this.cleanupObservers();
+
+    if (this.imageElement && typeof ResizeObserver === "function") {
+      this.imageObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          this.imageSize = {
+            width: entry.contentRect.width,
+            height: entry.contentRect.height,
+          };
+        }
+      });
+      this.imageObserver.observe(this.imageElement);
+    }
+  }
+
+  private cleanupObservers() {
+    this.imageObserver?.disconnect();
   }
 
   private getCardClasses() {
@@ -70,52 +105,56 @@ export class StrataCard extends BaseClass {
   }
 
   private getFlexClass() {
-    if (this.media_width === "is-full") {
-      return this.media_align === "bottom"
-        ? "strata-card__container--column-reverse"
-        : "strata-card__container--column";
-    }
-    if (this.media_align === "bottom")
-      return "strata-card__container--column-reverse";
-    if (this.media_align === "right") {
+    if (this.feature_image && this.media_width === "is-full")
+      return "strata-card__container--column";
+    if (this.media_align === "left" && this.inline_mobile)
+      return "strata-card__container--row";
+    if (this.media_align === "right" && this.inline_mobile)
+      return "strata-card__container--row-reverse";
+    if (this.media_align === "left")
+      return this.inline_mobile
+        ? "strata-card__container--row"
+        : "strata-card__container--responsive-row";
+    if (this.media_align === "right")
       return this.inline_mobile
         ? "strata-card__container--row-reverse"
         : "strata-card__container--responsive-row-reverse";
-    }
-    return this.inline_mobile
-      ? "strata-card__container--row"
-      : "strata-card__container--responsive-row";
+    return "strata-card__container--column-reverse";
   }
 
   private getFigureClass() {
-    const classes = ["strata-card__figure"];
-    if (this.media_width === "is-full") {
-      classes.push("strata-card__figure--full");
-    } else if (this.media_align === "left" || this.media_align === "right") {
-      const widths: Record<CardMediaWidth, string> = {
-        "is-full": "strata-card__figure--full",
-        "is-half": "strata-card__figure--one-half",
-        "is-two-fifths": "strata-card__figure--two-fifths",
-        "is-one-third": "strata-card__figure--one-third",
-        "is-one-quarter": "strata-card__figure--one-quarter",
-        "is-one-fifth": "strata-card__figure--one-fifth",
-      };
-      classes.push(widths[this.media_width]);
-    } else {
-      classes.push("strata-card__figure--flexible");
+    if (this.media_width === "is-full") return "strata-card__figure--full";
+    const isHorizontal =
+      this.media_align === "left" || this.media_align === "right";
+    if (!isHorizontal) return "strata-card__figure--flexible";
+    switch (this.media_width) {
+      case "is-one-fifth":
+        return "strata-card__figure--one-fifth";
+      case "is-one-quarter":
+        return "strata-card__figure--one-quarter";
+      case "is-one-third":
+        return "strata-card__figure--one-third";
+      case "is-two-fifths":
+        return "strata-card__figure--two-fifths";
+      default:
+        return "strata-card__figure--one-half";
     }
-    classes.push(
-      this.aspect_ratio === "square"
-        ? "strata-card__figure--ratio-square"
-        : this.aspect_ratio === "video"
-          ? "strata-card__figure--ratio-video"
-          : "strata-card__figure--ratio-monitor",
-    );
-    return classes.join(" ");
   }
 
   private getImageClasses() {
-    return `strata-card__image ${this.monochrome ? "strata-card__image--monochrome" : ""}`;
+    const sizeClass =
+      this.imageSize.width < 240
+        ? "strata-card__image--compact"
+        : this.imageSize.width <= 440
+          ? "strata-card__image--standard"
+          : "strata-card__image--large";
+    const aspectClass =
+      this.aspect_ratio === "square"
+        ? "strata-card__image--square"
+        : this.aspect_ratio === "video"
+          ? "strata-card__image--video"
+          : "strata-card__image--monitor";
+    return `strata-card__image ${sizeClass} ${aspectClass}`;
   }
 
   render() {
@@ -128,12 +167,12 @@ export class StrataCard extends BaseClass {
           ${
             this.feature_image
               ? html`
-                  <figure class="${this.getFigureClass()}">
+                  <figure class="strata-card__figure ${this.getFigureClass()}">
                     <a href="${url}">
                       <img
                         src="${this.feature_image}"
-                        alt="${this.image_alt || this.title}"
-                        class="${this.getImageClasses()}"
+                        alt="${this.title}"
+                        class="${this.getImageClasses()} ${this.monochrome ? "strata-card__image--monochrome" : ""}"
                       />
                     </a>
                     ${

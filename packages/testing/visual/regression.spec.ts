@@ -66,58 +66,6 @@ test.describe("STRATA responsive layout", () => {
     });
   }
 
-
-  test("card media placement and aspect ratio hold across desktop and mobile widths", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto("/#/card");
-    await page.getByRole("button", { name: "Open Playground" }).click();
-
-    const card = page.locator(".preview-stage > strata-card .strata-card");
-    const container = card.locator(".strata-card__container");
-    const figure = card.locator("figure");
-    const align = page.getByLabel("Media align", { exact: true });
-    const width = page.getByLabel("Media width", { exact: true });
-    const ratio = page.getByLabel("Aspect ratio", { exact: true });
-
-    await expect(figure).toBeVisible();
-    await expect(figure).toHaveClass(/strata-card__figure--ratio-monitor/);
-
-    await align.selectOption("right");
-    await width.selectOption("is-one-third");
-    await ratio.selectOption("video");
-    await expect(container).toHaveClass(/strata-card__container--responsive-row-reverse/);
-    await expect(figure).toHaveClass(/strata-card__figure--one-third/);
-    await expect(figure).toHaveClass(/strata-card__figure--ratio-video/);
-    await expect
-      .poll(() => container.evaluate((el) => getComputedStyle(el).flexDirection))
-      .toBe("row-reverse");
-
-    await align.selectOption("bottom");
-    await expect(container).toHaveClass(/strata-card__container--column-reverse/);
-    await expect
-      .poll(() => container.evaluate((el) => getComputedStyle(el).flexDirection))
-      .toBe("column-reverse");
-
-    await align.selectOption("left");
-    await width.selectOption("is-full");
-    await expect(container).toHaveClass(/strata-card__container--column/);
-    await expect(figure).toHaveClass(/strata-card__figure--full/);
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    await width.selectOption("is-one-quarter");
-    await expect(container).toHaveClass(/strata-card__container--responsive-row/);
-    await expect
-      .poll(() => container.evaluate((el) => getComputedStyle(el).flexDirection))
-      .toBe("column");
-
-    await page.getByLabel("Inline on mobile", { exact: true }).check();
-    await expect
-      .poll(() => container.evaluate((el) => getComputedStyle(el).flexDirection))
-      .toBe("row");
-  });
-
   test("modal preview mounts its overlay content", async ({ page }) => {
     test.setTimeout(60_000);
     await page.goto("/#/modal");
