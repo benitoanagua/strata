@@ -14,11 +14,11 @@ export class StrataGallery extends StrataElement {
     strataComponentStyles,
     css`
       .grid { display: grid; grid-template-columns: repeat(var(--_cols, 3), minmax(0, 1fr)); gap: var(--strata-space-4); }
-      .grid--masonry { display: block; column-count: var(--_cols, 3); column-gap: var(--strata-space-4); }
+      .grid--masonry { display:grid; grid-template-columns:repeat(var(--_cols, 3), minmax(0, 1fr)); grid-auto-rows:1px; gap:var(--strata-space-4); align-items:start; }
       .grid--mosaic { grid-auto-flow: dense; grid-auto-rows: 4px; row-gap: var(--strata-space-1); }
       .grid--uniform { align-items: stretch; }
       ::slotted(figure) { min-width: 0; margin: 0; overflow: hidden; border-radius: var(--strata-radius-small); cursor: zoom-in; }
-      .grid--masonry ::slotted(figure) { display: inline-block; width: 100%; margin: 0 0 var(--strata-space-4); break-inside: avoid; }
+      .grid--masonry ::slotted(figure) { display:block; width:auto; min-width:0; margin:0; break-inside:avoid; }
       .grid--mosaic ::slotted(figure) { grid-row: span 18; }
       .grid--mosaic ::slotted([data-size="wide"]) { grid-column: span 2; }
       .grid--mosaic ::slotted([data-size="tall"]) { grid-row: span 28; }
@@ -64,7 +64,7 @@ export class StrataGallery extends StrataElement {
       .counter { font: var(--strata-type-numeric-small) var(--strata-font-mono); }
       @media (max-width: 480px) {
         .grid { grid-template-columns: repeat(min(var(--_cols, 3), 2), minmax(0, 1fr)); }
-        .grid--masonry { column-count: min(var(--_cols, 3), 2); }
+        .grid--masonry { grid-template-columns:repeat(min(var(--_cols, 3), 2), minmax(0, 1fr)); }
         .grid--mosaic ::slotted([data-size="wide"]), .grid--mosaic ::slotted([data-size="large"]) { grid-column: span 2; }
         dialog { padding:var(--strata-space-2); gap:var(--strata-space-2); }
         .stage { grid-template-columns:2rem minmax(0,1fr) 2rem; gap:var(--strata-space-1); }
@@ -85,11 +85,12 @@ export class StrataGallery extends StrataElement {
   @property({ type: String }) navigation: GalleryNavigation = "none";
   @property({ type: Boolean }) autoplay = false;
   @property({ type: Number, attribute: "autoplay-interval" }) autoplayInterval = 7000;
-  @property({ type: Boolean, attribute: "pause-on-hover" }) pauseOnHover = true;
+  @property({ type: Boolean, attribute: "pause-on-hover" }) pauseOnHover = false;
   @state() private index = -1;
   private previouslyFocused: HTMLElement | null = null;
   private autoplayTimer?: number;
   private swipeStart: { x: number; y: number } | null = null;
+  private layoutObserver?: ResizeObserver;
 
   private syncMediaStyles() {
     this.items().forEach((item) => {
@@ -100,8 +101,39 @@ export class StrataGallery extends StrataElement {
       media.style.maxWidth = "100%";
       media.style.height = this.layout === "masonry" ? "auto" : "100%";
       media.style.objectFit = "cover";
+      if (media instanceof HTMLImageElement) {
+        media.removeEventListener("load", this.syncMasonrySpans);
+        media.addEventListener("load", this.syncMasonrySpans);
+      } else if (media instanceof HTMLVideoElement) {
+        media.removeEventListener("loadedmetadata", this.syncMasonrySpans);
+        media.addEventListener("loadedmetadata", this.syncMasonrySpans);
+      }
     });
+    this.syncMasonrySpans();
   }
+
+  private syncMasonrySpans = () => {
+    if (this.layout !== "masonry") {
+      this.items().forEach((item) => { item.style.gridRowEnd = ""; });
+      return;
+    }
+    const rowUnit = 1;
+    const rowGap = 16;
+    this.items().forEach((item) => {
+      const media = this.media(item);
+      if (!media) return;
+      const width = item.getBoundingClientRect().width;
+      if (!width) return;
+      const naturalWidth = media instanceof HTMLImageElement ? media.naturalWidth : media.videoWidth;
+      const naturalHeight = media instanceof HTMLImageElement ? media.naturalHeight : media.videoHeight;
+      if (!naturalWidth || !naturalHeight) return;
+      const caption = item.querySelector("figcaption");
+      const captionHeight = caption?.getBoundingClientRect().height ?? 0;
+      const contentHeight = width * naturalHeight / naturalWidth + captionHeight;
+      const span = Math.max(1, Math.ceil((contentHeight + rowGap) / (rowUnit + rowGap)));
+      item.style.gridRowEnd = `span ${span}`;
+    });
+  };
 
   private onSlotChange = () => {
     this.items().forEach((item) => {
@@ -158,13 +190,19 @@ export class StrataGallery extends StrataElement {
   }
 
   protected updated(changed: Map<string, unknown>) {
-    if (changed.has("layout")) this.syncMediaStyles();
-    if (changed.has("index") || changed.has("autoplay") || changed.has("autoplayInterval")) this.syncAutoplay();
+    if (!this.layoutObserver) {
+      this.layoutObserver = new ResizeObserver(() => this.syncMasonrySpans());
+      this.layoutObserver.observe(this);
+    }
+    if (changed.has("layout") || changed.has("columns")) this.syncMediaStyles();
+    if (changed.has("index") || changed.has("autoplay") || changed.has("autoplayInterval") || changed.has("pauseOnHover")) this.syncAutoplay();
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.stopAutoplay();
+    this.layoutObserver?.disconnect();
+    this.layoutObserver = undefined;
   }
 
   private onPointerDown = (event: PointerEvent) => { this.swipeStart = { x: event.clientX, y: event.clientY }; };
