@@ -4,6 +4,8 @@ import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
 type GalleryMedia = HTMLImageElement | HTMLVideoElement;
 type GalleryLayout = "masonry" | "mosaic" | "uniform";
+type LightboxAnimation = "slide" | "fade" | "scale";
+type GalleryNavigation = "none" | "dots" | "thumbnails";
 
 /** Responsive image/video gallery with mosaic layouts and an accessible lightbox. */
 @customElement("strata-gallery")
@@ -30,7 +32,18 @@ export class StrataGallery extends StrataElement {
         background: var(--strata-color-surface-page); color: var(--strata-color-text-primary);
       }
       dialog::backdrop { background: var(--strata-color-black); opacity: .82; }
-      .stage { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: var(--strata-space-2); }
+      .stage { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: var(--strata-space-2); touch-action: pan-y; }
+      .stage > img, .stage > video { transition: opacity .22s ease, transform .22s ease; }
+      .stage[data-animation="fade"] > img, .stage[data-animation="fade"] > video { animation: strata-gallery-fade .24s ease both; }
+      .stage[data-animation="scale"] > img, .stage[data-animation="scale"] > video { animation: strata-gallery-scale .24s ease both; }
+      @keyframes strata-gallery-fade { from { opacity: .25; } to { opacity: 1; } }
+      @keyframes strata-gallery-scale { from { opacity: .35; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+      .navigation { display:flex; justify-content:center; gap:var(--strata-space-2); margin-top:var(--strata-space-3); flex-wrap:wrap; }
+      .navigation button { overflow:hidden; border:1px solid var(--strata-color-border); }
+      .navigation button[aria-current="true"] { outline:2px solid var(--strata-color-focus-ring); outline-offset:2px; }
+      .navigation.dots button { min-width:.65rem; min-height:.65rem; width:.65rem; height:.65rem; padding:0; border-radius:50%; background:var(--strata-color-text-tertiary); }
+      .navigation.thumbnails button { width:3.5rem; height:2.5rem; padding:0; }
+      .navigation img { width:100%; height:100%; object-fit:cover; }
       .stage img, .stage video { display: block; max-width: 100%; max-height: 78vh; margin: 0 auto; }
       .caption { margin: var(--strata-space-3) 0 0; text-align: center; color: var(--strata-color-text-secondary); font: var(--strata-type-reading-small) var(--strata-font-serif); }
       .bar { display: flex; justify-content: space-between; align-items: center; }
@@ -52,8 +65,15 @@ export class StrataGallery extends StrataElement {
   @property({ type: Boolean }) lightbox = true;
   @property({ type: String }) label = "Gallery";
   @property({ type: Boolean, attribute: "show-counter" }) showCounter = true;
+  @property({ type: String }) animation: LightboxAnimation = "slide";
+  @property({ type: String }) navigation: GalleryNavigation = "none";
+  @property({ type: Boolean }) autoplay = false;
+  @property({ type: Number, attribute: "autoplay-interval" }) autoplayInterval = 7000;
+  @property({ type: Boolean, attribute: "pause-on-hover" }) pauseOnHover = true;
   @state() private index = -1;
   private previouslyFocused: HTMLElement | null = null;
+  private autoplayTimer?: number;
+  private swipeStart: { x: number; y: number } | null = null;
 
   private syncMediaStyles() {
     this.items().forEach((item) => {
@@ -116,6 +136,34 @@ export class StrataGallery extends StrataElement {
     });
   }
 
+  private stopAutoplay() { if (this.autoplayTimer !== undefined) window.clearInterval(this.autoplayTimer); this.autoplayTimer = undefined; }
+
+  private syncAutoplay() {
+    this.stopAutoplay();
+    if (!this.autoplay || this.index < 0 || this.items().length < 2) return;
+    const delay = Math.max(1000, Number(this.autoplayInterval) || 7000);
+    this.autoplayTimer = window.setInterval(() => this.step(1), delay);
+  }
+
+  protected updated(changed: Map<string, unknown>) {
+    if (changed.has("layout")) this.syncMediaStyles();
+    if (changed.has("index") || changed.has("autoplay") || changed.has("autoplayInterval")) this.syncAutoplay();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.stopAutoplay();
+  }
+
+  private onPointerDown = (event: PointerEvent) => { this.swipeStart = { x: event.clientX, y: event.clientY }; };
+  private onPointerUp = (event: PointerEvent) => {
+    if (!this.swipeStart) return;
+    const dx = event.clientX - this.swipeStart.x;
+    const dy = event.clientY - this.swipeStart.y;
+    this.swipeStart = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) this.step(dx < 0 ? 1 : -1);
+  };
+
   private close = () => {
     const dialog = this.renderRoot.querySelector("dialog");
     if (dialog?.open && typeof dialog.close === "function") dialog.close();
@@ -146,7 +194,7 @@ export class StrataGallery extends StrataElement {
     const items = this.items();
     const current = items[this.index];
     const media = this.media(current);
-    const caption = current?.querySelector("figcaption")?.textContent?.trim() ?? "";
+    const caption = current?.getAttribute("data-caption") ?? current?.querySelector("figcaption")?.textContent?.trim() ?? "";\n    const animation = ["slide", "fade", "scale"].includes(this.animation) ? this.animation : "slide";\n    const navigation = ["none", "dots", "thumbnails"].includes(this.navigation) ? this.navigation : "none";
     const columns = Math.min(6, Math.max(1, Number(this.columns) || 3));
     const layout = ["masonry", "mosaic", "uniform"].includes(this.layout) ? this.layout : "masonry";
     return html`
@@ -159,7 +207,7 @@ export class StrataGallery extends StrataElement {
             ${this.showCounter ? html`<span class="counter">${this.index + 1} / ${items.length}</span>` : nothing}
             <button class="close" type="button" aria-label="Close gallery" @click=${this.close}><iconify-icon icon="carbon:close"></iconify-icon></button>
           </div>
-          <div class="stage">
+          <div class="stage" data-animation=${animation} @pointerdown=${this.onPointerDown} @pointerup=${this.onPointerUp} @pointercancel=${() => { this.swipeStart = null; }} @mouseenter=${() => { if (this.pauseOnHover) this.stopAutoplay(); }} @mouseleave=${() => this.syncAutoplay()}>
             <button type="button" aria-label="Previous media" @click=${() => this.step(-1)}><iconify-icon icon="carbon:chevron-left"></iconify-icon></button>
             ${this.renderMedia(media)}
             <button type="button" aria-label="Next media" @click=${() => this.step(1)}><iconify-icon icon="carbon:chevron-right"></iconify-icon></button>
