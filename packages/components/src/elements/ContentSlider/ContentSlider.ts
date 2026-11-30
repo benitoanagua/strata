@@ -55,7 +55,7 @@ export class StrataContentSlider extends LitElement {
   private scrollTo(index: number, smooth = true) {
     const item = this.items[index];
     if (!item || !this.viewport) return;
-    this.viewport.scrollTo({ left: item.offsetLeft - this.viewport.offsetLeft, behavior: smooth && !this.reducedMotion ? "smooth" : "auto" });
+    this.viewport.scrollTo({ left: this.viewport.scrollLeft + item.getBoundingClientRect().left - this.viewport.getBoundingClientRect().left, behavior: smooth && !this.reducedMotion ? "smooth" : "auto" });
   }
   private change(index: number, source: string) {
     const next = Math.max(0, Math.min(index, this.maxIndex));
@@ -81,9 +81,9 @@ export class StrataContentSlider extends LitElement {
   }
   private onScroll = () => {
     if (!this.viewport || !this.items.length) return;
-    const left = this.viewport.scrollLeft + this.viewport.offsetLeft;
+    const viewportLeft = this.viewport.getBoundingClientRect().left;
     let nearest = 0, distance = Infinity;
-    this.items.forEach((item, i) => { const d = Math.abs(item.offsetLeft - left); if (d < distance) { nearest = i; distance = d; } });
+    this.items.forEach((item, i) => { const d = Math.abs(item.getBoundingClientRect().left - viewportLeft); if (d < distance) { nearest = i; distance = d; } });
     const next = Math.min(nearest, this.maxIndex);
     if (next !== this.index) { this.index = next; this.emitLoop("scroll"); }
   };
