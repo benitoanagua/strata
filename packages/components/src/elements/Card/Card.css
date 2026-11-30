@@ -47,11 +47,35 @@
   font: var(--strata-type-headline-large) var(--strata-font-serif);
 }
 .strata-card__category {
-  margin-bottom: 4px;
-  color: var(--strata-color-text-secondary);
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 8px;
+  color: var(--strata-color-text-primary);
   font: var(--strata-type-label-medium) var(--strata-font-sans);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+.strata-card__category-link,
+.strata-card__category-label {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--strata-color-border-subtle);
+  border-radius: var(--strata-radius-small);
+  color: inherit;
+  background: transparent;
+  text-decoration: none;
+  line-height: 1.2;
+}
+.strata-card__category-link:hover {
+  border-color: var(--strata-color-border-strong);
+  background: var(--strata-color-surface-hover);
+}
+.strata-card__category-link:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 2px;
 }
 .strata-card__excerpt {
   margin: 8px 0 0;
