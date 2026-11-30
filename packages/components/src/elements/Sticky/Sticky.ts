@@ -26,23 +26,48 @@ export class StrataSticky extends LitElement {
   private previousY = 0;
   private frame = 0;
   private mediaQuery?: MediaQueryList;
+  private scrollTarget: Window | HTMLElement = window;
 
   connectedCallback() {
     super.connectedCallback();
     this.previousY = window.scrollY;
-    window.addEventListener("scroll", this.onScroll, { passive: true });
     window.addEventListener("resize", this.onScroll, { passive: true });
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    window.removeEventListener("scroll", this.onScroll);
+    this.scrollTarget.removeEventListener("scroll", this.onScroll as EventListener);
     window.removeEventListener("resize", this.onScroll);
     if (this.frame) cancelAnimationFrame(this.frame);
     this.mediaQuery?.removeEventListener("change", this.onScroll);
   }
 
-  protected firstUpdated() { this.evaluate(); }
+  protected firstUpdated() {
+    this.bindScrollTarget();
+    this.evaluate();
+  }
+
+  private bindScrollTarget() {
+    this.scrollTarget.removeEventListener("scroll", this.onScroll as EventListener);
+    let parent = this.parentElement;
+    while (parent && parent !== document.body) {
+      const overflowY = getComputedStyle(parent).overflowY;
+      if (/(auto|scroll|overlay)/.test(overflowY) && parent.scrollHeight > parent.clientHeight) {
+        this.scrollTarget = parent;
+        this.scrollTarget.addEventListener("scroll", this.onScroll as EventListener, { passive: true });
+        return;
+      }
+      parent = parent.parentElement;
+    }
+    this.scrollTarget = window;
+    window.addEventListener("scroll", this.onScroll, { passive: true });
+  }
+
+  private getScrollPosition() {
+    return this.scrollTarget === window
+      ? window.scrollY
+      : (this.scrollTarget as HTMLElement).scrollTop;
+  }
 
   protected updated(changed: Map<string, unknown>) {
     if (changed.has("minWidth")) {
@@ -66,7 +91,7 @@ export class StrataSticky extends LitElement {
   };
 
   private evaluate() {
-    const y = window.scrollY;
+    const y = this.getScrollPosition();
     const scrollingUp = y < this.previousY;
     const enabled = this.minWidth <= 0 || window.matchMedia(`(min-width: ${this.minWidth}px)`).matches;
     const nextActive = enabled && y >= Math.max(0, this.start);
