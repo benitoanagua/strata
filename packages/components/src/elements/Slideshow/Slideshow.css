@@ -1,1 +1,183 @@
- :host{display:block;min-width:0}.slideshow{width:100%;color:var(--strata-color-text-primary)}.frame{position:relative;overflow:hidden;touch-action:pan-y;aspect-ratio:var(--ratio,16/9);background:var(--strata-color-surface-subtle)}.track{display:flex;width:100%;height:100%;transition:transform .55s cubic-bezier(.22,.61,.36,1)}.track ::slotted(*){display:block;flex:0 0 100%;width:100%;height:100%;min-width:0;overflow:hidden}.slideshow--fade .track{display:grid;transition:none}.slideshow--fade .track ::slotted(*){grid-area:1/1;opacity:0;transition:opacity .45s ease}.slideshow--fade .track ::slotted([data-active]){opacity:1}.arrow{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:2.75rem;height:2.75rem;transform:translateY(-50%);border:1px solid color-mix(in srgb, var(--strata-color-white) 55%, transparent);border-radius:var(--strata-radius-small);background:color-mix(in srgb, var(--strata-color-black) 34%, transparent);color:var(--strata-color-white);font:inherit;font-size:1.25rem;cursor:pointer;backdrop-filter:blur(8px);transition:background-color .18s,opacity .18s}.arrow:hover:not(:disabled){background:color-mix(in srgb, var(--strata-color-black) 65%, transparent)}.arrow:disabled{opacity:.35;cursor:not-allowed}.arrow:focus-visible,.dot:focus-visible{outline:2px solid var(--strata-color-focus-ring);outline-offset:3px}.previous{left:1rem}.next{right:1rem}.footer{display:flex;align-items:center;justify-content:center;min-height:2.5rem;padding-top:.75rem}.dots{display:flex;align-items:center;justify-content:center;gap:.5rem}.dot{width:.45rem;height:.45rem;padding:0;border:0;border-radius:50%;background:var(--strata-color-border-strong);opacity:.55;cursor:pointer}.dot[data-active]{width:1.4rem;border-radius:1rem;background:var(--strata-color-text-primary);opacity:1}.counter{font:var(--strata-type-label-medium) var(--strata-font-mono);font-variant-numeric:tabular-nums;color:var(--strata-color-text-secondary)}.counter span{padding:0 .4rem;color:var(--strata-color-border-strong)}@media(max-width:600px){.arrow{width:2.25rem;height:2.25rem}.previous{left:.5rem}.next{right:.5rem}}@media(prefers-reduced-motion:reduce){.track,.slideshow--fade .track ::slotted(*){transition:none}}
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.slideshow {
+  container-name: strata-slideshow;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  color: var(--strata-color-text-primary);
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: var(--ratio, 16 / 9);
+  background: var(--strata-color-surface-subtle);
+  touch-action: pan-y;
+}
+
+.track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  transition: transform 550ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.track ::slotted(*) {
+  display: block;
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.slideshow--fade .track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  transition: none;
+}
+
+.slideshow--fade .track ::slotted(*) {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 450ms ease,
+    visibility 0s linear 450ms;
+}
+
+.slideshow--fade .track ::slotted([data-active]) {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 450ms ease,
+    visibility 0s;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translateY(-50%);
+  border: 1px solid color-mix(in srgb, var(--strata-color-white) 55%, transparent);
+  border-radius: var(--strata-radius-small);
+  background: color-mix(in srgb, var(--strata-color-black) 34%, transparent);
+  color: var(--strata-color-white);
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background-color 180ms ease, opacity 180ms ease;
+}
+
+.arrow:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--strata-color-black) 65%, transparent);
+}
+
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.arrow:focus-visible,
+.dot:focus-visible,
+.slideshow:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 3px;
+}
+
+.previous {
+  inset-inline-start: var(--strata-space-4);
+}
+
+.next {
+  inset-inline-end: var(--strata-space-4);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding-block-start: var(--strata-space-3);
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--strata-space-2);
+}
+
+.dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--strata-color-border-strong);
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.dot[data-active] {
+  width: 1.4rem;
+  border-radius: 50%;
+  background: var(--strata-color-text-primary);
+  opacity: 1;
+}
+
+.counter {
+  color: var(--strata-color-text-secondary);
+  font: var(--strata-type-label-medium) var(--strata-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.counter span {
+  padding-inline: var(--strata-space-2);
+  color: var(--strata-color-border-strong);
+}
+
+/* Controls adapt to the slideshow's own width, including embedded layouts. */
+@container strata-slideshow (max-width: 40rem) {
+  .arrow {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .previous {
+    inset-inline-start: var(--strata-space-2);
+  }
+
+  .next {
+    inset-inline-end: var(--strata-space-2);
+  }
+
+  .footer {
+    min-height: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .slideshow--fade .track ::slotted(*) {
+    transition: none;
+  }
+}
