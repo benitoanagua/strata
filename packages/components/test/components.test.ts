@@ -7,6 +7,7 @@ describe("STRATA element registration", () => {
     "strata-card",
     "strata-content-slider",
     "strata-slideshow",
+    "strata-sticky",
     "strata-tab",
     "strata-tabs",
     "strata-modal",
