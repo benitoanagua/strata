@@ -65,7 +65,7 @@ export class StrataOverlay extends BaseClass {
           : ""}
         <div class="strata-overlay__content">
           ${this.tag_name
-            ? html`<span class="strata-overlay__category">${tagUrl ? html`<strata-button label="${this.tag_name}" href="${tagUrl}" variant="text" size="small" color="primary"></strata-button>` : html`<strata-badge label="${this.tag_name}"></strata-badge>`}</span>`
+            ? html`<div class="strata-overlay__category">${tagUrl ? html`<a class="strata-overlay__category-link" href="${tagUrl}">${this.tag_name}</a>` : html`<span class="strata-overlay__category-label">${this.tag_name}</span>`}</div>`
             : ""}
           ${this.title
             ? url
