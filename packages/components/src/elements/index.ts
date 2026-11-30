@@ -64,12 +64,12 @@ export { StrataArticleHeader } from "./ArticleHeader/ArticleHeader.js";
 export { StrataEntry } from "./Entry/Entry.js";
 export { StrataQuote } from "./Quote/Quote.js";
 export { StrataTicker } from "./Ticker/Ticker.js";
-export { StrataFilterBar } from "./FilterBar/FilterBar.js";
+export { StrataFilterBar, StrataFilters } from "./FilterBar/FilterBar.js";
 export { StrataIndexList } from "./IndexList/IndexList.js";
 export { StrataRankedList } from "./RankedList/RankedList.js";
 export { StrataGallery } from "./Gallery/Gallery.js";
 export { StrataSortable } from "./Sortable/Sortable.js";
-export { StrataDescriptionList } from "./DescriptionList/DescriptionList.js";
+
 export { StrataPageLayout } from "./PageLayout/PageLayout.js";
 
 export { StrataToc } from "./Toc/Toc.js";
