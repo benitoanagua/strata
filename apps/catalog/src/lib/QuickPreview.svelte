@@ -28,7 +28,7 @@
     onSelect?: (storyId: string) => void;
   } = $props();
 
-  const isFloating = ["strata-modal", "strata-drawer", "strata-message-bar", "strata-popover"].includes(tagName);
+  const isFloating = $derived(["strata-modal", "strata-drawer", "strata-message-bar", "strata-popover"].includes(tagName));
   let stage = $state<HTMLDivElement>();
   let handle: StrataMountHandle | undefined;
   let mounting = $state(false);
@@ -127,14 +127,16 @@
   });
 </script>
 
-<article
+<div
   role="button"
+  tabindex="0"
   class="quick-view-card"
   class:large={size === "large"}
   class:wide={wide}
   class:selected={selected}
   aria-pressed={selected}
   onclick={handleClick}
+  onkeydown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); handleClick(); } }}
 >
   <header class="quick-view-card-heading">
     <span class="quick-view-card-title">{label}</span>
@@ -147,4 +149,4 @@
   {:else}
     <div class="quick-view-card-stage" bind:this={stage}></div>
   {/if}
-</article>
+</div>
