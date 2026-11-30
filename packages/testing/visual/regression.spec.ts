@@ -193,6 +193,8 @@ test.describe("STRATA responsive layout", () => {
         "<article>Third slide</article>";
       document.body.append(slideshow);
       await slideshow.updateComplete;
+      slideshow.shadowRoot?.querySelector("slot")?.dispatchEvent(new Event("slotchange"));
+      await slideshow.updateComplete;
       await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
       const frame = slideshow.shadowRoot?.querySelector(".frame") as HTMLElement;
       const arrow = slideshow.shadowRoot?.querySelector(".arrow.next") as HTMLElement;
