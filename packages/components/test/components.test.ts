@@ -5,7 +5,7 @@ describe("STRATA element registration", () => {
   const names = [
     "strata-button",
     "strata-card",
-    "strata-content-slider",
+    "strata-carousel",
     "strata-slideshow",
     "strata-sticky",
     "strata-tab",
