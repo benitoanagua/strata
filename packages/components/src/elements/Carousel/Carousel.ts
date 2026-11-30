@@ -2,7 +2,7 @@ import { LitElement, html, unsafeCSS } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Carousel.css?inline";
-import type { CarouselChangeSource } from "../../types/carousel.js";
+import type { CarouselChangeSource, CarouselGap } from "../../types/carousel.js";
 
 @customElement("strata-carousel")
 export class StrataCarousel extends LitElement {
@@ -10,7 +10,7 @@ export class StrataCarousel extends LitElement {
 
   @property({ type: Number }) desktop = 3;
   @property({ type: Number }) mobile = 1;
-  @property({ type: String }) gap: "0" | "small" | "medium" | "large" = "medium";
+  @property({ type: String }) gap: CarouselGap = "medium";
   @property({ type: Boolean, attribute: "auto-play" }) autoPlay = false;
   @property({ type: Number }) interval = 5000;
   @property({ type: Boolean, attribute: "show-arrows" }) showArrows = true;
