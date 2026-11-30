@@ -66,6 +66,10 @@
   font: var(--strata-type-label-medium) var(--strata-font-mono);
   color: var(--strata-color-text-secondary);
 }
+.strata-card__meta > span + span {
+  border-left: 1px solid var(--strata-color-border-subtle);
+  padding-left: 10px;
+}
 .strata-card__tag {
   color: var(--strata-color-text-primary);
   text-decoration: underline;
