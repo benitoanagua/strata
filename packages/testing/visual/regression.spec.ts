@@ -179,6 +179,48 @@ test.describe("STRATA responsive layout", () => {
     await expect(dot).toHaveCSS("height", "8px");
   });
 
+  test("Slideshow keeps its ratio and adapts controls to its container", async ({ page }) => {
+    await page.goto("/#/slideshow");
+    const metrics = await page.evaluate(async () => {
+      const slideshow = document.createElement("strata-slideshow") as HTMLElement & {
+        navigation: "dots" | "counter" | "none";
+        updateComplete: Promise<unknown>;
+      };
+      slideshow.style.width = "720px";
+      slideshow.innerHTML =
+        "<article>First slide</article>" +
+        "<article>Second slide</article>" +
+        "<article>Third slide</article>";
+      document.body.append(slideshow);
+      await slideshow.updateComplete;
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+      const frame = slideshow.shadowRoot?.querySelector(".frame") as HTMLElement;
+      const arrow = slideshow.shadowRoot?.querySelector(".arrow.next") as HTMLElement;
+      const slide = slideshow.querySelector("article") as HTMLElement;
+      const desktop = {
+        width: frame.getBoundingClientRect().width,
+        height: frame.getBoundingClientRect().height,
+        arrowWidth: getComputedStyle(arrow).width,
+        slideOverflow: getComputedStyle(slide).overflow,
+      };
+      slideshow.style.width = "360px";
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+      const mobileArrowWidth = getComputedStyle(arrow).width;
+      slideshow.navigation = "none";
+      await slideshow.updateComplete;
+      const navigationHidden = !slideshow.shadowRoot?.querySelector(".footer");
+      slideshow.remove();
+      return { desktop, mobileArrowWidth, navigationHidden };
+    });
+
+    expect(metrics.desktop.width).toBe(720);
+    expect(metrics.desktop.height).toBeCloseTo(405, 0);
+    expect(metrics.desktop.arrowWidth).toBe("44px");
+    expect(metrics.desktop.slideOverflow).toBe("auto");
+    expect(metrics.mobileArrowWidth).toBe("36px");
+    expect(metrics.navigationHidden).toBe(true);
+  });
+
   test("card keeps a consistent gap between media and content in every layout", async ({
     page,
   }) => {
