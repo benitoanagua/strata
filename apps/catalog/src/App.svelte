@@ -294,9 +294,17 @@
     previewHandle?.destroy();
     previewHandle = undefined;
     host.replaceChildren();
-    host.style.cssText = needsArticleFixture
-      ? "display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:24px;width:100%;"
-      : "";
+    host.style.cssText = entry.id === "sticky"
+      ? "display:block;height:220px;overflow:auto;overscroll-behavior:contain;padding:0;"
+      : needsArticleFixture
+        ? "display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:24px;width:100%;"
+        : "";
+    if (entry.id === "sticky") {
+      const leadIn = document.createElement("div");
+      leadIn.textContent = "SCROLL TO TEST STICKY";
+      leadIn.style.cssText = "height:100px;display:flex;align-items:center;padding:16px;color:var(--strata-color-text-secondary);font:9px var(--strata-font-mono);";
+      host.appendChild(leadIn);
+    }
 
     let article: HTMLElement | undefined;
     if (needsArticleFixture) {
@@ -357,6 +365,12 @@
         host.insertBefore(handle.element, article);
       } else {
         host.appendChild(handle.element);
+        if (entry.id === "sticky") {
+          const tail = document.createElement("div");
+          tail.textContent = "END OF STICKY CONTAINER";
+          tail.style.cssText = "height:300px;display:flex;align-items:flex-end;padding:16px;color:var(--strata-color-text-secondary);font:9px var(--strata-font-mono);";
+          host.appendChild(tail);
+        }
       }
     }).catch(() => {
       if (mountVersion === previewMountVersion) {
