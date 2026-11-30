@@ -50,6 +50,7 @@ export class StrataSortable extends StrataElement {
     this.items().forEach((item) => {
       if (!item.hasAttribute("tabindex")) item.tabIndex = 0;
       item.setAttribute("aria-roledescription", "sortable item");
+      if (!item.hasAttribute("role")) item.setAttribute("role", "listitem");
       item.draggable = false;
       item.toggleAttribute("data-sortable-animate", this.animation);
     });
@@ -107,7 +108,7 @@ export class StrataSortable extends StrataElement {
       ?.closest<HTMLElement>("*");
     const targetItem = targetHost.items().find((item) => item === target || item.contains(target));
     if (!targetItem || targetItem === drag.item) {
-      if (!targetHost.items().length) targetHost.renderRoot.querySelector("slot")?.parentElement?.append(drag.item);
+      if (!targetHost.items().length) targetHost.append(drag.item);
       return;
     }
     targetItem.setAttribute("data-sortable-over", "");
