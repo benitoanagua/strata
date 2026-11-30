@@ -54,6 +54,8 @@ export class StrataSortable extends StrataElement {
   @property({ type: Number }) duration = 150;
   @property({ type: Number }) threshold = 5;
   @property({ type: Boolean }) animation = true;
+  @property({ type: String, attribute: "drag-class" }) dragClass = "";
+  @property({ type: String, attribute: "placeholder-class" }) placeholderClass = "";
 
   private pointer: SortablePointer | null = null;
   private cleanupTimer: number | undefined;
@@ -204,11 +206,13 @@ export class StrataSortable extends StrataElement {
       drag.active = true;
       this.setAttribute("data-sortable-active", "");
       drag.item.setAttribute("data-sortable-dragging", "");
+      if (this.dragClass) drag.item.classList.add(...this.dragClass.split(/\\s+/).filter(Boolean));
       this.ownerDocument.getSelection()?.removeAllRanges();
 
       const rect = drag.item.getBoundingClientRect();
       const placeholder = this.ownerDocument.createElement(drag.item.tagName.toLowerCase());
       placeholder.setAttribute("data-sortable-placeholder", "");
+      if (this.placeholderClass) placeholder.classList.add(...this.placeholderClass.split(/\\s+/).filter(Boolean));
       placeholder.setAttribute("aria-hidden", "true");
       placeholder.style.cssText = [
         "box-sizing:border-box",
@@ -227,6 +231,7 @@ export class StrataSortable extends StrataElement {
       ghost.removeAttribute("data-sortable-dragging");
       ghost.removeAttribute("data-sortable-over");
       ghost.setAttribute("data-sortable-ghost", "");
+      if (this.dragClass) ghost.classList.add(...this.dragClass.split(/\\s+/).filter(Boolean));
       ghost.setAttribute("aria-hidden", "true");
       ghost.style.cssText = [
         "position:fixed",
@@ -280,6 +285,7 @@ export class StrataSortable extends StrataElement {
     this.items().forEach((item) => item.removeAttribute("data-sortable-over"));
     const destination = drag.placeholder?.closest("strata-sortable") ?? drag.item.closest("strata-sortable");
     drag.item.removeAttribute("data-sortable-dragging");
+    if (this.dragClass) drag.item.classList.remove(...this.dragClass.split(/\\s+/).filter(Boolean));
     drag.item.style.visibility = "";
     this.removeAttribute("data-sortable-active");
     this.pointer = null;
@@ -356,6 +362,7 @@ export class StrataSortable extends StrataElement {
     if (this.pointer) {
       this.pointer.item.style.visibility = "";
       this.pointer.item.removeAttribute("data-sortable-dragging");
+      if (this.dragClass) this.pointer.item.classList.remove(...this.dragClass.split(/\\s+/).filter(Boolean));
       this.pointer.placeholder?.remove();
       this.pointer.ghost?.remove();
       this.pointer = null;
