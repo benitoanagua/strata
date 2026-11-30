@@ -25,7 +25,6 @@ export class StrataSortable extends StrataElement {
     /* A quiet insertion cue, using the same hairline language as the rest of STRATA. */
     ::slotted([data-sortable-over]) {
       outline:0;
-      box-shadow:inset 2px 0 0 var(--strata-color-border-strong);
       background:var(--strata-color-surface-hover);
     }
     ::slotted(:focus-visible) {
