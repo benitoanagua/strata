@@ -18,7 +18,7 @@ export class StrataContentSlider extends LitElement {
   @state() private index = 0;
   @state() private count = 0;
   @state() private visible = 3;
-  @query(".strata-content-slider__viewport") private viewport?: HTMLElement;
+  @query(".viewport") private viewport?: HTMLElement;
   @query("slot") private slotElement?: HTMLSlotElement;
   private observer?: ResizeObserver;
   private timer?: number;
@@ -112,7 +112,7 @@ export class StrataContentSlider extends LitElement {
     const canMove = this.count > this.visible;
     return html`<section class="content-slider" role="region" aria-label=${this.label}
       style=${"--desktop:" + Math.max(1, this.desktop) + ";--mobile:" + Math.max(1, this.mobile) + ";--gap:" + (this.gap === "small" ? "8px" : this.gap === "large" ? "24px" : "16px")}>
-      <div class="viewport" tabindex="0" @scroll=${this.onScroll} @slotchange=${this.refresh}><slot></slot></div>
+      <div class="viewport" tabindex="0" @scroll=${this.onScroll}><slot @slotchange=${this.refresh}></slot></div>
       ${canMove ? html`<div class="controls">${this.renderNavigation()}${this.showArrows ? html`<div class="arrows">
         <button type="button" aria-label="Previous items" ?disabled=${!this.loop && this.index === 0} @click=${this.previous}>←</button>
         <button type="button" aria-label="Next items" ?disabled=${!this.loop && this.index === this.maxIndex} @click=${this.next}>→</button>
