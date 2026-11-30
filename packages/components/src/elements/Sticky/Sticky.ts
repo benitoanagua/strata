@@ -7,11 +7,11 @@ import componentCSS from "./Sticky.css?inline";
 export class StrataSticky extends LitElement {
   static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
 
-  /** Edge of the viewport to attach to. */
+  /** Edge of the nearest scroll container (or viewport) to attach to. */
   @property({ type: String }) position: "top" | "bottom" = "top";
-  /** Distance from the selected viewport edge, in CSS pixels. */
+  /** Distance from the selected scrollport edge, in CSS pixels. */
   @property({ type: Number }) offset = 0;
-  /** Scroll distance in pixels before sticky behavior is enabled. */
+  /** Scroll distance in pixels before the sticky element is revealed/pinned. */
   @property({ type: Number }) start = 0;
   /** Only enable sticky behavior at or above this viewport width. */
   @property({ type: Number, attribute: "min-width" }) minWidth = 0;
@@ -27,52 +27,25 @@ export class StrataSticky extends LitElement {
   private frame = 0;
   private mediaQuery?: MediaQueryList;
   private scrollTarget: Window | HTMLElement = window;
+  private bound = false;
 
   connectedCallback() {
     super.connectedCallback();
-    this.previousY = window.scrollY;
     window.addEventListener("resize", this.onScroll, { passive: true });
-    queueMicrotask(() => {
-      if (this.isConnected) {
-        this.bindScrollTarget();
-        this.evaluate();
-      }
-    });
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this.scrollTarget.removeEventListener("scroll", this.onScroll as EventListener);
+    this.unbindScrollTarget();
     window.removeEventListener("resize", this.onScroll);
     if (this.frame) cancelAnimationFrame(this.frame);
     this.mediaQuery?.removeEventListener("change", this.onScroll);
+    this.bound = false;
   }
 
   protected firstUpdated() {
     this.bindScrollTarget();
-    this.evaluate();
-  }
-
-  private bindScrollTarget() {
-    this.scrollTarget.removeEventListener("scroll", this.onScroll as EventListener);
-    let parent = this.parentElement;
-    while (parent && parent !== document.body) {
-      const overflowY = getComputedStyle(parent).overflowY;
-      if (/(auto|scroll|overlay)/.test(overflowY)) {
-        this.scrollTarget = parent;
-        this.scrollTarget.addEventListener("scroll", this.onScroll as EventListener, { passive: true });
-        return;
-      }
-      parent = parent.parentElement;
-    }
-    this.scrollTarget = window;
-    window.addEventListener("scroll", this.onScroll, { passive: true });
-  }
-
-  private getScrollPosition() {
-    return this.scrollTarget === window
-      ? window.scrollY
-      : (this.scrollTarget as HTMLElement).scrollTop;
+    this.evaluate(true);
   }
 
   protected updated(changed: Map<string, unknown>) {
@@ -84,21 +57,59 @@ export class StrataSticky extends LitElement {
       this.mediaQuery?.addEventListener("change", this.onScroll);
     }
     if (["position", "offset", "start", "minWidth", "showOnUp"].some((key) => changed.has(key))) {
-      this.evaluate();
+      this.evaluate(true);
     }
+  }
+
+  private unbindScrollTarget() {
+    if (!this.bound) return;
+    this.scrollTarget.removeEventListener("scroll", this.onScroll as EventListener);
+    this.bound = false;
+  }
+
+  private bindScrollTarget() {
+    this.unbindScrollTarget();
+    // A scroll container may be introduced by a parent after this element
+    // connects (catalog previews do this). Check computed overflow on all
+    // ancestors and bind before reading the initial scroll position.
+    let parent = this.parentElement;
+    while (parent && parent !== document.body && parent !== document.documentElement) {
+      const style = getComputedStyle(parent);
+      const overflowY = style.overflowY;
+      if (/(auto|scroll|overlay)/.test(overflowY)) {
+        this.scrollTarget = parent;
+        this.scrollTarget.addEventListener("scroll", this.onScroll as EventListener, { passive: true });
+        this.bound = true;
+        this.previousY = parent.scrollTop;
+        return;
+      }
+      parent = parent.parentElement;
+    }
+    this.scrollTarget = window;
+    window.addEventListener("scroll", this.onScroll, { passive: true });
+    this.bound = true;
+    this.previousY = window.scrollY;
+  }
+
+  private getScrollPosition() {
+    return this.scrollTarget === window
+      ? window.scrollY
+      : (this.scrollTarget as HTMLElement).scrollTop;
   }
 
   private onScroll = () => {
     if (this.frame) return;
     this.frame = requestAnimationFrame(() => {
       this.frame = 0;
+      // Rebind if the preview/page was moved into a different scrolling region.
+      this.bindScrollTarget();
       this.evaluate();
     });
   };
 
-  private evaluate() {
+  private evaluate(resetDirection = false) {
     const y = this.getScrollPosition();
-    const scrollingUp = y < this.previousY;
+    const scrollingUp = !resetDirection && y < this.previousY;
     const enabled = this.minWidth <= 0 || window.matchMedia(`(min-width: ${this.minWidth}px)`).matches;
     const nextActive = enabled && y >= Math.max(0, this.start);
     const nextVisible = !this.showOnUp || scrollingUp || y <= this.start;
@@ -124,7 +135,7 @@ export class StrataSticky extends LitElement {
       "sticky",
       this.position === "bottom" ? "sticky--bottom" : "sticky--top",
       this.active ? "sticky--active" : "",
-      ...(this.active ? this.activeClass.split(/\s+/).filter(Boolean) : []),
+      ...(this.active ? this.activeClass.split(/\\s+/).filter(Boolean) : []),
       this.visible ? "sticky--visible" : "sticky--hidden",
       this.animated ? "sticky--animated" : "",
     ].filter(Boolean).join(" ");
