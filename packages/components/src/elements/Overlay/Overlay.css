@@ -91,10 +91,9 @@
   align-self: flex-start;
   width: fit-content;
   max-width: 100%;
-  padding: var(--strata-space-1) var(--strata-space-3);
+  padding: 0;
   color: var(--overlay-ink);
-  font-family: var(--strata-font-sans);
-  font-size: var(--strata-space-3);
+  font: var(--strata-type-label-medium) var(--strata-font-sans);
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: 0.04em;
@@ -147,6 +146,7 @@
 .strata-overlay__meta-item {
   min-width: 0;
   color: var(--overlay-ink);
+  opacity: 0.82;
   font-weight: 400;
   overflow-wrap: anywhere;
 }
