@@ -151,3 +151,9 @@
     transition: none;
   }
 }
+
+
+/* Gap is the distance between adjacent items, never an outer inset. */
+.viewport {
+  column-gap: var(--gap, 16px);
+}
