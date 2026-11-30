@@ -22,7 +22,6 @@ export class StrataCard extends BaseClass {
   @property({ type: String }) title = "";
   @property({ type: String }) url = "";
   @property({ type: String }) excerpt = "";
-  @property({ type: Boolean, attribute: "is-media" }) is_media = false;
   @property({ type: Boolean, attribute: "inline-mobile" }) inline_mobile =
     false;
   @property({ type: Boolean }) elevation = false;
@@ -97,7 +96,7 @@ export class StrataCard extends BaseClass {
     const classes = ["strata-card", `strata-card--size-${this.size}`];
     if (this.bordered) classes.push("strata-card--bordered");
     if (this.elevation) classes.push("strata-card--elevated");
-    if (this.elevation && this.is_media)
+    if (this.elevation && this.feature_image)
       classes.push(`strata-card--elevated-media-${this.media_align}`);
     if (this.inline_mobile) classes.push("strata-card--inline-mobile");
     classes.push(`strata-card--font-${this.font_group}`);
@@ -106,7 +105,7 @@ export class StrataCard extends BaseClass {
   }
 
   private getFlexClass() {
-    if (this.is_media && this.media_width === "is-full")
+    if (this.feature_image && this.media_width === "is-full")
       return "strata-card__container--column";
     if (this.media_align === "left" && this.inline_mobile)
       return "strata-card__container--row";
@@ -166,7 +165,6 @@ export class StrataCard extends BaseClass {
       <div class="${this.getCardClasses()}">
         <div class="strata-card__container ${this.getFlexClass()}">
           ${
-            this.is_media &&
             this.feature_image
               ? html`
                   <figure class="strata-card__figure ${this.getFigureClass()}">
