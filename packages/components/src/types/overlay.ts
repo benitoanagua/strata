@@ -2,7 +2,7 @@ import type { CardHeading, CardAspectRatio } from "./card.js";
 
 export type OverlayAlign = "start" | "center" | "end";
 export type OverlayPosition = "top" | "center" | "bottom";
-export type OverlayFill = "full" | "gradient";
+export type OverlayFill = "none" | "full";
 
 export interface OverlayProps {
   title: string;
