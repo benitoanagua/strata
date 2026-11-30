@@ -68,12 +68,12 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgb(0 0 0 / 52%);
+  background: color-mix(in srgb, var(--strata-color-black) 52%, transparent);
   pointer-events: none;
 }
 
 .strata-overlay--fill-full {
-  --overlay-ink: #fff;
+  --overlay-ink: var(--strata-color-white);
 }
 
 .strata-overlay__content {
@@ -117,7 +117,7 @@
   border: 1px solid color-mix(in srgb, var(--overlay-ink) 72%, transparent);
   border-radius: var(--strata-radius-small);
   color: var(--overlay-ink);
-  background: color-mix(in srgb, #000 16%, transparent);
+  background: color-mix(in srgb, var(--strata-color-black) 16%, transparent);
   text-decoration: none;
   line-height: 1.2;
 }
