@@ -242,7 +242,13 @@ export class StrataSlideshow extends LitElement {
       node instanceof HTMLElement &&
       (node.isContentEditable || node.matches(INTERACTIVE_SELECTOR)),
     );
-    if (originatedInControl || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+    if (
+      originatedInControl ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
       return;
     }
 
@@ -298,7 +304,9 @@ export class StrataSlideshow extends LitElement {
 
     if (this.navigation === "counter") {
       return html`<output class="counter" aria-live="polite" aria-atomic="true">
-        ${String(this.index + 1).padStart(2, "0")} <span>/</span> ${String(this.count).padStart(2, "0")}
+        ${String(this.index + 1).padStart(2, "0")}
+        <span>/</span>
+        ${String(this.count).padStart(2, "0")}
       </output>`;
     }
 
