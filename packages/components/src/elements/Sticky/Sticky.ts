@@ -32,6 +32,12 @@ export class StrataSticky extends LitElement {
     super.connectedCallback();
     this.previousY = window.scrollY;
     window.addEventListener("resize", this.onScroll, { passive: true });
+    queueMicrotask(() => {
+      if (this.isConnected) {
+        this.bindScrollTarget();
+        this.evaluate();
+      }
+    });
   }
 
   disconnectedCallback() {
