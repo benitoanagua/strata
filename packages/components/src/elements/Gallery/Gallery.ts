@@ -15,14 +15,14 @@ export class StrataGallery extends StrataElement {
     css`
       .grid { display: grid; grid-template-columns: repeat(var(--_cols, 3), minmax(0, 1fr)); gap: var(--strata-space-4); }
       .grid--masonry { display: block; column-count: var(--_cols, 3); column-gap: var(--strata-space-4); }
-      .grid--mosaic { grid-auto-flow: dense; grid-auto-rows: 8px; }
+      .grid--mosaic { grid-auto-flow: dense; grid-auto-rows: 4px; row-gap: var(--strata-space-1); }
       .grid--uniform { align-items: stretch; }
       ::slotted(figure) { min-width: 0; margin: 0; overflow: hidden; border-radius: var(--strata-radius-small); cursor: zoom-in; }
       .grid--masonry ::slotted(figure) { display: inline-block; width: 100%; margin: 0 0 var(--strata-space-4); break-inside: avoid; }
       .grid--mosaic ::slotted(figure) { grid-row: span 18; }
       .grid--mosaic ::slotted([data-size="wide"]) { grid-column: span 2; }
-      .grid--mosaic ::slotted([data-size="tall"]) { grid-row: span 36; }
-      .grid--mosaic ::slotted([data-size="large"]) { grid-column: span 2; grid-row: span 36; }
+      .grid--mosaic ::slotted([data-size="tall"]) { grid-row: span 28; }
+      .grid--mosaic ::slotted([data-size="large"]) { grid-column: span 2; grid-row: span 28; }
       .grid--uniform ::slotted(figure) { aspect-ratio: 4 / 3; }
       ::slotted(img), ::slotted(video) { display: block; width: 100%; max-width: 100%; height: auto; cursor: zoom-in; }
       dialog:not([open]) { display:none; }
@@ -62,7 +62,7 @@ export class StrataGallery extends StrataElement {
       button:hover { background: var(--strata-color-surface-hover); }
       button:focus-visible { outline: 2px solid var(--strata-color-focus-ring); outline-offset: 2px; }
       .counter { font: var(--strata-type-numeric-small) var(--strata-font-mono); }
-      @media (max-width: 640px) {
+      @media (max-width: 480px) {
         .grid { grid-template-columns: repeat(min(var(--_cols, 3), 2), minmax(0, 1fr)); }
         .grid--masonry { column-count: min(var(--_cols, 3), 2); }
         .grid--mosaic ::slotted([data-size="wide"]), .grid--mosaic ::slotted([data-size="large"]) { grid-column: span 2; }
