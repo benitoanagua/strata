@@ -18,6 +18,7 @@ export class StrataSortable extends StrataElement {
     :host { display:block; min-width:0; }
     .list { display:grid; gap:var(--strata-space-2); min-height:1px; }
     ::slotted(*) { cursor:grab; touch-action:pan-y; }
+    :host([data-sortable-active]) ::slotted(*) { user-select:none; -webkit-user-select:none; }
     ::slotted([data-sortable-dragging]) {
       opacity:.42;
       cursor:grabbing;
@@ -67,8 +68,15 @@ export class StrataSortable extends StrataElement {
 
   private setHandleVisibility(item: HTMLElement, visible: boolean) {
     this.handlesIn(item).forEach((handle) => {
-      handle.style.opacity = visible ? (this.handleVisibility === "always" ? "0.55" : "0.78") : "0";
-      handle.style.pointerEvents = this.handleVisibility === "hidden" ? "none" : "";
+      if (!handle.hasAttribute("data-sortable-display")) {
+        handle.setAttribute("data-sortable-display", handle.style.display || getComputedStyle(handle).display);
+      }
+      const shown = visible && this.handleVisibility !== "hidden";
+      handle.style.display = shown
+        ? (handle.getAttribute("data-sortable-display") || "inline")
+        : "none";
+      handle.style.opacity = this.handleVisibility === "always" ? "0.55" : "0.78";
+      handle.style.pointerEvents = shown ? "" : "none";
       handle.style.transition = "opacity 140ms ease";
     });
   }
@@ -159,12 +167,12 @@ export class StrataSortable extends StrataElement {
     if (this.disabled || event.button !== 0 || this.pointer) return;
     const item = this.itemFromEvent(event);
     if (!item) return;
-    if (this.handleVisibility === "press") this.setHandleVisibility(item, true);
     const target = event.target;
     if (target instanceof Element) {
       const isHandle = Boolean(this.handle && target.closest(this.handle));
       if (this.handle && !isHandle) return;
       if (!isHandle && this.noDrag && target.closest(this.noDrag)) return;
+      if (isHandle && this.handleVisibility === "press") this.setHandleVisibility(item, true);
     } else if (this.handle) return;
 
     this.pointer = {
@@ -183,7 +191,9 @@ export class StrataSortable extends StrataElement {
       const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
       if (distance < Math.max(0, this.threshold)) return;
       drag.active = true;
+      this.setAttribute("data-sortable-active", "");
       drag.item.setAttribute("data-sortable-dragging", "");
+      this.ownerDocument.getSelection()?.removeAllRanges();
       this.dispatchSortableEvent("strata-sort-start", { item: drag.item, from: this });
     }
     event.preventDefault();
@@ -214,6 +224,7 @@ export class StrataSortable extends StrataElement {
     this.items().forEach((item) => item.removeAttribute("data-sortable-over"));
     const destination = drag.item.closest("strata-sortable");
     drag.item.removeAttribute("data-sortable-dragging");
+    this.removeAttribute("data-sortable-active");
     this.pointer = null;
     if (drag.source.handleVisibility === "press") drag.source.setHandleVisibility(drag.item, false);
     if (!drag.active || !(destination instanceof StrataSortable)) return;
@@ -278,6 +289,7 @@ export class StrataSortable extends StrataElement {
     this.ownerDocument.removeEventListener("pointermove", this.onPointerMove);
     this.ownerDocument.removeEventListener("pointerup", this.onPointerUp);
     this.ownerDocument.removeEventListener("pointercancel", this.onPointerUp);
+    this.removeAttribute("data-sortable-active");
     if (this.cleanupTimer) window.clearTimeout(this.cleanupTimer);
   }
 
