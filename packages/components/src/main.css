@@ -2,7 +2,9 @@
 @import "./elements/Accordion/Accordion.css";
 @import "./elements/Button/Button.css";
 @import "./elements/Card/Card.css";
-@import "./elements/Carousel/Carousel.css";
+@import "./elements/ContentSlider/ContentSlider.css";
+@import "./elements/Slideshow/Slideshow.css";
+@import "./elements/Sticky/Sticky.css";
 @import "./elements/Grille/Grille.css";
 @import "./elements/Overlay/Overlay.css";
 @import "./elements/Modal/Modal.css";
