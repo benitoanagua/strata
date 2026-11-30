@@ -66,6 +66,42 @@ test.describe("STRATA responsive layout", () => {
     });
   }
 
+  test("Carousel main preview measures its host and displays slotted items", async ({
+    page,
+  }) => {
+    await page.goto("/#/carousel");
+    const carousel = page.locator(".preview-stage > strata-carousel");
+    await expect(carousel).toBeAttached();
+
+    const viewport = carousel.locator(".viewport");
+    await expect(viewport).toBeVisible();
+
+    const items = carousel.locator(":scope > article");
+    await expect(items).toHaveCount(4);
+    await expect(items.first()).toBeVisible();
+    await expect(items.first()).toContainText("Editorial story");
+
+    const layout = await page.evaluate(() => {
+      const host = document.querySelector(".preview-stage > strata-carousel");
+      const viewport = host?.shadowRoot?.querySelector(".viewport");
+      const item = host?.querySelector(":scope > article");
+      const hostBox = host?.getBoundingClientRect();
+      const viewportBox = viewport?.getBoundingClientRect();
+      const itemBox = item?.getBoundingClientRect();
+      return {
+        hostWidth: hostBox?.width ?? 0,
+        viewportWidth: viewportBox?.width ?? 0,
+        itemWidth: itemBox?.width ?? 0,
+        itemHeight: itemBox?.height ?? 0,
+      };
+    });
+
+    expect(layout.hostWidth).toBeGreaterThan(0);
+    expect(layout.viewportWidth).toBeGreaterThan(0);
+    expect(layout.itemWidth).toBeGreaterThan(100);
+    expect(layout.itemHeight).toBeGreaterThan(100);
+  });
+
   test("card keeps a consistent gap between media and content in every layout", async ({
     page,
   }) => {
