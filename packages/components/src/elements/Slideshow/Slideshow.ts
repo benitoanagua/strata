@@ -42,6 +42,7 @@ export class StrataSlideshow extends LitElement {
   private updateSlides() {
     this.items.forEach((item, i) => {
       item.toggleAttribute("data-active", i === this.index);
+      item.toggleAttribute("inert", i !== this.index);
       item.setAttribute("aria-hidden", String(i !== this.index));
       item.setAttribute("role", "group");
       item.setAttribute("aria-roledescription", "slide");
