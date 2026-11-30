@@ -500,14 +500,17 @@
       </header>
 
       {#if propertyPopoverOpen}
-        <div class="playground-popover" id="playground-properties" role="dialog" tabindex="-1" aria-label="Playground properties">
-          <div class="playground-popover-heading">
-            <span class="popover-title">Playground · {entry.name}</span>
-            <button type="button" class="popover-close" aria-label="Close properties" onclick={closePropertyPopover}>Close <span aria-hidden="true">×</span></button>
-          </div>
-          <p class="playground-description">Interactive controls are generated automatically from this component's public properties. Preview and viewer settings remain shared across the catalog.</p>
+        <section class="playground-popover" id="playground-properties" role="dialog" aria-label={`Playground properties for ${entry.name}`}>
+          <header class="playground-popover-heading">
+            <div>
+              <p class="playground-kicker">LIVE CONTROLS</p>
+              <h2 class="popover-title">Playground <span>· {entry.name}</span></h2>
+            </div>
+            <span class="playground-status">LIVE</span>
+          </header>
+          <p class="playground-description">Adjust properties to update the preview and usage example.</p>
           <Controls {controls} {values} onValueChange={updateValue} onReset={resetValues} />
-        </div>
+        </section>
       {/if}
 
       <div class="page-content">
