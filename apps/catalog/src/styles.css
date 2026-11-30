@@ -1098,6 +1098,12 @@ h1 {
   min-width: min(100%, 280px);
   min-height: 176px;
 }
+/* Desktop carousel stories need a genuinely desktop-sized container; otherwise
+   their mobile item count is correctly selected by the component container. */
+.quick-view-card.wide {
+  flex: 1 1 100%;
+  min-width: 100%;
+}
 .quick-view-card-heading {
   display: flex;
   align-items: center;
