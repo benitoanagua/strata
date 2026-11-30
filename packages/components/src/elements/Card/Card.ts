@@ -23,7 +23,6 @@ export class StrataCard extends BaseClass {
   @property({ type: String }) url = "";
   @property({ type: String }) excerpt = "";
   @property({ type: Boolean, attribute: "is-media" }) is_media = false;
-  @property({ type: Boolean, attribute: "show-excerpt" }) show_excerpt = false;
   @property({ type: Boolean, attribute: "inline-mobile" }) inline_mobile =
     false;
   @property({ type: Boolean }) elevation = false;
@@ -121,7 +120,6 @@ export class StrataCard extends BaseClass {
       return this.inline_mobile
         ? "strata-card__container--row-reverse"
         : "strata-card__container--responsive-row-reverse";
-    if (this.media_align === "top") return "strata-card__container--column";
     return "strata-card__container--column-reverse";
   }
 
