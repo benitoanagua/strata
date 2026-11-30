@@ -60,7 +60,7 @@
   - New Playwright spec runs axe per component and theme (light/dark), failing on `critical` and `serious` violations; fragment exceptions (`tab`, `menu-item`, `list-item`) are documented in the spec.
   - New `toHaveScreenshot` checks per component and theme. Baselines are generated locally under `packages/testing/visual/components.spec.ts-snapshots/` and are gitignored — no images are tracked in the repository.
   - `strata-tab` no longer emits `aria-controls` (IDREFs cannot cross Shadow DOM boundaries); `strata-progress` exposes an accessible name via a new `label` property.
-  - `ThemeToggle`, `Carousel`, `Card`, `Progress`, `Skeleton` and `Divider` tolerate missing `localStorage`/`matchMedia`/`ResizeObserver` and zero-intrinsic-width hosts no longer collapse inside flex containers.
+  - `ThemeToggle`, `Card`, `Progress`, `Skeleton` and `Divider` tolerate missing `localStorage`/`matchMedia`/`ResizeObserver` and zero-intrinsic-width hosts no longer collapse inside flex containers.
   - CI installs with `--frozen-lockfile`.
   - `docs/AUDIT.md` consolidates the three overlapping audit documents; placeholder `docs/components` and `docs/patterns` removed; `@strata/core` gains README and LICENSE.
 
@@ -87,7 +87,7 @@
 
 - 2460c33: Physical-form law enforcement and dead elevation cleanup.
 
-  - Squared the pill/circle radii outside the allowlist: switch track, carousel nav buttons and counter, overlay category chip, theme toggle, modal close button and scrollbar thumb now use `--strata-radius-*` (0–2 px). Kept circular only where geometry requires it — switch thumb, carousel dots, spinners/ripple, avatars — via an explicit allowlist in `design-rules.mjs`.
+  - Squared the pill/circle radii outside the allowlist: switch track, content navigation buttons and counter, overlay category chip, theme toggle, modal close button and scrollbar thumb now use `--strata-radius-*` (0–2 px). Kept circular only where geometry requires it — switch thumb, pagination dots, spinners/ripple, avatars — via an explicit allowlist in `design-rules.mjs`.
   - Removed all dead `--strata-elevation-*`/`--strata-component-elevation` references (Button, Card, Dialog, Surface, StrataBase); `box-shadow` is now lint-forbidden except `none`.
 
 - 1ca6e99: Release metadata alignment (no runtime changes):
@@ -115,7 +115,7 @@
 
   - Scale tokens now cap radius at 0–2 px, restrict borders to 0/0.5/1 px filetes, and set every `--strata-elevation-*` to `none` — separation comes from hairlines, whitespace and tonal surfaces.
   - `assertStrataScaleLaw` and both token validators enforce the new contract; the design-rule lint now rejects border widths above 1 px (focus/spinner `currentColor` borders exempt).
-  - Hardcoded 2–4 px borders in Modal, ThemeToggle, Carousel, Accordion and DataTable were migrated to border tokens.
+  - Hardcoded 2–4 px borders in Modal, ThemeToggle, Accordion and DataTable were migrated to border tokens.
 
 - b3695eb: Replace the seven-color spectrum with a grayscale-first color contract.
 
