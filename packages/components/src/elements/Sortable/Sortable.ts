@@ -23,7 +23,7 @@ export class StrataSortable extends StrataElement {
     ::slotted(:focus-visible) { outline:2px solid var(--strata-color-focus-ring); outline-offset:2px; }
     :host([disabled]) ::slotted(*) { cursor:default; }
     @media (prefers-reduced-motion:no-preference) {
-      ::slotted([data-sortable-animate]) { transition: transform var(--_sortable-duration,150ms) ease; }
+      ::slotted([data-sortable-animate]) { animation: sortable-settle var(--_sortable-duration,150ms) ease; }\n    @keyframes sortable-settle { from { transform:translateY(5px); } to { transform:translateY(0); } }
     }
   `];
 
