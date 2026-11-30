@@ -48,12 +48,25 @@
       return;
     }
     try {
+      if (tagName === "strata-sticky") {
+        stage.style.cssText = "display:block;height:180px;overflow:auto;overscroll-behavior:contain;padding:0;";
+        const leadIn = document.createElement("div");
+        leadIn.textContent = "SCROLL TO TEST STICKY";
+        leadIn.style.cssText = "height:80px;display:flex;align-items:center;padding:12px;color:var(--strata-color-text-secondary);font:8px var(--strata-font-mono);";
+        stage.appendChild(leadIn);
+      }
       handle = await mountStrataElement(stage, {
         tagName,
         props: { ...props, open: true },
         slotHtml,
         slotContent,
       });
+      if (tagName === "strata-sticky") {
+        const tail = document.createElement("div");
+        tail.textContent = "END OF STICKY CONTAINER";
+        tail.style.cssText = "height:220px;display:flex;align-items:flex-end;padding:12px;color:var(--strata-color-text-secondary);font:8px var(--strata-font-mono);";
+        stage.appendChild(tail);
+      }
       for (const eventName of ["modal-close", "drawer-close", "message-bar-close", "popover-close"]) {
         handle.element.addEventListener(eventName, () => {
           // The launcher remains mounted and can reopen the same instance.
@@ -79,10 +92,25 @@
       };
     }
     if (!stage) return;
+    if (tagName === "strata-sticky") {
+      stage.style.cssText = "display:block;height:180px;overflow:auto;overscroll-behavior:contain;padding:0;";
+      const leadIn = document.createElement("div");
+      leadIn.textContent = "SCROLL TO TEST STICKY";
+      leadIn.style.cssText = "height:80px;display:flex;align-items:center;padding:12px;color:var(--strata-color-text-secondary);font:8px var(--strata-font-mono);";
+      stage.appendChild(leadIn);
+    }
     void mountStrataElement(stage, { tagName, props, slotHtml, slotContent })
       .then((mounted) => {
         if (!active) mounted.destroy();
-        else handle = mounted;
+        else {
+          handle = mounted;
+          if (tagName === "strata-sticky" && stage) {
+            const tail = document.createElement("div");
+            tail.textContent = "END OF STICKY CONTAINER";
+            tail.style.cssText = "height:220px;display:flex;align-items:flex-end;padding:12px;color:var(--strata-color-text-secondary);font:8px var(--strata-font-mono);";
+            stage.appendChild(tail);
+          }
+        }
       })
       .catch(() => {
         if (active && stage) {
