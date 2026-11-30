@@ -935,12 +935,12 @@ export const catalog: readonly CatalogEntry[] = [
       ]),
       select("position", "Position", "center", ["top", "center", "bottom"]),
       select("align", "Align", "center", ["start", "center", "end"]),
-      select("fill", "Fill", "full", ["full", "gradient"]),
+      select("fill", "Fill", "full", ["none", "full"]),
       bool("monochrome", "Monochrome images", true),
     ],
-    a11y: "Article landmark with configurable heading; title is linked only when URL is safe and non-empty. Informative images accept image-alt; empty alt marks decorative imagery. Category and metadata fields render automatically when provided; visible copy sits on an opaque token surface for stable contrast.",
+    a11y: "Article landmark with configurable heading; title is linked only when URL is safe and non-empty. Informative images accept image-alt; empty alt marks decorative imagery. Category and metadata fields render automatically when provided; title and metadata follow Card typography; the fill is optional and theme colors inherit the active design tokens.",
     notes:
-      "Mirrors the Vue Overlay content API and Post field mappings. Monochrome is a Strata presentation extension (default true); theme always follows the active design tokens. Text remains on a solid token surface for contrast; fill is always present (full or gradient). Use image-alt for informative images; leave empty for decorative imagery.",
+      "Mirrors the Vue Overlay content API and Post field mappings. Monochrome is a Strata presentation extension (default true); theme always follows the active design tokens. Text follows the active theme tokens when fill is none; full applies a dark image scrim for contrast. Use image-alt for informative images; leave empty for decorative imagery.",
   },
   {
     id: "theme-toggle",
