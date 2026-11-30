@@ -195,8 +195,11 @@ export class StrataSlideshow extends LitElement {
 
   private onPointerDown = (event: PointerEvent) => {
     if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
-    const target = event.target as HTMLElement | null;
-    if (target?.closest(INTERACTIVE_SELECTOR)) return;
+    const startedOnControl = event.composedPath().some((node) =>
+      node instanceof HTMLElement &&
+      (node.isContentEditable || node.matches(INTERACTIVE_SELECTOR)),
+    );
+    if (startedOnControl) return;
     this.pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
     try {
       this.frame?.setPointerCapture(event.pointerId);
@@ -363,7 +366,6 @@ export class StrataSlideshow extends LitElement {
               type="button"
               class="autoplay-toggle"
               aria-label=${this.autoplayPaused ? "Resume slideshow" : "Pause slideshow"}
-              aria-pressed=${this.autoplayPaused ? "true" : "false"}
               @click=${this.toggleAutoplay}
             >${this.autoplayPaused ? "Play" : "Pause"}</button>
           ` : ""}
