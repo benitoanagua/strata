@@ -701,7 +701,6 @@ export const catalog: readonly CatalogEntry[] = [
       "aspect_ratio",
       "inline_mobile",
       "monochrome",
-      "show_excerpt",
       "icon",
     ],
     controls: [
@@ -729,13 +728,11 @@ export const catalog: readonly CatalogEntry[] = [
         feature_image: "https://picsum.photos/seed/strata-card/1200/900",
       }),
       select("media_align", "Media align", "left", [
-        "top",
         "left",
         "right",
         "bottom",
       ]),
       select("media_width", "Media width", "is-half", [
-        "is-none",
         "is-full",
         "is-half",
         "is-two-fifths",
@@ -748,12 +745,6 @@ export const catalog: readonly CatalogEntry[] = [
         "square",
         "video",
       ]),
-      bool("show_excerpt", "Show excerpt", false, {
-        excerpt:
-          "A short supporting excerpt with enough text to appreciate the reading measure.",
-        is_media: true,
-        feature_image: "https://picsum.photos/seed/strata-card/1200/900",
-      }),
       bool("inline_mobile", "Inline on mobile"),
       bool("monochrome", "Monochrome images", true),
       select("icon", "Media icon", "none", [
@@ -763,7 +754,7 @@ export const catalog: readonly CatalogEntry[] = [
         "gallery",
       ]),
     ],
-    a11y: "Title renders as a configurable heading level (h1–h6). Media is optional and metadata renders when supplied; excerpt remains opt-in.",
+    a11y: "Title renders as a configurable heading level (h1–h6). Media is optional and metadata and excerpt render when supplied; media width always reserves a visible image area when media is enabled.",
     notes:
       "Mirrors the Vue Card content API. Catalog-only monochrome image treatment defaults to grayscale; theme colors inherit the active design tokens. Elevation and font group remain component API options but are intentionally not playground controls.",
   },
