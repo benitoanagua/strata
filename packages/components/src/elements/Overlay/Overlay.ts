@@ -5,7 +5,6 @@ import componentCSS from "./Overlay.css?inline";
 import type {
   OverlayAlign,
   OverlayPosition,
-  OverlayFill,
 } from "../../types/overlay.js";
 import type { CardHeading, CardAspectRatio } from "../../types/card.js";
 import { TitleRendererMixin } from "../../mixins/TitleRenderer.js";
@@ -36,7 +35,6 @@ export class StrataOverlay extends BaseClass {
   font_group: "default" | "supplement" | "sans" | "serif" = "default";
   @property({ type: String }) align: OverlayAlign = "center";
   @property({ type: String }) position: OverlayPosition = "center";
-  @property({ type: String }) fill: OverlayFill = "full";
 
   protected createRenderRoot() {
     return this;
@@ -52,7 +50,7 @@ export class StrataOverlay extends BaseClass {
     ];
     if (this.feature_image) classes.push("strata-overlay--has-image");
     if (this.monochrome) classes.push("strata-overlay--monochrome");
-    classes.push(`strata-overlay--fill-${this.fill}`);
+    classes.push("strata-overlay--fill-full");
     return classes.join(" ");
   }
 
