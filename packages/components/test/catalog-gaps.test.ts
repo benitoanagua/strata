@@ -578,7 +578,7 @@ describe("strata-slideshow", () => {
     el.remove();
   });
 
-  it("restores consumer slide attributes when slides leave or the component disconnects", async () => {
+  it("restores original slide attributes on disconnect", async () => {
     const el = document.createElement("strata-slideshow") as HTMLElement & {
       updateComplete: Promise<unknown>;
     };
