@@ -102,6 +102,83 @@ test.describe("STRATA responsive layout", () => {
     expect(layout.itemHeight).toBeGreaterThan(100);
   });
 
+  test("Carousel desktop item count matches the visible columns in Quick view", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/#/carousel");
+
+    const story = page.locator(".quick-view-card").filter({
+      hasText: "Desktop items · 2",
+    });
+    await expect(story).toBeVisible();
+    await expect(story).toHaveClass(/wide/);
+    await story.click();
+
+    const carousel = page.locator(".preview-stage > strata-carousel");
+    await expect(carousel).toBeAttached();
+    const measurements = await carousel.evaluate(async (element) => {
+      const component = element as HTMLElement & { updateComplete: Promise<unknown> };
+      await component.updateComplete;
+      const viewport = component.shadowRoot?.querySelector(".viewport") as HTMLElement;
+      const items = [...component.querySelectorAll(":scope > article")];
+      const viewportRect = viewport.getBoundingClientRect();
+      const first = items[0].getBoundingClientRect();
+      const second = items[1].getBoundingClientRect();
+      return {
+        viewportWidth: viewport.clientWidth,
+        firstWidth: first.width,
+        secondWidth: second.width,
+        secondRight: second.right,
+        viewportRight: viewportRect.right,
+      };
+    });
+
+    expect(measurements.viewportWidth).toBeGreaterThan(720);
+    expect(measurements.firstWidth).toBeGreaterThan(300);
+    expect(measurements.secondWidth).toBeGreaterThan(300);
+    expect(measurements.secondRight).toBeLessThanOrEqual(measurements.viewportRight + 2);
+  });
+
+  test("Carousel gap zero places adjacent items edge to edge", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/#/carousel");
+    const story = page.locator(".quick-view-card").filter({ hasText: "Gap · 0" });
+    await expect(story).toHaveClass(/wide/);
+    await story.click();
+
+    const carousel = page.locator(".preview-stage > strata-carousel");
+    await expect(carousel).toBeAttached();
+    const gap = await carousel.evaluate((element) => {
+      const viewport = element.shadowRoot?.querySelector(".viewport");
+      const items = [...element.querySelectorAll(":scope > article")];
+      const first = items[0].getBoundingClientRect();
+      const second = items[1].getBoundingClientRect();
+      return {
+        cssGap: viewport ? getComputedStyle(viewport).gap : "",
+        distance: second.left - first.right,
+      };
+    });
+    expect(gap.cssGap).toBe("0px");
+    expect(Math.abs(gap.distance)).toBeLessThanOrEqual(1);
+  });
+
+  test("Carousel dot navigation uses square indicators", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/#/carousel");
+    const story = page.locator(".quick-view-card").filter({ hasText: "Navigation · dots" });
+    await expect(story).toHaveClass(/wide/);
+    await story.click();
+
+    const dot = page.locator(".preview-stage strata-carousel")
+      .locator(">>> .strata-carousel__dot")
+      .first();
+    await expect(dot).toBeVisible();
+    await expect(dot).toHaveCSS("border-radius", "0px");
+    await expect(dot).toHaveCSS("width", "8px");
+    await expect(dot).toHaveCSS("height", "8px");
+  });
+
   test("card keeps a consistent gap between media and content in every layout", async ({
     page,
   }) => {
