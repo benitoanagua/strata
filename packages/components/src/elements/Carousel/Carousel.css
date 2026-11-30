@@ -119,19 +119,18 @@
 }
 
 .strata-carousel__dot {
-  width: 0.45rem;
-  height: 0.45rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: 0 0 0.5rem;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0;
   background: var(--strata-color-border-strong);
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: pointer;
 }
 
 .strata-carousel__dot[data-active] {
-  width: 1.35rem;
-  border-radius: 50%;
   background: var(--strata-color-text-primary);
   opacity: 1;
 }
