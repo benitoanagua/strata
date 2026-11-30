@@ -2,71 +2,199 @@ import { css, html } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
-/** Reorder slotted items with pointer or keyboard; emits the new item order. */
+type SortablePointer = {
+  item: HTMLElement;
+  source: StrataSortable;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  active: boolean;
+};
+
+/** Reorder slotted items across connected lists with pointer and keyboard input. */
 @customElement("strata-sortable")
 export class StrataSortable extends StrataElement {
   static styles = [strataComponentStyles, css`
     :host { display:block; min-width:0; }
-    .list { display:grid; gap:var(--strata-space-2); }
-    ::slotted(*) { cursor:grab; }
-    ::slotted([data-sortable-dragging]) { opacity:.45; cursor:grabbing; }
+    .list { display:grid; gap:var(--strata-space-2); min-height:1px; }
+    ::slotted(*) { cursor:grab; touch-action:pan-y; }
+    ::slotted([data-sortable-dragging]) { opacity:.48; cursor:grabbing; }
     ::slotted([data-sortable-over]) { outline:2px dashed var(--strata-color-focus-ring); outline-offset:2px; }
     ::slotted(:focus-visible) { outline:2px solid var(--strata-color-focus-ring); outline-offset:2px; }
+    :host([disabled]) ::slotted(*) { cursor:default; }
+    @media (prefers-reduced-motion:no-preference) {
+      ::slotted([data-sortable-animate]) { transition: transform var(--_sortable-duration,150ms) ease; }
+    }
   `];
-  @property({type:String}) label = "Reorder items";
-  @property({type:Boolean}) disabled = false;
+
+  @property({ type: String }) label = "Reorder items";
+  @property({ type: Boolean, reflect: true }) disabled = false;
+  @property({ type: String, reflect: true }) group = "";
+  @property({ type: String, attribute: "handle" }) handle = "";
+  @property({ type: String, attribute: "no-drag" }) noDrag = "[data-sortable-nodrag],button,input,textarea,select,a";
+  @property({ type: Number }) duration = 150;
+  @property({ type: Number }) threshold = 5;
+  @property({ type: Boolean }) animation = true;
   @state() private dragging: HTMLElement | null = null;
-  private items() { return (this.renderRoot.querySelector("slot")?.assignedElements({flatten:true}) ?? []).filter((el):el is HTMLElement=>el instanceof HTMLElement); }
+
+  private pointer: SortablePointer | null = null;
+  private cleanupTimer: number | undefined;
+
+  private items(): HTMLElement[] {
+    return (this.renderRoot.querySelector("slot")?.assignedElements({ flatten: true }) ?? [])
+      .filter((el): el is HTMLElement => el instanceof HTMLElement);
+  }
+
   private onSlotChange = () => {
-    this.items().forEach(item => {
+    this.items().forEach((item) => {
       if (!item.hasAttribute("tabindex")) item.tabIndex = 0;
-      item.setAttribute("aria-roledescription","sortable item");
-      item.draggable = !this.disabled;
+      item.setAttribute("aria-roledescription", "sortable item");
+      item.draggable = false;
+      item.toggleAttribute("data-sortable-animate", this.animation);
     });
   };
-  private itemFromEvent(event:Event):HTMLElement|null { return event.composedPath().find((node):node is HTMLElement=>node instanceof HTMLElement && this.items().includes(node)) ?? null; }
-  private onDragStart = (event:DragEvent) => {
-    if (this.disabled) { event.preventDefault(); return; }
+
+  private itemFromEvent(event: Event, host: StrataSortable = this): HTMLElement | null {
+    return event.composedPath().find((node): node is HTMLElement =>
+      node instanceof HTMLElement && host.items().includes(node),
+    ) ?? null;
+  }
+
+  private hostFromPoint(x: number, y: number): StrataSortable | null {
+    const target = this.ownerDocument.elementFromPoint(x, y);
+    const host = target?.closest("strata-sortable");
+    if (!(host instanceof StrataSortable) || host.disabled) return null;
+    if (host !== this && (!this.group || host.group !== this.group)) return null;
+    return host;
+  }
+
+  private onPointerDown = (event: PointerEvent) => {
+    if (this.disabled || event.button !== 0 || this.pointer) return;
     const item = this.itemFromEvent(event);
     if (!item) return;
-    this.dragging = item;
-    item.setAttribute("data-sortable-dragging","");
-    event.dataTransfer?.setData("text/plain",String(this.items().indexOf(item)));
-    if (event.dataTransfer) event.dataTransfer.effectAllowed="move";
+    const target = event.target;
+    if (target instanceof Element) {
+      if (this.noDrag && target.closest(this.noDrag)) return;
+      if (this.handle && !target.closest(this.handle)) return;
+    } else if (this.handle) return;
+
+    this.pointer = {
+      item, source: this, pointerId: event.pointerId,
+      startX: event.clientX, startY: event.clientY, active: false,
+    };
+    this.ownerDocument.addEventListener("pointermove", this.onPointerMove, { passive: false });
+    this.ownerDocument.addEventListener("pointerup", this.onPointerUp);
+    this.ownerDocument.addEventListener("pointercancel", this.onPointerUp);
   };
-  private onDragOver = (event:DragEvent) => {
-    if (!this.dragging) return;
+
+  private onPointerMove = (event: PointerEvent) => {
+    const drag = this.pointer;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (!drag.active) {
+      const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+      if (distance < Math.max(0, this.threshold)) return;
+      drag.active = true;
+      this.dragging = drag.item;
+      drag.item.setAttribute("data-sortable-dragging", "");
+      this.dispatchSortableEvent("strata-sort-start", { item: drag.item, from: this });
+    }
     event.preventDefault();
-    const target = this.itemFromEvent(event);
-    if (!target || target===this.dragging) return;
-    target.setAttribute("data-sortable-over","");
-    const rect=target.getBoundingClientRect();
-    const after=event.clientY > rect.top+rect.height/2;
-    target.parentElement?.insertBefore(this.dragging,after?target.nextSibling:target);
+    const targetHost = this.hostFromPoint(event.clientX, event.clientY);
+    if (!targetHost) return;
+    const target = targetHost.ownerDocument.elementFromPoint(event.clientX, event.clientY)
+      ?.closest<HTMLElement>("*");
+    const targetItem = targetHost.items().find((item) => item === target || item.contains(target));
+    if (!targetItem || targetItem === drag.item) {
+      if (!targetHost.items().length) targetHost.renderRoot.querySelector("slot")?.parentElement?.append(drag.item);
+      return;
+    }
+    targetItem.setAttribute("data-sortable-over", "");
+    const rect = targetItem.getBoundingClientRect();
+    const vertical = rect.height >= rect.width;
+    const after = vertical
+      ? event.clientY > rect.top + rect.height / 2
+      : event.clientX > rect.left + rect.width / 2;
+    targetItem.parentElement?.insertBefore(drag.item, after ? targetItem.nextSibling : targetItem);
   };
-  private finish = () => {
-    if (!this.dragging) return;
-    this.items().forEach(item=>item.removeAttribute("data-sortable-over"));
-    this.dragging.removeAttribute("data-sortable-dragging");
-    this.dragging=null;
-    this.emitOrder();
+
+  private onPointerUp = (event: PointerEvent) => {
+    const drag = this.pointer;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    this.ownerDocument.removeEventListener("pointermove", this.onPointerMove);
+    this.ownerDocument.removeEventListener("pointerup", this.onPointerUp);
+    this.ownerDocument.removeEventListener("pointercancel", this.onPointerUp);
+    this.items().forEach((item) => item.removeAttribute("data-sortable-over"));
+    const destination = drag.item.closest("strata-sortable");
+    drag.item.removeAttribute("data-sortable-dragging");
+    this.dragging = null;
+    this.pointer = null;
+    if (!drag.active || !(destination instanceof StrataSortable)) return;
+
+    if (destination !== drag.source) {
+      drag.source.emitOrder();
+      destination.emitOrder();
+      drag.source.dispatchSortableEvent("strata-sort-removed", { item: drag.item, to: destination });
+      destination.dispatchSortableEvent("strata-sort-added", { item: drag.item, from: drag.source });
+    } else {
+      destination.emitOrder();
+      destination.dispatchSortableEvent("strata-sort-moved", {
+        item: drag.item, order: destination.items(),
+      });
+    }
+    drag.source.dispatchSortableEvent("strata-sort-stop", {
+      item: drag.item, from: drag.source, to: destination,
+    });
+    if (this.cleanupTimer) window.clearTimeout(this.cleanupTimer);
+    this.cleanupTimer = window.setTimeout(() => {
+      destination.items().forEach((item) => item.removeAttribute("data-sortable-animate"));
+      destination.items().forEach((item) => item.toggleAttribute("data-sortable-animate", destination.animation));
+    }, Math.max(0, destination.duration));
   };
-  private onKeyDown = (event:KeyboardEvent) => {
-    if (this.disabled || !["ArrowUp","ArrowDown"].includes(event.key)) return;
-    const item=this.itemFromEvent(event); if (!item) return;
-    if (!this.items().includes(item)) return;
-    event.preventDefault();
-    const siblings=this.items(); const index=siblings.indexOf(item);
-    const target=siblings[index+(event.key==="ArrowUp"?-1:1)];
+
+  private onKeyDown = (event: KeyboardEvent) => {
+    if (this.disabled || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
+    const item = this.itemFromEvent(event);
+    if (!item) return;
+    const siblings = this.items();
+    const index = siblings.indexOf(item);
+    const target = siblings[index + (event.key === "ArrowUp" ? -1 : 1)];
     if (!target) return;
-    item.parentElement?.insertBefore(event.key==="ArrowUp"?item:target,event.key==="ArrowUp"?target:item);
-    item.focus(); this.emitOrder();
+    event.preventDefault();
+    item.parentElement?.insertBefore(
+      event.key === "ArrowUp" ? item : target,
+      event.key === "ArrowUp" ? target : item,
+    );
+    item.focus();
+    this.emitOrder();
+    this.dispatchSortableEvent("strata-sort-moved", { item, order: this.items(), input: "keyboard" });
   };
-  private emitOrder() {
-    this.dispatchEvent(new CustomEvent("strata-sort",{
-      detail:{items:this.items(),order:this.items().map((item,index)=>({element:item,index,id:item.id||null}))},
-      bubbles:true,composed:true,
+
+  private dispatchSortableEvent(name: string, detail: Record<string, unknown>) {
+    this.dispatchEvent(new CustomEvent(name, {
+      detail, bubbles: true, composed: true,
     }));
   }
-  render() { return html`<div class="list" role="list" aria-label=${this.label} @dragstart=${this.onDragStart} @dragover=${this.onDragOver} @drop=${(e:DragEvent)=>{e.preventDefault();this.finish();}} @dragend=${this.finish} @keydown=${this.onKeyDown}><slot @slotchange=${this.onSlotChange}></slot></div>`; }
+
+  private emitOrder() {
+    this.dispatchSortableEvent("strata-sort", {
+      items: this.items(),
+      order: this.items().map((element, index) => ({ element, index, id: element.id || null })),
+    });
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.ownerDocument.removeEventListener("pointermove", this.onPointerMove);
+    this.ownerDocument.removeEventListener("pointerup", this.onPointerUp);
+    this.ownerDocument.removeEventListener("pointercancel", this.onPointerUp);
+    if (this.cleanupTimer) window.clearTimeout(this.cleanupTimer);
+  }
+
+  render() {
+    return html`<div class="list" role="list" aria-label=${this.label}
+      style=${`--_sortable-duration:${Math.max(0, this.duration)}ms`}
+      @pointerdown=${this.onPointerDown} @keydown=${this.onKeyDown}>
+      <slot @slotchange=${this.onSlotChange}></slot>
+    </div>`;
+  }
 }
