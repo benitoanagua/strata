@@ -62,7 +62,7 @@ describe("strata-card contract", () => {
   });
 
   it("renders supplied category and metadata automatically", async () => {
-    const card = (await mount("strata-card")) as HTMLElement & { title: string; tag_name: string; author_name: string; published_at: string; reading_time: string; updateComplete: Promise<unknown> };
+    const card = (await mount("strata-card")) as HTMLElement & { title: string; tag_name: string; tag_url: string; author_name: string; published_at: string; reading_time: string; updateComplete: Promise<unknown> };
     card.title = "Metadata card"; card.tag_name = "Reportaje"; card.tag_url = "/category/reportaje"; card.author_name = "Ana"; card.published_at = "2026-01-01"; card.reading_time = "4 min";
     await card.updateComplete;
     expect(card.querySelector(".strata-card__category-link")?.getAttribute("href")).toBe("/category/reportaje");
@@ -152,7 +152,7 @@ describe("strata-overlay contract", () => {
     overlay.remove();
   });
   it("renders category and each metadata value automatically when supplied", async () => {
-    const overlay = (await mount("strata-overlay")) as HTMLElement & { tag_name: string; author_name: string; published_at: string; reading_time: string; updateComplete: Promise<unknown> };
+    const overlay = (await mount("strata-overlay")) as HTMLElement & { tag_name: string; tag_url: string; author_name: string; published_at: string; reading_time: string; updateComplete: Promise<unknown> };
     overlay.tag_name = "Reportaje"; overlay.tag_url = "/category/reportaje"; overlay.author_name = "Ana"; overlay.published_at = "2026-01-01"; overlay.reading_time = "4 min";
     await overlay.updateComplete;
     expect(overlay.querySelector(".strata-overlay__category-link")?.getAttribute("href")).toBe("/category/reportaje");
