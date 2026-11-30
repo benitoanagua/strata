@@ -9,7 +9,7 @@ describe("Carousel", () => {
       mobile: number;
       updateComplete: Promise<unknown>;
     };
-    el.gap = "none";
+    el.gap = "0";
     el.desktop = 2.8;
     el.mobile = 0;
     el.innerHTML = "<article>One</article><article>Two</article>";
