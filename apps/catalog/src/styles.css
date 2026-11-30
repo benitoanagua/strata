@@ -232,86 +232,22 @@ select:focus-visible {
 .playground-popover .panel-heading {
   margin-bottom: 12px;
 }
-.playground-popover .control-list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 18px;
-  row-gap: 4px;
-  align-items: stretch;
-}
-.playground-popover .control-field {
-  min-width: 0;
-  min-height: 72px;
-  align-content: start;
-  padding: 8px 0 6px;
-  border: 0;
-}
 .playground-popover-heading {
   padding-right: 42px;
 }
-.playground-layout-picker {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 14px 0 12px;
-}
-.playground-layout-picker > span {
-  color: var(--strata-color-text-tertiary);
-  font: 8px var(--strata-font-mono);
-  letter-spacing: .1em;
-}
-.playground-layout-picker [role="group"] {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--strata-color-border-subtle);
-  border-radius: var(--strata-radius-small);
-}
-.playground-layout-picker button {
-  appearance: none;
-  min-height: 27px;
-  padding: 4px 9px;
-  border: 0;
-  border-radius: 1px;
-  background: transparent;
-  color: var(--strata-color-text-secondary);
-  font: 10px var(--strata-font-sans);
-  cursor: pointer;
-}
-.playground-layout-picker button:hover {
-  color: var(--strata-color-text-primary);
-  background: var(--strata-color-surface-hover);
-}
-.playground-layout-picker button.active {
-  background: var(--strata-color-surface-selected);
-  color: var(--strata-color-text-primary);
-  font-weight: 600;
-}
-.playground-layout-picker button:focus-visible {
-  outline: 2px solid var(--strata-color-focus-ring);
-  outline-offset: 2px;
-}
-.playground-controls-layout.layout-list .playground-popover .control-list,
-.playground-controls-layout.layout-list .control-list {
+.playground-popover .control-list {
   grid-template-columns: minmax(0, 1fr);
-  row-gap: 2px;
-}
-.playground-controls-layout.layout-list .control-field {
-  min-height: 0;
-  padding: 8px 0;
-}
-.playground-controls-layout.layout-dense .control-list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 12px;
   row-gap: 0;
 }
-.playground-controls-layout.layout-dense .control-field {
-  min-height: 58px;
-  padding: 5px 0 4px;
+.playground-popover .control-field {
+  min-width: 0;
+  min-height: 0;
+  align-content: start;
+  padding: 10px 0;
+  border-top: 1px solid var(--strata-color-border-subtle);
 }
-.playground-controls-layout.layout-dense .prop-attr {
-  font-size: 7px;
+.playground-popover .control-field:first-child {
+  border-top: 0;
 }
 
 @keyframes playground-enter {
@@ -324,11 +260,7 @@ select:focus-visible {
     width: min(440px, calc(100vw - 12px));
     padding: 18px 14px 24px;
   }
-  .playground-popover-heading { padding-right: 38px; }
-  .playground-controls-layout.layout-list .control-list,
-  .playground-controls-layout.layout-dense .control-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
+
   .playground-popover .control-list {
     grid-template-columns: minmax(0, 1fr);
   }
