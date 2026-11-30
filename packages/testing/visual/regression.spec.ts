@@ -78,6 +78,24 @@ test.describe("STRATA responsive layout", () => {
     ).toBeAttached();
   });
 
+  test("modal title keeps clearance from the close control on mobile", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/#/modal");
+    await page.locator(".preview-stage > .preview-launch").click();
+
+    const modal = page.locator(".preview-stage > strata-modal");
+    await expect(modal).toBeAttached();
+    const header = modal.locator(".strata-modal__header");
+    await expect(header).toBeVisible();
+
+    const paddingRight = await header.evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element).paddingRight),
+    );
+    expect(paddingRight).toBeGreaterThanOrEqual(64);
+  });
+
   test("overlay preview mounts its content", async ({ page }) => {
     test.setTimeout(60_000);
     await page.goto("/#/overlay");
