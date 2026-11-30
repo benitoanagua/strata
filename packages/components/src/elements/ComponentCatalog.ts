@@ -62,6 +62,8 @@ export const STRATA_COMPONENT_CATALOG = [
   "index-list",
   "ranked-list",
   "gallery",
+  "sortable",
+  "description-list",
   "page-layout",
   "toc",
   "reading-time",
