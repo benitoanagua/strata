@@ -3,7 +3,7 @@
   --card-gap: var(--strata-space-3, 12px);
   --card-padding: var(--strata-space-4, 16px);
   display: block; min-width: 0; color: var(--strata-color-text-primary);
-  background: var(--strata-color-surface, transparent);
+  background: var(--strata-color-surface-default, transparent);
   border: 1px solid transparent; border-radius: var(--strata-radius-medium, 8px);
   font-family: var(--strata-font-sans); container-type: inline-size;
   transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
@@ -27,6 +27,7 @@
 .strata-card__figure--ratio-square { aspect-ratio: 1; }
 .strata-card__figure--ratio-monitor { aspect-ratio: 4 / 3; }
 .strata-card__figure--ratio-video { aspect-ratio: 16 / 9; }
+.strata-card__container--row .strata-card__figure, .strata-card__container--row-reverse .strata-card__figure, .strata-card__container--responsive-row .strata-card__figure, .strata-card__container--responsive-row-reverse .strata-card__figure { align-self: flex-start; }
 .strata-card__figure--flexible { flex: 1 1 0; }
 .strata-card__figure--one-fifth { flex-basis: 20%; width: 20%; }
 .strata-card__figure--one-quarter { flex-basis: 25%; width: 25%; }
