@@ -121,7 +121,7 @@ export class StrataCarousel extends LitElement {
   private renderNavigation() {
     if (this.navigation === "none" || this.maxIndex === 0) return html``;
     if (this.navigation === "dots") return html`<div class="dots" aria-label="Choose content group">
-      ${Array.from({ length: this.maxIndex + 1 }, (_, i) => html`<button type="button" class="dot" ?data-active=${i === this.index} aria-label=${"Go to group " + (i + 1)} aria-current=${i === this.index ? "true" : "false"} @click=${() => this.change(i, "dot")}></button>`)}
+      ${Array.from({ length: this.maxIndex + 1 }, (_, i) => html`<button type="button" class="strata-carousel__dot" ?data-active=${i === this.index} aria-label=${"Go to group " + (i + 1)} aria-current=${i === this.index ? "true" : "false"} @click=${() => this.change(i, "dot")}></button>`)}
     </div>`;
     return html`<output class="counter" aria-live="polite">${String(this.index + 1).padStart(2, "0")} <span>/</span> ${String(this.maxIndex + 1).padStart(2, "0")}</output>`;
   }
