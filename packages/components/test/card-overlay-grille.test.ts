@@ -118,7 +118,7 @@ describe("strata-card contract", () => {
   });});
 
 describe("strata-overlay contract", () => {
-  it("uses the active token theme and always applies a background fill", async () => {
+  it("uses the active token theme and supports optional full fill", async () => {
     const overlay = (await mount("strata-overlay")) as HTMLElement & { title: string; fill: string; updateComplete: Promise<unknown> };
     overlay.title = "Hero";
     await overlay.updateComplete;
@@ -126,11 +126,11 @@ describe("strata-overlay contract", () => {
     expect(root.classList.contains("strata-overlay--fill-full")).toBe(true);
     expect(root.className).not.toContain("theme-light");
     expect(root.className).not.toContain("theme-dark");
-    overlay.fill = "gradient";
+    overlay.fill = "none";
     await overlay.updateComplete;
     root = overlay.querySelector(".strata-overlay")!;
-    expect(root.classList.contains("strata-overlay--fill-gradient")).toBe(true);
-    expect(root.className).not.toContain("box-border");
+    expect(root.classList.contains("strata-overlay--fill-none")).toBe(true);
+    expect(root.className).not.toContain("gradient");
     overlay.remove();
   });
   it("renders category and each metadata value when supplied without visibility toggles", async () => {
