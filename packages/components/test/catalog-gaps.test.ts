@@ -550,8 +550,8 @@ describe("strata-slideshow", () => {
   });
 
   it("starts and stops autoplay with component lifecycle", async () => {
-    vi.useFakeTimers();
     const el = await createSlideshow();
+    vi.useFakeTimers();
     el.interval = 1200;
     el.autoPlay = true;
     await el.updateComplete;
