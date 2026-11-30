@@ -2,13 +2,14 @@ import { LitElement, html, unsafeCSS } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Carousel.css?inline";
+import type { CarouselGap } from "../../types/carousel.js";
 
 @customElement("strata-carousel")
 export class StrataCarousel extends LitElement {
   static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
   @property({ type: Number }) desktop = 3;
   @property({ type: Number }) mobile = 1;
-  @property({ type: String }) gap: "small" | "medium" | "large" = "medium";
+  @property({ type: String }) gap: CarouselGap = "medium";
   @property({ type: Boolean, attribute: "auto-play" }) autoPlay = false;
   @property({ type: Number }) interval = 5000;
   @property({ type: Boolean, attribute: "show-arrows" }) showArrows = true;
@@ -41,13 +42,24 @@ export class StrataCarousel extends LitElement {
     return (this.slotElement?.assignedElements() ?? []).filter((el): el is HTMLElement => el instanceof HTMLElement);
   }
   private get maxIndex() { return Math.max(0, this.count - this.visible); }
+  private normalizeItems(value: number) {
+    return Number.isFinite(value) ? Math.max(1, Math.floor(value)) : 1;
+  }
+  private get gapSize() {
+    switch (this.gap) {
+      case "none": return "0px";
+      case "small": return "8px";
+      case "large": return "24px";
+      default: return "16px";
+    }
+  }
   private get reducedMotion() {
     return typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   }
   private refresh = () => {
     if (!this.viewport) return;
     this.count = this.items.length;
-    this.visible = Math.max(1, Math.floor(this.viewport.clientWidth < 720 ? this.mobile : this.desktop));
+    this.visible = this.normalizeItems(this.viewport.clientWidth < 720 ? this.mobile : this.desktop);
     this.index = Math.min(this.index, this.maxIndex);
     this.scrollToIndex(this.index, false);
     this.syncAutoplay();
@@ -115,9 +127,9 @@ export class StrataCarousel extends LitElement {
   }
   render() {
     const canMove = this.count > this.visible;
-    return html`<section class="carousel" role="region" aria-label=${this.label}
-      style=${"--desktop:" + Math.max(1, this.desktop) + ";--mobile:" + Math.max(1, this.mobile) + ";--gap:" + (this.gap === "small" ? "8px" : this.gap === "large" ? "24px" : "16px")}>
-      <div class="viewport" tabindex="0" @scroll=${this.onScroll}><slot @slotchange=${this.refresh}></slot></div>
+    return html`<section class="carousel" role="region" aria-roledescription="carousel" aria-label=${this.label}
+      style=${"--desktop:" + this.normalizeItems(this.desktop) + ";--mobile:" + this.normalizeItems(this.mobile) + ";--gap:" + this.gapSize}>
+      <div class="viewport" tabindex="0" aria-label="Carousel items" @scroll=${this.onScroll}><slot @slotchange=${this.refresh}></slot></div>
       ${canMove ? html`<div class="controls">${this.renderNavigation()}${this.showArrows ? html`<div class="arrows">
         <button type="button" aria-label="Previous items" ?disabled=${!this.loop && this.index === 0} @click=${this.previous}>←</button>
         <button type="button" aria-label="Next items" ?disabled=${!this.loop && this.index === this.maxIndex} @click=${this.next}>→</button>
