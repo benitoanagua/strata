@@ -1,5 +1,5 @@
 :host{display:block;min-width:0;position:relative;z-index:var(--strata-z-sticky,20)}
-.sticky{position:sticky;z-index:inherit;will-change:transform}
+.sticky{position:relative;z-index:inherit;will-change:transform}.sticky--active{position:sticky}
 .sticky--top{top:var(--sticky-offset,0)}
 .sticky--bottom{bottom:var(--sticky-offset,0)}
 .sticky--hidden{visibility:hidden;pointer-events:none;transform:translateY(-110%)}
