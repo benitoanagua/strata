@@ -214,7 +214,7 @@ export class StrataCard extends BaseClass {
           }
 
           <div class="strata-card__content">
-            ${this.tag_name ? html`<div class="strata-card__category">${tagUrl ? html`<strata-button label="${this.tag_name}" href="${tagUrl}" variant="text" size="small"></strata-button>` : html`<strata-badge label="${this.tag_name}"></strata-badge>`}</div>` : ""}
+            ${this.tag_name ? html`<div class="strata-card__category">${tagUrl ? html`<a class="strata-card__category-link" href="${tagUrl}">${this.tag_name}</a>` : html`<span class="strata-card__category-label">${this.tag_name}</span>`}</div>` : ""}
             ${
               this.author_name
                 ? html`
