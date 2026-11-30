@@ -63,9 +63,9 @@ describe("strata-card contract", () => {
 
   it("renders supplied category and metadata without visibility toggles", async () => {
     const card = (await mount("strata-card")) as HTMLElement & { title: string; tag_name: string; author_name: string; published_at: string; reading_time: string; updateComplete: Promise<unknown> };
-    card.title = "Metadata card"; card.tag_name = "Reportaje"; card.author_name = "Ana"; card.published_at = "2026-01-01"; card.reading_time = "4 min";
+    card.title = "Metadata card"; card.tag_name = "Reportaje"; card.tag_url = "/category/reportaje"; card.author_name = "Ana"; card.published_at = "2026-01-01"; card.reading_time = "4 min";
     await card.updateComplete;
-    expect(card.querySelector(".strata-card__category")?.textContent).toBe("Reportaje");
+    expect(card.querySelector(".strata-card__category strata-button")?.getAttribute("href")).toBe("/category/reportaje");
     expect(card.querySelector(".strata-card__author")?.textContent).toContain("Ana");
     expect([...card.querySelectorAll(".strata-card__meta-item")].map((item) => item.textContent)).toEqual(["2026-01-01", "4 min"]);
     card.published_at = ""; card.reading_time = ""; await card.updateComplete;
@@ -139,26 +139,22 @@ describe("strata-card contract", () => {
   });});
 
 describe("strata-overlay contract", () => {
-  it("uses the active token theme and supports optional full fill", async () => {
-    const overlay = (await mount("strata-overlay")) as HTMLElement & { title: string; fill: string; updateComplete: Promise<unknown> };
+  it("always keeps the contrast scrim and inherits the active token theme", async () => {
+    const overlay = (await mount("strata-overlay")) as HTMLElement & { title: string; updateComplete: Promise<unknown> };
     overlay.title = "Hero";
     await overlay.updateComplete;
-    let root = overlay.querySelector(".strata-overlay")!;
+    const root = overlay.querySelector(".strata-overlay")!;
     expect(root.classList.contains("strata-overlay--fill-full")).toBe(true);
+    expect(root.className).not.toContain("fill-none");
     expect(root.className).not.toContain("theme-light");
     expect(root.className).not.toContain("theme-dark");
-    overlay.fill = "none";
-    await overlay.updateComplete;
-    root = overlay.querySelector(".strata-overlay")!;
-    expect(root.classList.contains("strata-overlay--fill-none")).toBe(true);
-    expect(root.className).not.toContain("gradient");
     overlay.remove();
   });
   it("renders category and each metadata value when supplied without visibility toggles", async () => {
     const overlay = (await mount("strata-overlay")) as HTMLElement & { tag_name: string; author_name: string; published_at: string; reading_time: string; updateComplete: Promise<unknown> };
-    overlay.tag_name = "Reportaje"; overlay.author_name = "Ana"; overlay.published_at = "2026-01-01"; overlay.reading_time = "4 min";
+    overlay.tag_name = "Reportaje"; overlay.tag_url = "/category/reportaje"; overlay.author_name = "Ana"; overlay.published_at = "2026-01-01"; overlay.reading_time = "4 min";
     await overlay.updateComplete;
-    expect(overlay.querySelector(".strata-overlay__category")?.textContent).toBe("Reportaje");
+    expect(overlay.querySelector(".strata-overlay__category strata-button")?.getAttribute("href")).toBe("/category/reportaje");
     expect([...overlay.querySelectorAll(".strata-overlay__meta-item")].map((item) => item.textContent)).toEqual(["Ana", "2026-01-01", "4 min"]);
     overlay.author_name = "";
     await overlay.updateComplete;
