@@ -51,6 +51,7 @@
   let previewHost = $state<HTMLDivElement>();
   let searchField = $state<HTMLElement>();
   let propertyPopoverOpen = $state(false);
+  let playgroundLayout = $state<"grid" | "list" | "dense">("grid");
 
   // Viewer preferences: persisted under `strata-catalog-viewer`, never under
   // the global `strata-theme` key used by strata-theme-toggle.
@@ -507,7 +508,17 @@
             </div>
           </header>
           <p class="playground-description">Changes update the preview and example instantly.</p>
-          <Controls {controls} {values} onValueChange={updateValue} onReset={resetValues} />
+          <nav class="playground-layout-picker" aria-label="Playground layout">
+            <span>LAYOUT</span>
+            <div role="group" aria-label="Choose controls layout">
+              <button type="button" class:active={playgroundLayout === "grid"} aria-pressed={playgroundLayout === "grid"} onclick={() => (playgroundLayout = "grid")}>Grid</button>
+              <button type="button" class:active={playgroundLayout === "list"} aria-pressed={playgroundLayout === "list"} onclick={() => (playgroundLayout = "list")}>List</button>
+              <button type="button" class:active={playgroundLayout === "dense"} aria-pressed={playgroundLayout === "dense"} onclick={() => (playgroundLayout = "dense")}>Dense</button>
+            </div>
+          </nav>
+          <div class="playground-controls-layout" class:layout-list={playgroundLayout === "list"} class:layout-dense={playgroundLayout === "dense"}>
+            <Controls {controls} {values} onValueChange={updateValue} onReset={resetValues} />
+          </div>
         </section>
       {/if}
 
