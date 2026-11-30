@@ -314,7 +314,7 @@ export class StrataCarousel extends LitElement {
       >
         <slot @slotchange=${this.refresh}></slot>
       </div>
-      ${canMove ? html`<div class="controls">
+      ${canMove && this.navigation !== "none" ? html`<div class="controls">
         ${this.renderNavigation()}
         ${this.showArrows ? html`<div class="arrows">
           <button
