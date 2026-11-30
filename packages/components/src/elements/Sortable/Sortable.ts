@@ -43,6 +43,7 @@ export class StrataSortable extends StrataElement {
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: String, reflect: true }) group = "";
   @property({ type: String, attribute: "handle" }) handle = "";
+  @property({ type: String, attribute: "handle-visibility", reflect: true }) handleVisibility: "always" | "hover" | "press" | "hidden" = "hover";
   @property({ type: String, attribute: "no-drag" }) noDrag = "[data-sortable-nodrag],button,input,textarea,select,a";
   @property({ type: Number }) duration = 150;
   @property({ type: Number }) threshold = 5;
