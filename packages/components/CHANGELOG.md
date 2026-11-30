@@ -4,6 +4,10 @@
 
 ### Added
 
+- Add `strata-sticky`, a native sticky-positioning component with viewport offsets, scroll threshold, responsive activation, show-on-up behavior and a typed state-change event.
+
+### Added
+
 - Add `strata-content-slider` for responsive multi-item horizontal browsing and `strata-slideshow` for single-slide editorial presentations. Both expose keyboard navigation, optional autoplay, reduced-motion handling and typed change events.
 
 ### Breaking changes
