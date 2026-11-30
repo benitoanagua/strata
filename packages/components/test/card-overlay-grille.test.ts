@@ -137,6 +137,16 @@ describe("strata-card contract", () => {
   });});
 
 describe("strata-overlay contract", () => {
+  it("aligns Overlay text and metadata with the selected horizontal alignment", async () => {
+    const overlay = (await mount("strata-overlay")) as HTMLElement & { align: string; updateComplete: Promise<unknown> };
+    const root = overlay.querySelector(".strata-overlay")!;
+    for (const align of ["start", "center", "end"]) {
+      overlay.align = align;
+      await overlay.updateComplete;
+      expect(root.classList.contains(`strata-overlay--align-${align}`)).toBe(true);
+    }
+    overlay.remove();
+  });
   it("always keeps the contrast scrim and inherits the active token theme", async () => {
     const overlay = (await mount("strata-overlay")) as HTMLElement & { title: string; updateComplete: Promise<unknown> };
     overlay.title = "Hero";
