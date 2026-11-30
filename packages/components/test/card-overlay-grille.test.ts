@@ -392,7 +392,7 @@ describe("strata-card editorial layout", () => {
     expect(card.querySelector(".strata-card__excerpt")?.textContent).toContain("supporting description");
     expect(card.querySelectorAll(".strata-card__meta-item")).toHaveLength(2);
     expect(card.querySelector(".strata-card__figure--one-third")).toBeTruthy();
-    expect(card.querySelector("img.strata-card__image--video")).toBeTruthy();
+    expect(card.querySelector("figure.strata-card__figure--ratio-video")).toBeTruthy();
     card.remove();
   });
 
