@@ -26,14 +26,28 @@ export class StrataGallery extends StrataElement {
       .grid--uniform ::slotted(figure) { aspect-ratio: 4 / 3; }
       ::slotted(img), ::slotted(video) { display: block; width: 100%; max-width: 100%; height: auto; cursor: zoom-in; }
       dialog {
-        width: min(96vw, 1100px); max-height: 94vh; padding: var(--strata-space-3);
-        border: var(--strata-border-medium) solid var(--strata-color-border-strong);
-        border-radius: var(--strata-radius-small);
-        background: var(--strata-color-surface-page); color: var(--strata-color-text-primary);
+        position:fixed; inset:0; margin:0;
+        width:100vw; max-width:none; height:100vh; height:100dvh; max-height:none;
+        padding:var(--strata-space-4) clamp(var(--strata-space-3), 3vw, var(--strata-space-8));
+        border:0; border-radius:0; overflow:hidden;
+        background:var(--strata-color-surface-page); color:var(--strata-color-text-primary);
+        display:flex; flex-direction:column; gap:var(--strata-space-3);
       }
-      dialog::backdrop { background: var(--strata-color-black); opacity: .82; }
-      .stage { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: var(--strata-space-2); touch-action: pan-y; }
-      .stage > img, .stage > video { transition: opacity .22s ease, transform .22s ease; }
+      dialog::backdrop { background:var(--strata-color-black); opacity:.88; }
+      .bar { display:flex; justify-content:space-between; align-items:center; flex:0 0 auto; min-height:2.5rem; }
+      .counter { color:var(--strata-color-text-secondary); font:var(--strata-type-label-small) var(--strata-font-mono); letter-spacing:.08em; }
+      .stage { flex:1 1 auto; min-height:0; min-width:0; display:grid; grid-template-columns:2.75rem minmax(0,1fr) 2.75rem; align-items:center; justify-items:center; gap:var(--strata-space-3); touch-action:pan-y; }
+      .stage > img, .stage > video { display:block; width:auto; height:auto; max-width:100%; max-height:calc(100dvh - 9rem); object-fit:contain; margin:auto; transition:opacity .22s ease, transform .22s ease; }
+      .stage > button { width:2.5rem; height:2.5rem; min-width:2.5rem; min-height:2.5rem; border:1px solid var(--strata-color-border-subtle); color:var(--strata-color-text-secondary); background:var(--strata-color-surface-page); }
+      .stage > button:hover { color:var(--strata-color-text-primary); background:var(--strata-color-surface-hover); }
+      .caption { flex:0 0 auto; margin:0; text-align:center; color:var(--strata-color-text-secondary); font:var(--strata-type-reading-small) var(--strata-font-serif); }
+      .navigation { display:flex; flex:0 0 auto; justify-content:center; align-items:center; gap:var(--strata-space-2); flex-wrap:wrap; }
+      .navigation button { overflow:hidden; border:1px solid var(--strata-color-border-subtle); color:var(--strata-color-text-secondary); }
+      .navigation button[aria-current="true"] { border-color:var(--strata-color-border-strong); outline:1px solid var(--strata-color-focus-ring); outline-offset:2px; }
+      .navigation.dots button { width:.5rem; height:.5rem; min-width:.5rem; min-height:.5rem; padding:0; border:0; border-radius:50%; background:var(--strata-color-border-strong); }
+      .navigation.dots button[aria-current="true"] { background:var(--strata-color-text-primary); outline:1px solid var(--strata-color-focus-ring); }
+      .navigation.thumbnails button { width:3.25rem; height:2.25rem; min-width:3.25rem; min-height:2.25rem; padding:0; }
+      .navigation img { display:block; width:100%; height:100%; object-fit:cover; }
       .stage[data-animation="slide"] > img, .stage[data-animation="slide"] > video { animation: strata-gallery-slide .24s ease both; }
       .stage[data-animation="fade"] > img, .stage[data-animation="fade"] > video { animation: strata-gallery-fade .24s ease both; }
       .stage[data-animation="scale"] > img, .stage[data-animation="scale"] > video { animation: strata-gallery-scale .24s ease both; }
@@ -48,7 +62,6 @@ export class StrataGallery extends StrataElement {
       .navigation img { width:100%; height:100%; object-fit:cover; }
       .stage img, .stage video { display: block; max-width: 100%; max-height: 78vh; margin: 0 auto; }
       .caption { margin: var(--strata-space-3) 0 0; text-align: center; color: var(--strata-color-text-secondary); font: var(--strata-type-reading-small) var(--strata-font-serif); }
-      .bar { display: flex; justify-content: space-between; align-items: center; }
       button { display: inline-grid; place-items: center; min-width: 2.25rem; min-height: 2.25rem; border: 0; border-radius: var(--strata-radius-small); background: transparent; color: inherit; cursor: pointer; }
       button:hover { background: var(--strata-color-surface-hover); }
       button:focus-visible { outline: 2px solid var(--strata-color-focus-ring); outline-offset: 2px; }
@@ -57,6 +70,11 @@ export class StrataGallery extends StrataElement {
         .grid { grid-template-columns: repeat(min(var(--_cols, 3), 2), minmax(0, 1fr)); }
         .grid--masonry { column-count: min(var(--_cols, 3), 2); }
         .grid--mosaic ::slotted([data-size="wide"]), .grid--mosaic ::slotted([data-size="large"]) { grid-column: span 2; }
+        dialog { padding:var(--strata-space-2); gap:var(--strata-space-2); }
+        .stage { grid-template-columns:2rem minmax(0,1fr) 2rem; gap:var(--strata-space-1); }
+        .stage > button { width:2rem; height:2rem; min-width:2rem; min-height:2rem; }
+        .stage > img, .stage > video { max-height:calc(100dvh - 7.5rem); }
+        .navigation.thumbnails button { width:2.75rem; height:1.9rem; min-width:2.75rem; min-height:1.9rem; }
       }
       @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
     `,
@@ -212,6 +230,21 @@ export class StrataGallery extends StrataElement {
             <button type="button" aria-label="Next media" @click=${() => this.step(1)}><iconify-icon icon="carbon:chevron-right"></iconify-icon></button>
           </div>
           ${caption ? html`<p class="caption">${caption}</p>` : nothing}
+          ${this.navigation !== "none" ? html`
+            <nav class="navigation ${this.navigation}" aria-label="Gallery navigation">
+              ${items.map((item, itemIndex) => {
+                const itemMedia = this.media(item);
+                if (!itemMedia) return nothing;
+                const itemCaption = item.getAttribute("data-caption") ?? item.querySelector("figcaption")?.textContent?.trim() ?? `Item ${itemIndex + 1}`;
+                return html`<button type="button" aria-label=${itemCaption || `Show item ${itemIndex + 1}`}
+                  aria-current=${itemIndex === this.index ? "true" : "false"}
+                  @click=${() => { this.index = itemIndex; }}>
+                  ${this.navigation === "thumbnails" && itemMedia instanceof HTMLImageElement
+                    ? html`<img src=${itemMedia.currentSrc || itemMedia.src} alt="" />`
+                    : nothing}
+                </button>`;
+              })}
+            </nav>` : nothing}
         </dialog>` : nothing}
     `;
   }
