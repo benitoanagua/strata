@@ -55,7 +55,12 @@ export class StrataContentSlider extends LitElement {
   private scrollTo(index: number, smooth = true) {
     const item = this.items[index];
     if (!item || !this.viewport) return;
-    this.viewport.scrollTo({ left: this.viewport.scrollLeft + item.getBoundingClientRect().left - this.viewport.getBoundingClientRect().left, behavior: smooth && !this.reducedMotion ? "smooth" : "auto" });
+    const left = this.viewport.scrollLeft + item.getBoundingClientRect().left - this.viewport.getBoundingClientRect().left;
+    if (typeof this.viewport.scrollTo === "function") {
+      this.viewport.scrollTo({ left, behavior: smooth && !this.reducedMotion ? "smooth" : "auto" });
+    } else {
+      this.viewport.scrollLeft = left;
+    }
   }
   private change(index: number, source: string) {
     const next = Math.max(0, Math.min(index, this.maxIndex));
