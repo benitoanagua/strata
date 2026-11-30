@@ -561,6 +561,23 @@ describe("strata-slideshow", () => {
     el.remove();
   });
 
+  it("supports the documented aspect ratios and falls back for invalid values", async () => {
+    const el = await createSlideshow() as HTMLElement & {
+      ratio: string;
+      updateComplete: Promise<unknown>;
+    };
+    const root = el.shadowRoot?.querySelector<HTMLElement>(".slideshow");
+    for (const ratio of ["16 / 9", "4 / 3", "3 / 2", "1 / 1"]) {
+      el.ratio = ratio;
+      await el.updateComplete;
+      expect(root?.style.getPropertyValue("--ratio")).toBe(ratio);
+    }
+    el.ratio = "url(javascript:alert(1))";
+    await el.updateComplete;
+    expect(root?.style.getPropertyValue("--ratio")).toBe("16 / 9");
+    el.remove();
+  });
+
   it("restores consumer slide attributes when slides leave or the component disconnects", async () => {
     const el = document.createElement("strata-slideshow") as HTMLElement & {
       updateComplete: Promise<unknown>;
