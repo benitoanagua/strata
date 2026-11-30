@@ -13,7 +13,7 @@
 .strata-card--size-large { --card-gap: var(--strata-space-4, 16px); --card-padding: var(--strata-space-5, 24px); border-radius: var(--strata-radius-large, 12px); }
 .strata-card--size-hero { --card-gap: var(--strata-space-5, 24px); --card-padding: var(--strata-space-6, 32px); border-radius: var(--strata-radius-large, 12px); }
 .strata-card--bordered { border-color: var(--strata-color-border-subtle); }
-.strata-card--elevated { background: var(--strata-color-surface, transparent); box-shadow: 0 8px 24px color-mix(in srgb, var(--strata-color-text-primary) 9%, transparent); }
+.strata-card--elevated { background: var(--strata-color-surface-raised, transparent); box-shadow: 0 8px 24px color-mix(in srgb, var(--strata-color-text-primary) 9%, transparent); }
 .strata-card--elevated:hover { box-shadow: 0 12px 30px color-mix(in srgb, var(--strata-color-text-primary) 13%, transparent); }
 .strata-card__container { display: flex; min-width: 0; gap: var(--card-gap); }
 .strata-card__content { display: flex; flex: 1 1 0; flex-direction: column; align-items: stretch; gap: var(--strata-space-2, 8px); min-width: 0; padding: var(--card-padding); }
