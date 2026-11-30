@@ -1541,15 +1541,15 @@ export const catalog: readonly CatalogEntry[] = [
       bool("disabled", "Disabled"),
       text("group", "Connected group", "catalog-demo"),
       text("handle", "Handle selector", ".drag-handle"),
-      select("handleVisibility", "Handle visibility", "hover", ["always", "hover", "press", "hidden"]),
+      select("handleVisibility", "Handle visibility", "always", ["always", "hover", "press", "hidden"]),
       num("threshold", "Drag threshold (px)", 5),
       num("duration", "Animation duration (ms)", 150),
       bool("animation", "Animate items", true),
     ],
     slotHtml:
-      '<div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--strata-color-border-subtle)"><button class="drag-handle" aria-label="Drag first item" style="cursor:grab">⠿</button>First item</div>' +
-      '<div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--strata-color-border-subtle)"><button class="drag-handle" aria-label="Drag second item" style="cursor:grab">⠿</button>Second item</div>' +
-      '<div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--strata-color-border-subtle)"><button class="drag-handle" aria-label="Drag third item" style="cursor:grab">⠿</button>Third item</div>',
+      '<div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--strata-color-border-subtle)"><span class="drag-handle" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;border:0;background:transparent;color:var(--strata-color-text-tertiary);font-size:13px;line-height:1;opacity:.55;cursor:grab">⠿</span>First item</div>' +
+      '<div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--strata-color-border-subtle)"><span class="drag-handle" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;border:0;background:transparent;color:var(--strata-color-text-tertiary);font-size:13px;line-height:1;opacity:.55;cursor:grab">⠿</span>Second item</div>' +
+      '<div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--strata-color-border-subtle)"><span class="drag-handle" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;border:0;background:transparent;color:var(--strata-color-text-tertiary);font-size:13px;line-height:1;opacity:.55;cursor:grab">⠿</span>Third item</div>',
     events: [
       { name: "strata-sort", detail: "{ items, order }", description: "Fired with the updated order after a change." },
       { name: "strata-sort-start", detail: "{ item, from }", description: "Fired when a drag passes the movement threshold." },
