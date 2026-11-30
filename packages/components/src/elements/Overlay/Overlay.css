@@ -150,7 +150,13 @@
   font-weight: 400;
   overflow-wrap: anywhere;
 }
-
+.strata-overlay__meta-item + .strata-overlay__meta-item {
+  border-left: 1px solid color-mix(in srgb, var(--overlay-ink) 45%, transparent);
+  padding-left: 10px;
+}
+.strata-overlay__category strata-button {
+  --btn-accent: var(--overlay-ink);
+}
 
 @media (max-width: 768px) {
   .strata-overlay__content {
