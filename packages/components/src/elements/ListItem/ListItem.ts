@@ -10,7 +10,7 @@ export class StrataListItem extends StrataElement {
     .content { display:grid; gap:var(--strata-space-1); min-width:0; }
     strong { color:var(--strata-color-text-primary); font:var(--strata-type-label-medium) var(--strata-font-sans); }
     .description { color:var(--strata-color-text-secondary); font:var(--strata-type-reading-small) var(--strata-font-serif); }
-    .meta { color:var(--strata-color-text-tertiary); font:var(--strata-type-label-small) var(--strata-font-sans); }
+    .meta { color:var(--strata-color-text-secondary); font:var(--strata-type-label-medium) var(--strata-font-sans); }
     a { color:inherit; text-decoration:none; }
     a:hover strong { text-decoration:underline; text-underline-offset:3px; }
     a:focus-visible { outline:2px solid var(--strata-color-focus-ring); outline-offset:3px; border-radius:var(--strata-radius-small); }
