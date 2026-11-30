@@ -16,7 +16,7 @@
     <div>
       <p class="eyebrow">DEMO INTERACTIVA</p>
       <h3>Flujo editorial</h3>
-      <p class="intro">Mueve las tarjetas entre columnas. Usa el asa para arrastrar o las flechas del teclado para reordenar.</p>
+      <p class="intro">Mueve las tarjetas desde cualquier parte de su superficie o usa las flechas del teclado para reordenar.</p>
     </div>
     <div class="move-count" aria-live="polite">
       <strong>{moves}</strong>
@@ -30,8 +30,6 @@
       <strata-sortable
         label="Por hacer"
         group="editorial-workflow"
-        handle=".kanban-handle"
-        handle-visibility="press"
         threshold="5"
         duration="180"
         onstrata-sort-added={announce("añadida")}
@@ -39,12 +37,10 @@
         onstrata-sort-moved={announce("movida")}
       >
         <article class="task-card">
-          <button class="kanban-handle" type="button" aria-label="Mover: Revisar fuentes">⠿</button>
           <div><strong>Revisar fuentes</strong><small>Investigación · 3 referencias</small></div>
           <span class="priority priority-high">Alta</span>
         </article>
         <article class="task-card">
-          <button class="kanban-handle" type="button" aria-label="Mover: Definir enfoque">⠿</button>
           <div><strong>Definir enfoque</strong><small>Edición · Brief inicial</small></div>
           <span class="priority">Media</span>
         </article>
@@ -56,8 +52,6 @@
       <strata-sortable
         label="En progreso"
         group="editorial-workflow"
-        handle=".kanban-handle"
-        handle-visibility="press"
         threshold="5"
         duration="180"
         onstrata-sort-added={announce("añadida")}
@@ -65,7 +59,6 @@
         onstrata-sort-moved={announce("movida")}
       >
         <article class="task-card">
-          <button class="kanban-handle" type="button" aria-label="Mover: Redactar borrador">⠿</button>
           <div><strong>Redactar borrador</strong><small>Contenido · 800 palabras</small></div>
           <span class="priority priority-high">Alta</span>
         </article>
@@ -77,8 +70,6 @@
       <strata-sortable
         label="Publicado"
         group="editorial-workflow"
-        handle=".kanban-handle"
-        handle-visibility="press"
         threshold="5"
         duration="180"
         onstrata-sort-added={announce("añadida")}
@@ -86,7 +77,6 @@
         onstrata-sort-moved={announce("movida")}
       >
         <article class="task-card">
-          <button class="kanban-handle" type="button" aria-label="Mover: Entrevista a especialistas">⠿</button>
           <div><strong>Entrevista a especialistas</strong><small>Reportaje · 12 nov</small></div>
           <span class="priority priority-done">Listo</span>
         </article>
@@ -115,18 +105,6 @@
   .task-card > div { display:grid; gap:4px; min-width:0; flex:1; }
   .task-card strong { font-size:11px; font-weight:600; }
   .task-card small { color:var(--strata-color-text-secondary); font-size:9px; line-height:1.3; }
-  /* The grip is a quiet text-like affordance; visibility is configurable per sortable. */
-  .kanban-handle { flex:0 0 auto; display:grid; place-items:center; width:18px; height:28px; padding:0; border:0; border-radius:0; outline:0; background:transparent; color:var(--strata-color-text-tertiary); font:inherit; font-size:15px; line-height:1; opacity:.45; cursor:grab; touch-action:none; transition:opacity 140ms ease; }
-  :global(strata-sortable[handle-visibility="always"] .kanban-handle) { opacity:.65; }
-  :global(strata-sortable[handle-visibility="hover"] .kanban-handle) { opacity:0; }
-  :global(strata-sortable[handle-visibility="hover"] .task-card:hover .kanban-handle),
-  :global(strata-sortable[handle-visibility="hover"] .kanban-handle:focus-visible) { opacity:.8; }
-  :global(strata-sortable[handle-visibility="press"] .kanban-handle) { opacity:0; }
-  :global(strata-sortable[handle-visibility="press"] .kanban-handle:active),
-  :global(strata-sortable[handle-visibility="press"] .kanban-handle:focus-visible) { opacity:.8; }
-  :global(strata-sortable[handle-visibility="hidden"] .kanban-handle) { opacity:0; }
-  .kanban-handle:active { cursor:grabbing; }
-  @media (prefers-reduced-motion:reduce) { .kanban-handle { transition:none; } }
   .priority { padding:3px 5px; border-radius:var(--strata-radius-small); background:var(--strata-color-surface-hover); color:var(--strata-color-text-secondary); font-size:8px; white-space:nowrap; }
   .priority-high { color:var(--strata-color-status-warning); }
   .priority-done { color:var(--strata-color-status-success); }
