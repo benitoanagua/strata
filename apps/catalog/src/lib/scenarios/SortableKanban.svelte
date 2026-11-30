@@ -112,8 +112,11 @@
   .task-card > div { display:grid; gap:4px; min-width:0; flex:1; }
   .task-card strong { font-size:11px; font-weight:600; }
   .task-card small { color:var(--strata-color-text-secondary); font-size:9px; line-height:1.3; }
-  .kanban-handle { flex:0 0 auto; padding:2px 3px; border:0; background:transparent; color:var(--strata-color-text-secondary); font-size:18px; cursor:grab; touch-action:none; }
+  /* The grip stays interactive even when visually hidden. Set this variable to 0 to hide it. */
+  .kanban-handle { flex:0 0 auto; display:grid; place-items:center; width:22px; height:28px; padding:0; border:0; border-radius:var(--strata-radius-small); background:transparent; color:var(--strata-color-text-secondary); font-size:15px; line-height:1; opacity:var(--kanban-handle-opacity,.28); cursor:grab; touch-action:none; transition:opacity 140ms ease, background 140ms ease; }
+  .task-card:hover .kanban-handle, .kanban-handle:focus-visible { opacity:1; background:var(--strata-color-surface-hover); }
   .kanban-handle:active { cursor:grabbing; }
+  @media (prefers-reduced-motion:reduce) { .kanban-handle { transition:none; } }
   .priority { padding:3px 5px; border-radius:var(--strata-radius-small); background:var(--strata-color-surface-hover); color:var(--strata-color-text-secondary); font-size:8px; white-space:nowrap; }
   .priority-high { color:var(--strata-color-status-warning); }
   .priority-done { color:var(--strata-color-status-success); }
