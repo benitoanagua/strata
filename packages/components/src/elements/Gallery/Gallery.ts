@@ -43,7 +43,15 @@ export class StrataGallery extends StrataElement {
   @state() private index = -1;
   private previouslyFocused: HTMLElement | null = null;
 
-  private onSlotChange = () => {\n    this.items().forEach((item) => {\n      if (item.matches("figure, img, video") && !item.hasAttribute("tabindex")) item.tabIndex = 0;\n      if (item.matches("figure, img, video") && !item.hasAttribute("role")) item.setAttribute("role", "button");\n    });\n    this.requestUpdate();\n  };\n\n  private items(): HTMLElement[] {
+  private onSlotChange = () => {
+    this.items().forEach((item) => {
+      if (item.matches("figure, img, video") && !item.hasAttribute("tabindex")) item.tabIndex = 0;
+      if (item.matches("figure, img, video") && !item.hasAttribute("role")) item.setAttribute("role", "button");
+    });
+    this.requestUpdate();
+  };
+
+  private items(): HTMLElement[] {
     const slot = this.renderRoot.querySelector("slot");
     return (slot?.assignedElements({ flatten: true }) ?? []) as HTMLElement[];
   }
