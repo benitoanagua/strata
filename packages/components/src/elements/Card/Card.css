@@ -4,17 +4,17 @@
   --card-padding: var(--strata-space-4, 16px);
   display: block; min-width: 0; color: var(--strata-color-text-primary);
   background: var(--strata-color-surface-default, transparent);
-  border: 1px solid transparent; border-radius: var(--strata-radius-medium, 8px);
+  border: 1px solid transparent; border-radius: var(--strata-radius-medium);
   font-family: var(--strata-font-sans); container-type: inline-size;
   transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
 .strata-card--size-small { --card-gap: var(--strata-space-2, 8px); --card-padding: var(--strata-space-3, 12px); }
 .strata-card--size-medium { --card-gap: var(--strata-space-3, 12px); --card-padding: var(--strata-space-4, 16px); }
-.strata-card--size-large { --card-gap: var(--strata-space-4, 16px); --card-padding: var(--strata-space-5, 24px); border-radius: var(--strata-radius-large, 12px); }
-.strata-card--size-hero { --card-gap: var(--strata-space-5, 24px); --card-padding: var(--strata-space-6, 32px); border-radius: var(--strata-radius-large, 12px); }
+.strata-card--size-large { --card-gap: var(--strata-space-4, 16px); --card-padding: var(--strata-space-5, 24px); border-radius: var(--strata-radius-large); }
+.strata-card--size-hero { --card-gap: var(--strata-space-5, 24px); --card-padding: var(--strata-space-6, 32px); border-radius: var(--strata-radius-large); }
 .strata-card--bordered { border-color: var(--strata-color-border-subtle); }
-.strata-card--elevated { background: var(--strata-color-surface-raised, transparent); box-shadow: 0 8px 24px color-mix(in srgb, var(--strata-color-text-primary) 9%, transparent); }
-.strata-card--elevated:hover { box-shadow: 0 12px 30px color-mix(in srgb, var(--strata-color-text-primary) 13%, transparent); }
+.strata-card--elevated { background: var(--strata-color-surface-raised, transparent);  }
+.strata-card--elevated:hover {  }
 .strata-card__container { display: flex; min-width: 0; gap: var(--card-gap); }
 .strata-card__content { display: flex; flex: 1 1 0; flex-direction: column; align-items: stretch; gap: var(--strata-space-2, 8px); min-width: 0; padding: var(--card-padding); }
 .strata-card__container--row, .strata-card__container--responsive-row { flex-direction: row; }
@@ -43,12 +43,19 @@
 .strata-card--size-small .strata-card__title-link { font: var(--strata-type-headline-small) var(--strata-font-serif); }
 .strata-card--size-large .strata-card__title-link, .strata-card--size-hero .strata-card__title-link { font: var(--strata-type-headline-large) var(--strata-font-serif); }
 .strata-card__title-link:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
-.strata-card__title-link:focus-visible, .strata-card__category-link:focus-visible, .strata-card__author-link:focus-visible { outline: 2px solid var(--strata-color-focus-ring); outline-offset: 3px; border-radius: 2px; }
+.strata-card__title-link:focus-visible, .strata-card__category-link:focus-visible, .strata-card__author-link:focus-visible { outline: 2px solid var(--strata-color-focus-ring); outline-offset: 3px; border-radius: var(--strata-radius-small); }
 .strata-card__category { display: flex; width: fit-content; max-width: 100%; color: var(--strata-color-text-secondary); font: var(--strata-type-label-small) var(--strata-font-mono); letter-spacing: .06em; text-transform: uppercase; }
 .strata-card__category-link, .strata-card__category-label { display: inline-flex; align-items: center; max-width: 100%; padding: 4px 7px; border: 1px solid var(--strata-color-border-subtle); border-radius: var(--strata-radius-small); color: inherit; background: transparent; text-decoration: none; line-height: 1.2; }
 .strata-card__category-link:hover { border-color: var(--strata-color-border-strong); background: var(--strata-color-surface-hover); }
 .strata-card__author { display: flex; align-items: center; gap: 7px; width: fit-content; max-width: 100%; min-width: 0; color: var(--strata-color-text-secondary); font: var(--strata-type-label-small) var(--strata-font-sans); }
-.strata-card__author-image, .strata-card__author-bullet { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+.strata-card__author-image,
+.strata-card__author-bullet {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+}
 .strata-card__author-bullet { width: 6px; height: 6px; flex-basis: 6px; background: var(--strata-color-text-secondary); }
 .strata-card__author-link { overflow: hidden; color: inherit; text-decoration: none; text-overflow: ellipsis; }
 .strata-card__excerpt { max-width: 62ch; width: 100%; margin: 0; color: var(--strata-color-text-secondary); font: var(--strata-type-reading-body) var(--strata-font-serif); line-height: 1.5; }
@@ -56,7 +63,7 @@
 .strata-card__meta-item + .strata-card__meta-item { padding-left: 10px; border-left: 1px solid var(--strata-color-border-subtle); }
 .strata-card__tag { color: var(--strata-color-text-primary); text-decoration: underline; text-underline-offset: 2px; }
 .strata-card__media-shade { position: absolute; inset: 0; background: color-mix(in srgb, var(--strata-color-black) 25%, transparent); pointer-events: none; }
-.strata-card__media-icon { position: absolute; inset: 0; display: grid; place-items: center; width: 2em; height: 2em; margin: auto; color: white; font-size: 2em; pointer-events: none; }
+.strata-card__media-icon { position: absolute; inset: 0; display: grid; place-items: center; width: 2em; height: 2em; margin: auto; color: var(--strata-color-white); font-size: 2em; pointer-events: none; }
 .strata-card:focus-within { outline: 2px solid var(--strata-color-focus-ring); outline-offset: 3px; }
 .strata-card--font-default .strata-card__title-link, .strata-card--font-serif .strata-card__title-link, .strata-card--font-supplement .strata-card__excerpt, .strata-card--font-serif .strata-card__excerpt { font-family: var(--strata-font-serif); }
 .strata-card--font-supplement .strata-card__title-link, .strata-card--font-sans .strata-card__title-link, .strata-card--font-default .strata-card__excerpt, .strata-card--font-sans .strata-card__excerpt { font-family: var(--strata-font-sans); }
