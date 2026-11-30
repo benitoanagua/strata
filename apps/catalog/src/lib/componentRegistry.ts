@@ -1534,12 +1534,30 @@ export const catalog: readonly CatalogEntry[] = [
     name: "Sortable",
     category: "Data & Content",
     tagName: "strata-sortable",
-    description: "Reorder slotted content with pointer drag or keyboard arrows.",
+    description: "Reorder slotted items with drag handles, connected groups, motion and keyboard controls.",
     maturity: "beta",
-    controls: [text("label", "Label", "Reorder items"), bool("disabled", "Disabled")],
-    slotHtml: "<div>First item</div><div>Second item</div><div>Third item</div>",
-    events: [{ name: "strata-sort", detail: "{ items, order }", description: "Fired after reorder." }],
-    a11y: "Items can be reordered with pointer drag or ArrowUp and ArrowDown.",
+    controls: [
+      text("label", "Label", "Reorder items"),
+      bool("disabled", "Disabled"),
+      text("group", "Connected group", "catalog-demo"),
+      text("handle", "Handle selector", ".drag-handle"),
+      num("threshold", "Drag threshold (px)", 5),
+      num("duration", "Animation duration (ms)", 150),
+      bool("animation", "Animate items", true),
+    ],
+    slotHtml:
+      '<div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--strata-color-border-subtle)"><button class="drag-handle" aria-label="Drag first item" style="cursor:grab">⠿</button>First item</div>' +
+      '<div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--strata-color-border-subtle)"><button class="drag-handle" aria-label="Drag second item" style="cursor:grab">⠿</button>Second item</div>' +
+      '<div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--strata-color-border-subtle)"><button class="drag-handle" aria-label="Drag third item" style="cursor:grab">⠿</button>Third item</div>',
+    events: [
+      { name: "strata-sort", detail: "{ items, order }", description: "Fired with the updated order after a change." },
+      { name: "strata-sort-start", detail: "{ item, from }", description: "Fired when a drag passes the movement threshold." },
+      { name: "strata-sort-stop", detail: "{ item, from, to }", description: "Fired when a drag ends." },
+      { name: "strata-sort-moved", detail: "{ item, order }", description: "Fired when an item is reordered within a list." },
+      { name: "strata-sort-added", detail: "{ item, from }", description: "Fired on the destination list after a cross-list move." },
+      { name: "strata-sort-removed", detail: "{ item, to }", description: "Fired on the source list after a cross-list move." },
+    ],
+    a11y: "Items support keyboard ArrowUp/ArrowDown reordering. Drag handles can be restricted with handle; controls and links are excluded by default. Connected lists share the same group value.",
   },
   {
     id: "page-layout",
