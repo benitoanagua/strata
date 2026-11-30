@@ -245,7 +245,7 @@ export class StrataSortable extends StrataElement {
         "margin:0",
         "opacity:.92",
         "transform:scale(1.02)",
-        "box-shadow:0 8px 24px rgb(0 0 0 / .12)",
+        "border:1px solid var(--strata-color-border-strong)",
         "transition:transform 100ms ease,opacity 100ms ease",
       ].join(";");
       this.ownerDocument.body.append(ghost);
