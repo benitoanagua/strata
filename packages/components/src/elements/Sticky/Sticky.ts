@@ -135,7 +135,7 @@ export class StrataSticky extends LitElement {
       "sticky",
       this.position === "bottom" ? "sticky--bottom" : "sticky--top",
       this.active ? "sticky--active" : "",
-      ...(this.active ? this.activeClass.split(/\\s+/).filter(Boolean) : []),
+      ...(this.active ? this.activeClass.split(/\s+/).filter(Boolean) : []),
       this.visible ? "sticky--visible" : "sticky--hidden",
       this.animated ? "sticky--animated" : "",
     ].filter(Boolean).join(" ");
