@@ -387,6 +387,38 @@ export const catalog: readonly CatalogEntry[] = [
 
   // ── Navigation ─────────────────────────────────────────────────────────
   {
+    id: "sticky",
+    name: "Sticky",
+    category: "Navigation",
+    tagName: "strata-sticky",
+    description: "Keeps a slotted element attached to a viewport edge while its containing section scrolls.",
+    maturity: "beta",
+    controls: [
+      select("position", "Position", "top", ["top", "bottom"]),
+      num("offset", "Viewport offset (px)", 0),
+      num("start", "Start after (px)", 0),
+      num("minWidth", "Minimum viewport width (px)", 0),
+      bool("showOnUp", "Show on scroll up"),
+      text("activeClass", "Active class", "is-sticky"),
+      bool("animated", "Animate state", true),
+    ],
+    slotHtml:
+      '<div style="min-height:260px;padding:16px;background:var(--strata-color-surface-subtle)">' +
+      '<strata-sticky offset="12" start="80" style="display:block">' +
+      '<div style="padding:14px 18px;background:var(--strata-color-surface);border:1px solid var(--strata-color-border-subtle);border-radius:8px">Sticky toolbar · scroll this preview</div>' +
+      '</strata-sticky><p style="padding-top:180px">Scroll within this section to see the sticky element attach to the viewport.</p></div>',
+    slots: [{ name: "default", description: "The content to keep visible while scrolling." }],
+    events: [
+      {
+        name: "strata-sticky-change",
+        detail: "{ active, position }",
+        description: "Fired when the sticky state becomes active or inactive.",
+      },
+    ],
+    a11y: "Keeps slotted content in its original document order and does not change its semantics. Motion respects prefers-reduced-motion.",
+    notes: "Uses native CSS sticky positioning. The containing block naturally limits how long the element can remain attached; start is a scroll threshold in pixels.",
+  },
+  {
     id: "nav",
     name: "Nav",
     category: "Navigation",
