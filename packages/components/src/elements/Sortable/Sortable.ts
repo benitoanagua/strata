@@ -25,9 +25,10 @@ export class StrataSortable extends StrataElement {
       item.draggable = !this.disabled;
     });
   };
+  private itemFromEvent(event:Event):HTMLElement|null { return event.composedPath().find((node):node is HTMLElement=>node instanceof HTMLElement && this.items().includes(node)) ?? null; }
   private onDragStart = (event:DragEvent) => {
     if (this.disabled) { event.preventDefault(); return; }
-    const item = (event.target as HTMLElement).closest(":scope > *") as HTMLElement | null;
+    const item = this.itemFromEvent(event);
     if (!item) return;
     this.dragging = item; this.originalOrder = this.items();
     item.setAttribute("data-sortable-dragging","");
@@ -37,7 +38,7 @@ export class StrataSortable extends StrataElement {
   private onDragOver = (event:DragEvent) => {
     if (!this.dragging) return;
     event.preventDefault();
-    const target = (event.target as HTMLElement).closest(":scope > *") as HTMLElement | null;
+    const target = this.itemFromEvent(event);
     if (!target || target===this.dragging) return;
     target.setAttribute("data-sortable-over","");
     const rect=target.getBoundingClientRect();
@@ -53,7 +54,7 @@ export class StrataSortable extends StrataElement {
   };
   private onKeyDown = (event:KeyboardEvent) => {
     if (this.disabled || !["ArrowUp","ArrowDown"].includes(event.key)) return;
-    const item=event.target as HTMLElement;
+    const item=this.itemFromEvent(event); if (!item) return;
     if (!this.items().includes(item)) return;
     event.preventDefault();
     const siblings=this.items(); const index=siblings.indexOf(item);
