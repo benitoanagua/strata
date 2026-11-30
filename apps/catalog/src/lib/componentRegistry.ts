@@ -1115,7 +1115,7 @@ export const catalog: readonly CatalogEntry[] = [
     events: [
       { name: "strata-slideshow-change", detail: "{ index, total, source }", description: "Fired when the active slide changes." },
     ],
-    a11y: "Named slideshow region with slide descriptions, keyboard arrow navigation, labelled controls and reduced-motion support.",
+    a11y: "Named slideshow region with labelled slide controls, pauseable autoplay, keyboard and touch navigation, restored slotted attributes and reduced-motion support.",
   },
   {
     id: "grille",
