@@ -1513,6 +1513,11 @@ export const catalog: readonly CatalogEntry[] = [
       select("layout", "Layout", "masonry", ["masonry", "mosaic", "uniform"]),
       bool("lightbox", "Lightbox", true),
       bool("showCounter", "Show counter", true),
+      select("animation", "Lightbox animation", "slide", ["slide", "fade", "scale"]),
+      select("navigation", "Lightbox navigation", "none", ["none", "dots", "thumbnails"]),
+      bool("autoplay", "Autoplay"),
+      num("autoplayInterval", "Autoplay interval (ms)", 7000),
+      bool("pauseOnHover", "Pause on hover", true),
       text("label", "Label", "Gallery"),
     ],
     slotHtml:
@@ -1522,7 +1527,7 @@ export const catalog: readonly CatalogEntry[] = [
       '<figure data-size="wide"><img alt="Desierto" src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=900"></img><figcaption>Desierto</figcaption></figure>' +
       '<figure><img alt="Lago de montaña" src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=640"></img><figcaption>Lago de montaña</figcaption></figure>',
     slots: [{ name: "default", description: "figure children." }],
-    a11y: "Lightbox is a dialog with Close/Previous/Next buttons and Escape support.",
+    a11y: "Lightbox supports keyboard navigation, touch swipes, optional dot/thumbnail navigation, captions, and autoplay controls.",
   },
   {
     id: "sortable",
