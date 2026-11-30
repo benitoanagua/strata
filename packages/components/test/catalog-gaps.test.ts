@@ -453,8 +453,8 @@ describe("strata-carousel", () => {
     const dots = el.shadowRoot?.querySelectorAll(".strata-carousel__dot");
     expect(dots?.length).toBeGreaterThan(0);
     const changes: number[] = [];
-    el.addEventListener("carousel-change", (e) =>
-      changes.push((e as CustomEvent).detail.currentIndex),
+    el.addEventListener("strata-carousel-change", (e) =>
+      changes.push((e as CustomEvent).detail.index),
     );
     (arrows![1] as HTMLButtonElement).click();
     await flush();
