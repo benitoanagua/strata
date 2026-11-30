@@ -463,6 +463,107 @@ describe("strata-carousel", () => {
   });
 });
 
+describe("strata-slideshow", () => {
+  async function createSlideshow() {
+    const el = document.createElement("strata-slideshow") as HTMLElement & {
+      animation: "slide" | "fade";
+      autoPlay: boolean;
+      interval: number;
+      loop: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    el.innerHTML =
+      "<article>First slide</article>" +
+      "<article>Second slide</article>" +
+      "<article>Third slide</article>";
+    document.body.appendChild(el);
+    await el.updateComplete;
+    el.shadowRoot?.querySelector("slot")?.dispatchEvent(new Event("slotchange"));
+    await el.updateComplete;
+    await flush();
+    return el;
+  }
+
+  it("activates one slide and updates arrows, dots and the change event", async () => {
+    const el = await createSlideshow();
+    const slides = [...el.querySelectorAll("article")];
+    expect(slides).toHaveLength(3);
+    expect(slides[0].hasAttribute("data-active")).toBe(true);
+    expect(slides[1].hasAttribute("inert")).toBe(true);
+    expect(el.shadowRoot?.querySelectorAll(".dot")).toHaveLength(3);
+
+    const changes: Array<{ index: number; source: string }> = [];
+    el.addEventListener("strata-slideshow-change", (event) => {
+      const detail = (event as CustomEvent).detail;
+      changes.push({ index: detail.index, source: detail.source });
+    });
+    el.shadowRoot?.querySelector<HTMLButtonElement>(".arrow.next")?.click();
+    await el.updateComplete;
+    expect(slides[0].hasAttribute("data-active")).toBe(false);
+    expect(slides[1].hasAttribute("data-active")).toBe(true);
+    expect(changes).toEqual([{ index: 1, source: "next" }]);
+    el.remove();
+  });
+
+  it("moves the slide track in slide mode and supports bounded navigation", async () => {
+    const el = await createSlideshow();
+    el.animation = "slide";
+    el.loop = false;
+    await el.updateComplete;
+    el.shadowRoot?.querySelector<HTMLButtonElement>(".arrow.next")?.click();
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector<HTMLElement>(".track")?.style.transform)
+      .toBe("translate3d(-100%, 0, 0)");
+    el.shadowRoot?.querySelector<HTMLButtonElement>(".arrow.previous")?.click();
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector<HTMLElement>(".track")?.style.transform)
+      .toBe("translate3d(0%, 0, 0)");
+    expect(el.shadowRoot?.querySelector<HTMLButtonElement>(".arrow.previous")?.disabled)
+      .toBe(true);
+    el.remove();
+  });
+
+  it("supports keyboard navigation and ignores editable controls", async () => {
+    const el = await createSlideshow();
+    el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    await el.updateComplete;
+    expect(el.querySelectorAll("article")[1].hasAttribute("data-active")).toBe(true);
+
+    const input = document.createElement("input");
+    el.append(input);
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    await el.updateComplete;
+    expect(el.querySelectorAll("article")[1].hasAttribute("data-active")).toBe(true);
+    el.remove();
+  });
+
+  it("does not change slides on pointerup without a matching pointerdown", async () => {
+    const el = await createSlideshow();
+    const frame = el.shadowRoot?.querySelector(".frame")!;
+    const up = Object.assign(new Event("pointerup", { bubbles: true }), {
+      pointerId: 1, clientX: 300, clientY: 20,
+    });
+    frame.dispatchEvent(up);
+    await el.updateComplete;
+    expect(el.querySelectorAll("article")[0].hasAttribute("data-active")).toBe(true);
+    el.remove();
+  });
+
+  it("starts and stops autoplay with component lifecycle", async () => {
+    vi.useFakeTimers();
+    const el = await createSlideshow();
+    el.interval = 1200;
+    el.autoPlay = true;
+    await el.updateComplete;
+    vi.advanceTimersByTime(1200);
+    await el.updateComplete;
+    expect(el.querySelectorAll("article")[1].hasAttribute("data-active")).toBe(true);
+    el.remove();
+    vi.advanceTimersByTime(5000);
+    expect(document.querySelector("strata-slideshow")).toBeNull();
+  });
+});
+
 describe("strata-grille source slot contract", () => {
   it("applies column widths and internal dividers to ordinary slotted elements", async () => {
     const grid = document.createElement("strata-grille") as HTMLElement & {
