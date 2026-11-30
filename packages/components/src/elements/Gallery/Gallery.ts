@@ -87,10 +87,6 @@ export class StrataGallery extends StrataElement {
     });
   }
 
-  protected updated(changed: Map<string, unknown>) {
-    if (changed.has("layout")) this.syncMediaStyles();
-  }
-
   private onSlotChange = () => {
     this.items().forEach((item) => {
       if (item.matches("figure, img, video") && !item.hasAttribute("tabindex")) item.tabIndex = 0;
