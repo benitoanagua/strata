@@ -1534,22 +1534,21 @@ export const catalog: readonly CatalogEntry[] = [
     name: "Sortable",
     category: "Data & Content",
     tagName: "strata-sortable",
-    description: "Reorder slotted items with drag handles, connected groups, motion and keyboard controls.",
+    description: "Reorder lists and grids by dragging items, with optional handles, connected groups and keyboard controls.",
     maturity: "beta",
     controls: [
       text("label", "Label", "Reorder items"),
       bool("disabled", "Disabled"),
       text("group", "Connected group", "catalog-demo"),
-      text("handle", "Handle selector", ".drag-handle"),
-      select("handleVisibility", "Handle visibility", "always", ["always", "hover", "press", "hidden"]),
+      text("handle", "Handle selector", ""),
       num("threshold", "Drag threshold (px)", 5),
       num("duration", "Animation duration (ms)", 150),
       bool("animation", "Animate items", true),
     ],
     slotHtml:
-      '<div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--strata-color-border-subtle)"><span class="drag-handle" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;border:0;background:transparent;color:var(--strata-color-text-tertiary);font-size:13px;line-height:1;opacity:.55;cursor:grab">⠿</span>First item</div>' +
-      '<div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--strata-color-border-subtle)"><span class="drag-handle" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;border:0;background:transparent;color:var(--strata-color-text-tertiary);font-size:13px;line-height:1;opacity:.55;cursor:grab">⠿</span>Second item</div>' +
-      '<div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--strata-color-border-subtle)"><span class="drag-handle" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;border:0;background:transparent;color:var(--strata-color-text-tertiary);font-size:13px;line-height:1;opacity:.55;cursor:grab">⠿</span>Third item</div>',
+      '<div style="padding:12px;border:1px solid var(--strata-color-border-subtle)">First item</div>' +
+      '<div style="padding:12px;border:1px solid var(--strata-color-border-subtle)">Second item</div>' +
+      '<div style="padding:12px;border:1px solid var(--strata-color-border-subtle)">Third item</div>',
     events: [
       { name: "strata-sort", detail: "{ items, order }", description: "Fired with the updated order after a change." },
       { name: "strata-sort-start", detail: "{ item, from }", description: "Fired when a drag passes the movement threshold." },
@@ -1558,7 +1557,7 @@ export const catalog: readonly CatalogEntry[] = [
       { name: "strata-sort-added", detail: "{ item, from }", description: "Fired on the destination list after a cross-list move." },
       { name: "strata-sort-removed", detail: "{ item, to }", description: "Fired on the source list after a cross-list move." },
     ],
-    a11y: "Items support keyboard ArrowUp/ArrowDown reordering. Drag handles can be restricted with handle; controls and links are excluded by default. Connected lists share the same group value.",
+    a11y: "Items support keyboard ArrowUp/ArrowDown reordering. The whole item is draggable by default; set handle to restrict the drag start area. Controls and links are excluded by default. Connected lists share the same group value.",
   },
   {
     id: "page-layout",
