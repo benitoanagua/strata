@@ -14,7 +14,6 @@ export interface CardProps {
   title: string;
   url: string;
   excerpt: string;
-  is_media?: boolean;
   inline_mobile?: boolean;
   elevation?: boolean;
   font_group?: "default" | "supplement" | "sans" | "serif";
