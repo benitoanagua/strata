@@ -540,7 +540,7 @@ describe("strata-slideshow", () => {
   });
 
   it("keeps navigation modes independent and hides controls when disabled", async () => {
-    const el = await createSlideshow() as HTMLElement & {
+    const el = await createSlideshow() as unknown as HTMLElement & {
       navigation: "dots" | "counter" | "none";
       showArrows: boolean;
       updateComplete: Promise<unknown>;
