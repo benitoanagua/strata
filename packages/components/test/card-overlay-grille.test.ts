@@ -66,6 +66,18 @@ describe("strata-card contract", () => {
     card.remove();
   });
 
+  it("renders supplied category and metadata without visibility toggles", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & { title: string; tag_name: string; author_name: string; published_at: string; reading_time: string; updateComplete: Promise<unknown> };
+    card.title = "Metadata card"; card.tag_name = "Reportaje"; card.author_name = "Ana"; card.published_at = "2026-01-01"; card.reading_time = "4 min";
+    await card.updateComplete;
+    expect(card.querySelector(".strata-card__category")?.textContent).toBe("Reportaje");
+    expect(card.querySelector(".strata-card__author")?.textContent).toContain("Ana");
+    expect([...card.querySelectorAll(".strata-card__meta-item")].map((item) => item.textContent)).toEqual(["2026-01-01", "4 min"]);
+    card.published_at = ""; card.reading_time = ""; await card.updateComplete;
+    expect(card.querySelector(".strata-card__meta")).toBeNull();
+    card.remove();
+  });
+
   it("uses monochrome media by default and supports opting out", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
       is_media: boolean;
@@ -111,81 +123,40 @@ describe("strata-card contract", () => {
 });
 
 describe("strata-overlay contract", () => {
-  it("renders defaults: h2, center/center, full fill, background box, auto theme", async () => {
-    const overlay = (await mount("strata-overlay")) as HTMLElement & {
-      title: string;
-      updateComplete: Promise<unknown>;
-    };
+  it("uses the active token theme and always applies a background fill", async () => {
+    const overlay = (await mount("strata-overlay")) as HTMLElement & { title: string; fill: string; updateComplete: Promise<unknown> };
     overlay.title = "Hero";
     await overlay.updateComplete;
-    const root = overlay.querySelector(".strata-overlay")!;
-    expect(root.classList.contains("strata-overlay--align-center")).toBe(true);
-    expect(root.classList.contains("strata-overlay--position-center")).toBe(
-      true,
-    );
+    let root = overlay.querySelector(".strata-overlay")!;
     expect(root.classList.contains("strata-overlay--fill-full")).toBe(true);
-    expect(root.classList.contains("strata-overlay--box-background")).toBe(
-      true,
-    );
-    expect(root.classList.contains("strata-overlay--theme-auto")).toBe(true);
-    expect(overlay.querySelector("h2")?.textContent).toBe("Hero");
-    overlay.remove();
-  });
-
-  it("omits the fill class when fill=none and applies dark theme", async () => {
-    const overlay = (await mount("strata-overlay")) as HTMLElement & {
-      fill: string;
-      is_dark: boolean;
-      updateComplete: Promise<unknown>;
-    };
-    overlay.fill = "none";
-    overlay.is_dark = true;
-    await overlay.updateComplete;
-    const root = overlay.querySelector(".strata-overlay")!;
-    expect(root.className).not.toContain("strata-overlay--fill-");
-    expect(root.classList.contains("strata-overlay--theme-dark")).toBe(true);
-    overlay.remove();
-  });
-
-  it("keeps grayscale on the image layer and supports explicit themes", async () => {
-    const overlay = (await mount("strata-overlay")) as HTMLElement & {
-      feature_image: string;
-      monochrome: boolean;
-      theme: "auto" | "light" | "dark";
-      updateComplete: Promise<unknown>;
-    };
-    overlay.feature_image = "/sample.jpg";
-    await overlay.updateComplete;
-    let root = overlay.querySelector(".strata-overlay") as HTMLElement;
-    expect(root.classList.contains("strata-overlay--has-image")).toBe(true);
-    expect(root.classList.contains("strata-overlay--monochrome")).toBe(true);
-    expect(overlay.querySelector("img.strata-overlay__image")?.getAttribute("src")).toBe(
-      "/sample.jpg",
-    );
-    overlay.monochrome = false;
-    overlay.theme = "dark";
+    expect(root.className).not.toContain("theme-light");
+    expect(root.className).not.toContain("theme-dark");
+    overlay.fill = "gradient";
     await overlay.updateComplete;
     root = overlay.querySelector(".strata-overlay")!;
-    expect(root.classList.contains("strata-overlay--monochrome")).toBe(false);
-    expect(root.classList.contains("strata-overlay--theme-dark")).toBe(true);
+    expect(root.classList.contains("strata-overlay--fill-gradient")).toBe(true);
+    expect(root.className).not.toContain("box-border");
     overlay.remove();
   });
-
-  it("renders meta items only when show-meta is enabled", async () => {
-    const overlay = (await mount("strata-overlay")) as HTMLElement & {
-      show_meta: boolean;
-      author_name: string;
-      published_at: string;
-      updateComplete: Promise<unknown>;
-    };
-    overlay.author_name = "A";
-    overlay.published_at = "2026-01-01";
+  it("renders category and each metadata value when supplied without visibility toggles", async () => {
+    const overlay = (await mount("strata-overlay")) as HTMLElement & { tag_name: string; author_name: string; published_at: string; reading_time: string; updateComplete: Promise<unknown> };
+    overlay.tag_name = "Reportaje"; overlay.author_name = "Ana"; overlay.published_at = "2026-01-01"; overlay.reading_time = "4 min";
     await overlay.updateComplete;
-    expect(overlay.querySelector(".strata-overlay__meta")).toBeNull();
-    overlay.show_meta = true;
+    expect(overlay.querySelector(".strata-overlay__category")?.textContent).toBe("Reportaje");
+    expect([...overlay.querySelectorAll(".strata-overlay__meta-item")].map((item) => item.textContent)).toEqual(["Ana", "2026-01-01", "4 min"]);
+    overlay.author_name = "";
     await overlay.updateComplete;
-    const items = overlay.querySelectorAll(".strata-overlay__meta-item");
-    expect(items.length).toBe(2);
+    expect([...overlay.querySelectorAll(".strata-overlay__meta-item")].map((item) => item.textContent)).toEqual(["2026-01-01", "4 min"]);
+    overlay.remove();
+  });
+  it("keeps grayscale on the image layer and supports informative/decorative alternatives", async () => {
+    const overlay = (await mount("strata-overlay")) as HTMLElement & { feature_image: string; image_alt: string; monochrome: boolean; updateComplete: Promise<unknown> };
+    overlay.feature_image = "/sample.jpg"; await overlay.updateComplete;
+    expect(overlay.querySelector("img.strata-overlay__image")?.getAttribute("alt")).toBe("");
+    expect(overlay.querySelector(".strata-overlay")?.classList.contains("strata-overlay--monochrome")).toBe(true);
+    overlay.image_alt = "Landscape"; overlay.monochrome = false; await overlay.updateComplete;
+    expect(overlay.querySelector("img")?.getAttribute("alt")).toBe("Landscape");
+    expect(overlay.querySelector(".strata-overlay")?.classList.contains("strata-overlay--monochrome")).toBe(false);
     overlay.remove();
   });
 });
@@ -320,8 +291,7 @@ describe("strata-overlay accessibility", () => {
     overlay.remove();
   });
   it("labels metadata as a list", async () => {
-    const overlay = (await mount("strata-overlay")) as HTMLElement & { show_meta: boolean; author_name: string; updateComplete: Promise<unknown> };
-    overlay.show_meta = true;
+    const overlay = (await mount("strata-overlay")) as HTMLElement & { author_name: string; updateComplete: Promise<unknown> };
     overlay.author_name = "Ana Ríos";
     await overlay.updateComplete;
     expect(overlay.querySelector('ul[aria-label="Article metadata"] li')?.textContent).toBe("Ana Ríos");
