@@ -1,15 +1,11 @@
-/* Card — editorial surface */
+/* Card — shared editorial foundation for every layout variant. */
 .strata-card {
   --card-gap: var(--strata-space-3, 12px);
   --card-padding: var(--strata-space-4, 16px);
-  display: block;
-  min-width: 0;
-  color: var(--strata-color-text-primary);
+  display: block; min-width: 0; color: var(--strata-color-text-primary);
   background: var(--strata-color-surface, transparent);
-  border: 1px solid transparent;
-  border-radius: var(--strata-radius-medium, 8px);
-  font-family: var(--strata-font-sans);
-  container-type: inline-size;
+  border: 1px solid transparent; border-radius: var(--strata-radius-medium, 8px);
+  font-family: var(--strata-font-sans); container-type: inline-size;
   transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
 .strata-card--size-small { --card-gap: var(--strata-space-2, 8px); --card-padding: var(--strata-space-3, 12px); }
@@ -20,7 +16,7 @@
 .strata-card--elevated { background: var(--strata-color-surface, transparent); box-shadow: 0 8px 24px color-mix(in srgb, var(--strata-color-text-primary) 9%, transparent); }
 .strata-card--elevated:hover { box-shadow: 0 12px 30px color-mix(in srgb, var(--strata-color-text-primary) 13%, transparent); }
 .strata-card__container { display: flex; min-width: 0; gap: var(--card-gap); }
-.strata-card__content { display: flex; flex: 1 1 0; flex-direction: column; align-items: flex-start; gap: var(--strata-space-2, 8px); min-width: 0; padding: var(--card-padding); }
+.strata-card__content { display: flex; flex: 1 1 0; flex-direction: column; align-items: stretch; gap: var(--strata-space-2, 8px); min-width: 0; padding: var(--card-padding); }
 .strata-card__container--row, .strata-card__container--responsive-row { flex-direction: row; }
 .strata-card__container--row-reverse, .strata-card__container--responsive-row-reverse { flex-direction: row-reverse; }
 .strata-card__container--column { flex-direction: column; }
@@ -28,9 +24,9 @@
 .strata-card__container--column .strata-card__content, .strata-card__container--column-reverse .strata-card__content { flex: none; }
 .strata-card__figure { position: relative; flex: 0 0 auto; min-width: 0; margin: 0; overflow: hidden; background: var(--strata-color-surface-hover); }
 .strata-card__figure > a { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.strata-card__figure:has(.strata-card__image--square) { aspect-ratio: 1; }
-.strata-card__figure:has(.strata-card__image--monitor) { aspect-ratio: 4 / 3; }
-.strata-card__figure:has(.strata-card__image--video) { aspect-ratio: 16 / 9; }
+.strata-card__figure--ratio-square { aspect-ratio: 1; }
+.strata-card__figure--ratio-monitor { aspect-ratio: 4 / 3; }
+.strata-card__figure--ratio-video { aspect-ratio: 16 / 9; }
 .strata-card__figure--flexible { flex: 1 1 0; }
 .strata-card__figure--one-fifth { flex-basis: 20%; width: 20%; }
 .strata-card__figure--one-quarter { flex-basis: 25%; width: 25%; }
@@ -38,13 +34,11 @@
 .strata-card__figure--two-fifths { flex-basis: 40%; width: 40%; }
 .strata-card__figure--one-half { flex-basis: 50%; width: 50%; }
 .strata-card__figure--full { flex: 0 0 100%; width: 100%; }
+.strata-card__container--column .strata-card__figure--full, .strata-card__container--column-reverse .strata-card__figure--full { flex: 0 0 auto; width: 100%; }
 .strata-card__image { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease, filter .25s ease; }
-.strata-card__image--square { aspect-ratio: 1; }
-.strata-card__image--monitor { aspect-ratio: 4 / 3; }
-.strata-card__image--video { aspect-ratio: 16 / 9; }
 .strata-card__image--monochrome { filter: grayscale(1); }
 .strata-card__figure:hover .strata-card__image { transform: scale(1.025); }
-.strata-card__title-link { display: block; max-width: 100%; color: var(--strata-color-text-primary); text-decoration: none; font: var(--strata-type-headline-medium) var(--strata-font-serif); line-height: 1.12; text-wrap: pretty; }
+.strata-card__title-link { display: block; width: 100%; color: var(--strata-color-text-primary); text-decoration: none; font: var(--strata-type-headline-medium) var(--strata-font-serif); line-height: 1.12; text-wrap: pretty; }
 .strata-card--size-small .strata-card__title-link { font: var(--strata-type-headline-small) var(--strata-font-serif); }
 .strata-card--size-large .strata-card__title-link, .strata-card--size-hero .strata-card__title-link { font: var(--strata-type-headline-large) var(--strata-font-serif); }
 .strata-card__title-link:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
@@ -52,11 +46,11 @@
 .strata-card__category { display: flex; width: fit-content; max-width: 100%; color: var(--strata-color-text-secondary); font: var(--strata-type-label-small) var(--strata-font-mono); letter-spacing: .06em; text-transform: uppercase; }
 .strata-card__category-link, .strata-card__category-label { display: inline-flex; align-items: center; max-width: 100%; padding: 4px 7px; border: 1px solid var(--strata-color-border-subtle); border-radius: var(--strata-radius-small); color: inherit; background: transparent; text-decoration: none; line-height: 1.2; }
 .strata-card__category-link:hover { border-color: var(--strata-color-border-strong); background: var(--strata-color-surface-hover); }
-.strata-card__author { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--strata-color-text-secondary); font: var(--strata-type-label-small) var(--strata-font-sans); }
+.strata-card__author { display: flex; align-items: center; gap: 7px; width: fit-content; max-width: 100%; min-width: 0; color: var(--strata-color-text-secondary); font: var(--strata-type-label-small) var(--strata-font-sans); }
 .strata-card__author-image, .strata-card__author-bullet { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
 .strata-card__author-bullet { width: 6px; height: 6px; flex-basis: 6px; background: var(--strata-color-text-secondary); }
 .strata-card__author-link { overflow: hidden; color: inherit; text-decoration: none; text-overflow: ellipsis; }
-.strata-card__excerpt { max-width: 62ch; margin: 0; color: var(--strata-color-text-secondary); font: var(--strata-type-reading-body) var(--strata-font-serif); line-height: 1.5; }
+.strata-card__excerpt { max-width: 62ch; width: 100%; margin: 0; color: var(--strata-color-text-secondary); font: var(--strata-type-reading-body) var(--strata-font-serif); line-height: 1.5; }
 .strata-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: auto; padding-top: var(--strata-space-2, 8px); color: var(--strata-color-text-secondary); font: var(--strata-type-label-small) var(--strata-font-mono); }
 .strata-card__meta-item + .strata-card__meta-item { padding-left: 10px; border-left: 1px solid var(--strata-color-border-subtle); }
 .strata-card__tag { color: var(--strata-color-text-primary); text-decoration: underline; text-underline-offset: 2px; }
@@ -68,11 +62,10 @@
 .strata-card--density-compact .strata-card__content, .strata-card--density-minimal .strata-card__content { gap: var(--strata-space-1, 4px); }
 .strata-card--density-minimal .strata-card__content { padding: 0; }
 .strata-card--density-minimal .strata-card__meta { padding-top: var(--strata-space-1, 4px); }
-.strata-card--elevated-media-left .strata-card__figure, .strata-card--elevated-media-right .strata-card__figure, .strata-card--elevated-media-top .strata-card__figure, .strata-card--elevated-media-bottom .strata-card__figure { margin: 0; }
 .strata-card--elevated .strata-card__container { gap: 0; }
 .strata-card--elevated .strata-card__content { padding: var(--card-padding); }
 
-/* Respond to the card's own width so cards in narrow grid columns adapt correctly. */
+/* Responsive layouts follow each card's available width. */
 @container (max-width: 520px) {
   .strata-card__container--responsive-row, .strata-card__container--responsive-row-reverse { flex-direction: column; }
   .strata-card__container--responsive-row-reverse { flex-direction: column-reverse; }
