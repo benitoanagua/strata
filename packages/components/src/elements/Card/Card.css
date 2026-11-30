@@ -50,7 +50,7 @@
   display: flex;
   width: fit-content;
   max-width: 100%;
-  margin-bottom: 8px;
+  margin-bottom: 0;
   color: var(--strata-color-text-primary);
   font: var(--strata-type-label-medium) var(--strata-font-sans);
   letter-spacing: 0.04em;
@@ -78,7 +78,7 @@
   outline-offset: 2px;
 }
 .strata-card__excerpt {
-  margin: 8px 0 0;
+  margin: 0;
   color: var(--strata-color-text-secondary);
   font: var(--strata-type-reading-body) var(--strata-font-serif);
 }
@@ -86,7 +86,7 @@
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  margin-top: 14px;
+  margin-top: 0;
   font: var(--strata-type-label-medium) var(--strata-font-mono);
   color: var(--strata-color-text-secondary);
 }
@@ -103,7 +103,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 0;
   font: var(--strata-type-label-medium) var(--strata-font-sans);
 }
 .strata-card__author-image,
@@ -354,14 +354,14 @@
 }
 .strata-card--density-compact .strata-card__excerpt,
 .strata-card--density-minimal .strata-card__excerpt {
-  margin-top: var(--strata-space-2);
+  margin-top: 0;
 }
 .strata-card--density-minimal .strata-card__meta {
   margin-top: var(--strata-space-2);
   gap: var(--strata-space-2);
 }
 .strata-card--density-minimal .strata-card__category {
-  margin-bottom: var(--strata-space-1);
+  margin-bottom: 0;
 }
 @media (max-width: 768px) {
   .strata-card__container--responsive-row,
@@ -390,7 +390,7 @@
 .strata-card--elevated-media-right .strata-card__figure {
   margin: 0;
   margin: 0;
-  margin-bottom: var(--strata-space-4);
+  margin-bottom: 0;
 }
 .strata-card--elevated-media-top .strata-card__figure {
   margin: 0;
