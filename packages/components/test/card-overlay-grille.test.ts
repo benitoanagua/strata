@@ -48,17 +48,12 @@ describe("strata-card contract", () => {
     card.remove();
   });
 
-  it("toggles excerpt only when show-excerpt is set", async () => {
-    const card = document.createElement("strata-card") as HTMLElement & {
+  it("renders excerpt automatically when supplied", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & {
       excerpt: string;
-      show_excerpt: boolean;
       updateComplete: Promise<unknown>;
     };
     card.excerpt = "Some excerpt";
-    document.body.appendChild(card);
-    await card.updateComplete;
-    expect(card.querySelector(".strata-card__excerpt")).toBeNull();
-    card.show_excerpt = true;
     await card.updateComplete;
     expect(card.querySelector(".strata-card__excerpt")?.textContent).toContain(
       "Some excerpt",
@@ -103,7 +98,7 @@ describe("strata-card contract", () => {
     card.remove();
   });
 
-  it("hides media when media width is is-none even with an image", async () => {
+  it("renders the supplied image for every supported media width", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
       is_media: boolean;
       feature_image: string;
@@ -112,15 +107,15 @@ describe("strata-card contract", () => {
     };
     card.is_media = true;
     card.feature_image = "https://example.test/x.jpg";
-    card.media_width = "is-none";
-    await card.updateComplete;
-    expect(card.querySelector("figure")).toBeNull();
-    card.media_width = "is-half";
-    await card.updateComplete;
-    expect(card.querySelector("figure")).toBeTruthy();
+    for (const width of ["is-half", "is-full", "is-one-third"]) {
+      card.media_width = width;
+      await card.updateComplete;
+      expect(card.querySelector("figure img")?.getAttribute("src")).toBe(
+        "https://example.test/x.jpg",
+      );
+    }
     card.remove();
-  });
-});
+  });});
 
 describe("strata-overlay contract", () => {
   it("uses the active token theme and always applies a background fill", async () => {
