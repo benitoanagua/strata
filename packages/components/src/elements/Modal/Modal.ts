@@ -187,10 +187,7 @@ export class StrataModal extends LitElement {
   };
 
   private getModalClasses() {
-    const classes = [
-      "strata-modal",
-      `strata-modal--${this.size}`,
-    ];
+    const classes = ["strata-modal", `strata-modal--${this.size}`];
 
     if (this.isClosing) {
       classes.push("strata-modal--closing");

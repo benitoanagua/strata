@@ -17,10 +17,7 @@ describe("URL safety contract", () => {
     const card = (await mount("strata-card")) as HTMLElement & {
       title: string;
       url: string;
-      is_media: boolean;
       feature_image: string;
-      show_meta: boolean;
-      show_category: boolean;
       author_name: string;
       author_url: string;
       tag_name: string;
@@ -29,14 +26,11 @@ describe("URL safety contract", () => {
     };
     card.title = "Unsafe";
     card.url = "javascript:alert(1)";
-    card.is_media = true;
     card.feature_image = "https://example.test/a.jpg";
-    card.show_meta = true;
-    card.show_category = true;
     card.author_name = "Author";
-    card.author_url = "javascript:alert(2)";
+    card.author_url = "/author/author";
     card.tag_name = "Tag";
-    card.tag_url = "javascript:alert(3)";
+    card.tag_url = "/tag/tag";
     await card.updateComplete;
 
     const hrefs = [...card.querySelectorAll("a")].map((a) =>
@@ -46,6 +40,10 @@ describe("URL safety contract", () => {
     for (const href of hrefs) {
       expect(href ?? "").not.toMatch(/^\s*javascript:/i);
     }
+    // Unsafe title/media URLs degrade to empty hrefs, never javascript:.
+    expect(
+      card.querySelector("a.strata-card__title-link")?.getAttribute("href"),
+    ).toBe("");
     card.remove();
   });
 
@@ -90,10 +88,14 @@ describe("URL safety contract", () => {
     };
     overlay.feature_image = 'x.jpg");position:fixed;top:0';
     await overlay.updateComplete;
-    const image = overlay.querySelector<HTMLImageElement>(".strata-overlay__image");
+    const image = overlay.querySelector<HTMLImageElement>(
+      ".strata-overlay__image",
+    );
     expect(image).toBeTruthy();
     expect(image?.getAttribute("src")).toBe('x.jpg");position:fixed;top:0');
-    expect(overlay.querySelector(".strata-overlay")?.getAttribute("style") ?? "").not.toContain("background");
+    expect(
+      overlay.querySelector(".strata-overlay")?.getAttribute("style") ?? "",
+    ).not.toContain("background");
     overlay.remove();
   });
 

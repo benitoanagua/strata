@@ -15,7 +15,8 @@ export class StrataMessageBar extends StrataElement {
   @property({ type: Boolean, reflect: true }) open = false;
   @property({ type: String }) title = "";
   @property({ type: String }) message = "";
-  @property({ type: String, reflect: true }) position: MessageBarPosition = "top";
+  @property({ type: String, reflect: true }) position: MessageBarPosition =
+    "top";
   @property({ type: String, reflect: true }) tone: MessageBarTone = "info";
   @property({ type: Boolean, reflect: true }) dismissible = true;
   @property({ type: String, attribute: "action-label" }) actionLabel = "";
@@ -23,15 +24,18 @@ export class StrataMessageBar extends StrataElement {
 
   private close = () => {
     this.open = false;
-    this.dispatchEvent(new CustomEvent("message-bar-close", {
-      bubbles: true,
-      composed: true,
-    }));
+    this.dispatchEvent(
+      new CustomEvent("message-bar-close", {
+        bubbles: true,
+        composed: true,
+      }),
+    );
   };
 
   render() {
     const actionHref = safeHref(this.actionHref);
-    const role = this.tone === "error" || this.tone === "warning" ? "alert" : "status";
+    const role =
+      this.tone === "error" || this.tone === "warning" ? "alert" : "status";
     return html`
       <section
         class="strata-message-bar"
@@ -46,13 +50,22 @@ export class StrataMessageBar extends StrataElement {
           ${this.title ? html`<strong class="strata-message-bar__title">${this.title}</strong>` : ""}
           ${this.message ? html`<p class="strata-message-bar__message">${this.message}</p>` : ""}
           <slot></slot>
-          ${actionHref && this.actionLabel
-            ? html`<a class="strata-message-bar__action" href=${actionHref}>${this.actionLabel}</a>`
-            : ""}
+          ${
+            actionHref && this.actionLabel
+              ? html`<a class="strata-message-bar__action" href=${actionHref}
+                  >${this.actionLabel}</a
+                >`
+              : ""
+          }
         </div>
-        ${this.dismissible
-          ? html`<strata-close-button label="Dismiss message" @strata-close=${this.close}></strata-close-button>`
-          : ""}
+        ${
+          this.dismissible
+            ? html`<strata-close-button
+                label="Dismiss message"
+                @strata-close=${this.close}
+              ></strata-close-button>`
+            : ""
+        }
       </section>
     `;
   }

@@ -14,7 +14,8 @@ export class StrataDrawer extends StrataElement {
   @property({ type: String }) title = "Drawer";
   @property({ type: String, reflect: true }) position: DrawerPosition = "right";
   @property({ type: Boolean, reflect: true }) overlay = true;
-  @property({ type: Boolean, attribute: "close-on-overlay" }) closeOnOverlay = true;
+  @property({ type: Boolean, attribute: "close-on-overlay" }) closeOnOverlay =
+    true;
   @property({ type: Boolean, attribute: "esc-close" }) escClose = true;
 
   private previouslyFocused: HTMLElement | null = null;
@@ -45,10 +46,18 @@ export class StrataDrawer extends StrataElement {
     }
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+    if (
+      event.shiftKey &&
+      (document.activeElement === first ||
+        !panel.contains(document.activeElement))
+    ) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+    } else if (
+      !event.shiftKey &&
+      (document.activeElement === last ||
+        !panel.contains(document.activeElement))
+    ) {
       event.preventDefault();
       first.focus();
     }
@@ -84,16 +93,23 @@ export class StrataDrawer extends StrataElement {
       }
       if (changed.has("open")) {
         queueMicrotask(() => {
-          const closeButton = this.renderRoot.querySelector<HTMLElement>("strata-close-button");
-          const panel = this.renderRoot.querySelector<HTMLElement>(".strata-drawer");
+          const closeButton = this.renderRoot.querySelector<HTMLElement>(
+            "strata-close-button",
+          );
+          const panel =
+            this.renderRoot.querySelector<HTMLElement>(".strata-drawer");
           (closeButton ?? panel)?.focus();
         });
-        this.dispatchEvent(new CustomEvent("drawer-open", { bubbles: true, composed: true }));
+        this.dispatchEvent(
+          new CustomEvent("drawer-open", { bubbles: true, composed: true }),
+        );
       }
     } else if (changed.has("open")) {
       this.restoreBodyScroll();
       this.restoreFocus();
-      this.dispatchEvent(new CustomEvent("drawer-close", { bubbles: true, composed: true }));
+      this.dispatchEvent(
+        new CustomEvent("drawer-close", { bubbles: true, composed: true }),
+      );
     }
   }
 
@@ -115,14 +131,16 @@ export class StrataDrawer extends StrataElement {
 
   render() {
     return html`
-      ${this.overlay
-        ? html`<div
-            class="strata-drawer-backdrop"
-            ?inert=${!this.open}
-            aria-hidden="true"
-            @click=${() => this.closeOnOverlay && this.closeDrawer()}
-          ></div>`
-        : ""}
+      ${
+        this.overlay
+          ? html`<div
+              class="strata-drawer-backdrop"
+              ?inert=${!this.open}
+              aria-hidden="true"
+              @click=${() => this.closeOnOverlay && this.closeDrawer()}
+            ></div>`
+          : ""
+      }
       <aside
         class="strata-drawer"
         role="dialog"
@@ -134,7 +152,10 @@ export class StrataDrawer extends StrataElement {
       >
         <header class="strata-drawer__header">
           <h2 id=${this.titleId} class="strata-drawer__title">${this.title}</h2>
-          <strata-close-button label="Close drawer" @strata-close=${this.closeDrawer}></strata-close-button>
+          <strata-close-button
+            label="Close drawer"
+            @strata-close=${this.closeDrawer}
+          ></strata-close-button>
         </header>
         <div class="strata-drawer__body"><slot></slot></div>
       </aside>

@@ -78,7 +78,8 @@
   width: 2.75rem;
   height: 2.75rem;
   transform: translateY(-50%);
-  border: 1px solid color-mix(in srgb, var(--strata-color-white) 55%, transparent);
+  border: 1px solid
+    color-mix(in srgb, var(--strata-color-white) 55%, transparent);
   border-radius: var(--strata-radius-small);
   background: color-mix(in srgb, var(--strata-color-black) 34%, transparent);
   color: var(--strata-color-white);
@@ -86,7 +87,9 @@
   font-size: 1.25rem;
   cursor: pointer;
   backdrop-filter: blur(8px);
-  transition: background-color 180ms ease, opacity 180ms ease;
+  transition:
+    background-color 180ms ease,
+    opacity 180ms ease;
 }
 
 .arrow:hover:not(:disabled) {
@@ -154,7 +157,10 @@
   background: var(--strata-color-border-strong);
   opacity: 0.7;
   content: "";
-  transition: width 160ms ease, opacity 160ms ease, background-color 160ms ease;
+  transition:
+    width 160ms ease,
+    opacity 160ms ease,
+    background-color 160ms ease;
 }
 
 .dot[data-active]::before {

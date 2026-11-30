@@ -32,9 +32,15 @@
   animation: strata-modal-enter 180ms ease-out;
 }
 
-.strata-modal--small { width: min(100%, 26rem); }
-.strata-modal--medium { width: min(100%, 34rem); }
-.strata-modal--large { width: min(100%, 48rem); }
+.strata-modal--small {
+  width: min(100%, 26rem);
+}
+.strata-modal--medium {
+  width: min(100%, 34rem);
+}
+.strata-modal--large {
+  width: min(100%, 48rem);
+}
 
 .strata-modal > strata-close-button {
   position: absolute;
@@ -84,15 +90,41 @@
   animation: strata-modal-overlay-out 160ms ease-in forwards;
 }
 
-@keyframes strata-modal-overlay-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes strata-modal-overlay-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes strata-modal-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes strata-modal-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 @keyframes strata-modal-enter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes strata-modal-exit {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(4px); }
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 @media (max-width: 600px) {
@@ -115,5 +147,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .strata-modal, .strata-modal-overlay { animation: none !important; }
+  .strata-modal,
+  .strata-modal-overlay {
+    animation: none !important;
+  }
 }

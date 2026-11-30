@@ -2,10 +2,7 @@ import { LitElement, html, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Overlay.css?inline";
-import type {
-  OverlayAlign,
-  OverlayPosition,
-} from "../../types/overlay.js";
+import type { OverlayAlign, OverlayPosition } from "../../types/overlay.js";
 import type { CardHeading, CardAspectRatio } from "../../types/card.js";
 import { TitleRendererMixin } from "../../mixins/TitleRenderer.js";
 import { safeHref } from "../../utils/items.js";
@@ -60,33 +57,48 @@ export class StrataOverlay extends BaseClass {
     const image = safeHref(this.feature_image);
     return html`
       <article class="${this.getOverlayClasses()}">
-        ${image
-          ? html`<img class="strata-overlay__image" src="${image}" alt="${this.image_alt}" loading="lazy" decoding="async" />`
-          : ""}
+        ${
+          image
+            ? html`<img
+                class="strata-overlay__image"
+                src="${image}"
+                alt="${this.image_alt}"
+                loading="lazy"
+                decoding="async"
+              />`
+            : ""
+        }
         <div class="strata-overlay__content">
-          ${this.tag_name
-            ? html`<div class="strata-overlay__category">${tagUrl ? html`<a class="strata-overlay__category-link" href="${tagUrl}">${this.tag_name}</a>` : html`<span class="strata-overlay__category-label">${this.tag_name}</span>`}</div>`
-            : ""}
-          ${this.title
-            ? url
-              ? html`<a href="${url}" class="strata-overlay__title-link">${this.renderTitle()}</a>`
-              : this.renderTitle("strata-overlay__title")
-            : ""}
-          ${(this.author_name || this.published_at || this.reading_time)
-            ? html`
-                <ul class="strata-overlay__meta" aria-label="Article metadata">
-                  ${this.author_name
-                    ? html`<li class="strata-overlay__meta-item">${this.author_name}</li>`
-                    : ""}
-                  ${this.published_at
-                    ? html`<li class="strata-overlay__meta-item">${this.published_at}</li>`
-                    : ""}
-                  ${this.reading_time
-                    ? html`<li class="strata-overlay__meta-item">${this.reading_time}</li>`
-                    : ""}
-                </ul>
-              `
-            : ""}
+          ${
+            this.tag_name
+              ? html`<div class="strata-overlay__category">
+                  ${tagUrl ? html`<a class="strata-overlay__category-link" href="${tagUrl}">${this.tag_name}</a>` : html`<span class="strata-overlay__category-label">${this.tag_name}</span>`}
+                </div>`
+              : ""
+          }
+          ${
+            this.title
+              ? url
+                ? html`<a href="${url}" class="strata-overlay__title-link"
+                    >${this.renderTitle()}</a
+                  >`
+                : this.renderTitle("strata-overlay__title")
+              : ""
+          }
+          ${
+            this.author_name || this.published_at || this.reading_time
+              ? html`
+                  <ul
+                    class="strata-overlay__meta"
+                    aria-label="Article metadata"
+                  >
+                    ${this.author_name ? html`<li class="strata-overlay__meta-item">${this.author_name}</li>` : ""}
+                    ${this.published_at ? html`<li class="strata-overlay__meta-item">${this.published_at}</li>` : ""}
+                    ${this.reading_time ? html`<li class="strata-overlay__meta-item">${this.reading_time}</li>` : ""}
+                  </ul>
+                `
+              : ""
+          }
         </div>
       </article>
     `;

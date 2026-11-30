@@ -159,7 +159,7 @@ export class StrataCard extends BaseClass {
     const url = safeHref(this.url);
     const authorUrl = safeHref(this.author_url);
     const tagUrl = safeHref(this.tag_url);
-      return html`
+    return html`
       <div class="${this.getCardClasses()}">
         <div class="strata-card__container ${this.getFlexClass()}">
           ${
@@ -173,7 +173,6 @@ export class StrataCard extends BaseClass {
                         class="${this.getImageClasses()} ${this.monochrome ? "strata-card__image--monochrome" : ""}"
                       />
                     </a>
-
                   </figure>
                 `
               : ""
@@ -209,10 +208,12 @@ export class StrataCard extends BaseClass {
             </a>
 
             ${
-              this.excerpt ? html`<p class="strata-card__excerpt">${this.excerpt}</p>` : ""
+              this.excerpt
+                ? html`<p class="strata-card__excerpt">${this.excerpt}</p>`
+                : ""
             }
             ${
-              (this.published_at || this.reading_time)
+              this.published_at || this.reading_time
                 ? html`
                     <div class="strata-card__meta">
                       ${this.published_at ? html`<span class="strata-card__meta-item">${this.published_at}</span>` : ""}

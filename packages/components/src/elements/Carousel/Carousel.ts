@@ -2,7 +2,10 @@ import { LitElement, html, unsafeCSS } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Carousel.css?inline";
-import type { CarouselChangeSource, CarouselGap } from "../../types/carousel.js";
+import type {
+  CarouselChangeSource,
+  CarouselGap,
+} from "../../types/carousel.js";
 
 @customElement("strata-carousel")
 export class StrataCarousel extends LitElement {
@@ -14,7 +17,8 @@ export class StrataCarousel extends LitElement {
   @property({ type: Boolean, attribute: "auto-play" }) autoPlay = false;
   @property({ type: Number }) interval = 5000;
   @property({ type: Boolean, attribute: "show-arrows" }) showArrows = true;
-  @property({ type: String }) navigation: "counter" | "dots" | "none" = "counter";
+  @property({ type: String }) navigation: "counter" | "dots" | "none" =
+    "counter";
   @property({ type: Boolean }) loop = false;
   @property({ type: String }) label = "Featured content";
 
@@ -74,15 +78,21 @@ export class StrataCarousel extends LitElement {
   }
 
   private normalizeItems(value: number) {
-    return Number.isFinite(value) ? Math.max(1, Math.min(12, Math.floor(value))) : 1;
+    return Number.isFinite(value)
+      ? Math.max(1, Math.min(12, Math.floor(value)))
+      : 1;
   }
 
   private get gapPixels() {
     switch (this.gap) {
-      case "0": return 0;
-      case "small": return 8;
-      case "large": return 24;
-      default: return 16;
+      case "0":
+        return 0;
+      case "small":
+        return 8;
+      case "large":
+        return 24;
+      default:
+        return 16;
     }
   }
 
@@ -91,8 +101,10 @@ export class StrataCarousel extends LitElement {
   }
 
   private get reducedMotion() {
-    return typeof window !== "undefined" &&
-      !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    return (
+      typeof window !== "undefined" &&
+      !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    );
   }
 
   private getBasis(items: number) {
@@ -120,8 +132,14 @@ export class StrataCarousel extends LitElement {
     );
     this.index = Math.min(this.index, this.maxIndex);
 
-    this.carousel.style.setProperty("--desktop-basis", this.getBasis(this.desktop));
-    this.carousel.style.setProperty("--mobile-basis", this.getBasis(this.mobile));
+    this.carousel.style.setProperty(
+      "--desktop-basis",
+      this.getBasis(this.desktop),
+    );
+    this.carousel.style.setProperty(
+      "--mobile-basis",
+      this.getBasis(this.mobile),
+    );
 
     this.scrollToIndex(this.index, false);
     this.syncAutoplay();
@@ -151,16 +169,18 @@ export class StrataCarousel extends LitElement {
   }
 
   private dispatchChange(source: CarouselChangeSource) {
-    this.dispatchEvent(new CustomEvent("strata-carousel-change", {
-      detail: {
-        index: this.index,
-        total: this.count,
-        visible: this.visible,
-        source,
-      },
-      bubbles: true,
-      composed: true,
-    }));
+    this.dispatchEvent(
+      new CustomEvent("strata-carousel-change", {
+        detail: {
+          index: this.index,
+          total: this.count,
+          visible: this.visible,
+          source,
+        },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   private change(index: number, source: CarouselChangeSource) {
@@ -224,7 +244,8 @@ export class StrataCarousel extends LitElement {
     if (
       target?.isContentEditable ||
       target?.closest("input, textarea, select, button, a, [role='button']")
-    ) return;
+    )
+      return;
 
     if (event.key === "ArrowRight") {
       event.preventDefault();
@@ -243,14 +264,20 @@ export class StrataCarousel extends LitElement {
       this.maxIndex === 0 ||
       this.reducedMotion ||
       document.hidden
-    ) return;
+    )
+      return;
 
     const delay = Number.isFinite(this.interval)
       ? Math.max(1500, this.interval)
       : 5000;
 
     this.timer = window.setInterval(() => {
-      if (this.matches(":hover") || this.matches(":focus-within") || document.hidden) return;
+      if (
+        this.matches(":hover") ||
+        this.matches(":focus-within") ||
+        document.hidden
+      )
+        return;
       if (this.index < this.maxIndex || this.loop) this.next();
       else this.stopAutoplay();
     }, delay);
@@ -270,18 +297,25 @@ export class StrataCarousel extends LitElement {
     if (this.navigation === "none" || this.maxIndex === 0) return html``;
 
     if (this.navigation === "dots") {
-      return html`<div class="dots" role="group" aria-label="Choose content group">
-        ${Array.from({ length: this.maxIndex + 1 }, (_, position) => html`
-          <button
-            type="button"
-            class="strata-carousel__dot"
-            ?data-active=${position === this.index}
-            aria-label=${"Go to group " + (position + 1)}
-            aria-current=${position === this.index ? "true" : "false"}
-            tabindex=${position === this.index ? 0 : -1}
-            @click=${() => this.change(position, "dot")}
-          ></button>
-        `)}
+      return html`<div
+        class="dots"
+        role="group"
+        aria-label="Choose content group"
+      >
+        ${Array.from(
+          { length: this.maxIndex + 1 },
+          (_, position) => html`
+            <button
+              type="button"
+              class="strata-carousel__dot"
+              ?data-active=${position === this.index}
+              aria-label=${"Go to group " + (position + 1)}
+              aria-current=${position === this.index ? "true" : "false"}
+              tabindex=${position === this.index ? 0 : -1}
+              @click=${() => this.change(position, "dot")}
+            ></button>
+          `,
+        )}
       </div>`;
     }
 
@@ -300,11 +334,19 @@ export class StrataCarousel extends LitElement {
       role="region"
       aria-roledescription="carousel"
       aria-label=${this.label}
-      style=${"--desktop:" + this.normalizeItems(this.desktop) +
-        ";--mobile:" + this.normalizeItems(this.mobile) +
-        ";--gap:" + this.gapPixels + "px" +
-        ";--desktop-basis:" + this.getBasis(this.desktop) +
-        ";--mobile-basis:" + this.getBasis(this.mobile)}
+      style=${
+        "--desktop:" +
+        this.normalizeItems(this.desktop) +
+        ";--mobile:" +
+        this.normalizeItems(this.mobile) +
+        ";--gap:" +
+        this.gapPixels +
+        "px" +
+        ";--desktop-basis:" +
+        this.getBasis(this.desktop) +
+        ";--mobile-basis:" +
+        this.getBasis(this.mobile)
+      }
     >
       <div
         class="viewport"
@@ -314,25 +356,37 @@ export class StrataCarousel extends LitElement {
       >
         <slot @slotchange=${this.refresh}></slot>
       </div>
-      ${canMove && this.navigation !== "none" ? html`<div class="controls">
-        ${this.renderNavigation()}
-        ${this.showArrows ? html`<div class="arrows">
-          <button
-            type="button"
-            class="strata-carousel__arrow"
-            aria-label="Previous items"
-            ?disabled=${!this.loop && this.index === 0}
-            @click=${this.previous}
-          >←</button>
-          <button
-            type="button"
-            class="strata-carousel__arrow"
-            aria-label="Next items"
-            ?disabled=${!this.loop && this.index === this.maxIndex}
-            @click=${this.next}
-          >→</button>
-        </div>` : ""}
-      </div>` : ""}
+      ${
+        canMove && this.navigation !== "none"
+          ? html`<div class="controls">
+              ${this.renderNavigation()}
+              ${
+                this.showArrows
+                  ? html`<div class="arrows">
+                      <button
+                        type="button"
+                        class="strata-carousel__arrow"
+                        aria-label="Previous items"
+                        ?disabled=${!this.loop && this.index === 0}
+                        @click=${this.previous}
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        class="strata-carousel__arrow"
+                        aria-label="Next items"
+                        ?disabled=${!this.loop && this.index === this.maxIndex}
+                        @click=${this.next}
+                      >
+                        →
+                      </button>
+                    </div>`
+                  : ""
+              }
+            </div>`
+          : ""
+      }
     </section>`;
   }
 }

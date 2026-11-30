@@ -21,50 +21,87 @@ type SortablePointer = {
 /** Reorder slotted items across connected lists with pointer and keyboard input. */
 @customElement("strata-sortable")
 export class StrataSortable extends StrataElement {
-  static styles = [strataComponentStyles, css`
-    :host { display:block; min-width:0; }
-    .list { display:grid; gap:var(--strata-space-2); min-height:1px; }
-    ::slotted(*) { cursor:grab; touch-action:pan-y; }
-    :host([data-sortable-pending]) ::slotted(*),
-    :host([data-sortable-active]) ::slotted(*) { user-select:none; -webkit-user-select:none; }
-    ::slotted([data-sortable-dragging]) {
-      opacity:0 !important;
-      cursor:grabbing;
-    }
-    /* A quiet insertion cue, using the same hairline language as the rest of STRATA. */
-    ::slotted([data-sortable-over]) {
-      outline:0;
-      background:var(--strata-color-surface-hover);
-    }
-    ::slotted(:focus-visible) {
-      outline:1px solid var(--strata-color-focus-ring);
-      outline-offset:2px;
-    }
-    :host([disabled]) ::slotted(*) { cursor:default; }
-    @media (prefers-reduced-motion:no-preference) {
-      ::slotted([data-sortable-animate]) { animation: sortable-settle var(--_sortable-duration,150ms) ease; }
-    @keyframes sortable-settle { from { transform:translateY(5px); } to { transform:translateY(0); } }
-    }
-  `];
+  static styles = [
+    strataComponentStyles,
+    css`
+      :host {
+        display: block;
+        min-width: 0;
+      }
+      .list {
+        display: grid;
+        gap: var(--strata-space-2);
+        min-height: 1px;
+      }
+      ::slotted(*) {
+        cursor: grab;
+        touch-action: pan-y;
+      }
+      :host([data-sortable-pending]) ::slotted(*),
+      :host([data-sortable-active]) ::slotted(*) {
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      ::slotted([data-sortable-dragging]) {
+        opacity: 0 !important;
+        cursor: grabbing;
+      }
+      /* A quiet insertion cue, using the same hairline language as the rest of STRATA. */
+      ::slotted([data-sortable-over]) {
+        outline: 0;
+        background: var(--strata-color-surface-hover);
+      }
+      ::slotted(:focus-visible) {
+        outline: 1px solid var(--strata-color-focus-ring);
+        outline-offset: 2px;
+      }
+      :host([disabled]) ::slotted(*) {
+        cursor: default;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        ::slotted([data-sortable-animate]) {
+          animation: sortable-settle var(--_sortable-duration, 150ms) ease;
+        }
+        @keyframes sortable-settle {
+          from {
+            transform: translateY(5px);
+          }
+          to {
+            transform: translateY(0);
+          }
+        }
+      }
+    `,
+  ];
 
   @property({ type: String }) label = "Reorder items";
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: String, reflect: true }) group = "";
   @property({ type: String, attribute: "handle" }) handle = "";
-  @property({ type: String, attribute: "handle-visibility", reflect: true }) handleVisibility: "always" | "hover" | "press" | "hidden" = "always";
-  @property({ type: String, attribute: "no-drag" }) noDrag = "[data-sortable-nodrag],button,input,textarea,select,a";
+  @property({ type: String, attribute: "handle-visibility", reflect: true })
+  handleVisibility: "always" | "hover" | "press" | "hidden" = "always";
+  @property({ type: String, attribute: "no-drag" }) noDrag =
+    "[data-sortable-nodrag],button,input,textarea,select,a";
   @property({ type: Number }) duration = 150;
   @property({ type: Number }) threshold = 5;
   @property({ type: Boolean }) animation = true;
   @property({ type: String, attribute: "drag-class" }) dragClass = "";
-  @property({ type: String, attribute: "placeholder-class" }) placeholderClass = "";
+  @property({ type: String, attribute: "placeholder-class" }) placeholderClass =
+    "";
 
   private pointer: SortablePointer | null = null;
   private cleanupTimer: number | undefined;
 
   private items(): HTMLElement[] {
-    return (this.renderRoot.querySelector("slot")?.assignedElements({ flatten: true }) ?? [])
-      .filter((el): el is HTMLElement => el instanceof HTMLElement && !el.hasAttribute("data-sortable-placeholder"));
+    return (
+      this.renderRoot
+        .querySelector("slot")
+        ?.assignedElements({ flatten: true }) ?? []
+    ).filter(
+      (el): el is HTMLElement =>
+        el instanceof HTMLElement &&
+        !el.hasAttribute("data-sortable-placeholder"),
+    );
   }
 
   private handlesIn(item: HTMLElement): HTMLElement[] {
@@ -79,13 +116,17 @@ export class StrataSortable extends StrataElement {
   private setHandleVisibility(item: HTMLElement, visible: boolean) {
     this.handlesIn(item).forEach((handle) => {
       if (!handle.hasAttribute("data-sortable-display")) {
-        handle.setAttribute("data-sortable-display", handle.style.display || getComputedStyle(handle).display);
+        handle.setAttribute(
+          "data-sortable-display",
+          handle.style.display || getComputedStyle(handle).display,
+        );
       }
       const shown = visible && this.handleVisibility !== "hidden";
       handle.style.display = shown
-        ? (handle.getAttribute("data-sortable-display") || "inline")
+        ? handle.getAttribute("data-sortable-display") || "inline"
         : "none";
-      handle.style.opacity = this.handleVisibility === "always" ? "0.55" : "0.78";
+      handle.style.opacity =
+        this.handleVisibility === "always" ? "0.55" : "0.78";
       handle.style.pointerEvents = shown ? "" : "none";
       handle.style.transition = "opacity 140ms ease";
     });
@@ -104,7 +145,9 @@ export class StrataSortable extends StrataElement {
         this.handlesIn(item).forEach((handle) => {
           handle.removeAttribute("aria-hidden");
           if (handle.hasAttribute("data-sortable-tabindex")) {
-            handle.tabIndex = Number(handle.getAttribute("data-sortable-tabindex"));
+            handle.tabIndex = Number(
+              handle.getAttribute("data-sortable-tabindex"),
+            );
             handle.removeAttribute("data-sortable-tabindex");
           }
         });
@@ -129,7 +172,10 @@ export class StrataSortable extends StrataElement {
 
   private onFocusIn = (event: FocusEvent) => {
     const item = this.itemFromEvent(event);
-    if (item && (this.handleVisibility === "hover" || this.handleVisibility === "press")) {
+    if (
+      item &&
+      (this.handleVisibility === "hover" || this.handleVisibility === "press")
+    ) {
       this.setHandleVisibility(item, true);
     }
   };
@@ -137,9 +183,15 @@ export class StrataSortable extends StrataElement {
   private onFocusOut = (event: FocusEvent) => {
     const item = this.itemFromEvent(event);
     const related = event.relatedTarget;
-    if (item && !(related instanceof Node && item.contains(related)) &&
-      (this.handleVisibility === "hover" || this.handleVisibility === "press")) {
-      this.setHandleVisibility(item, this.handleVisibility === "hover" && item.matches(":hover"));
+    if (
+      item &&
+      !(related instanceof Node && item.contains(related)) &&
+      (this.handleVisibility === "hover" || this.handleVisibility === "press")
+    ) {
+      this.setHandleVisibility(
+        item,
+        this.handleVisibility === "hover" && item.matches(":hover"),
+      );
     }
   };
 
@@ -152,27 +204,40 @@ export class StrataSortable extends StrataElement {
       item.toggleAttribute("data-sortable-animate", this.animation);
       this.handlesIn(item).forEach((handle) => {
         if (!handle.hasAttribute("data-sortable-tabindex")) {
-          handle.setAttribute("data-sortable-tabindex", String(handle.tabIndex));
+          handle.setAttribute(
+            "data-sortable-tabindex",
+            String(handle.tabIndex),
+          );
         }
       });
     });
     this.syncHandleVisibility();
   };
 
-  private itemFromEvent(event: Event, host: StrataSortable = this): HTMLElement | null {
-    return event.composedPath().find((node): node is HTMLElement =>
-      node instanceof HTMLElement && host.items().includes(node),
-    ) ?? null;
+  private itemFromEvent(
+    event: Event,
+    host: StrataSortable = this,
+  ): HTMLElement | null {
+    return (
+      event
+        .composedPath()
+        .find(
+          (node): node is HTMLElement =>
+            node instanceof HTMLElement && host.items().includes(node),
+        ) ?? null
+    );
   }
 
   private hostFromPoint(x: number, y: number): StrataSortable | null {
     const targets = this.ownerDocument.elementsFromPoint(x, y);
     for (const target of targets) {
       const directHost = target.closest("strata-sortable");
-      const rootHost = target.getRootNode() instanceof ShadowRoot
-        ? (target.getRootNode() as ShadowRoot).host
-        : null;
-      const host = directHost ?? (rootHost instanceof StrataSortable ? rootHost : null);
+      const rootHost =
+        target.getRootNode() instanceof ShadowRoot
+          ? (target.getRootNode() as ShadowRoot).host
+          : null;
+      const host =
+        directHost ?? (rootHost instanceof StrataSortable ? rootHost : null);
       if (!(host instanceof StrataSortable) || host.disabled) continue;
       if (host !== this && (!this.group || host.group !== this.group)) continue;
       return host;
@@ -189,21 +254,28 @@ export class StrataSortable extends StrataElement {
       const isHandle = Boolean(this.handle && target.closest(this.handle));
       if (this.handle && !isHandle) return;
       if (!isHandle && this.noDrag && target.closest(this.noDrag)) return;
-      if (isHandle && this.handleVisibility === "press") this.setHandleVisibility(item, true);
+      if (isHandle && this.handleVisibility === "press")
+        this.setHandleVisibility(item, true);
     } else if (this.handle) return;
 
     const rect = item.getBoundingClientRect();
     this.setAttribute("data-sortable-pending", "");
     this.pointer = {
-      item, source: this, pointerId: event.pointerId,
-      startX: event.clientX, startY: event.clientY, active: false,
+      item,
+      source: this,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      active: false,
       originParent: item.parentElement ?? this,
       originNext: item.nextSibling,
       originalDisplay: item.style.display,
       offsetX: event.clientX - rect.left,
       offsetY: event.clientY - rect.top,
     };
-    this.ownerDocument.addEventListener("pointermove", this.onPointerMove, { passive: false });
+    this.ownerDocument.addEventListener("pointermove", this.onPointerMove, {
+      passive: false,
+    });
     this.ownerDocument.addEventListener("pointerup", this.onPointerUp);
     this.ownerDocument.addEventListener("pointercancel", this.onPointerUp);
   };
@@ -212,18 +284,29 @@ export class StrataSortable extends StrataElement {
     const drag = this.pointer;
     if (!drag || event.pointerId !== drag.pointerId) return;
     if (!drag.active) {
-      const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+      const distance = Math.hypot(
+        event.clientX - drag.startX,
+        event.clientY - drag.startY,
+      );
       if (distance < Math.max(0, this.threshold)) return;
       drag.active = true;
       this.setAttribute("data-sortable-active", "");
       drag.item.setAttribute("data-sortable-dragging", "");
-      if (this.dragClass) drag.item.classList.add(...this.dragClass.split(/\\s+/).filter(Boolean));
+      if (this.dragClass)
+        drag.item.classList.add(
+          ...this.dragClass.split(/\\s+/).filter(Boolean),
+        );
       this.ownerDocument.getSelection()?.removeAllRanges();
 
       const rect = drag.item.getBoundingClientRect();
-      const placeholder = this.ownerDocument.createElement(drag.item.tagName.toLowerCase());
+      const placeholder = this.ownerDocument.createElement(
+        drag.item.tagName.toLowerCase(),
+      );
       placeholder.setAttribute("data-sortable-placeholder", "");
-      if (this.placeholderClass) placeholder.classList.add(...this.placeholderClass.split(/\\s+/).filter(Boolean));
+      if (this.placeholderClass)
+        placeholder.classList.add(
+          ...this.placeholderClass.split(/\\s+/).filter(Boolean),
+        );
       placeholder.setAttribute("aria-hidden", "true");
       placeholder.style.cssText = [
         "box-sizing:border-box",
@@ -242,7 +325,8 @@ export class StrataSortable extends StrataElement {
       ghost.removeAttribute("data-sortable-dragging");
       ghost.removeAttribute("data-sortable-over");
       ghost.setAttribute("data-sortable-ghost", "");
-      if (this.dragClass) ghost.classList.add(...this.dragClass.split(/\\s+/).filter(Boolean));
+      if (this.dragClass)
+        ghost.classList.add(...this.dragClass.split(/\\s+/).filter(Boolean));
       ghost.setAttribute("aria-hidden", "true");
       ghost.style.cssText = [
         "position:fixed",
@@ -262,7 +346,10 @@ export class StrataSortable extends StrataElement {
       this.ownerDocument.body.append(ghost);
       drag.ghost = ghost;
       drag.item.style.display = "none";
-      this.dispatchSortableEvent("strata-sort-start", { item: drag.item, from: this });
+      this.dispatchSortableEvent("strata-sort-start", {
+        item: drag.item,
+        from: this,
+      });
     }
     event.preventDefault();
     if (drag.ghost) {
@@ -276,30 +363,41 @@ export class StrataSortable extends StrataElement {
       targetHost.append(drag.placeholder);
       return;
     }
-    const targetItem = targetItems.find((item) => {
-      const rect = item.getBoundingClientRect();
-      return event.clientX >= rect.left && event.clientX <= rect.right &&
-        event.clientY >= rect.top && event.clientY <= rect.bottom;
-    }) ?? targetItems.reduce<HTMLElement | null>((nearest, item) => {
-      if (!nearest) return item;
-      const rect = item.getBoundingClientRect();
-      const nearestRect = nearest.getBoundingClientRect();
-      const vertical = rect.height >= rect.width;
-      const distance = vertical
-        ? Math.abs(event.clientY - (rect.top + rect.height / 2))
-        : Math.abs(event.clientX - (rect.left + rect.width / 2));
-      const nearestDistance = vertical
-        ? Math.abs(event.clientY - (nearestRect.top + nearestRect.height / 2))
-        : Math.abs(event.clientX - (nearestRect.left + nearestRect.width / 2));
-      return distance < nearestDistance ? item : nearest;
-    }, null);
+    const targetItem =
+      targetItems.find((item) => {
+        const rect = item.getBoundingClientRect();
+        return (
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom
+        );
+      }) ??
+      targetItems.reduce<HTMLElement | null>((nearest, item) => {
+        if (!nearest) return item;
+        const rect = item.getBoundingClientRect();
+        const nearestRect = nearest.getBoundingClientRect();
+        const vertical = rect.height >= rect.width;
+        const distance = vertical
+          ? Math.abs(event.clientY - (rect.top + rect.height / 2))
+          : Math.abs(event.clientX - (rect.left + rect.width / 2));
+        const nearestDistance = vertical
+          ? Math.abs(event.clientY - (nearestRect.top + nearestRect.height / 2))
+          : Math.abs(
+              event.clientX - (nearestRect.left + nearestRect.width / 2),
+            );
+        return distance < nearestDistance ? item : nearest;
+      }, null);
     if (!targetItem || targetItem === drag.item) return;
     const rect = targetItem.getBoundingClientRect();
     const vertical = rect.height >= rect.width;
     const after = vertical
       ? event.clientY > rect.top + rect.height / 2
       : event.clientX > rect.left + rect.width / 2;
-    targetItem.parentElement?.insertBefore(drag.placeholder, after ? targetItem.nextSibling : targetItem);
+    targetItem.parentElement?.insertBefore(
+      drag.placeholder,
+      after ? targetItem.nextSibling : targetItem,
+    );
   };
 
   private onPointerUp = (event: PointerEvent) => {
@@ -309,14 +407,20 @@ export class StrataSortable extends StrataElement {
     this.ownerDocument.removeEventListener("pointerup", this.onPointerUp);
     this.ownerDocument.removeEventListener("pointercancel", this.onPointerUp);
     this.items().forEach((item) => item.removeAttribute("data-sortable-over"));
-    const destination = drag.placeholder?.closest("strata-sortable") ?? drag.item.closest("strata-sortable");
+    const destination =
+      drag.placeholder?.closest("strata-sortable") ??
+      drag.item.closest("strata-sortable");
     drag.item.removeAttribute("data-sortable-dragging");
-    if (this.dragClass) drag.item.classList.remove(...this.dragClass.split(/\\s+/).filter(Boolean));
+    if (this.dragClass)
+      drag.item.classList.remove(
+        ...this.dragClass.split(/\\s+/).filter(Boolean),
+      );
     drag.item.style.display = drag.originalDisplay;
     this.removeAttribute("data-sortable-active");
     this.removeAttribute("data-sortable-pending");
     this.pointer = null;
-    if (drag.source.handleVisibility === "press") drag.source.setHandleVisibility(drag.item, false);
+    if (drag.source.handleVisibility === "press")
+      drag.source.setHandleVisibility(drag.item, false);
     if (drag.active && drag.placeholder?.isConnected) {
       drag.placeholder.replaceWith(drag.item);
     } else if (drag.placeholder?.isConnected) {
@@ -324,27 +428,52 @@ export class StrataSortable extends StrataElement {
     }
     drag.ghost?.remove();
     if (!drag.active || !(destination instanceof StrataSortable)) return;
-    destination.items().forEach((item) => item.removeAttribute("data-sortable-over"));
+    destination
+      .items()
+      .forEach((item) => item.removeAttribute("data-sortable-over"));
 
     if (destination !== drag.source) {
       drag.source.emitOrder();
       destination.emitOrder();
-      drag.source.dispatchSortableEvent("strata-sort-removed", { item: drag.item, to: destination });
-      destination.dispatchSortableEvent("strata-sort-added", { item: drag.item, from: drag.source });
+      drag.source.dispatchSortableEvent("strata-sort-removed", {
+        item: drag.item,
+        to: destination,
+      });
+      destination.dispatchSortableEvent("strata-sort-added", {
+        item: drag.item,
+        from: drag.source,
+      });
     } else {
       destination.emitOrder();
       destination.dispatchSortableEvent("strata-sort-moved", {
-        item: drag.item, order: destination.items(),
+        item: drag.item,
+        order: destination.items(),
       });
     }
     drag.source.dispatchSortableEvent("strata-sort-stop", {
-      item: drag.item, from: drag.source, to: destination,
+      item: drag.item,
+      from: drag.source,
+      to: destination,
     });
     if (this.cleanupTimer) window.clearTimeout(this.cleanupTimer);
-    this.cleanupTimer = window.setTimeout(() => {
-      destination.items().forEach((item) => item.removeAttribute("data-sortable-animate"));
-      requestAnimationFrame(() => destination.items().forEach((item) => item.toggleAttribute("data-sortable-animate", destination.animation)));
-    }, Math.max(0, destination.duration));
+    this.cleanupTimer = window.setTimeout(
+      () => {
+        destination
+          .items()
+          .forEach((item) => item.removeAttribute("data-sortable-animate"));
+        requestAnimationFrame(() =>
+          destination
+            .items()
+            .forEach((item) =>
+              item.toggleAttribute(
+                "data-sortable-animate",
+                destination.animation,
+              ),
+            ),
+        );
+      },
+      Math.max(0, destination.duration),
+    );
   };
 
   private onKeyDown = (event: KeyboardEvent) => {
@@ -362,21 +491,35 @@ export class StrataSortable extends StrataElement {
     );
     item.focus();
     item.removeAttribute("data-sortable-animate");
-    requestAnimationFrame(() => item.toggleAttribute("data-sortable-animate", this.animation));
+    requestAnimationFrame(() =>
+      item.toggleAttribute("data-sortable-animate", this.animation),
+    );
     this.emitOrder();
-    this.dispatchSortableEvent("strata-sort-moved", { item, order: this.items(), input: "keyboard" });
+    this.dispatchSortableEvent("strata-sort-moved", {
+      item,
+      order: this.items(),
+      input: "keyboard",
+    });
   };
 
   private dispatchSortableEvent(name: string, detail: Record<string, unknown>) {
-    this.dispatchEvent(new CustomEvent(name, {
-      detail, bubbles: true, composed: true,
-    }));
+    this.dispatchEvent(
+      new CustomEvent(name, {
+        detail,
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   private emitOrder() {
     this.dispatchSortableEvent("strata-sort", {
       items: this.items(),
-      order: this.items().map((element, index) => ({ element, index, id: element.id || null })),
+      order: this.items().map((element, index) => ({
+        element,
+        index,
+        id: element.id || null,
+      })),
     });
   }
 
@@ -390,7 +533,10 @@ export class StrataSortable extends StrataElement {
     if (this.pointer) {
       this.pointer.item.style.display = this.pointer.originalDisplay;
       this.pointer.item.removeAttribute("data-sortable-dragging");
-      if (this.dragClass) this.pointer.item.classList.remove(...this.dragClass.split(/\\s+/).filter(Boolean));
+      if (this.dragClass)
+        this.pointer.item.classList.remove(
+          ...this.dragClass.split(/\\s+/).filter(Boolean),
+        );
       this.pointer.placeholder?.remove();
       this.pointer.ghost?.remove();
       this.pointer = null;
@@ -399,11 +545,18 @@ export class StrataSortable extends StrataElement {
   }
 
   render() {
-    return html`<div class="list" role="list" aria-label=${this.label}
+    return html`<div
+      class="list"
+      role="list"
+      aria-label=${this.label}
       style=${`--_sortable-duration:${Math.max(0, this.duration)}ms`}
-      @pointerdown=${this.onPointerDown} @pointerover=${this.onPointerOver}
-      @pointerout=${this.onPointerOut} @focusin=${this.onFocusIn}
-      @focusout=${this.onFocusOut} @keydown=${this.onKeyDown}>
+      @pointerdown=${this.onPointerDown}
+      @pointerover=${this.onPointerOver}
+      @pointerout=${this.onPointerOut}
+      @focusin=${this.onFocusIn}
+      @focusout=${this.onFocusOut}
+      @keydown=${this.onKeyDown}
+    >
       <slot @slotchange=${this.onSlotChange}></slot>
     </div>`;
   }

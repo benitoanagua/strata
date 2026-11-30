@@ -366,6 +366,67 @@ describe("strata-tree", () => {
     el.remove();
   });
 
+  it("re-expands seeded branches after expanded flags cycle off and on", async () => {
+    // Mirrors the catalog sidebar: `expanded: true` marks search results.
+    // Clearing the search collapses the seeded branch (the selection's
+    // ancestors win expand-mode="single"); searching again must reveal it.
+    const unfiltered: StrataTreeNode[] = [
+      {
+        id: "lib",
+        label: "Library",
+        children: [
+          {
+            id: "cat-sel",
+            label: "Selected",
+            children: [{ id: "sel-1", label: "Selected One" }],
+          },
+          {
+            id: "cat-hit",
+            label: "Hit",
+            children: [{ id: "hit-1", label: "Hit One" }],
+          },
+        ],
+      },
+    ];
+    const filtered: StrataTreeNode[] = [
+      {
+        id: "lib",
+        label: "Library",
+        expanded: true,
+        children: [
+          {
+            id: "cat-hit",
+            label: "Hit",
+            expanded: true,
+            children: [{ id: "hit-1", label: "Hit One" }],
+          },
+        ],
+      },
+    ];
+    const el = await mount(unfiltered, "single");
+    el.selectedIds = ["sel-1"];
+    await el.updateComplete;
+    await el.updateComplete;
+
+    const visible = () => items(el).map((i) => i.getAttribute("data-node-id"));
+
+    el.nodes = filtered;
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(visible()).toContain("hit-1");
+
+    el.nodes = unfiltered;
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(visible()).not.toContain("hit-1"); // cat-sel wins the sibling group
+
+    el.nodes = filtered;
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(visible()).toContain("hit-1");
+    el.remove();
+  });
+
   it("expandMode=single allows nested expansion under an open parent", async () => {
     const nested: StrataTreeNode[] = [
       {

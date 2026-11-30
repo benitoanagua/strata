@@ -33,9 +33,15 @@
   transform: translateY(0);
 }
 .sticky--animated {
-  transition: transform .22s ease, visibility .22s ease;
+  transition:
+    transform 0.22s ease,
+    visibility 0.22s ease;
 }
-:host([hidden]) { display: none; }
+:host([hidden]) {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
-  .sticky--animated { transition: none; }
+  .sticky--animated {
+    transition: none;
+  }
 }

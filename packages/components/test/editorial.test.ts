@@ -117,7 +117,13 @@ describe("news / wiki components", () => {
     expect(chips).toHaveLength(3);
     chips[2].shadowRoot!.querySelector<HTMLButtonElement>("button")!.click();
     await el.updateComplete;
-    expect(detail).toEqual({ category: "Ciencia", view: "list", sort: "desc" });
+    expect(detail).toEqual({
+      category: "Ciencia",
+      view: "list",
+      sort: "desc",
+      search: "",
+      filters: {},
+    });
     expect(
       Array.from(chips).filter((chip) =>
         chip.shadowRoot?.querySelector('button[aria-pressed="true"]'),

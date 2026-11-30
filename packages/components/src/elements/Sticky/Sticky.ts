@@ -18,7 +18,8 @@ export class StrataSticky extends LitElement {
   /** Reveal the element only while the user scrolls upward. */
   @property({ type: Boolean, attribute: "show-on-up" }) showOnUp = false;
   /** Class added while the element is in its sticky state. */
-  @property({ type: String, attribute: "active-class" }) activeClass = "is-sticky";
+  @property({ type: String, attribute: "active-class" }) activeClass =
+    "is-sticky";
   /** Animate entry into the sticky state. */
   @property({ type: Boolean }) animated = true;
   @state() private active = false;
@@ -51,19 +52,27 @@ export class StrataSticky extends LitElement {
   protected updated(changed: Map<string, unknown>) {
     if (changed.has("minWidth")) {
       this.mediaQuery?.removeEventListener("change", this.onScroll);
-      this.mediaQuery = this.minWidth > 0
-        ? window.matchMedia(`(min-width: ${this.minWidth}px)`)
-        : undefined;
+      this.mediaQuery =
+        this.minWidth > 0
+          ? window.matchMedia(`(min-width: ${this.minWidth}px)`)
+          : undefined;
       this.mediaQuery?.addEventListener("change", this.onScroll);
     }
-    if (["position", "offset", "start", "minWidth", "showOnUp"].some((key) => changed.has(key))) {
+    if (
+      ["position", "offset", "start", "minWidth", "showOnUp"].some((key) =>
+        changed.has(key),
+      )
+    ) {
       this.evaluate(true);
     }
   }
 
   private unbindScrollTarget() {
     if (!this.bound) return;
-    this.scrollTarget.removeEventListener("scroll", this.onScroll as EventListener);
+    this.scrollTarget.removeEventListener(
+      "scroll",
+      this.onScroll as EventListener,
+    );
     this.bound = false;
   }
 
@@ -73,22 +82,36 @@ export class StrataSticky extends LitElement {
     // connects (catalog previews do this). Check computed overflow on all
     // ancestors and bind before reading the initial scroll position.
     let parent = this.parentElement;
-    while (parent && parent !== document.body && parent !== document.documentElement) {
+    let nextTarget: Window | HTMLElement = window;
+    while (
+      parent &&
+      parent !== document.body &&
+      parent !== document.documentElement
+    ) {
       const style = getComputedStyle(parent);
-      const overflowY = style.overflowY;
+      const overflowY = style.overflowY || style.overflow;
       if (/(auto|scroll|overlay)/.test(overflowY)) {
-        this.scrollTarget = parent;
-        this.scrollTarget.addEventListener("scroll", this.onScroll as EventListener, { passive: true });
-        this.bound = true;
-        this.previousY = parent.scrollTop;
-        return;
+        nextTarget = parent;
+        break;
       }
       parent = parent.parentElement;
     }
-    this.scrollTarget = window;
-    window.addEventListener("scroll", this.onScroll, { passive: true });
+    // Rebinding the same target must not reset the direction baseline, or
+    // show-on-up could never observe an upward scroll.
+    const sameTarget = nextTarget === this.scrollTarget;
+    this.scrollTarget = nextTarget;
+    this.scrollTarget.addEventListener(
+      "scroll",
+      this.onScroll as EventListener,
+      { passive: true },
+    );
     this.bound = true;
-    this.previousY = window.scrollY;
+    if (!sameTarget) {
+      this.previousY =
+        this.scrollTarget === window
+          ? window.scrollY
+          : (this.scrollTarget as HTMLElement).scrollTop;
+    }
   }
 
   private getScrollPosition() {
@@ -110,7 +133,9 @@ export class StrataSticky extends LitElement {
   private evaluate(resetDirection = false) {
     const y = this.getScrollPosition();
     const scrollingUp = !resetDirection && y < this.previousY;
-    const enabled = this.minWidth <= 0 || window.matchMedia(`(min-width: ${this.minWidth}px)`).matches;
+    const enabled =
+      this.minWidth <= 0 ||
+      window.matchMedia(`(min-width: ${this.minWidth}px)`).matches;
     const nextActive = enabled && y >= Math.max(0, this.start);
     const nextVisible = !this.showOnUp || scrollingUp || y <= this.start;
     this.previousY = y;
@@ -121,11 +146,13 @@ export class StrataSticky extends LitElement {
 
     if (nextActive !== this.active) {
       this.active = nextActive;
-      this.dispatchEvent(new CustomEvent("strata-sticky-change", {
-        detail: { active: nextActive, position: this.position },
-        bubbles: true,
-        composed: true,
-      }));
+      this.dispatchEvent(
+        new CustomEvent("strata-sticky-change", {
+          detail: { active: nextActive, position: this.position },
+          bubbles: true,
+          composed: true,
+        }),
+      );
     }
     if (nextVisible !== this.visible) this.visible = nextVisible;
   }
@@ -138,13 +165,11 @@ export class StrataSticky extends LitElement {
       ...(this.active ? this.activeClass.split(/\s+/).filter(Boolean) : []),
       this.visible ? "sticky--visible" : "sticky--hidden",
       this.animated ? "sticky--animated" : "",
-    ].filter(Boolean).join(" ");
+    ]
+      .filter(Boolean)
+      .join(" ");
     return html`
-      <div
-        class=${classes}
-        data-active=${String(this.active)}
-        part="container"
-      >
+      <div class=${classes} data-active=${String(this.active)} part="container">
         <slot></slot>
       </div>
     `;

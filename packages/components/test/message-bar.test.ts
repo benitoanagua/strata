@@ -24,8 +24,13 @@ describe("strata-message-bar", () => {
     expect(region?.getAttribute("role")).toBe("status");
     expect(region?.getAttribute("aria-live")).toBe("polite");
     expect(region?.getAttribute("aria-modal")).toBeNull();
-    expect(bar.shadowRoot?.querySelector(".strata-message-bar__title")?.textContent).toBe("Service notice");
-    expect(bar.shadowRoot?.querySelector(".strata-message-bar__message")?.textContent).toBe("Maintenance starts at 22:00.");
+    expect(
+      bar.shadowRoot?.querySelector(".strata-message-bar__title")?.textContent,
+    ).toBe("Service notice");
+    expect(
+      bar.shadowRoot?.querySelector(".strata-message-bar__message")
+        ?.textContent,
+    ).toBe("Maintenance starts at 22:00.");
     bar.remove();
   });
 
@@ -63,7 +68,11 @@ describe("strata-message-bar", () => {
     bar.actionHref = "/details";
     await bar.updateComplete;
     expect(bar.getAttribute("position")).toBe("bottom");
-    expect(bar.shadowRoot?.querySelector<HTMLAnchorElement>(".strata-message-bar__action")?.getAttribute("href")).toBe("/details");
+    expect(
+      bar.shadowRoot
+        ?.querySelector<HTMLAnchorElement>(".strata-message-bar__action")
+        ?.getAttribute("href"),
+    ).toBe("/details");
     bar.remove();
   });
 
@@ -72,11 +81,15 @@ describe("strata-message-bar", () => {
     bar.open = true;
     await bar.updateComplete;
     const closed = new Promise<void>((resolve) => {
-      bar.addEventListener("message-bar-close", () => resolve(), { once: true });
+      bar.addEventListener("message-bar-close", () => resolve(), {
+        once: true,
+      });
     });
-    bar.shadowRoot?.querySelector("strata-close-button")?.dispatchEvent(
-      new CustomEvent("strata-close", { bubbles: true, composed: true }),
-    );
+    bar.shadowRoot
+      ?.querySelector("strata-close-button")
+      ?.dispatchEvent(
+        new CustomEvent("strata-close", { bubbles: true, composed: true }),
+      );
     expect(bar.open).toBe(false);
     await closed;
     bar.remove();

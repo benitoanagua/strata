@@ -7,7 +7,10 @@
 
 .strata-grille__items {
   display: grid;
-  grid-template-columns: repeat(var(--strata-grille-columns, 3), minmax(0, 1fr));
+  grid-template-columns: repeat(
+    var(--strata-grille-columns, 3),
+    minmax(0, 1fr)
+  );
   column-gap: var(--strata-grille-gap, 24px);
   row-gap: var(--strata-grille-gap, 24px);
   width: 100%;

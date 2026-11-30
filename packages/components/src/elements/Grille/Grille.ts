@@ -56,7 +56,13 @@ export class StrataGrille extends LitElement implements GrilleProps {
     this.managed.clear();
   }
 
-  private createDivider(kind: "vertical" | "horizontal", left: number, top: number, width: number, height: number) {
+  private createDivider(
+    kind: "vertical" | "horizontal",
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+  ) {
     const line = document.createElement("span");
     line.className = `strata-grille__divider strata-grille__divider--${kind}`;
     line.style.left = `${left}px`;
@@ -67,10 +73,16 @@ export class StrataGrille extends LitElement implements GrilleProps {
   }
 
   private updateGrid = () => {
-    if (!this.containerElement || !this.itemsElement || !this.slotElement || !this.dividersElement) return;
-    const items = this.slotElement.assignedElements().filter(
-      (item): item is HTMLElement => item instanceof HTMLElement,
-    );
+    if (
+      !this.containerElement ||
+      !this.itemsElement ||
+      !this.slotElement ||
+      !this.dividersElement
+    )
+      return;
+    const items = this.slotElement
+      .assignedElements()
+      .filter((item): item is HTMLElement => item instanceof HTMLElement);
     const current = new Set(items);
     for (const item of this.managed) {
       if (!current.has(item)) {
@@ -81,19 +93,27 @@ export class StrataGrille extends LitElement implements GrilleProps {
     }
 
     const width = this.containerElement.getBoundingClientRect().width;
-    const columnsSetting = width > 0 && width < 768 ? this.mobile : this.desktop;
+    const columnsSetting =
+      width > 0 && width < 768 ? this.mobile : this.desktop;
     const columns = Math.max(1, Math.floor(Number(columnsSetting) || 1));
     const gap = this.gap === "small" ? 8 : this.gap === "medium" ? 16 : 24;
-    const border = this.color === "muted"
-      ? "var(--strata-color-border-strong)"
-      : this.color === "hard"
-        ? "var(--strata-color-text-primary)"
-        : "var(--strata-color-border-subtle)";
+    const border =
+      this.color === "muted"
+        ? "var(--strata-color-border-strong)"
+        : this.color === "hard"
+          ? "var(--strata-color-text-primary)"
+          : "var(--strata-color-border-subtle)";
 
-    this.containerElement.style.setProperty("--strata-grille-columns", String(columns));
+    this.containerElement.style.setProperty(
+      "--strata-grille-columns",
+      String(columns),
+    );
     this.containerElement.style.setProperty("--strata-grille-gap", `${gap}px`);
     this.containerElement.style.setProperty("--strata-grille-divider", border);
-    this.itemsElement.style.setProperty("--strata-grille-columns", String(columns));
+    this.itemsElement.style.setProperty(
+      "--strata-grille-columns",
+      String(columns),
+    );
 
     items.forEach((item) => {
       if (!this.managed.has(item)) {
@@ -141,8 +161,14 @@ export class StrataGrille extends LitElement implements GrilleProps {
         const before = rects[firstIndex + column];
         const after = rects[firstIndex + column + 1];
         const x = (before.right + after.left) / 2;
-        this.createDivider("vertical", x, Math.min(before.top, after.top), 1,
-          Math.max(before.bottom, after.bottom) - Math.min(before.top, after.top));
+        this.createDivider(
+          "vertical",
+          x,
+          Math.min(before.top, after.top),
+          1,
+          Math.max(before.bottom, after.bottom) -
+            Math.min(before.top, after.top),
+        );
       }
     }
 
@@ -154,14 +180,22 @@ export class StrataGrille extends LitElement implements GrilleProps {
         const before = rects[beforeIndex];
         const after = rects[afterIndex];
         const y = (before.bottom + after.top) / 2;
-        this.createDivider("horizontal", before.left, y, before.right - before.left, 1);
+        this.createDivider(
+          "horizontal",
+          before.left,
+          y,
+          before.right - before.left,
+          1,
+        );
       }
     }
   };
 
   render() {
     return html`<div class="strata-grille__container">
-      <div class="strata-grille__items"><slot @slotchange=${this.updateGrid}></slot></div>
+      <div class="strata-grille__items">
+        <slot @slotchange=${this.updateGrid}></slot>
+      </div>
       <div class="strata-grille__dividers" aria-hidden="true"></div>
     </div>`;
   }

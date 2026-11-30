@@ -28,28 +28,44 @@ export class StrataSkeleton extends LitElement {
     }
 
     @keyframes strata-skeleton-pulse {
-      50% { opacity: 0.45; }
+      50% {
+        opacity: 0.45;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .skeleton { animation: none; }
+      .skeleton {
+        animation: none;
+      }
     }
   `;
 
   @property({ type: String }) width = "100%";
   @property({ type: String }) height = "var(--strata-space-4)";
-  @property({ type: String }) variant: "rectangular" | "text" | "circle" = "rectangular";
+  @property({ type: String }) variant: "rectangular" | "text" | "circle" =
+    "rectangular";
   @property({ type: Number }) lines = 1;
 
   render() {
     const count = Math.max(1, Math.min(20, Math.floor(this.lines || 1)));
-    const className = this.variant === "text" ? "skeleton skeleton--text" :
-      this.variant === "circle" ? "skeleton skeleton--circle" : "skeleton";
+    const className =
+      this.variant === "text"
+        ? "skeleton skeleton--text"
+        : this.variant === "circle"
+          ? "skeleton skeleton--circle"
+          : "skeleton";
     return html`
       <div role="status" aria-label="Loading" style="width:${this.width};">
-        ${Array.from({ length: count }, (_, index) => html`
-          <div class="${className}" style="height:${this.variant === "circle" ? "auto" : this.height}; ${index < count - 1 ? "margin-bottom: var(--strata-space-2);" : ""}" aria-hidden="true"></div>
-        `)}
+        ${Array.from(
+          { length: count },
+          (_, index) => html`
+            <div
+              class="${className}"
+              style="height:${this.variant === "circle" ? "auto" : this.height}; ${index < count - 1 ? "margin-bottom: var(--strata-space-2);" : ""}"
+              aria-hidden="true"
+            ></div>
+          `,
+        )}
       </div>
     `;
   }

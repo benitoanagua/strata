@@ -100,9 +100,16 @@ export class StrataTree extends LitElement {
     const walk = (list: StrataTreeNode[]) => {
       for (const node of list) {
         if (node.children?.length) {
-          if (node.expanded && !this.seededExpanded.has(node.id)) {
-            next.add(node.id);
-            this.seededExpanded.add(node.id);
+          if (node.expanded) {
+            if (!this.seededExpanded.has(node.id)) {
+              next.add(node.id);
+              this.seededExpanded.add(node.id);
+            }
+          } else {
+            // The flag is per data-set: when a rebuild drops `expanded`
+            // (e.g. the search filter is cleared) the seed must be released
+            // so a later rebuild can expand the branch again.
+            this.seededExpanded.delete(node.id);
           }
           walk(node.children);
         }

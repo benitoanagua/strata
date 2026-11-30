@@ -20,6 +20,13 @@ const INTERACTIVE_SELECTOR = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
 
+// Same list without the tabindex clause: managed slides receive tabindex for
+// scroll access, which must not count as consumer interactivity.
+const STRICT_INTERACTIVE_SELECTOR = INTERACTIVE_SELECTOR.replace(
+  ",[tabindex]:not([tabindex='-1'])",
+  "",
+);
+
 const SLIDE_ATTRIBUTES = [
   "data-active",
   "inert",
@@ -27,6 +34,7 @@ const SLIDE_ATTRIBUTES = [
   "role",
   "aria-roledescription",
   "aria-label",
+  "tabindex",
 ] as const;
 
 type SlideAttribute = (typeof SLIDE_ATTRIBUTES)[number];
@@ -62,7 +70,10 @@ export class StrataSlideshow extends LitElement {
     this.addEventListener("keydown", this.onKeydown);
     document.addEventListener("visibilitychange", this.onVisibilityChange);
     this.motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    this.motionQuery?.addEventListener?.("change", this.onMotionPreferenceChange);
+    this.motionQuery?.addEventListener?.(
+      "change",
+      this.onMotionPreferenceChange,
+    );
   }
 
   disconnectedCallback() {
@@ -72,7 +83,10 @@ export class StrataSlideshow extends LitElement {
     this.restoreAllSlides();
     this.removeEventListener("keydown", this.onKeydown);
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
-    this.motionQuery?.removeEventListener?.("change", this.onMotionPreferenceChange);
+    this.motionQuery?.removeEventListener?.(
+      "change",
+      this.onMotionPreferenceChange,
+    );
     this.motionQuery = undefined;
   }
 
@@ -84,7 +98,11 @@ export class StrataSlideshow extends LitElement {
     if (changed.has("autoPlay")) {
       this.autoplayPaused = false;
       this.syncAutoplay();
-    } else if (changed.has("interval") || changed.has("loop") || changed.has("autoplayPaused")) {
+    } else if (
+      changed.has("interval") ||
+      changed.has("loop") ||
+      changed.has("autoplayPaused")
+    ) {
       this.syncAutoplay();
     }
     if (changed.has("index") || changed.has("animation")) {
@@ -99,9 +117,11 @@ export class StrataSlideshow extends LitElement {
   }
 
   private get reducedMotion() {
-    return this.motionQuery?.matches ??
+    return (
+      this.motionQuery?.matches ??
       (typeof window !== "undefined" &&
-        !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+        !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+    );
   }
 
   private snapshotSlide(slide: HTMLElement) {
@@ -124,7 +144,9 @@ export class StrataSlideshow extends LitElement {
   }
 
   private restoreAllSlides() {
-    this.slideAttributeSnapshots.forEach((_snapshot, slide) => this.restoreSlide(slide));
+    this.slideAttributeSnapshots.forEach((_snapshot, slide) =>
+      this.restoreSlide(slide),
+    );
   }
 
   private refresh = () => {
@@ -152,7 +174,13 @@ export class StrataSlideshow extends LitElement {
       slide.setAttribute("aria-hidden", String(!active));
       slide.setAttribute("role", "group");
       slide.setAttribute("aria-roledescription", "slide");
-      slide.setAttribute("aria-label", `Slide ${position + 1} of ${this.count}`);
+      slide.setAttribute(
+        "aria-label",
+        `Slide ${position + 1} of ${this.count}`,
+      );
+      // Slides are scrollable regions (overflow:auto); the visible slide must
+      // be keyboard reachable so its content can be scrolled.
+      slide.setAttribute("tabindex", active ? "0" : "-1");
     });
 
     if (this.track && this.animation === "slide") {
@@ -186,21 +214,47 @@ export class StrataSlideshow extends LitElement {
   private previous = () => this.movePrevious("previous");
 
   private dispatchChange(source: SlideshowChangeSource) {
-    this.dispatchEvent(new CustomEvent("strata-slideshow-change", {
-      detail: { index: this.index, total: this.count, source },
-      bubbles: true,
-      composed: true,
-    }));
+    this.dispatchEvent(
+      new CustomEvent("strata-slideshow-change", {
+        detail: { index: this.index, total: this.count, source },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  // The slideshow root is a focusable region (tabindex=0) and would otherwise
+  // match INTERACTIVE_SELECTOR on every composed path, disabling gestures and
+  // keyboard navigation. Only consumer/slotted controls should veto them.
+  private pathHitsInteractiveControl(event: Event) {
+    const chrome = this.renderRoot?.firstElementChild ?? null;
+    // Managed slide wrappers carry tabindex for scroll access but are not
+    // consumer controls; only elements inside them should veto gestures.
+    const slides = new Set(this.items);
+    return event.composedPath().some((node) => {
+      if (!(node instanceof HTMLElement) || node === chrome) return false;
+      if (node.isContentEditable) return true;
+      if (!node.matches(INTERACTIVE_SELECTOR)) return false;
+      // Managed slides are exempt only when tabindex is the sole reason
+      // they look interactive; a slide that is itself a control (input,
+      // button, link, role=button, ...) still vetoes gestures/keys.
+      if (slides.has(node)) return node.matches(STRICT_INTERACTIVE_SELECTOR);
+      return true;
+    });
   }
 
   private onPointerDown = (event: PointerEvent) => {
-    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
-    const startedOnControl = event.composedPath().some((node) =>
-      node instanceof HTMLElement &&
-      (node.isContentEditable || node.matches(INTERACTIVE_SELECTOR)),
-    );
-    if (startedOnControl) return;
-    this.pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    if (
+      !event.isPrimary ||
+      (event.pointerType === "mouse" && event.button !== 0)
+    )
+      return;
+    if (this.pathHitsInteractiveControl(event)) return;
+    this.pointerStart = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+    };
     try {
       this.frame?.setPointerCapture(event.pointerId);
     } catch {
@@ -212,7 +266,8 @@ export class StrataSlideshow extends LitElement {
     const id = pointerId ?? this.pointerStart?.id;
     if (id === undefined) return;
     try {
-      if (this.frame?.hasPointerCapture?.(id)) this.frame.releasePointerCapture(id);
+      if (this.frame?.hasPointerCapture?.(id))
+        this.frame.releasePointerCapture(id);
     } catch {
       // The pointer may already have been released by the browser.
     }
@@ -230,20 +285,16 @@ export class StrataSlideshow extends LitElement {
 
     const deltaX = event.clientX - start.x;
     const deltaY = event.clientY - start.y;
-    if (Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return;
+    if (Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2)
+      return;
 
     if (deltaX < 0) this.moveNext("swipe");
     else this.movePrevious("swipe");
   };
 
   private onKeydown = (event: KeyboardEvent) => {
-    const path = event.composedPath();
-    const originatedInControl = path.some((node) =>
-      node instanceof HTMLElement &&
-      (node.isContentEditable || node.matches(INTERACTIVE_SELECTOR)),
-    );
     if (
-      originatedInControl ||
+      this.pathHitsInteractiveControl(event) ||
       event.defaultPrevented ||
       event.altKey ||
       event.ctrlKey ||
@@ -269,11 +320,19 @@ export class StrataSlideshow extends LitElement {
       this.autoplayPaused ||
       this.count < 2 ||
       this.reducedMotion
-    ) return;
+    )
+      return;
 
-    const delay = Number.isFinite(this.interval) ? Math.max(1000, this.interval) : 5000;
+    const delay = Number.isFinite(this.interval)
+      ? Math.max(1000, this.interval)
+      : 5000;
     this.timer = window.setInterval(() => {
-      if (this.matches(":hover") || this.matches(":focus-within") || document.hidden) return;
+      if (
+        this.matches(":hover") ||
+        this.matches(":focus-within") ||
+        document.hidden
+      )
+        return;
       if (!this.loop && this.index === this.count - 1) {
         this.stopAutoplay();
         return;
@@ -311,22 +370,27 @@ export class StrataSlideshow extends LitElement {
     }
 
     return html`<div class="dots" role="group" aria-label="Choose slide">
-      ${Array.from({ length: this.count }, (_, position) => html`
-        <button
-          type="button"
-          class="dot"
-          ?data-active=${position === this.index}
-          aria-label=${"Go to slide " + (position + 1)}
-          aria-current=${position === this.index ? "true" : "false"}
-          tabindex=${position === this.index ? 0 : -1}
-          @click=${() => this.goTo(position, "dot")}
-        ></button>
-      `)}
+      ${Array.from(
+        { length: this.count },
+        (_, position) => html`
+          <button
+            type="button"
+            class="dot"
+            ?data-active=${position === this.index}
+            aria-label=${"Go to slide " + (position + 1)}
+            aria-current=${position === this.index ? "true" : "false"}
+            tabindex=${position === this.index ? 0 : -1}
+            @click=${() => this.goTo(position, "dot")}
+          ></button>
+        `,
+      )}
     </div>`;
   }
 
   render() {
-    const ratio = /^\s*\d+(?:\.\d+)?\s*(?:\/\s*\d+(?:\.\d+)?\s*)?$/.test(this.ratio)
+    const ratio = /^\s*\d+(?:\.\d+)?\s*(?:\/\s*\d+(?:\.\d+)?\s*)?$/.test(
+      this.ratio,
+    )
       ? this.ratio
       : "16 / 9";
     const hasNavigation = this.navigation !== "none" && this.count > 1;
@@ -349,36 +413,57 @@ export class StrataSlideshow extends LitElement {
         @lostpointercapture=${this.onPointerCancel}
       >
         <div class="track"><slot @slotchange=${this.refresh}></slot></div>
-        ${this.showArrows && this.count > 1 ? html`
-          <button
-            type="button"
-            class="arrow previous"
-            aria-label="Previous slide"
-            ?disabled=${!this.loop && this.index === 0}
-            @click=${this.previous}
-          >←</button>
-          <button
-            type="button"
-            class="arrow next"
-            aria-label="Next slide"
-            ?disabled=${!this.loop && this.index === this.count - 1}
-            @click=${this.next}
-          >→</button>
-        ` : ""}
+        ${
+          this.showArrows && this.count > 1
+            ? html`
+                <button
+                  type="button"
+                  class="arrow previous"
+                  aria-label="Previous slide"
+                  ?disabled=${!this.loop && this.index === 0}
+                  @click=${this.previous}
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  class="arrow next"
+                  aria-label="Next slide"
+                  ?disabled=${!this.loop && this.index === this.count - 1}
+                  @click=${this.next}
+                >
+                  →
+                </button>
+              `
+            : ""
+        }
       </div>
-      ${hasNavigation || hasAutoplayControl ? html`
-        <div class="footer" ?data-with-controls=${hasNavigation && hasAutoplayControl}>
-          ${hasNavigation ? this.renderNavigation() : ""}
-          ${hasAutoplayControl ? html`
-            <button
-              type="button"
-              class="autoplay-toggle"
-              aria-label=${this.autoplayPaused ? "Resume slideshow" : "Pause slideshow"}
-              @click=${this.toggleAutoplay}
-            >${this.autoplayPaused ? "Play" : "Pause"}</button>
-          ` : ""}
-        </div>
-      ` : ""}
+      ${
+        hasNavigation || hasAutoplayControl
+          ? html`
+              <div
+                class="footer"
+                ?data-with-controls=${hasNavigation && hasAutoplayControl}
+              >
+                ${hasNavigation ? this.renderNavigation() : ""}
+                ${
+                  hasAutoplayControl
+                    ? html`
+                        <button
+                          type="button"
+                          class="autoplay-toggle"
+                          aria-label=${this.autoplayPaused ? "Resume slideshow" : "Pause slideshow"}
+                          @click=${this.toggleAutoplay}
+                        >
+                          ${this.autoplayPaused ? "Play" : "Pause"}
+                        </button>
+                      `
+                    : ""
+                }
+              </div>
+            `
+          : ""
+      }
     </section>`;
   }
 }

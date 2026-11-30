@@ -20,7 +20,9 @@ describe("Carousel", () => {
     expect(carousel.style.getPropertyValue("--gap")).toBe("0px");
     expect(carousel.style.getPropertyValue("--desktop")).toBe("2");
     expect(carousel.style.getPropertyValue("--mobile")).toBe("1");
-    expect(carousel.style.getPropertyValue("--desktop-basis")).toBe("calc(50.000000% - 0.000000px)");
+    expect(carousel.style.getPropertyValue("--desktop-basis")).toBe(
+      "calc(50.000000% - 0.000000px)",
+    );
     expect(carousel.style.getPropertyValue("--mobile-basis")).toBe("100%");
 
     el.remove();
@@ -34,7 +36,8 @@ describe("Carousel", () => {
     };
     el.desktop = 1;
     el.navigation = "none";
-    el.innerHTML = "<article>One</article><article>Two</article><article>Three</article>";
+    el.innerHTML =
+      "<article>One</article><article>Two</article><article>Three</article>";
     document.body.appendChild(el);
     await el.updateComplete;
     await el.updateComplete;
@@ -52,7 +55,8 @@ describe("Carousel", () => {
       updateComplete: Promise<unknown>;
     };
     document.body.appendChild(el);
-    const carousel = () => el.shadowRoot?.querySelector<HTMLElement>(".carousel");
+    const carousel = () =>
+      el.shadowRoot?.querySelector<HTMLElement>(".carousel");
     el.gap = "small";
     await el.updateComplete;
     expect(carousel()?.style.getPropertyValue("--gap")).toBe("8px");
@@ -69,8 +73,11 @@ describe("Carousel", () => {
   });
 
   it("registers and renders a horizontal content track", async () => {
-    const el = document.createElement("strata-carousel") as HTMLElement & { updateComplete: Promise<unknown> };
-    el.innerHTML = "<article>One</article><article>Two</article><article>Three</article>";
+    const el = document.createElement("strata-carousel") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    el.innerHTML =
+      "<article>One</article><article>Two</article><article>Three</article>";
     document.body.appendChild(el);
     await el.updateComplete;
     await el.updateComplete;
@@ -85,11 +92,16 @@ describe("Carousel", () => {
     const el = document.createElement("strata-carousel") as HTMLElement & {
       updateComplete: Promise<unknown>;
     };
-    el.innerHTML = "<article><input aria-label='Search'></article><article>Two</article><article>Three</article>";
+    el.innerHTML =
+      "<article><input aria-label='Search'></article><article>Two</article><article>Three</article>";
     document.body.appendChild(el);
     await el.updateComplete;
     const input = el.querySelector("input")!;
-    const event = new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true });
+    const event = new KeyboardEvent("keydown", {
+      key: "ArrowRight",
+      bubbles: true,
+      cancelable: true,
+    });
     input.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(false);
     el.remove();
@@ -101,7 +113,8 @@ describe("Carousel", () => {
       updateComplete: Promise<unknown>;
     };
     el.desktop = 1;
-    el.innerHTML = "<article>One</article><article>Two</article><article>Three</article>";
+    el.innerHTML =
+      "<article>One</article><article>Two</article><article>Three</article>";
     document.body.appendChild(el);
     await el.updateComplete;
     await el.updateComplete;
@@ -110,7 +123,11 @@ describe("Carousel", () => {
       const detail = (event as CustomEvent).detail;
       changes.push({ index: detail.index, source: detail.source });
     });
-    el.shadowRoot?.querySelector<HTMLButtonElement>(".strata-carousel__arrow[aria-label='Next items']")?.click();
+    el.shadowRoot
+      ?.querySelector<HTMLButtonElement>(
+        ".strata-carousel__arrow[aria-label='Next items']",
+      )
+      ?.click();
     expect(changes).toEqual([{ index: 1, source: "next" }]);
     el.remove();
   });

@@ -106,8 +106,12 @@
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
-.strata-overlay--align-center { --overlay-content-align: center; }
-.strata-overlay--align-end { --overlay-content-align: flex-end; }
+.strata-overlay--align-center {
+  --overlay-content-align: center;
+}
+.strata-overlay--align-end {
+  --overlay-content-align: flex-end;
+}
 .strata-overlay__category-link,
 .strata-overlay__category-label {
   display: inline-flex;

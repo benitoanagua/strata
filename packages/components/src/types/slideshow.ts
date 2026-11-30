@@ -1,11 +1,5 @@
 export type SlideshowChangeSource =
-  | "next"
-  | "previous"
-  | "dot"
-  | "keyboard"
-  | "swipe"
-  | "autoplay"
-  | "refresh";
+  "next" | "previous" | "dot" | "keyboard" | "swipe" | "autoplay" | "refresh";
 
 export interface SlideshowChangeDetail {
   index: number;

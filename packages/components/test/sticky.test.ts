@@ -1,5 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import "../src/elements/index.ts";
+
+const stickyCss = fs.readFileSync(
+  path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "../src/elements/Sticky/Sticky.css",
+  ),
+  "utf8",
+);
 
 const tick = async (el: HTMLElement & { updateComplete: Promise<unknown> }) => {
   await el.updateComplete;
@@ -13,7 +24,9 @@ afterEach(() => {
 
 describe("Sticky", () => {
   it("registers and renders its slotted content", async () => {
-    const el = document.createElement("strata-sticky") as HTMLElement & { updateComplete: Promise<unknown> };
+    const el = document.createElement("strata-sticky") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
     el.setAttribute("offset", "24");
     el.setAttribute("start", "120");
     el.innerHTML = "<nav>Section tools</nav>";
@@ -23,12 +36,16 @@ describe("Sticky", () => {
     expect(el.shadowRoot?.querySelector("slot")).toBeTruthy();
     expect(el.shadowRoot?.querySelector(".sticky")).toBeTruthy();
     expect(el.textContent).toContain("Section tools");
-    expect(getComputedStyle(el).position).toBe("sticky");
+    // jsdom does not resolve :host rules through getComputedStyle, so assert
+    // the component stylesheet declares the sticky positioning contract.
+    expect(stickyCss).toMatch(/:host\s*\{[^}]*position:\s*sticky/s);
     el.remove();
   });
 
   it("supports top and bottom positioning and a configurable active class", async () => {
-    const el = document.createElement("strata-sticky") as HTMLElement & { updateComplete: Promise<unknown> };
+    const el = document.createElement("strata-sticky") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
     el.setAttribute("position", "bottom");
     el.setAttribute("active-class", "is-pinned");
     document.body.appendChild(el);
@@ -43,7 +60,9 @@ describe("Sticky", () => {
     scroller.style.cssText = "height:100px;overflow:auto";
     const lead = document.createElement("div");
     lead.style.height = "200px";
-    const el = document.createElement("strata-sticky") as HTMLElement & { updateComplete: Promise<unknown> };
+    const el = document.createElement("strata-sticky") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
     el.setAttribute("start", "80");
     el.textContent = "Toolbar";
     const tail = document.createElement("div");
@@ -54,12 +73,16 @@ describe("Sticky", () => {
 
     scroller.scrollTop = 40;
     scroller.dispatchEvent(new Event("scroll"));
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => resolve(undefined)),
+    );
     expect(el.hasAttribute("data-sticky-active")).toBe(false);
 
     scroller.scrollTop = 100;
     scroller.dispatchEvent(new Event("scroll"));
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => resolve(undefined)),
+    );
     expect(el.hasAttribute("data-sticky-active")).toBe(true);
     el.remove();
     scroller.remove();
@@ -70,7 +93,9 @@ describe("Sticky", () => {
     scroller.style.cssText = "height:100px;overflow:auto";
     const lead = document.createElement("div");
     lead.style.height = "200px";
-    const el = document.createElement("strata-sticky") as HTMLElement & { updateComplete: Promise<unknown> };
+    const el = document.createElement("strata-sticky") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
     el.setAttribute("start", "20");
     el.setAttribute("show-on-up", "");
     const tail = document.createElement("div");
@@ -81,12 +106,16 @@ describe("Sticky", () => {
 
     scroller.scrollTop = 80;
     scroller.dispatchEvent(new Event("scroll"));
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => resolve(undefined)),
+    );
     expect(el.shadowRoot?.querySelector(".sticky--hidden")).toBeTruthy();
 
     scroller.scrollTop = 50;
     scroller.dispatchEvent(new Event("scroll"));
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => resolve(undefined)),
+    );
     expect(el.shadowRoot?.querySelector(".sticky--visible")).toBeTruthy();
     el.remove();
     scroller.remove();
