@@ -182,24 +182,28 @@ describe("strata-overlay contract", () => {
 });
 
 describe("strata-grille contract", () => {
-  it("draws no dividers for a single cell in a one-column grid", async () => {
+  it("uses a shared divider layer so cell content cannot create uneven rule ends", async () => {
     const grid = document.createElement("strata-grille") as HTMLElement & {
       desktop: number;
       updateComplete: Promise<unknown>;
     };
-    grid.desktop = 1;
-    const cell = document.createElement("div");
-    grid.append(cell);
-    document.body.appendChild(grid);
+    grid.desktop = 3;
+    const cells = [1, 2, 3, 4, 5, 6].map(() => document.createElement("article"));
+    cells[0].style.minHeight = "120px";
+    cells[1].style.minHeight = "180px";
+    cells[2].style.minHeight = "150px";
+    grid.append(...cells);
+    document.body.append(grid);
     await grid.updateComplete;
     await flush();
-    expect(cell.style.borderRightStyle).toBe("");
-    expect(cell.style.borderBottomStyle).toBe("");
+    const dividers = grid.shadowRoot?.querySelectorAll(".strata-grille__divider");
+    expect(dividers?.length).toBe(3); // two column rules and one row rule
+    expect(grid.shadowRoot?.querySelector(".strata-grille__items")).toBeTruthy();
     grid.remove();
-    expect(cell.style.width).toBe("");
+    expect(cells[0].style.width).toBe("");
   });
 
-  it("recalculates layout when desktop columns change dynamically", async () => {
+  it("recalculates columns and divider geometry when configuration changes", async () => {
     const grid = document.createElement("strata-grille") as HTMLElement & {
       desktop: number;
       updateComplete: Promise<unknown>;
@@ -207,26 +211,18 @@ describe("strata-grille contract", () => {
     grid.desktop = 2;
     const cells = [1, 2, 3, 4].map(() => document.createElement("div"));
     grid.append(...cells);
-    document.body.appendChild(grid);
+    document.body.append(grid);
     await grid.updateComplete;
     await flush();
-    // 2 columns, 4 items: cell 0 has right+bottom borders.
-    expect(cells[0].style.backgroundImage.match(/linear-gradient/g)?.length).toBe(2);
-    expect(cells[0].style.backgroundOrigin).toBe("border-box");
-    expect(cells[0].style.backgroundClip).toBe("border-box");
-    expect(cells[0].style.backgroundPosition).toBe("right center, center bottom");
-    expect(cells[0].style.backgroundSize).toContain("calc(100% - 24px)");
-    // Switch to 4 columns: single row → no bottom borders remain.
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--vertical").length).toBe(1);
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--horizontal").length).toBe(1);
+
     grid.desktop = 4;
     await grid.updateComplete;
     await flush();
-    for (const cell of cells) {
-      expect(cell.style.borderBottomStyle).toBe("");
-    }
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--vertical").length).toBe(3);
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--horizontal").length).toBe(0);
     grid.remove();
-    for (const cell of cells) {
-      expect(cell.style.backgroundImage).toBe("");
-    }
   });
 
   it("responds to slot changes when items are added or removed", async () => {
@@ -238,32 +234,20 @@ describe("strata-grille contract", () => {
     const a = document.createElement("div");
     const b = document.createElement("div");
     grid.append(a, b);
-    document.body.appendChild(grid);
+    document.body.append(grid);
     await grid.updateComplete;
     await flush();
-    expect(a.style.backgroundImage.match(/linear-gradient/g)?.length).toBe(1);
-    // Adding a third item makes it the last cell of row 1 → gains bottom border.
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider").length).toBe(1);
+
     const c = document.createElement("div");
     grid.append(c);
+    grid.shadowRoot?.querySelector("slot")?.dispatchEvent(new Event("slotchange", { bubbles: true }));
     await flush();
-    grid
-      .shadowRoot?.querySelector("slot")
-      ?.dispatchEvent(new Event("slotchange", { bubbles: true }));
-    await flush();
-    await flush();
-    expect(a.style.backgroundImage.match(/linear-gradient/g)?.length).toBe(2);
-    // c sits in column 0 of row 2: column divider but no bottom divider.
-    expect(c.style.backgroundImage.match(/linear-gradient/g)?.length).toBe(1);
-    // Removing it restores the previous layout.
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--horizontal").length).toBe(1);
     c.remove();
+    grid.shadowRoot?.querySelector("slot")?.dispatchEvent(new Event("slotchange", { bubbles: true }));
     await flush();
-    grid
-      .shadowRoot?.querySelector("slot")
-      ?.dispatchEvent(new Event("slotchange", { bubbles: true }));
-    await flush();
-    await flush();
-    expect(a.style.backgroundImage.match(/linear-gradient/g)?.length).toBe(1);
-    expect(c.style.width).toBe("");
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--horizontal").length).toBe(0);
     grid.remove();
   });
 
@@ -273,17 +257,12 @@ describe("strata-grille contract", () => {
       updateComplete: Promise<unknown>;
     };
     grid.desktop = 0;
-    const cells = [
-      document.createElement("div"),
-      document.createElement("div"),
-    ];
+    const cells = [document.createElement("div"), document.createElement("div")];
     grid.append(...cells);
-    document.body.appendChild(grid);
+    document.body.append(grid);
     await grid.updateComplete;
     await flush();
-    // 0 columns is clamped to 1: stacked cells get bottom borders.
-    expect(cells[0].style.backgroundImage.match(/linear-gradient/g)?.length).toBe(1);
-    expect(cells[1].style.backgroundImage).toBe("none, none");
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--horizontal").length).toBe(1);
     grid.remove();
   });
 });

@@ -416,7 +416,7 @@ export const catalog: readonly CatalogEntry[] = [
       },
     ],
     a11y: "Keeps slotted content in its original document order and does not change its semantics. Motion respects prefers-reduced-motion.",
-    notes: "Uses native CSS sticky positioning. The containing block naturally limits how long the element can remain attached; start is a scroll threshold in pixels.",
+    notes: "Uses native CSS sticky positioning within the nearest scroll container. The containing block naturally limits how long the element can remain attached; start is measured against that container scroll position.",
   },
   {
     id: "nav",
