@@ -539,6 +539,99 @@ describe("strata-slideshow", () => {
     el.remove();
   });
 
+  it("keeps navigation modes independent and hides controls when disabled", async () => {
+    const el = await createSlideshow() as HTMLElement & {
+      navigation: "dots" | "counter" | "none";
+      showArrows: boolean;
+      updateComplete: Promise<unknown>;
+    };
+
+    el.navigation = "none";
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector(".footer")).toBeNull();
+    expect(el.shadowRoot?.querySelectorAll(".dot")).toHaveLength(0);
+    expect(el.shadowRoot?.querySelector(".counter")).toBeNull();
+
+    el.navigation = "counter";
+    el.showArrows = false;
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector(".counter")?.textContent).toContain("01");
+    expect(el.shadowRoot?.querySelectorAll(".dot")).toHaveLength(0);
+    expect(el.shadowRoot?.querySelectorAll(".arrow")).toHaveLength(0);
+    el.remove();
+  });
+
+  it("restores consumer slide attributes when slides leave or the component disconnects", async () => {
+    const el = document.createElement("strata-slideshow") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    const first = document.createElement("article");
+    first.setAttribute("role", "article");
+    first.setAttribute("aria-label", "Original label");
+    first.setAttribute("aria-hidden", "false");
+    first.setAttribute("data-active", "consumer-value");
+    const second = document.createElement("article");
+    second.setAttribute("inert", "");
+    el.append(first, second);
+    document.body.append(el);
+    await el.updateComplete;
+    await flush();
+
+    expect(first.getAttribute("role")).toBe("group");
+    expect(second.hasAttribute("inert")).toBe(true);
+    el.remove();
+
+    expect(first.getAttribute("role")).toBe("article");
+    expect(first.getAttribute("aria-label")).toBe("Original label");
+    expect(first.getAttribute("aria-hidden")).toBe("false");
+    expect(first.getAttribute("data-active")).toBe("consumer-value");
+    expect(second.hasAttribute("inert")).toBe(true);
+    expect(second.hasAttribute("aria-hidden")).toBe(false);
+  });
+
+  it("does not intercept keyboard arrows from interactive slotted content", async () => {
+    const el = await createSlideshow();
+    const button = document.createElement("button");
+    button.textContent = "Open story";
+    el.querySelector("article")?.append(button);
+
+    button.dispatchEvent(new KeyboardEvent("keydown", {
+      key: "ArrowRight",
+      bubbles: true,
+      composed: true,
+    }));
+    await el.updateComplete;
+
+    expect(el.querySelectorAll("article")[0].hasAttribute("data-active")).toBe(true);
+    el.remove();
+  });
+
+  it("captures horizontal pointer gestures and changes slides on swipe", async () => {
+    const el = await createSlideshow();
+    const frame = el.shadowRoot?.querySelector<HTMLElement>(".frame")!;
+    const capture = vi.fn();
+    const release = vi.fn();
+    frame.setPointerCapture = capture;
+    frame.hasPointerCapture = vi.fn(() => true);
+    frame.releasePointerCapture = release;
+
+    const down = Object.assign(new Event("pointerdown", { bubbles: true }), {
+      pointerId: 7, clientX: 220, clientY: 40, isPrimary: true,
+      pointerType: "touch", button: 0,
+    });
+    const up = Object.assign(new Event("pointerup", { bubbles: true }), {
+      pointerId: 7, clientX: 120, clientY: 44,
+    });
+    frame.dispatchEvent(down);
+    frame.dispatchEvent(up);
+    await el.updateComplete;
+
+    expect(capture).toHaveBeenCalledWith(7);
+    expect(release).toHaveBeenCalledWith(7);
+    expect(el.querySelectorAll("article")[1].hasAttribute("data-active")).toBe(true);
+    el.remove();
+  });
+
   it("does not change slides on pointerup without a matching pointerdown", async () => {
     const el = await createSlideshow();
     const frame = el.shadowRoot?.querySelector(".frame")!;
@@ -560,6 +653,24 @@ describe("strata-slideshow", () => {
     vi.advanceTimersByTime(1200);
     await el.updateComplete;
     expect(el.querySelectorAll("article")[1].hasAttribute("data-active")).toBe(true);
+
+    const pause = el.shadowRoot?.querySelector<HTMLButtonElement>(".autoplay-toggle");
+    expect(pause?.getAttribute("aria-label")).toBe("Pause slideshow");
+    pause?.click();
+    await el.updateComplete;
+    expect(pause?.getAttribute("aria-label")).toBe("Resume slideshow");
+    const pausedIndex = [...el.querySelectorAll("article")].findIndex((slide) =>
+      slide.hasAttribute("data-active"),
+    );
+    vi.advanceTimersByTime(5000);
+    await el.updateComplete;
+    expect([...el.querySelectorAll("article")].findIndex((slide) =>
+      slide.hasAttribute("data-active"),
+    )).toBe(pausedIndex);
+
+    pause?.click();
+    await el.updateComplete;
+    expect(pause?.getAttribute("aria-label")).toBe("Pause slideshow");
     el.remove();
     vi.advanceTimersByTime(5000);
     expect(document.querySelector("strata-slideshow")).toBeNull();
