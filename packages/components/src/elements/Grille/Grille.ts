@@ -96,8 +96,10 @@ export class StrataGrille extends LitElement implements GrilleProps {
       // The half-gap inset keeps horizontal and vertical rules from touching
       // at cell corners, matching the editorial grid treatment.
       const divider = hasRightDivider || hasBottomDivider ? border : "transparent";
-      const verticalHeight = hasRightDivider ? `calc(100% - ${gap / 2}px)` : "0";
-      const horizontalWidth = hasBottomDivider ? `calc(100% - ${gap / 2}px)` : "0";
+      // Inset each rule by half the gap at BOTH ends. Centering the
+      // background avoids the asymmetric overhang produced by left/top anchoring.
+      const verticalHeight = hasRightDivider ? `calc(100% - ${gap}px)` : "0";
+      const horizontalWidth = hasBottomDivider ? `calc(100% - ${gap}px)` : "0";
       item.style.borderRight = "0";
       item.style.borderBottom = "0";
       item.style.backgroundImage = [
@@ -105,7 +107,7 @@ export class StrataGrille extends LitElement implements GrilleProps {
         hasBottomDivider ? `linear-gradient(${divider}, ${divider})` : "none",
       ].join(", ");
       item.style.backgroundSize = `1px ${verticalHeight}, ${horizontalWidth} 1px`;
-      item.style.backgroundPosition = "right top, left bottom";
+      item.style.backgroundPosition = "right center, center bottom";
       item.style.backgroundOrigin = "border-box";
       item.style.backgroundClip = "border-box";
       item.style.backgroundRepeat = "no-repeat";
