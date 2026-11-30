@@ -112,7 +112,7 @@
 
   const largeQuickViewIds = new Set([
     "card", "modal", "drawer", "popover", "overlay", "data-table",
-    "accordion", "content-slider", "slideshow", "sticky", "grille", "author-box", "comment-thread", "article-header",
+    "accordion", "carousel", "slideshow", "sticky", "grille", "author-box", "comment-thread", "article-header",
     "entry", "quote", "ticker", "gallery", "page-layout", "toc", "references",
     "article-nav", "tree", "ranked-list", "index-list", "list", "list-item",
   ]);
