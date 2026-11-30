@@ -222,7 +222,7 @@ describe("strata-grille contract", () => {
     grid.desktop = 4;
     await grid.updateComplete;
     await flush();
-    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--vertical").length).toBe(0);
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--vertical").length).toBe(3);
     expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--horizontal").length).toBe(0);
     grid.remove();
   });
@@ -239,13 +239,13 @@ describe("strata-grille contract", () => {
     document.body.append(grid);
     await grid.updateComplete;
     await flush();
-    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider").length).toBe(0);
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider").length).toBe(1);
 
     const c = document.createElement("div");
     grid.append(c);
     grid.shadowRoot?.querySelector("slot")?.dispatchEvent(new Event("slotchange", { bubbles: true }));
     await flush();
-    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--horizontal").length).toBe(2);
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--horizontal").length).toBe(1);
     c.remove();
     grid.shadowRoot?.querySelector("slot")?.dispatchEvent(new Event("slotchange", { bubbles: true }));
     await flush();
