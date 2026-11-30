@@ -1100,10 +1100,10 @@ export const catalog: readonly CatalogEntry[] = [
     a11y: "Header buttons expose aria-expanded; Enter/Space toggles; single-open by default.",
   },
   {
-    id: "content-slider",
-    name: "ContentSlider",
+    id: "carousel",
+    name: "Carousel",
     category: "Data & Content",
-    tagName: "strata-content-slider",
+    tagName: "strata-carousel",
     description: "A responsive horizontal track for browsing multiple content items.",
     maturity: "beta",
     controls: [
@@ -1124,7 +1124,7 @@ export const catalog: readonly CatalogEntry[] = [
       '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>04 / NOTES</small><h3>Field notes</h3><p>Native scrolling, snap points and keyboard navigation.</p></article>',
     slots: [{ name: "default", description: "Content items (any elements); each direct child is one item." }],
     events: [
-      { name: "strata-content-slider-change", detail: "{ index, total, visible, source }", description: "Fired when the visible item group changes." },
+      { name: "strata-carousel-change", detail: "{ index, total, visible, source }", description: "Fired when the visible item group changes." },
     ],
     a11y: "Named region with keyboard arrow navigation, focusable scroll viewport and native touch/trackpad scrolling.",
   },
