@@ -1101,3 +1101,63 @@ describe("source parity: Card, Overlay and Grille", () => {
     expect(first.style.color).toBe("red");
   });
 });
+
+
+describe("Strata value-add components", () => {
+  it("Gallery opens image media in its lightbox", async () => {
+    const gallery = document.createElement("strata-gallery") as HTMLElement & { updateComplete: Promise<unknown> };
+    gallery.innerHTML = '<figure><img src="https://example.test/a.jpg" alt="A"><figcaption>Image caption</figcaption></figure>';
+    document.body.append(gallery);
+    await gallery.updateComplete;
+    gallery.shadowRoot?.querySelector("slot")?.dispatchEvent(new Event("slotchange"));
+    await gallery.updateComplete;
+    gallery.querySelector("figure")?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+    await gallery.updateComplete;
+    await flush();
+    expect(gallery.shadowRoot?.querySelector("dialog")?.hasAttribute("open")).toBe(true);
+    expect(gallery.shadowRoot?.querySelector(".stage img")).toBeTruthy();
+    gallery.remove();
+  });
+
+  it("FilterBar emits search and facet state", async () => {
+    const bar = await mount("strata-filter-bar") as HTMLElement & { searchable: boolean; facets: unknown; updateComplete: Promise<unknown> };
+    bar.searchable = true;
+    bar.facets = [{ name: "status", label: "Status", options: ["Draft", "Published"] }];
+    await bar.updateComplete;
+    const changes: unknown[] = [];
+    bar.addEventListener("strata-change", event => changes.push((event as CustomEvent).detail));
+    const input = bar.shadowRoot?.querySelector<HTMLInputElement>('input[type="search"]')!;
+    input.value = "system";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const select = bar.shadowRoot?.querySelector("select") as HTMLSelectElement;
+    select.value = "Published";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(changes.at(-1)).toMatchObject({ search: "system", filters: { status: "Published" }, category: "" });
+    bar.remove();
+  });
+
+  it("Sortable reorders slotted items with keyboard and emits order", async () => {
+    const sortable = document.createElement("strata-sortable") as HTMLElement & { updateComplete: Promise<unknown> };
+    sortable.innerHTML = "<div id=one>One</div><div id=two>Two</div>";
+    document.body.append(sortable);
+    await sortable.updateComplete;
+    await flush();
+    sortable.shadowRoot?.querySelector("slot")?.dispatchEvent(new Event("slotchange"));
+    await sortable.updateComplete;
+    const events = vi.fn();
+    sortable.addEventListener("strata-sort", events);
+    sortable.querySelector("#two")?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, composed: true }));
+    expect([...sortable.children].map(item => item.id)).toEqual(["two", "one"]);
+    expect(events).toHaveBeenCalledTimes(1);
+    sortable.remove();
+  });
+
+  it("DescriptionList renders semantic term and description elements", async () => {
+    const list = await mount("strata-description-list") as HTMLElement & { items: unknown; updateComplete: Promise<unknown> };
+    list.items = [{ term: "Status", description: "Published" }];
+    await list.updateComplete;
+    expect(list.shadowRoot?.querySelector("dt")?.textContent).toBe("Status");
+    expect(list.shadowRoot?.querySelector("dd")?.textContent).toBe("Published");
+    list.remove();
+  });
+});
