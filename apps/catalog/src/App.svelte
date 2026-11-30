@@ -483,10 +483,6 @@
           <strong>{entry.name}</strong>
         </div>
         <div class="topbar-meta">
-          <EdgeHandle
-            open={propertyPopoverOpen}
-            onToggle={() => (propertyPopoverOpen = !propertyPopoverOpen)}
-          />
           <strata-viewer-settings
             theme={prefs.theme}
             surface={prefs.surface}
@@ -498,6 +494,10 @@
           <span class="topbar-divider"></span><span class="mono">{entry.tagName}</span>
         </div>
       </header>
+      <EdgeHandle
+        open={propertyPopoverOpen}
+        onToggle={() => (propertyPopoverOpen = !propertyPopoverOpen)}
+      />
 
       {#if propertyPopoverOpen}
         <section class="playground-popover" id="playground-properties" role="dialog" aria-label={`Playground properties for ${entry.name}`}>
