@@ -33,16 +33,7 @@
   background: var(--strata-grille-divider, var(--strata-color-border-subtle));
 }
 
-.strata-grille__divider--vertical {
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  transform: translateX(-0.5px);
-}
-
+.strata-grille__divider--vertical,
 .strata-grille__divider--horizontal {
-  left: 0;
-  right: 0;
-  height: 1px;
-  transform: translateY(-0.5px);
+  transform: none;
 }

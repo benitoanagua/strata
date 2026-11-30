@@ -197,7 +197,9 @@ describe("strata-grille contract", () => {
     await grid.updateComplete;
     await flush();
     const dividers = grid.shadowRoot?.querySelectorAll(".strata-grille__divider");
-    expect(dividers?.length).toBe(3); // two column rules and one row rule
+    expect(dividers?.length).toBe(7); // four row-scoped vertical rules and three cell-scoped horizontal rules
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--vertical").length).toBe(4);
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--horizontal").length).toBe(3);
     expect(grid.shadowRoot?.querySelector(".strata-grille__items")).toBeTruthy();
     grid.remove();
     expect(cells[0].style.width).toBe("");
@@ -214,8 +216,8 @@ describe("strata-grille contract", () => {
     document.body.append(grid);
     await grid.updateComplete;
     await flush();
-    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--vertical").length).toBe(1);
-    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--horizontal").length).toBe(1);
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--vertical").length).toBe(2);
+    expect(grid.shadowRoot?.querySelectorAll(".strata-grille__divider--horizontal").length).toBe(2);
 
     grid.desktop = 4;
     await grid.updateComplete;
