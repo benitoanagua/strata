@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 const LIBRARY_ENTRIES = catalog.length;
-const SCENARIOS = 5;
+const SCENARIOS = 6;
 
 /**
  * The sidebar tree runs in `expand-mode="single"`, so entries are only in
@@ -377,13 +377,14 @@ test("compound components mount their slotted fixtures", async ({ page }) => {
   ).toBeAttached();
 });
 
-test("all five editorial scenarios render", async ({ page }) => {
+test("all editorial scenarios render", async ({ page }) => {
   const scenarios = [
     ["editorial-article", "strata-article-header"],
     ["wiki-article", "strata-toc"],
     ["social", "strata-comment-thread"],
     ["data", "strata-data-table"],
     ["forms", "strata-text-field"],
+    ["sortable-kanban", "strata-sortable"],
   ] as const;
   for (const [id, selector] of scenarios) {
     await page.goto(`/#/scenario/${id}`);
@@ -508,19 +509,22 @@ test("global playground keeps a compact, persistent properties popover", async (
   await expect(popover).toHaveCount(0);
 });
 
-test("Overlay playground exposes monochrome and theme instead of dark image treatment", async ({
+test("Overlay playground exposes monochrome scrim instead of dark image treatment", async ({
   page,
 }) => {
   await page.goto("/#/overlay");
   const root = page.locator(".preview-stage > strata-overlay .strata-overlay");
   await expect(root).toHaveClass(/strata-overlay--monochrome/);
-  await expect(root).toHaveClass(/strata-overlay--theme-auto/);
+  // Theme colors always inherit the active design tokens (full scrim).
+  await expect(root).toHaveClass(/strata-overlay--fill-full/);
+  await expect(root).not.toHaveClass(/strata-overlay--theme-/);
   await page.getByRole("button", { name: "Open Playground" }).click();
   const popover = page.getByRole("dialog", { name: "Playground properties" });
   await expect(
     popover.getByText("Monochrome images", { exact: true }),
   ).toBeVisible();
-  await expect(popover.getByRole("combobox", { name: "Theme" })).toBeVisible();
+  // The removed theme/dark-treatment controls must not resurface.
+  await expect(popover.getByRole("combobox", { name: "Theme" })).toHaveCount(0);
   await expect(
     popover.getByText("Dark image treatment", { exact: true }),
   ).toHaveCount(0);

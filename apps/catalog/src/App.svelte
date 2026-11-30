@@ -161,6 +161,16 @@
     return () => window.removeEventListener("hashchange", onHashChange);
   });
 
+  // Lock document scroll while the mobile drawer is open.
+  $effect(() => {
+    if (!sidebarOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  });
+
   // Reset values whenever the selection or derived controls change.
   $effect(() => {
     selectedEntry;
@@ -299,6 +309,17 @@
       : needsArticleFixture
         ? "display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:24px;width:100%;"
         : "";
+    // The sticky demo scrolls inside the stage, so the region must be
+    // keyboard reachable (WCAG scrollable-region-focusable).
+    if (entry.id === "sticky") {
+      host.tabIndex = 0;
+      host.setAttribute("role", "region");
+      host.setAttribute("aria-label", "Sticky preview scroll area");
+    } else {
+      host.removeAttribute("tabindex");
+      host.removeAttribute("role");
+      host.removeAttribute("aria-label");
+    }
     if (entry.id === "sticky") {
       const leadIn = document.createElement("div");
       leadIn.textContent = "SCROLL TO TEST STICKY";
@@ -393,10 +414,17 @@
   // Variant and state exploration now use the shared Quick view row above.
 
   function onKeydown(event: KeyboardEvent) {
-    if (event.key === "Escape" && propertyPopoverOpen) {
-      event.preventDefault();
-      closePropertyPopover();
-      return;
+    if (event.key === "Escape") {
+      if (propertyPopoverOpen) {
+        event.preventDefault();
+        closePropertyPopover();
+        return;
+      }
+      if (sidebarOpen) {
+        event.preventDefault();
+        sidebarOpen = false;
+        return;
+      }
     }
     if (
       event.key === "/" &&
@@ -431,7 +459,7 @@
     size="small"
     icon="carbon:list-bulleted"
     label="Toggle navigation"
-    aria-expanded={sidebarOpen}
+    expanded={sidebarOpen}
     onclick={() => (sidebarOpen = !sidebarOpen)}
   ></strata-icon-button>
 
@@ -500,15 +528,23 @@
       />
 
       {#if propertyPopoverOpen}
-        <section class="playground-popover" id="playground-properties" role="dialog" aria-label={`Playground properties for ${entry.name}`}>
+        <div class="playground-popover" id="playground-properties" role="dialog" aria-label={`Playground properties for ${entry.name}`}>
           <header class="playground-popover-heading">
             <div>
               <h2 class="popover-title">Playground <span>· {entry.name}</span></h2>
             </div>
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <strata-icon-button
+              size="small"
+              icon="carbon:close"
+              label="Close properties"
+              onclick={closePropertyPopover}
+            ></strata-icon-button>
           </header>
           <p class="playground-description">Changes update the preview and example instantly.</p>
           <Controls {controls} {values} onValueChange={updateValue} onReset={resetValues} />
-        </section>
+        </div>
       {/if}
 
       <div class="page-content">

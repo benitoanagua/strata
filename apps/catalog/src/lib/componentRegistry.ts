@@ -391,7 +391,8 @@ export const catalog: readonly CatalogEntry[] = [
     name: "Sticky",
     category: "Navigation",
     tagName: "strata-sticky",
-    description: "Keeps a slotted element attached to a viewport edge while its containing section scrolls.",
+    description:
+      "Keeps a slotted element attached to a viewport edge while its containing section scrolls.",
     maturity: "beta",
     controls: [
       select("position", "Position", "top", ["top", "bottom"]),
@@ -407,7 +408,12 @@ export const catalog: readonly CatalogEntry[] = [
       '<strata-sticky offset="12" start="80" style="display:block">' +
       '<div style="padding:14px 18px;background:var(--strata-color-surface);border:1px solid var(--strata-color-border-subtle);border-radius:8px">Sticky toolbar · scroll this preview</div>' +
       '</strata-sticky><p style="padding-top:180px">Scroll within this section to see the sticky element attach to the viewport.</p></div>',
-    slots: [{ name: "default", description: "The content to keep visible while scrolling." }],
+    slots: [
+      {
+        name: "default",
+        description: "The content to keep visible while scrolling.",
+      },
+    ],
     events: [
       {
         name: "strata-sticky-change",
@@ -416,7 +422,8 @@ export const catalog: readonly CatalogEntry[] = [
       },
     ],
     a11y: "Keeps slotted content in its original document order and does not change its semantics. Motion respects prefers-reduced-motion.",
-    notes: "Uses native CSS sticky positioning within the nearest scroll container. The containing block naturally limits how long the element can remain attached; start is measured against that container scroll position.",
+    notes:
+      "Uses native CSS sticky positioning within the nearest scroll container. The containing block naturally limits how long the element can remain attached; start is measured against that container scroll position.",
   },
   {
     id: "nav",
@@ -653,7 +660,11 @@ export const catalog: readonly CatalogEntry[] = [
     controls: [
       text("width", "Width", "60%"),
       text("height", "Height", "var(--strata-space-4)"),
-      select("variant", "Variant", "rectangular", ["rectangular", "text", "circle"]),
+      select("variant", "Variant", "rectangular", [
+        "rectangular",
+        "text",
+        "circle",
+      ]),
       num("lines", "Lines", 1),
     ],
     a11y: "aria-hidden; purely decorative loading affordance.",
@@ -754,11 +765,7 @@ export const catalog: readonly CatalogEntry[] = [
         "Feature image",
         "https://picsum.photos/seed/strata-card/1200/900",
       ),
-      select("media_align", "Media align", "left", [
-        "left",
-        "right",
-        "bottom",
-      ]),
+      select("media_align", "Media align", "left", ["left", "right", "bottom"]),
       select("media_width", "Media width", "is-half", [
         "is-full",
         "is-half",
@@ -834,28 +841,37 @@ export const catalog: readonly CatalogEntry[] = [
     ],
     slotContent: "Drawer body content.",
     a11y: "Dialog landmark with a labelled title; modal semantics when backdrop is enabled. Escape and backdrop dismissal are configurable. Focus is moved into the panel, trapped while open, and restored on close. Reduced-motion preferences are respected.",
-    notes: "Inspired by UIkit Off-canvas: edge-aligned slide-in panel, optional page-dimming backdrop, left/right placement and configurable dismissal. STRATA keeps its own token-based editorial surface and restrained motion; no framework dependency is introduced.",
+    notes:
+      "Inspired by UIkit Off-canvas: edge-aligned slide-in panel, optional page-dimming backdrop, left/right placement and configurable dismissal. STRATA keeps its own token-based editorial surface and restrained motion; no framework dependency is introduced.",
   },
   {
     id: "message-bar",
     name: "MessageBar",
     category: "Surfaces",
     tagName: "strata-message-bar",
-    description: "A colored message ribbon that can slide in from the top or bottom edge.",
+    description:
+      "A colored message ribbon that can slide in from the top or bottom edge.",
     maturity: "beta",
     controls: [
       bool("open", "Open", false),
       text("title", "Title", "Service notice"),
       text("message", "Message", "Scheduled maintenance will begin shortly."),
       select("position", "Position", "top", ["top", "bottom"]),
-      select("tone", "Tone", "info", ["neutral", "info", "success", "warning", "error"]),
+      select("tone", "Tone", "info", [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "error",
+      ]),
       bool("dismissible", "Dismissible", true),
       text("actionLabel", "Action label", "Learn more"),
       text("actionHref", "Action URL", "/"),
     ],
     slotContent: "Additional message content.",
     a11y: "Non-modal status or alert region with polite/assertive live announcements by tone. Dismiss control has an accessible label; no focus trap or page scroll lock. Reduced motion is respected.",
-    notes: "A full-width message ribbon, not a dialog or sheet. Position it at the top or bottom, choose a semantic tone, add a short title/message and optional action. The colored leading rail and tinted surface communicate the message category while keeping text contrast readable.",
+    notes:
+      "A full-width message ribbon, not a dialog or sheet. Position it at the top or bottom, choose a semantic tone, add a short title/message and optional action. The colored leading rail and tinted surface communicate the message category while keeping text contrast readable.",
   },
   {
     id: "popover",
@@ -1014,7 +1030,8 @@ export const catalog: readonly CatalogEntry[] = [
     name: "List",
     category: "Data & Content",
     tagName: "strata-list",
-    description: "Flexible list rows with surface, bordered and compact presentations.",
+    description:
+      "Flexible list rows with surface, bordered and compact presentations.",
     maturity: "stable",
     controls: [
       select("variant", "Variant", "plain", ["plain", "surface", "bordered"]),
@@ -1072,16 +1089,23 @@ export const catalog: readonly CatalogEntry[] = [
     name: "Carousel",
     category: "Data & Content",
     tagName: "strata-carousel",
-    description: "A responsive horizontal track for browsing multiple content items.",
+    description:
+      "A responsive horizontal track for browsing multiple content items.",
     maturity: "beta",
     controls: [
       num("desktop", "Desktop items", 3),
       num("mobile", "Mobile items", 1),
-      select("gap", "Gap", "medium", ["0", "small", "medium", "large"], { desktop: 2 }),
+      select("gap", "Gap", "medium", ["0", "small", "medium", "large"], {
+        desktop: 2,
+      }),
       bool("autoPlay", "Auto play"),
       num("interval", "Interval (ms)", 5000),
       bool("showArrows", "Show arrows", true),
-      select("navigation", "Navigation", "counter", ["counter", "dots", "none"]),
+      select("navigation", "Navigation", "counter", [
+        "counter",
+        "dots",
+        "none",
+      ]),
       bool("loop", "Loop"),
       text("label", "Accessible label", "Featured content"),
     ],
@@ -1090,9 +1114,19 @@ export const catalog: readonly CatalogEntry[] = [
       '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>02 / IMAGE</small><h3>Visual feature</h3><p>Browse several items without losing the next item from view.</p></article>' +
       '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>03 / BRIEF</small><h3>Short briefing</h3><p>Spacing and visible item count adapt to the viewport.</p></article>' +
       '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>04 / NOTES</small><h3>Field notes</h3><p>Native scrolling, snap points and keyboard navigation.</p></article>',
-    slots: [{ name: "default", description: "Content items (any elements); each direct child is one item." }],
+    slots: [
+      {
+        name: "default",
+        description:
+          "Content items (any elements); each direct child is one item.",
+      },
+    ],
     events: [
-      { name: "strata-carousel-change", detail: "{ index, total, visible, source }", description: "Fired when the visible item group changes." },
+      {
+        name: "strata-carousel-change",
+        detail: "{ index, total, visible, source }",
+        description: "Fired when the visible item group changes.",
+      },
     ],
     a11y: "Named region with keyboard arrow navigation, focusable scroll viewport and native touch/trackpad scrolling.",
   },
@@ -1101,11 +1135,17 @@ export const catalog: readonly CatalogEntry[] = [
     name: "Slideshow",
     category: "Data & Content",
     tagName: "strata-slideshow",
-    description: "A single active slide with editorial navigation and optional transitions.",
+    description:
+      "A single active slide with editorial navigation and optional transitions.",
     maturity: "beta",
     controls: [
       select("animation", "Animation", "fade", ["fade", "slide"]),
-      select("ratio", "Aspect ratio", "16 / 9", ["16 / 9", "4 / 3", "3 / 2", "1 / 1"]),
+      select("ratio", "Aspect ratio", "16 / 9", [
+        "16 / 9",
+        "4 / 3",
+        "3 / 2",
+        "1 / 1",
+      ]),
       bool("autoPlay", "Auto play"),
       num("interval", "Interval (ms)", 5000),
       bool("showArrows", "Show arrows", true),
@@ -1117,9 +1157,18 @@ export const catalog: readonly CatalogEntry[] = [
       '<article style="box-sizing:border-box;display:grid;align-content:end;min-height:100%;padding:clamp(24px,5vw,64px);color:white;background:linear-gradient(transparent,rgba(0,0,0,.72)),url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400) center/cover"><small>01 / LANDSCAPE</small><h2 style="font-size:clamp(28px,5vw,56px)">A wider view</h2><p>One story takes the full stage.</p></article>' +
       '<article style="box-sizing:border-box;display:grid;align-content:end;min-height:100%;padding:clamp(24px,5vw,64px);color:white;background:linear-gradient(transparent,rgba(0,0,0,.72)),url(https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1400) center/cover"><small>02 / FOREST</small><h2 style="font-size:clamp(28px,5vw,56px)">Into the green</h2><p>Move between complete visual compositions.</p></article>' +
       '<article style="box-sizing:border-box;display:grid;align-content:end;min-height:100%;padding:clamp(24px,5vw,64px);color:white;background:linear-gradient(transparent,rgba(0,0,0,.72)),url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400) center/cover"><small>03 / HORIZON</small><h2 style="font-size:clamp(28px,5vw,56px)">Beyond the horizon</h2><p>Editorial imagery with clear navigation.</p></article>',
-    slots: [{ name: "default", description: "Slides; each direct child is one complete slide." }],
+    slots: [
+      {
+        name: "default",
+        description: "Slides; each direct child is one complete slide.",
+      },
+    ],
     events: [
-      { name: "strata-slideshow-change", detail: "{ index, total, source }", description: "Fired when the active slide changes." },
+      {
+        name: "strata-slideshow-change",
+        detail: "{ index, total, source }",
+        description: "Fired when the active slide changes.",
+      },
     ],
     a11y: "Named slideshow region with labelled slide controls, pauseable autoplay, keyboard and touch navigation, restored slotted attributes and reduced-motion support.",
   },
@@ -1452,14 +1501,19 @@ export const catalog: readonly CatalogEntry[] = [
       bool("hideTools", "Hide tools"),
       bool("searchable", "Search", true),
       text("searchPlaceholder", "Search placeholder", "Search"),
-      list("facets", "Facets (JSON)", '[{"name":"status","label":"Status","options":["Draft","Published"]}]'),
+      list(
+        "facets",
+        "Facets (JSON)",
+        '[{"name":"status","label":"Status","options":["Draft","Published"]}]',
+      ),
       text("label", "Label", "Filter"),
     ],
     events: [
       {
         name: "strata-change",
         detail: "{ category, view, sort, search, filters }",
-        description: "Fired when a category, search, facet or view control changes.",
+        description:
+          "Fired when a category, search, facet or view control changes.",
       },
     ],
     a11y: "Chips use aria-pressed; view/sort tools are toggle buttons.",
@@ -1513,8 +1567,16 @@ export const catalog: readonly CatalogEntry[] = [
       select("layout", "Layout", "masonry", ["masonry", "mosaic", "uniform"]),
       bool("lightbox", "Lightbox", true),
       bool("showCounter", "Show counter", true),
-      select("animation", "Lightbox animation", "slide", ["slide", "fade", "scale"]),
-      select("navigation", "Lightbox navigation", "none", ["none", "dots", "thumbnails"]),
+      select("animation", "Lightbox animation", "slide", [
+        "slide",
+        "fade",
+        "scale",
+      ]),
+      select("navigation", "Lightbox navigation", "none", [
+        "none",
+        "dots",
+        "thumbnails",
+      ]),
       bool("autoplay", "Autoplay"),
       num("autoplayInterval", "Autoplay interval (ms)", 7000),
       bool("pauseOnHover", "Pause on hover", false),
@@ -1534,7 +1596,8 @@ export const catalog: readonly CatalogEntry[] = [
     name: "Sortable",
     category: "Data & Content",
     tagName: "strata-sortable",
-    description: "Reorder lists and grids by dragging items, with optional handles, connected groups and keyboard controls.",
+    description:
+      "Reorder lists and grids by dragging items, with optional handles, connected groups and keyboard controls.",
     maturity: "beta",
     controls: [
       text("label", "Label", "Reorder items"),
@@ -1552,12 +1615,36 @@ export const catalog: readonly CatalogEntry[] = [
       '<div style="padding:12px;border:1px solid var(--strata-color-border-subtle)">Second item</div>' +
       '<div style="padding:12px;border:1px solid var(--strata-color-border-subtle)">Third item</div>',
     events: [
-      { name: "strata-sort", detail: "{ items, order }", description: "Fired with the updated order after a change." },
-      { name: "strata-sort-start", detail: "{ item, from }", description: "Fired when a drag passes the movement threshold." },
-      { name: "strata-sort-stop", detail: "{ item, from, to }", description: "Fired when a drag ends." },
-      { name: "strata-sort-moved", detail: "{ item, order }", description: "Fired when an item is reordered within a list." },
-      { name: "strata-sort-added", detail: "{ item, from }", description: "Fired on the destination list after a cross-list move." },
-      { name: "strata-sort-removed", detail: "{ item, to }", description: "Fired on the source list after a cross-list move." },
+      {
+        name: "strata-sort",
+        detail: "{ items, order }",
+        description: "Fired with the updated order after a change.",
+      },
+      {
+        name: "strata-sort-start",
+        detail: "{ item, from }",
+        description: "Fired when a drag passes the movement threshold.",
+      },
+      {
+        name: "strata-sort-stop",
+        detail: "{ item, from, to }",
+        description: "Fired when a drag ends.",
+      },
+      {
+        name: "strata-sort-moved",
+        detail: "{ item, order }",
+        description: "Fired when an item is reordered within a list.",
+      },
+      {
+        name: "strata-sort-added",
+        detail: "{ item, from }",
+        description: "Fired on the destination list after a cross-list move.",
+      },
+      {
+        name: "strata-sort-removed",
+        detail: "{ item, to }",
+        description: "Fired on the source list after a cross-list move.",
+      },
     ],
     a11y: "Items support keyboard ArrowUp/ArrowDown reordering. The whole item is draggable by default; set handle to restrict the drag start area. Controls and links are excluded by default. Connected lists share the same group value.",
   },

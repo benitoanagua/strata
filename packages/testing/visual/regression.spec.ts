@@ -118,9 +118,13 @@ test.describe("STRATA responsive layout", () => {
     const carousel = page.locator(".preview-stage > strata-carousel");
     await expect(carousel).toBeAttached();
     const measurements = await carousel.evaluate(async (element) => {
-      const component = element as HTMLElement & { updateComplete: Promise<unknown> };
+      const component = element as HTMLElement & {
+        updateComplete: Promise<unknown>;
+      };
       await component.updateComplete;
-      const viewport = component.shadowRoot?.querySelector(".viewport") as HTMLElement;
+      const viewport = component.shadowRoot?.querySelector(
+        ".viewport",
+      ) as HTMLElement;
       const items = [...component.querySelectorAll(":scope > article")];
       const viewportRect = viewport.getBoundingClientRect();
       const first = items[0].getBoundingClientRect();
@@ -137,13 +141,19 @@ test.describe("STRATA responsive layout", () => {
     expect(measurements.viewportWidth).toBeGreaterThan(720);
     expect(measurements.firstWidth).toBeGreaterThan(300);
     expect(measurements.secondWidth).toBeGreaterThan(300);
-    expect(measurements.secondRight).toBeLessThanOrEqual(measurements.viewportRight + 2);
+    expect(measurements.secondRight).toBeLessThanOrEqual(
+      measurements.viewportRight + 2,
+    );
   });
 
-  test("Carousel gap zero places adjacent items edge to edge", async ({ page }) => {
+  test("Carousel gap zero places adjacent items edge to edge", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/#/carousel");
-    const story = page.locator(".quick-view-card").filter({ hasText: "Gap · 0" });
+    const story = page
+      .locator(".quick-view-card")
+      .filter({ hasText: "Gap · 0" });
     await expect(story).toHaveClass(/wide/);
     await story.click();
 
@@ -166,12 +176,16 @@ test.describe("STRATA responsive layout", () => {
   test("Carousel dot navigation uses square indicators", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/#/carousel");
-    const story = page.locator(".quick-view-card").filter({ hasText: "Navigation · dots" });
+    const story = page
+      .locator(".quick-view-card")
+      .filter({ hasText: "Navigation · dots" });
     await expect(story).toHaveClass(/wide/);
     await story.click();
 
-    const dot = page.locator(".preview-stage strata-carousel")
-      .locator(">>> .strata-carousel__dot")
+    // Playwright's CSS engine pierces shadow DOM by default.
+    const dot = page
+      .locator(".preview-stage > strata-carousel")
+      .locator(".strata-carousel__dot")
       .first();
     await expect(dot).toBeVisible();
     await expect(dot).toHaveCSS("border-radius", "0px");
@@ -179,10 +193,14 @@ test.describe("STRATA responsive layout", () => {
     await expect(dot).toHaveCSS("height", "8px");
   });
 
-  test("Slideshow keeps its ratio and adapts controls to its container", async ({ page }) => {
+  test("Slideshow keeps its ratio and adapts controls to its container", async ({
+    page,
+  }) => {
     await page.goto("/#/slideshow");
     const metrics = await page.evaluate(async () => {
-      const slideshow = document.createElement("strata-slideshow") as HTMLElement & {
+      const slideshow = document.createElement(
+        "strata-slideshow",
+      ) as HTMLElement & {
         navigation: "dots" | "counter" | "none";
         updateComplete: Promise<unknown>;
       };
@@ -193,11 +211,19 @@ test.describe("STRATA responsive layout", () => {
         "<article>Third slide</article>";
       document.body.append(slideshow);
       await slideshow.updateComplete;
-      slideshow.shadowRoot?.querySelector("slot")?.dispatchEvent(new Event("slotchange"));
+      slideshow.shadowRoot
+        ?.querySelector("slot")
+        ?.dispatchEvent(new Event("slotchange"));
       await slideshow.updateComplete;
-      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
-      const frame = slideshow.shadowRoot?.querySelector(".frame") as HTMLElement;
-      const arrow = slideshow.shadowRoot?.querySelector(".arrow.next") as HTMLElement;
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => resolve(null)),
+      );
+      const frame = slideshow.shadowRoot?.querySelector(
+        ".frame",
+      ) as HTMLElement;
+      const arrow = slideshow.shadowRoot?.querySelector(
+        ".arrow.next",
+      ) as HTMLElement;
       const slide = slideshow.querySelector("article") as HTMLElement;
       const desktop = {
         width: frame.getBoundingClientRect().width,
@@ -206,7 +232,9 @@ test.describe("STRATA responsive layout", () => {
         slideOverflow: getComputedStyle(slide).overflow,
       };
       slideshow.style.width = "360px";
-      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => resolve(null)),
+      );
       const mobileArrowWidth = getComputedStyle(arrow).width;
       slideshow.navigation = "none";
       await slideshow.updateComplete;
@@ -253,14 +281,13 @@ test.describe("STRATA responsive layout", () => {
             elevation: boolean;
             updateComplete: Promise<unknown>;
           };
-          component.feature_image = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+          component.feature_image =
+            "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
           component.media_align = config.align;
           component.media_width = config.width;
           component.elevation = true;
           await component.updateComplete;
-          const container = component.querySelector(
-            ".strata-card__container",
-          )!;
+          const container = component.querySelector(".strata-card__container")!;
           return Number.parseFloat(getComputedStyle(container).gap);
         }, layout);
 

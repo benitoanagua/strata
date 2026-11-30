@@ -51,7 +51,8 @@ export const scenarios: readonly ScenarioDef[] = [
   {
     id: "sortable-kanban",
     name: "Flujo Kanban",
-    description: "Listas conectadas con arrastre entre columnas, asas dedicadas y eventos en vivo.",
+    description:
+      "Listas conectadas con arrastre entre columnas, asas dedicadas y eventos en vivo.",
     component: SortableKanban,
   },
 ];
