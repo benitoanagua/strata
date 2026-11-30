@@ -23,8 +23,6 @@ export class StrataGallery extends StrataElement {
       .grid--mosaic ::slotted([data-size="large"]) { grid-column: span 2; grid-row: span 36; }
       .grid--uniform ::slotted(figure) { aspect-ratio: 4 / 3; }
       ::slotted(img), ::slotted(video) { display: block; width: 100%; max-width: 100%; height: auto; cursor: zoom-in; }
-      ::slotted(figure) img, ::slotted(figure) video { display: block; width: 100%; height: 100%; object-fit: cover; }
-      .grid--uniform ::slotted(figure) img, .grid--uniform ::slotted(figure) video { height: 100%; object-fit: cover; }
       dialog {
         width: min(96vw, 1100px); max-height: 94vh; padding: var(--strata-space-3);
         border: var(--strata-border-medium) solid var(--strata-color-border-strong);
@@ -61,6 +59,14 @@ export class StrataGallery extends StrataElement {
     this.items().forEach((item) => {
       if (item.matches("figure, img, video") && !item.hasAttribute("tabindex")) item.tabIndex = 0;
       if (item.matches("figure, img, video") && !item.hasAttribute("role")) item.setAttribute("role", "button");
+      const media = item.matches("img, video") ? item : item.querySelector("img, video");
+      if (media instanceof HTMLElement) {
+        media.style.display = "block";
+        media.style.width = "100%";
+        media.style.maxWidth = "100%";
+        media.style.height = this.layout === "masonry" ? "auto" : "100%";
+        media.style.objectFit = "cover";
+      }
     });
     this.requestUpdate();
   };
@@ -71,8 +77,17 @@ export class StrataGallery extends StrataElement {
   }
 
   private media(item?: HTMLElement): GalleryMedia | undefined {
-    return item?.querySelector("img, video") as GalleryMedia | null ?? undefined;
+    if (!item) return undefined;
+    if (item.matches("img, video")) return item as GalleryMedia;
+    return item.querySelector("img, video") as GalleryMedia | null ?? undefined;
   }
+
+  private onItemKeydown = (event: KeyboardEvent) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    if (!this.items().some((item) => event.composedPath().includes(item))) return;
+    event.preventDefault();
+    this.open(event);
+  };
 
   private open(event: Event) {
     if (!this.lightbox) return;
@@ -126,7 +141,7 @@ export class StrataGallery extends StrataElement {
     const columns = Math.min(6, Math.max(1, Number(this.columns) || 3));
     const layout = ["masonry", "mosaic", "uniform"].includes(this.layout) ? this.layout : "masonry";
     return html`
-      <div class="grid grid--${layout}" style=${`--_cols:${columns}`} role="group" aria-label=${this.label} @click=${this.open}>
+      <div class="grid grid--${layout}" style=${`--_cols:${columns}`} role="group" aria-label=${this.label} @click=${this.open} @keydown=${this.onItemKeydown}>
         <slot @slotchange=${this.onSlotChange}></slot>
       </div>
       ${this.lightbox ? html`
