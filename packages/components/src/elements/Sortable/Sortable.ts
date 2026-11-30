@@ -56,6 +56,75 @@ export class StrataSortable extends StrataElement {
       .filter((el): el is HTMLElement => el instanceof HTMLElement);
   }
 
+  private handlesIn(item: HTMLElement): HTMLElement[] {
+    if (!this.handle) return [];
+    try {
+      return Array.from(item.querySelectorAll<HTMLElement>(this.handle));
+    } catch {
+      return [];
+    }
+  }
+
+  private setHandleVisibility(item: HTMLElement, visible: boolean) {
+    this.handlesIn(item).forEach((handle) => {
+      handle.style.opacity = visible ? "1" : "0";
+      handle.style.pointerEvents = this.handleVisibility === "hidden" ? "none" : "";
+      handle.style.transition = "opacity 140ms ease";
+    });
+  }
+
+  private syncHandleVisibility() {
+    this.items().forEach((item) => {
+      const visible = this.handleVisibility === "always";
+      this.setHandleVisibility(item, visible);
+      if (this.handleVisibility === "hidden") {
+        this.handlesIn(item).forEach((handle) => {
+          handle.setAttribute("aria-hidden", "true");
+          handle.tabIndex = -1;
+        });
+      } else {
+        this.handlesIn(item).forEach((handle) => {
+          handle.removeAttribute("aria-hidden");
+          if (handle.hasAttribute("data-sortable-tabindex")) {
+            handle.tabIndex = Number(handle.getAttribute("data-sortable-tabindex"));
+            handle.removeAttribute("data-sortable-tabindex");
+          }
+        });
+      }
+    });
+  }
+
+  private onPointerOver = (event: PointerEvent) => {
+    if (this.handleVisibility !== "hover") return;
+    const item = this.itemFromEvent(event);
+    if (item) this.setHandleVisibility(item, true);
+  };
+
+  private onPointerOut = (event: PointerEvent) => {
+    if (this.handleVisibility !== "hover") return;
+    const item = this.itemFromEvent(event);
+    const related = event.relatedTarget;
+    if (item && !(related instanceof Node && item.contains(related))) {
+      this.setHandleVisibility(item, false);
+    }
+  };
+
+  private onFocusIn = (event: FocusEvent) => {
+    const item = this.itemFromEvent(event);
+    if (item && (this.handleVisibility === "hover" || this.handleVisibility === "press")) {
+      this.setHandleVisibility(item, true);
+    }
+  };
+
+  private onFocusOut = (event: FocusEvent) => {
+    const item = this.itemFromEvent(event);
+    const related = event.relatedTarget;
+    if (item && !(related instanceof Node && item.contains(related)) &&
+      (this.handleVisibility === "hover" || this.handleVisibility === "press")) {
+      this.setHandleVisibility(item, this.handleVisibility === "hover" && item.matches(":hover"));
+    }
+  };
+
   private onSlotChange = () => {
     this.items().forEach((item) => {
       if (!item.hasAttribute("tabindex")) item.tabIndex = 0;
@@ -63,7 +132,13 @@ export class StrataSortable extends StrataElement {
       if (!item.hasAttribute("role")) item.setAttribute("role", "listitem");
       item.draggable = false;
       item.toggleAttribute("data-sortable-animate", this.animation);
+      this.handlesIn(item).forEach((handle) => {
+        if (!handle.hasAttribute("data-sortable-tabindex")) {
+          handle.setAttribute("data-sortable-tabindex", String(handle.tabIndex));
+        }
+      });
     });
+    this.syncHandleVisibility();
   };
 
   private itemFromEvent(event: Event, host: StrataSortable = this): HTMLElement | null {
@@ -207,7 +282,9 @@ export class StrataSortable extends StrataElement {
   render() {
     return html`<div class="list" role="list" aria-label=${this.label}
       style=${`--_sortable-duration:${Math.max(0, this.duration)}ms`}
-      @pointerdown=${this.onPointerDown} @keydown=${this.onKeyDown}>
+      @pointerdown=${this.onPointerDown} @pointerover=${this.onPointerOver}
+      @pointerout=${this.onPointerOut} @focusin=${this.onFocusIn}
+      @focusout=${this.onFocusOut} @keydown=${this.onKeyDown}>
       <slot @slotchange=${this.onSlotChange}></slot>
     </div>`;
   }
