@@ -24,6 +24,7 @@ export class StrataSortable extends StrataElement {
     :host { display:block; min-width:0; }
     .list { display:grid; gap:var(--strata-space-2); min-height:1px; }
     ::slotted(*) { cursor:grab; touch-action:pan-y; }
+    :host([data-sortable-pending]) ::slotted(*),
     :host([data-sortable-active]) ::slotted(*) { user-select:none; -webkit-user-select:none; }
     ::slotted([data-sortable-dragging]) {
       opacity:0 !important;
@@ -184,6 +185,7 @@ export class StrataSortable extends StrataElement {
     } else if (this.handle) return;
 
     const rect = item.getBoundingClientRect();
+    this.setAttribute("data-sortable-pending", "");
     this.pointer = {
       item, source: this, pointerId: event.pointerId,
       startX: event.clientX, startY: event.clientY, active: false,
@@ -288,6 +290,7 @@ export class StrataSortable extends StrataElement {
     if (this.dragClass) drag.item.classList.remove(...this.dragClass.split(/\\s+/).filter(Boolean));
     drag.item.style.visibility = "";
     this.removeAttribute("data-sortable-active");
+    this.removeAttribute("data-sortable-pending");
     this.pointer = null;
     if (drag.source.handleVisibility === "press") drag.source.setHandleVisibility(drag.item, false);
     if (drag.active && drag.placeholder?.isConnected) {
@@ -359,6 +362,7 @@ export class StrataSortable extends StrataElement {
     this.ownerDocument.removeEventListener("pointerup", this.onPointerUp);
     this.ownerDocument.removeEventListener("pointercancel", this.onPointerUp);
     this.removeAttribute("data-sortable-active");
+    this.removeAttribute("data-sortable-pending");
     if (this.pointer) {
       this.pointer.item.style.visibility = "";
       this.pointer.item.removeAttribute("data-sortable-dragging");
