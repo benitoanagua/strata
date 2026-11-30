@@ -59,13 +59,6 @@ const curated: Record<string, CatalogStory[]> = {
       is_media: true,
       media_align: "top",
     }),
-    story("metadata", "With metadata", "Composition", {
-      show_meta: true,
-      show_category: true,
-      tag_name: "Design",
-      author_name: "Ada Lovelace",
-      published_at: "12 Nov 2026",
-    }),
   ],
   grille: [
     story("two-columns", "2 columns", "Responsive", { desktop: 2 }),
@@ -74,17 +67,7 @@ const curated: Record<string, CatalogStory[]> = {
       mobile: 1,
     }),
   ],
-  overlay: [
-    story("theme-light", "Light theme", "Appearance", { theme: "light" }),
-    story("theme-dark", "Dark theme", "Appearance", { theme: "dark" }),
-    story("with-metadata", "With metadata", "Composition", {
-      show_meta: true,
-      show_category: true,
-      tag_name: "Reportage",
-      author_name: "Ana Ríos",
-      published_at: "12 Nov 2026",
-    }),
-  ],
+  overlay: [],
   avatar: [
     story("initials", "Initials", "Base", { variant: "initials" }),
     story("photo", "Photo", "Composition", { variant: "photo" }),
