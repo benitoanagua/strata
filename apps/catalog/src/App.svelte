@@ -503,12 +503,10 @@
         <section class="playground-popover" id="playground-properties" role="dialog" aria-label={`Playground properties for ${entry.name}`}>
           <header class="playground-popover-heading">
             <div>
-              <p class="playground-kicker">LIVE CONTROLS</p>
               <h2 class="popover-title">Playground <span>· {entry.name}</span></h2>
             </div>
-            <span class="playground-status">LIVE</span>
           </header>
-          <p class="playground-description">Adjust properties to update the preview and usage example.</p>
+          <p class="playground-description">Changes update the preview and example instantly.</p>
           <Controls {controls} {values} onValueChange={updateValue} onReset={resetValues} />
         </section>
       {/if}
