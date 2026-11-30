@@ -104,9 +104,7 @@ test.describe("STRATA responsive layout", () => {
           const container = component.querySelector(
             ".strata-card__container",
           )!;
-          return Number.parseFloat(getComputedStyle(container).rowGap === "normal"
-            ? getComputedStyle(container).columnGap
-            : getComputedStyle(container).gap);
+          return Number.parseFloat(getComputedStyle(container).gap);
         }, layout);
 
         expect(
