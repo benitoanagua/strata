@@ -732,7 +732,6 @@ export const catalog: readonly CatalogEntry[] = [
       "aspect_ratio",
       "inline_mobile",
       "monochrome",
-      "icon",
     ],
     controls: [
       num("heading", "Heading level", 3),
@@ -775,12 +774,7 @@ export const catalog: readonly CatalogEntry[] = [
       ]),
       bool("inline_mobile", "Inline on mobile"),
       bool("monochrome", "Monochrome images", true),
-      select("icon", "Media icon", "none", [
-        "none",
-        "photo",
-        "video",
-        "gallery",
-      ]),
+
     ],
     a11y: "Title renders as a configurable heading level (h1–h6). Media renders when a feature image is supplied and metadata and excerpt render when supplied; media width always reserves a visible image area when media is enabled.",
     notes:
