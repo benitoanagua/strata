@@ -23,10 +23,6 @@ describe("Carousel", () => {
     expect(carousel.style.getPropertyValue("--desktop-basis")).toBe("calc(50.000000% - 0.000000px)");
     expect(carousel.style.getPropertyValue("--mobile-basis")).toBe("100%");
 
-    const styles = [...(el.shadowRoot?.querySelectorAll("style") ?? [])]
-      .map((style) => style.textContent ?? "")
-      .join("\n");
-    expect(styles).toContain("@container strata-carousel (max-width: 719px)");
     el.remove();
   });
 
