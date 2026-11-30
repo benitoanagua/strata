@@ -34,8 +34,10 @@ export class StrataGallery extends StrataElement {
       dialog::backdrop { background: var(--strata-color-black); opacity: .82; }
       .stage { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: var(--strata-space-2); touch-action: pan-y; }
       .stage > img, .stage > video { transition: opacity .22s ease, transform .22s ease; }
+      .stage[data-animation="slide"] > img, .stage[data-animation="slide"] > video { animation: strata-gallery-slide .24s ease both; }
       .stage[data-animation="fade"] > img, .stage[data-animation="fade"] > video { animation: strata-gallery-fade .24s ease both; }
       .stage[data-animation="scale"] > img, .stage[data-animation="scale"] > video { animation: strata-gallery-scale .24s ease both; }
+      @keyframes strata-gallery-slide { from { opacity: .35; transform: translateX(1.25rem); } to { opacity: 1; transform: translateX(0); } }
       @keyframes strata-gallery-fade { from { opacity: .25; } to { opacity: 1; } }
       @keyframes strata-gallery-scale { from { opacity: .35; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
       .navigation { display:flex; justify-content:center; gap:var(--strata-space-2); margin-top:var(--strata-space-3); flex-wrap:wrap; }
