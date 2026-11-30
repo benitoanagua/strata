@@ -4,6 +4,7 @@ import WikiArticle from "./scenarios/WikiArticle.svelte";
 import Social from "./scenarios/Social.svelte";
 import DataScenario from "./scenarios/Data.svelte";
 import FormsScenario from "./scenarios/Forms.svelte";
+import SortableKanban from "./scenarios/SortableKanban.svelte";
 
 export interface ScenarioDef {
   id: string;
@@ -46,6 +47,12 @@ export const scenarios: readonly ScenarioDef[] = [
     name: "Formularios",
     description: "Todos los controles de formulario con validación en vivo.",
     component: FormsScenario,
+  },
+  {
+    id: "sortable-kanban",
+    name: "Flujo Kanban",
+    description: "Listas conectadas con arrastre entre columnas, asas dedicadas y eventos en vivo.",
+    component: SortableKanban,
   },
 ];
 
