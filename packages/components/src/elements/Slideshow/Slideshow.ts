@@ -212,7 +212,7 @@ export class StrataSlideshow extends LitElement {
     const id = pointerId ?? this.pointerStart?.id;
     if (id === undefined) return;
     try {
-      if (this.frame?.hasPointerCapture?.(id)) this.frame.releaseCapturedPointer(id);
+      if (this.frame?.hasPointerCapture?.(id)) this.frame.releasePointerCapture(id);
     } catch {
       // The pointer may already have been released by the browser.
     }
