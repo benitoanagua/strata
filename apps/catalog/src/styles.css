@@ -178,7 +178,7 @@ select:focus-visible {
   width: var(--catalog-playground-width);
   max-height: none;
   overflow: auto;
-  padding: 22px 22px 28px;
+  padding: 22px 22px 28px 64px;
   scroll-padding-block: 22px 32px;
   border: 1px solid var(--strata-color-border-strong);
   border-right: 0;
@@ -1075,7 +1075,7 @@ h1 {
     right: 0;
     width: min(420px, calc(100vw - 16px));
     max-height: calc(100dvh - 60px);
-    padding: 18px 16px 24px;
+    padding: 18px 16px 24px 56px;
     scroll-padding-block: 18px 24px;
   }
   .playground-popover .control-list {
