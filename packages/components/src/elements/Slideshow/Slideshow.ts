@@ -19,6 +19,7 @@ export class StrataSlideshow extends LitElement {
   @query(".track") private track?: HTMLElement;
   @query("slot") private slotElement?: HTMLSlotElement;
   private timer?: number;
+  private pointerStart = 0;
 
   connectedCallback() { super.connectedCallback(); this.addEventListener("keydown", this.onKeydown); }
   disconnectedCallback() { super.disconnectedCallback(); this.stopAutoplay(); this.removeEventListener("keydown", this.onKeydown); }
@@ -69,6 +70,15 @@ export class StrataSlideshow extends LitElement {
       detail: { index: this.index, total: this.count, source }, bubbles: true, composed: true
     }));
   }
+  private onPointerDown = (event: PointerEvent) => {
+    if (event.isPrimary && (event.pointerType !== "mouse" || event.button === 0)) this.pointerStart = event.clientX;
+  };
+  private onPointerUp = (event: PointerEvent) => {
+    const delta = event.clientX - this.pointerStart;
+    if (Math.abs(delta) < 48) return;
+    if (delta < 0) this.next(); else this.previous();
+    this.pointerStart = 0;
+  };
   private onKeydown = (event: KeyboardEvent) => {
     if (event.key === "ArrowRight") { event.preventDefault(); this.next(); }
     if (event.key === "ArrowLeft") { event.preventDefault(); this.previous(); }
@@ -91,7 +101,7 @@ export class StrataSlideshow extends LitElement {
   }
   render() {
     return html`<section class="slideshow slideshow--${this.animation}" role="region" aria-roledescription="slideshow" aria-label=${this.label} style=${"--ratio: " + this.ratio}>
-      <div class="frame"><div class="track"><slot @slotchange=${this.refresh}></slot></div>
+      <div class="frame" @pointerdown=${this.onPointerDown} @pointerup=${this.onPointerUp} @pointercancel=${this.onPointerUp}><div class="track"><slot @slotchange=${this.refresh}></slot></div>
         ${this.showArrows && this.count > 1 ? html`
           <button type="button" class="arrow previous" aria-label="Previous slide" ?disabled=${!this.loop && this.index === 0} @click=${this.previous}>←</button>
           <button type="button" class="arrow next" aria-label="Next slide" ?disabled=${!this.loop && this.index === this.count - 1} @click=${this.next}>→</button>` : ""}
