@@ -52,7 +52,7 @@ export class StrataSticky extends LitElement {
     let parent = this.parentElement;
     while (parent && parent !== document.body) {
       const overflowY = getComputedStyle(parent).overflowY;
-      if (/(auto|scroll|overlay)/.test(overflowY) && parent.scrollHeight > parent.clientHeight) {
+      if (/(auto|scroll|overlay)/.test(overflowY)) {
         this.scrollTarget = parent;
         this.scrollTarget.addEventListener("scroll", this.onScroll as EventListener, { passive: true });
         return;
