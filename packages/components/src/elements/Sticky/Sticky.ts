@@ -42,6 +42,8 @@ export class StrataSticky extends LitElement {
     this.mediaQuery?.removeEventListener("change", this.onScroll);
   }
 
+  protected firstUpdated() { this.evaluate(); }
+
   protected updated(changed: Map<string, unknown>) {
     if (changed.has("minWidth")) {
       this.mediaQuery?.removeEventListener("change", this.onScroll);
