@@ -214,6 +214,8 @@ describe("strata-grille contract", () => {
     expect(cells[0].style.backgroundImage.match(/linear-gradient/g)?.length).toBe(2);
     expect(cells[0].style.backgroundOrigin).toBe("border-box");
     expect(cells[0].style.backgroundClip).toBe("border-box");
+    expect(cells[0].style.backgroundPosition).toBe("right center, center bottom");
+    expect(cells[0].style.backgroundSize).toContain("calc(100% - 24px)");
     // Switch to 4 columns: single row → no bottom borders remain.
     grid.desktop = 4;
     await grid.updateComplete;
