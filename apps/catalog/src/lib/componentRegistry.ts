@@ -916,6 +916,7 @@ export const catalog: readonly CatalogEntry[] = [
       "tag_name",
       "author_name",
       "published_at",
+      "reading_time",
       "aspect_ratio",
       "monochrome",
       "align",
@@ -935,6 +936,7 @@ export const catalog: readonly CatalogEntry[] = [
       text("tag_name", "Tag", "Reportaje"),
       text("author_name", "Author", "Ana Ríos"),
       text("published_at", "Published", "12 Nov 2026"),
+      text("reading_time", "Reading time", "5 min read"),
       select("aspect_ratio", "Aspect ratio", "monitor", [
         "square",
         "video",
