@@ -4,6 +4,34 @@ import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Slideshow.css?inline";
 import type { SlideshowChangeSource } from "../../types/slideshow.js";
 
+const INTERACTIVE_SELECTOR = [
+  "a[href]",
+  "area[href]",
+  "button",
+  "input",
+  "select",
+  "textarea",
+  "summary",
+  "audio[controls]",
+  "video[controls]",
+  "[contenteditable]:not([contenteditable='false'])",
+  "[role='button']",
+  "[role='link']",
+  "[tabindex]:not([tabindex='-1'])",
+].join(",");
+
+const SLIDE_ATTRIBUTES = [
+  "data-active",
+  "inert",
+  "aria-hidden",
+  "role",
+  "aria-roledescription",
+  "aria-label",
+] as const;
+
+type SlideAttribute = (typeof SLIDE_ATTRIBUTES)[number];
+type AttributeSnapshot = Map<SlideAttribute, string | null>;
+
 @customElement("strata-slideshow")
 export class StrataSlideshow extends LitElement {
   static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
@@ -19,24 +47,33 @@ export class StrataSlideshow extends LitElement {
 
   @state() private index = 0;
   @state() private count = 0;
+  @state() private autoplayPaused = false;
   @query(".track") private track?: HTMLElement;
+  @query(".frame") private frame?: HTMLElement;
   @query("slot") private slotElement?: HTMLSlotElement;
 
   private timer?: number;
   private pointerStart: { id: number; x: number; y: number } | null = null;
+  private slideAttributeSnapshots = new Map<HTMLElement, AttributeSnapshot>();
+  private motionQuery?: MediaQueryList;
 
   connectedCallback() {
     super.connectedCallback();
     this.addEventListener("keydown", this.onKeydown);
     document.addEventListener("visibilitychange", this.onVisibilityChange);
+    this.motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    this.motionQuery?.addEventListener?.("change", this.onMotionPreferenceChange);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.stopAutoplay();
-    this.pointerStart = null;
+    this.releasePointerCapture();
+    this.restoreAllSlides();
     this.removeEventListener("keydown", this.onKeydown);
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
+    this.motionQuery?.removeEventListener?.("change", this.onMotionPreferenceChange);
+    this.motionQuery = undefined;
   }
 
   protected firstUpdated() {
@@ -44,7 +81,10 @@ export class StrataSlideshow extends LitElement {
   }
 
   protected updated(changed: Map<string, unknown>) {
-    if (changed.has("autoPlay") || changed.has("interval") || changed.has("loop")) {
+    if (changed.has("autoPlay")) {
+      this.autoplayPaused = false;
+      this.syncAutoplay();
+    } else if (changed.has("interval") || changed.has("loop") || changed.has("autoplayPaused")) {
       this.syncAutoplay();
     }
     if (changed.has("index") || changed.has("animation")) {
@@ -59,13 +99,44 @@ export class StrataSlideshow extends LitElement {
   }
 
   private get reducedMotion() {
-    return typeof window !== "undefined" &&
-      !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    return this.motionQuery?.matches ??
+      (typeof window !== "undefined" &&
+        !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  private snapshotSlide(slide: HTMLElement) {
+    if (this.slideAttributeSnapshots.has(slide)) return;
+    const snapshot: AttributeSnapshot = new Map();
+    SLIDE_ATTRIBUTES.forEach((attribute) => {
+      snapshot.set(attribute, slide.getAttribute(attribute));
+    });
+    this.slideAttributeSnapshots.set(slide, snapshot);
+  }
+
+  private restoreSlide(slide: HTMLElement) {
+    const snapshot = this.slideAttributeSnapshots.get(slide);
+    if (!snapshot) return;
+    snapshot.forEach((value, attribute) => {
+      if (value === null) slide.removeAttribute(attribute);
+      else slide.setAttribute(attribute, value);
+    });
+    this.slideAttributeSnapshots.delete(slide);
+  }
+
+  private restoreAllSlides() {
+    this.slideAttributeSnapshots.forEach((_snapshot, slide) => this.restoreSlide(slide));
   }
 
   private refresh = () => {
     const previousIndex = this.index;
-    this.count = this.items.length;
+    const currentSlides = new Set(this.items);
+
+    this.slideAttributeSnapshots.forEach((_snapshot, slide) => {
+      if (!currentSlides.has(slide)) this.restoreSlide(slide);
+    });
+    currentSlides.forEach((slide) => this.snapshotSlide(slide));
+
+    this.count = currentSlides.size;
     this.index = Math.min(this.index, Math.max(0, this.count - 1));
     this.updateSlides();
     this.syncAutoplay();
@@ -81,7 +152,7 @@ export class StrataSlideshow extends LitElement {
       slide.setAttribute("aria-hidden", String(!active));
       slide.setAttribute("role", "group");
       slide.setAttribute("aria-roledescription", "slide");
-      slide.setAttribute("aria-label", `${position + 1} of ${this.count}`);
+      slide.setAttribute("aria-label", `Slide ${position + 1} of ${this.count}`);
     });
 
     if (this.track && this.animation === "slide") {
@@ -125,18 +196,34 @@ export class StrataSlideshow extends LitElement {
   private onPointerDown = (event: PointerEvent) => {
     if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
     const target = event.target as HTMLElement | null;
-    if (target?.closest("button, a, input, textarea, select, [contenteditable='true']")) return;
+    if (target?.closest(INTERACTIVE_SELECTOR)) return;
     this.pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    try {
+      this.frame?.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture is unavailable for synthetic events and some embedded browsers.
+    }
   };
 
-  private onPointerCancel = () => {
+  private releasePointerCapture(pointerId?: number) {
+    const id = pointerId ?? this.pointerStart?.id;
+    if (id === undefined) return;
+    try {
+      if (this.frame?.hasPointerCapture?.(id)) this.frame.releasePointerCapture(id);
+    } catch {
+      // The pointer may already have been released by the browser.
+    }
     this.pointerStart = null;
+  }
+
+  private onPointerCancel = (event: PointerEvent) => {
+    this.releasePointerCapture(event.pointerId);
   };
 
   private onPointerUp = (event: PointerEvent) => {
     const start = this.pointerStart;
-    this.pointerStart = null;
     if (!start || start.id !== event.pointerId) return;
+    this.releasePointerCapture(event.pointerId);
 
     const deltaX = event.clientX - start.x;
     const deltaY = event.clientY - start.y;
@@ -147,8 +234,14 @@ export class StrataSlideshow extends LitElement {
   };
 
   private onKeydown = (event: KeyboardEvent) => {
-    const target = event.target as HTMLElement | null;
-    if (target?.isContentEditable || target?.closest("input, textarea, select")) return;
+    const path = event.composedPath();
+    const originatedInControl = path.some((node) =>
+      node instanceof HTMLElement &&
+      (node.isContentEditable || node.matches(INTERACTIVE_SELECTOR)),
+    );
+    if (originatedInControl || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
 
     if (event.key === "ArrowRight") {
       event.preventDefault();
@@ -161,7 +254,13 @@ export class StrataSlideshow extends LitElement {
 
   private syncAutoplay() {
     this.stopAutoplay();
-    if (!this.isConnected || !this.autoPlay || this.count < 2 || this.reducedMotion) return;
+    if (
+      !this.isConnected ||
+      !this.autoPlay ||
+      this.autoplayPaused ||
+      this.count < 2 ||
+      this.reducedMotion
+    ) return;
 
     const delay = Number.isFinite(this.interval) ? Math.max(1000, this.interval) : 5000;
     this.timer = window.setInterval(() => {
@@ -179,10 +278,17 @@ export class StrataSlideshow extends LitElement {
     else this.syncAutoplay();
   };
 
+  private onMotionPreferenceChange = () => this.syncAutoplay();
+
   private stopAutoplay() {
     if (this.timer !== undefined) window.clearInterval(this.timer);
     this.timer = undefined;
   }
+
+  private toggleAutoplay = () => {
+    this.autoplayPaused = !this.autoplayPaused;
+    this.syncAutoplay();
+  };
 
   private renderNavigation() {
     if (this.navigation === "none" || this.count < 2) return html``;
@@ -209,19 +315,27 @@ export class StrataSlideshow extends LitElement {
   }
 
   render() {
+    const ratio = /^\s*\d+(?:\.\d+)?\s*(?:\/\s*\d+(?:\.\d+)?\s*)?$/.test(this.ratio)
+      ? this.ratio
+      : "16 / 9";
+    const hasNavigation = this.navigation !== "none" && this.count > 1;
+    const hasAutoplayControl = this.autoPlay && this.count > 1;
+
     return html`<section
       class="slideshow slideshow--${this.animation}"
       role="region"
       aria-roledescription="slideshow"
       aria-label=${this.label}
+      aria-live=${this.autoPlay && !this.autoplayPaused ? "off" : "polite"}
       tabindex="0"
-      style=${"--ratio: " + this.ratio}
+      style=${"--ratio: " + ratio}
     >
       <div
         class="frame"
         @pointerdown=${this.onPointerDown}
         @pointerup=${this.onPointerUp}
         @pointercancel=${this.onPointerCancel}
+        @lostpointercapture=${this.onPointerCancel}
       >
         <div class="track"><slot @slotchange=${this.refresh}></slot></div>
         ${this.showArrows && this.count > 1 ? html`
@@ -241,9 +355,20 @@ export class StrataSlideshow extends LitElement {
           >→</button>
         ` : ""}
       </div>
-      ${this.navigation !== "none" && this.count > 1
-        ? html`<div class="footer">${this.renderNavigation()}</div>`
-        : ""}
+      ${hasNavigation || hasAutoplayControl ? html`
+        <div class="footer" ?data-with-controls=${hasNavigation && hasAutoplayControl}>
+          ${hasNavigation ? this.renderNavigation() : ""}
+          ${hasAutoplayControl ? html`
+            <button
+              type="button"
+              class="autoplay-toggle"
+              aria-label=${this.autoplayPaused ? "Resume slideshow" : "Pause slideshow"}
+              aria-pressed=${this.autoplayPaused ? "true" : "false"}
+              @click=${this.toggleAutoplay}
+            >${this.autoplayPaused ? "Play" : "Pause"}</button>
+          ` : ""}
+        </div>
+      ` : ""}
     </section>`;
   }
 }
