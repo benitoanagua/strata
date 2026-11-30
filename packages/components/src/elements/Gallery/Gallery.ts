@@ -55,19 +55,28 @@ export class StrataGallery extends StrataElement {
   @state() private index = -1;
   private previouslyFocused: HTMLElement | null = null;
 
+  private syncMediaStyles() {
+    this.items().forEach((item) => {
+      const media = item.matches("img, video") ? item : item.querySelector("img, video");
+      if (!(media instanceof HTMLElement)) return;
+      media.style.display = "block";
+      media.style.width = "100%";
+      media.style.maxWidth = "100%";
+      media.style.height = this.layout === "masonry" ? "auto" : "100%";
+      media.style.objectFit = "cover";
+    });
+  }
+
+  protected updated(changed: Map<string, unknown>) {
+    if (changed.has("layout")) this.syncMediaStyles();
+  }
+
   private onSlotChange = () => {
     this.items().forEach((item) => {
       if (item.matches("figure, img, video") && !item.hasAttribute("tabindex")) item.tabIndex = 0;
       if (item.matches("figure, img, video") && !item.hasAttribute("role")) item.setAttribute("role", "button");
-      const media = item.matches("img, video") ? item : item.querySelector("img, video");
-      if (media instanceof HTMLElement) {
-        media.style.display = "block";
-        media.style.width = "100%";
-        media.style.maxWidth = "100%";
-        media.style.height = this.layout === "masonry" ? "auto" : "100%";
-        media.style.objectFit = "cover";
-      }
     });
+    this.syncMediaStyles();
     this.requestUpdate();
   };
 
