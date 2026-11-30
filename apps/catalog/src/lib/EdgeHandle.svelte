@@ -26,7 +26,8 @@
   .edge-handle {
     position: fixed;
     z-index: 82;
-    top: 82px;
+    top: 50%;
+    transform: translateY(-50%);
     right: 0;
     display: grid;
     place-items: center;
@@ -40,7 +41,7 @@
     color: var(--strata-color-text-secondary);
     box-shadow: var(--catalog-shadow-1);
     cursor: pointer;
-    transition: right 180ms ease, background 120ms ease, color 120ms ease;
+    transition: right 180ms ease, transform 180ms ease, background 120ms ease, color 120ms ease;
   }
 
   .edge-handle:hover {
