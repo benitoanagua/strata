@@ -68,7 +68,7 @@ export class StrataSlideshow extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.stopAutoplay();
-    this.releasePointerCapture();
+    this.releaseCapturedPointer();
     this.restoreAllSlides();
     this.removeEventListener("keydown", this.onKeydown);
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
@@ -208,11 +208,11 @@ export class StrataSlideshow extends LitElement {
     }
   };
 
-  private releasePointerCapture(pointerId?: number) {
+  private releaseCapturedPointer(pointerId?: number) {
     const id = pointerId ?? this.pointerStart?.id;
     if (id === undefined) return;
     try {
-      if (this.frame?.hasPointerCapture?.(id)) this.frame.releasePointerCapture(id);
+      if (this.frame?.hasPointerCapture?.(id)) this.frame.releaseCapturedPointer(id);
     } catch {
       // The pointer may already have been released by the browser.
     }
@@ -220,13 +220,13 @@ export class StrataSlideshow extends LitElement {
   }
 
   private onPointerCancel = (event: PointerEvent) => {
-    this.releasePointerCapture(event.pointerId);
+    this.releaseCapturedPointer(event.pointerId);
   };
 
   private onPointerUp = (event: PointerEvent) => {
     const start = this.pointerStart;
     if (!start || start.id !== event.pointerId) return;
-    this.releasePointerCapture(event.pointerId);
+    this.releaseCapturedPointer(event.pointerId);
 
     const deltaX = event.clientX - start.x;
     const deltaY = event.clientY - start.y;
