@@ -195,8 +195,7 @@ select:focus-visible {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 8px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--strata-color-border-subtle);
+  padding-bottom: 8px;
 }
 .playground-kicker {
   margin: 0 0 5px;
@@ -214,10 +213,7 @@ select:focus-visible {
   font-weight: 400;
 }
 .playground-status {
-  padding: 4px 6px;
-  border: 1px solid var(--strata-color-border-subtle);
-  border-radius: var(--strata-radius-small);
-  color: var(--strata-color-text-secondary);
+  color: var(--strata-color-text-tertiary);
   font: 8px var(--strata-font-mono);
   letter-spacing: .08em;
 }
@@ -228,13 +224,13 @@ select:focus-visible {
   line-height: 1.5;
 }
 .playground-popover .controls-panel {
-  padding: 12px 14px;
-  border: 1px solid var(--strata-color-border-subtle);
-  border-radius: var(--strata-radius-small);
-  background: var(--strata-color-surface-page);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .playground-popover .panel-heading {
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 .playground-popover .control-list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -243,7 +239,8 @@ select:focus-visible {
 }
 .playground-popover .control-field {
   min-width: 0;
-  padding: 8px 0;
+  padding: 8px 0 12px;
+  border-top: 0;
 }
 @keyframes playground-enter {
   from { opacity: 0; transform: translateX(12px); }
