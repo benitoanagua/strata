@@ -73,6 +73,10 @@ export class StrataSticky extends LitElement {
     const nextVisible = !this.showOnUp || scrollingUp || y <= this.start;
     this.previousY = y;
 
+    this.toggleAttribute("data-sticky-active", nextActive);
+    this.setAttribute("data-sticky-position", this.position);
+    this.style.setProperty("--sticky-offset", `${Math.max(0, this.offset)}px`);
+
     if (nextActive !== this.active) {
       this.active = nextActive;
       this.dispatchEvent(new CustomEvent("strata-sticky-change", {
@@ -96,7 +100,6 @@ export class StrataSticky extends LitElement {
     return html`
       <div
         class=${classes}
-        style=${`--sticky-offset: ${Math.max(0, this.offset)}px`}
         data-active=${String(this.active)}
         part="container"
       >
