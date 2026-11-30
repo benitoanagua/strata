@@ -1,8 +1,7 @@
 export type CardHeading = 1 | 2 | 3 | 4 | 5 | 6;
 export type CardDensity = "normal" | "compact" | "minimal";
-export type CardMediaAlign = "left" | "right" | "top" | "bottom";
+export type CardMediaAlign = "left" | "right" | "bottom";
 export type CardMediaWidth =
-  | "is-none"
   | "is-full"
   | "is-half"
   | "is-two-fifths"
@@ -16,9 +15,6 @@ export interface CardProps {
   url: string;
   excerpt: string;
   is_media?: boolean;
-  show_meta?: boolean;
-  show_category?: boolean;
-  show_excerpt?: boolean;
   inline_mobile?: boolean;
   elevation?: boolean;
   font_group?: "default" | "supplement" | "sans" | "serif";
