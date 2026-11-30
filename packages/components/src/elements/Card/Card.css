@@ -304,9 +304,6 @@
   flex: 0 0 100%;
   width: 100%;
 }
-.strata-card__figure--none {
-  display: none;
-}
 .strata-card--density-compact .strata-card__content {
   padding: var(--strata-space-4);
 }
