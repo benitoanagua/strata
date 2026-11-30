@@ -1541,6 +1541,8 @@ export const catalog: readonly CatalogEntry[] = [
       bool("disabled", "Disabled"),
       text("group", "Connected group", "catalog-demo"),
       text("handle", "Handle selector", ""),
+      text("dragClass", "Drag class", ""),
+      text("placeholderClass", "Placeholder class", ""),
       num("threshold", "Drag threshold (px)", 5),
       num("duration", "Animation duration (ms)", 150),
       bool("animation", "Animate items", true),
