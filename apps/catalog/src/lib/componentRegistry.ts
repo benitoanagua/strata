@@ -913,7 +913,6 @@ export const catalog: readonly CatalogEntry[] = [
       "monochrome",
       "align",
       "position",
-      "fill",
     ],
     controls: [
       num("heading", "Heading level", 2),
@@ -937,7 +936,6 @@ export const catalog: readonly CatalogEntry[] = [
       ]),
       select("position", "Position", "center", ["top", "center", "bottom"]),
       select("align", "Align", "center", ["start", "center", "end"]),
-      select("fill", "Fill", "full", ["full"]),
       bool("monochrome", "Monochrome images", true),
     ],
     a11y: "Article landmark with configurable heading; title is linked only when URL is safe and non-empty. Informative images accept image-alt; empty alt marks decorative imagery. Category and metadata fields render automatically when provided; title and metadata follow Card typography; the full image scrim preserves text contrast and theme colors inherit the active design tokens.",
