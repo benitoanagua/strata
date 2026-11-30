@@ -3,19 +3,28 @@ import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
 type GalleryMedia = HTMLImageElement | HTMLVideoElement;
+type GalleryLayout = "masonry" | "mosaic" | "uniform";
 
-/** Masonry media gallery with an accessible image/video lightbox. */
+/** Responsive image/video gallery with mosaic layouts and an accessible lightbox. */
 @customElement("strata-gallery")
 export class StrataGallery extends StrataElement {
   static styles = [
     strataComponentStyles,
     css`
-      .grid { column-count: var(--_cols, 3); column-gap: var(--strata-space-4); }
-      ::slotted(figure) { display:inline-block; width:100%; break-inside: avoid; margin: 0 0 var(--strata-space-4); cursor: zoom-in; }
-      ::slotted(img), ::slotted(video) { cursor: zoom-in; }
-      ::slotted(img), ::slotted(video) {
-        display: block; width: 100%; max-width: 100%; height: auto;
-      }
+      .grid { display: grid; grid-template-columns: repeat(var(--_cols, 3), minmax(0, 1fr)); gap: var(--strata-space-4); }
+      .grid--masonry { display: block; column-count: var(--_cols, 3); column-gap: var(--strata-space-4); }
+      .grid--mosaic { grid-auto-flow: dense; grid-auto-rows: 8px; }
+      .grid--uniform { align-items: stretch; }
+      ::slotted(figure) { min-width: 0; margin: 0; overflow: hidden; border-radius: var(--strata-radius-small); cursor: zoom-in; }
+      .grid--masonry ::slotted(figure) { display: inline-block; width: 100%; margin: 0 0 var(--strata-space-4); break-inside: avoid; }
+      .grid--mosaic ::slotted(figure) { grid-row: span 18; }
+      .grid--mosaic ::slotted([data-size="wide"]) { grid-column: span 2; }
+      .grid--mosaic ::slotted([data-size="tall"]) { grid-row: span 36; }
+      .grid--mosaic ::slotted([data-size="large"]) { grid-column: span 2; grid-row: span 36; }
+      .grid--uniform ::slotted(figure) { aspect-ratio: 4 / 3; }
+      ::slotted(img), ::slotted(video) { display: block; width: 100%; max-width: 100%; height: auto; cursor: zoom-in; }
+      ::slotted(figure) img, ::slotted(figure) video { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .grid--uniform ::slotted(figure) img, .grid--uniform ::slotted(figure) video { height: 100%; object-fit: cover; }
       dialog {
         width: min(96vw, 1100px); max-height: 94vh; padding: var(--strata-space-3);
         border: var(--strata-border-medium) solid var(--strata-color-border-strong);
@@ -31,12 +40,17 @@ export class StrataGallery extends StrataElement {
       button:hover { background: var(--strata-color-surface-hover); }
       button:focus-visible { outline: 2px solid var(--strata-color-focus-ring); outline-offset: 2px; }
       .counter { font: var(--strata-type-numeric-small) var(--strata-font-mono); }
-      @container (max-width: 36rem) { .grid { column-count: min(var(--_cols, 3), 2); } }
-      @media (max-width: 640px) { .grid { column-count: min(var(--_cols, 3), 2); } }
+      @media (max-width: 640px) {
+        .grid { grid-template-columns: repeat(min(var(--_cols, 3), 2), minmax(0, 1fr)); }
+        .grid--masonry { column-count: min(var(--_cols, 3), 2); }
+        .grid--mosaic ::slotted([data-size="wide"]), .grid--mosaic ::slotted([data-size="large"]) { grid-column: span 2; }
+      }
       @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
     `,
   ];
+
   @property({ type: Number }) columns = 3;
+  @property({ type: String }) layout: GalleryLayout = "masonry";
   @property({ type: Boolean }) lightbox = true;
   @property({ type: String }) label = "Gallery";
   @property({ type: Boolean, attribute: "show-counter" }) showCounter = true;
@@ -110,9 +124,10 @@ export class StrataGallery extends StrataElement {
     const media = this.media(current);
     const caption = current?.querySelector("figcaption")?.textContent?.trim() ?? "";
     const columns = Math.min(6, Math.max(1, Number(this.columns) || 3));
+    const layout = ["masonry", "mosaic", "uniform"].includes(this.layout) ? this.layout : "masonry";
     return html`
-      <div class="grid" style=${`--_cols:${columns}`} role="group" aria-label=${this.label} @click=${this.open}>
-        <slot @slotchange=${() => this.requestUpdate()}></slot>
+      <div class="grid grid--${layout}" style=${`--_cols:${columns}`} role="group" aria-label=${this.label} @click=${this.open}>
+        <slot @slotchange=${this.onSlotChange}></slot>
       </div>
       ${this.lightbox ? html`
         <dialog aria-label=${this.label} @close=${() => { this.index = -1; }} @keydown=${this.onKey}>
