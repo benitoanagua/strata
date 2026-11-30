@@ -192,7 +192,9 @@ export class StrataGallery extends StrataElement {
     const items = this.items();
     const current = items[this.index];
     const media = this.media(current);
-    const caption = current?.getAttribute("data-caption") ?? current?.querySelector("figcaption")?.textContent?.trim() ?? "";\n    const animation = ["slide", "fade", "scale"].includes(this.animation) ? this.animation : "slide";\n    const navigation = ["none", "dots", "thumbnails"].includes(this.navigation) ? this.navigation : "none";
+    const caption = current?.getAttribute("data-caption") ?? current?.querySelector("figcaption")?.textContent?.trim() ?? "";
+    const animation = ["slide", "fade", "scale"].includes(this.animation) ? this.animation : "slide";
+    const navigation = ["none", "dots", "thumbnails"].includes(this.navigation) ? this.navigation : "none";
     const columns = Math.min(6, Math.max(1, Number(this.columns) || 3));
     const layout = ["masonry", "mosaic", "uniform"].includes(this.layout) ? this.layout : "masonry";
     return html`
