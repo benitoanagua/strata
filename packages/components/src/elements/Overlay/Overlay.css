@@ -15,12 +15,18 @@
 }
 
 .strata-overlay--align-start {
+  --overlay-meta-justify: flex-start;
+  --overlay-text-align: left;
   justify-content: flex-start;
 }
 .strata-overlay--align-center {
+  --overlay-meta-justify: center;
+  --overlay-text-align: center;
   justify-content: center;
 }
 .strata-overlay--align-end {
+  --overlay-meta-justify: flex-end;
+  --overlay-text-align: right;
   justify-content: flex-end;
 }
 .strata-overlay--position-top {
@@ -82,13 +88,13 @@
   margin: var(--strata-space-4);
   padding: 0;
   color: var(--overlay-ink);
-  text-align: left;
+  text-align: var(--overlay-text-align, left);
   background: transparent;
 }
 
 .strata-overlay__category {
-  display: inline-flex;
-  align-self: flex-start;
+  display: flex;
+  align-self: var(--overlay-content-align, flex-start);
   width: fit-content;
   max-width: 100%;
   padding: 0;
@@ -99,6 +105,29 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
+}
+.strata-overlay--align-center { --overlay-content-align: center; }
+.strata-overlay--align-end { --overlay-content-align: flex-end; }
+.strata-overlay__category-link,
+.strata-overlay__category-label {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--overlay-ink) 72%, transparent);
+  border-radius: var(--strata-radius-small);
+  color: var(--overlay-ink);
+  background: color-mix(in srgb, #000 16%, transparent);
+  text-decoration: none;
+  line-height: 1.2;
+}
+.strata-overlay__category-link:hover {
+  background: color-mix(in srgb, var(--overlay-ink) 16%, transparent);
+  border-color: var(--overlay-ink);
+}
+.strata-overlay__category-link:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 2px;
 }
 
 .strata-overlay__title,
@@ -111,7 +140,7 @@
 
 .strata-overlay__title-link {
   display: block;
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
   color: var(--overlay-ink);
   text-decoration: none;
@@ -132,6 +161,7 @@
 
 .strata-overlay__meta {
   display: flex;
+  justify-content: var(--overlay-meta-justify, flex-start);
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
