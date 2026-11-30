@@ -16,7 +16,6 @@ export class StrataSortable extends StrataElement {
   @property({type:String}) label = "Reorder items";
   @property({type:Boolean}) disabled = false;
   @state() private dragging: HTMLElement | null = null;
-  private originalOrder: HTMLElement[] = [];
   private items() { return (this.renderRoot.querySelector("slot")?.assignedElements({flatten:true}) ?? []).filter((el):el is HTMLElement=>el instanceof HTMLElement); }
   private onSlotChange = () => {
     this.items().forEach(item => {
@@ -30,7 +29,7 @@ export class StrataSortable extends StrataElement {
     if (this.disabled) { event.preventDefault(); return; }
     const item = this.itemFromEvent(event);
     if (!item) return;
-    this.dragging = item; this.originalOrder = this.items();
+    this.dragging = item;
     item.setAttribute("data-sortable-dragging","");
     event.dataTransfer?.setData("text/plain",String(this.items().indexOf(item)));
     if (event.dataTransfer) event.dataTransfer.effectAllowed="move";
