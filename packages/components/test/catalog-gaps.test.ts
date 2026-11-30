@@ -1152,12 +1152,17 @@ describe("Strata value-add components", () => {
     sortable.remove();
   });
 
-  it("DescriptionList renders semantic term and description elements", async () => {
-    const list = await mount("strata-description-list") as HTMLElement & { items: unknown; updateComplete: Promise<unknown> };
-    list.items = [{ term: "Status", description: "Published" }];
+  it("List renders configurable visual variants and semantic rows", async () => {
+    const list = await mount("strata-list") as HTMLElement & { variant: string; density: string; columns: number; updateComplete: Promise<unknown> };
+    list.variant = "surface";
+    list.density = "compact";
+    list.columns = 2;
+    list.append(Object.assign(document.createElement("strata-list-item"), { title: "Status", description: "Published", meta: "Updated today" }));
     await list.updateComplete;
-    expect(list.shadowRoot?.querySelector("dt")?.textContent).toBe("Status");
-    expect(list.shadowRoot?.querySelector("dd")?.textContent).toBe("Published");
+    await flush();
+    expect(list.shadowRoot?.querySelector('[role="list"]')).toBeTruthy();
+    expect(list.getAttribute("variant")).toBe("surface");
+    expect(list.querySelector("strata-list-item")).toBeTruthy();
     list.remove();
   });
 });
