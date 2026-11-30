@@ -90,3 +90,7 @@ export class StrataFilterBar extends StrataElement {
     `;
   }
 }
+
+/** Short public alias; the original tag remains supported for compatibility. */
+@customElement("strata-filters")
+export class StrataFilters extends StrataFilterBar {}
