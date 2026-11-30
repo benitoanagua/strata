@@ -12,6 +12,7 @@ export const STRATA_COMPONENT_CATALOG = [
   "tabs",
   "theme-toggle",
   "slideshow",
+  "sticky",
   "surface",
   "divider",
   "badge",
