@@ -26,6 +26,48 @@ describe("Carousel", () => {
     el.remove();
   });
 
+  it("hides every navigation control when navigation is none", async () => {
+    const el = document.createElement("strata-carousel") as HTMLElement & {
+      desktop: number;
+      navigation: "counter" | "dots" | "none";
+      updateComplete: Promise<unknown>;
+    };
+    el.desktop = 1;
+    el.navigation = "none";
+    el.innerHTML = "<article>One</article><article>Two</article><article>Three</article>";
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector(".controls")).toBeNull();
+    expect(el.shadowRoot?.querySelector(".counter")).toBeNull();
+    expect(el.shadowRoot?.querySelector(".dots")).toBeNull();
+    expect(el.shadowRoot?.querySelector(".arrows")).toBeNull();
+    expect(el.shadowRoot?.querySelector(".viewport")).toBeTruthy();
+    el.remove();
+  });
+
+  it("maps gap variants to distinct track spacing values", async () => {
+    const el = document.createElement("strata-carousel") as HTMLElement & {
+      gap: string;
+      updateComplete: Promise<unknown>;
+    };
+    document.body.appendChild(el);
+    const carousel = () => el.shadowRoot?.querySelector<HTMLElement>(".carousel");
+    el.gap = "small";
+    await el.updateComplete;
+    expect(carousel()?.style.getPropertyValue("--gap")).toBe("8px");
+    el.gap = "medium";
+    await el.updateComplete;
+    expect(carousel()?.style.getPropertyValue("--gap")).toBe("16px");
+    el.gap = "large";
+    await el.updateComplete;
+    expect(carousel()?.style.getPropertyValue("--gap")).toBe("24px");
+    el.gap = "0";
+    await el.updateComplete;
+    expect(carousel()?.style.getPropertyValue("--gap")).toBe("0px");
+    el.remove();
+  });
+
   it("registers and renders a horizontal content track", async () => {
     const el = document.createElement("strata-carousel") as HTMLElement & { updateComplete: Promise<unknown> };
     el.innerHTML = "<article>One</article><article>Two</article><article>Three</article>";
