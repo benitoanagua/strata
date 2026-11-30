@@ -12,7 +12,7 @@ TextField · SearchField · NumberField · DateField · Select · Checkbox · Ra
 
 ## Navigation
 
-NavItem · Tabs · Breadcrumb · Menu · MenuItem · Tree
+NavItem · Tabs · Breadcrumb · Menu · MenuItem · Tree · Sticky
 
 (`strata-tab` and `strata-tab-panel` are composition children of Tabs.)
 
