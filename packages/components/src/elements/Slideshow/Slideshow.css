@@ -131,7 +131,7 @@
   height: 0.45rem;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--strata-radius-small);
   background: var(--strata-color-border-strong);
   opacity: 0.55;
   cursor: pointer;
@@ -139,7 +139,7 @@
 
 .dot[data-active] {
   width: 1.4rem;
-  border-radius: 50%;
+  border-radius: var(--strata-radius-small);
   background: var(--strata-color-text-primary);
   opacity: 1;
 }
