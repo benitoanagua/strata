@@ -1071,7 +1071,7 @@ export const catalog: readonly CatalogEntry[] = [
     controls: [
       num("desktop", "Desktop items", 3),
       num("mobile", "Mobile items", 1),
-      select("gap", "Gap", "medium", ["small", "medium", "large"]),
+      select("gap", "Gap", "medium", ["none", "small", "medium", "large"]),
       bool("autoPlay", "Auto play"),
       num("interval", "Interval (ms)", 5000),
       bool("showArrows", "Show arrows", true),
