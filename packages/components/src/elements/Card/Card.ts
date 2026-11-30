@@ -23,9 +23,6 @@ export class StrataCard extends BaseClass {
   @property({ type: String }) url = "";
   @property({ type: String }) excerpt = "";
   @property({ type: Boolean, attribute: "is-media" }) is_media = false;
-  @property({ type: Boolean, attribute: "show-meta" }) show_meta = false;
-  @property({ type: Boolean, attribute: "show-category" }) show_category =
-    false;
   @property({ type: Boolean, attribute: "show-excerpt" }) show_excerpt = false;
   @property({ type: Boolean, attribute: "inline-mobile" }) inline_mobile =
     false;
@@ -167,8 +164,7 @@ export class StrataCard extends BaseClass {
   render() {
     const url = safeHref(this.url);
     const authorUrl = safeHref(this.author_url);
-    const tagUrl = safeHref(this.tag_url);
-    return html`
+      return html`
       <div class="${this.getCardClasses()}">
         <div class="strata-card__container ${this.getFlexClass()}">
           ${
@@ -223,9 +219,9 @@ export class StrataCard extends BaseClass {
           }
 
           <div class="strata-card__content">
-            ${this.show_category && this.tag_name ? html`<div class="strata-card__category">${this.tag_name}</div>` : ""}
+            ${this.tag_name ? html`<div class="strata-card__category">${this.tag_name}</div>` : ""}
             ${
-              this.show_meta && this.author_name
+              this.author_name
                 ? html`
                     <div class="strata-card__author">
                       ${
@@ -241,9 +237,7 @@ export class StrataCard extends BaseClass {
                               class="strata-card__author-bullet"
                             ></span>`
                       }
-                      <a href="${authorUrl}" class="strata-card__author-link">
-                        ${this.author_name}
-                      </a>
+                      ${authorUrl ? html`<a href="${authorUrl}" class="strata-card__author-link">${this.author_name}</a>` : html`<span class="strata-card__author-link">${this.author_name}</span>`}
                     </div>
                   `
                 : ""
@@ -259,18 +253,11 @@ export class StrataCard extends BaseClass {
                 : ""
             }
             ${
-              this.show_meta && this.tag_name && this.density !== "minimal"
+              (this.published_at || this.reading_time) && this.density !== "minimal"
                 ? html`
                     <div class="strata-card__meta">
-                      <span class="strata-card__meta-item"
-                        >${this.published_at}</span
-                      >
-                      <span class="strata-card__meta-item"
-                        >${this.reading_time}</span
-                      >
-                      <a href="${tagUrl}" class="strata-card__tag">
-                        ${this.tag_name}
-                      </a>
+                      ${this.published_at ? html`<span class="strata-card__meta-item">${this.published_at}</span>` : ""}
+                      ${this.reading_time ? html`<span class="strata-card__meta-item">${this.reading_time}</span>` : ""}
                     </div>
                   `
                 : ""
