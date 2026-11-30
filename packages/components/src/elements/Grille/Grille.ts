@@ -106,6 +106,8 @@ export class StrataGrille extends LitElement implements GrilleProps {
       ].join(", ");
       item.style.backgroundSize = `1px ${verticalHeight}, ${horizontalWidth} 1px`;
       item.style.backgroundPosition = "right top, left bottom";
+      item.style.backgroundOrigin = "border-box";
+      item.style.backgroundClip = "border-box";
       item.style.backgroundRepeat = "no-repeat";
       item.style.paddingTop = "0";
       item.style.paddingRight = col < columns - 1 ? `${gap / 2}px` : "0";
