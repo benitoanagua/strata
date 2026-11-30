@@ -11,6 +11,7 @@
     slotHtml,
     slotContent,
     size = "small",
+    wide = false,
     selected = false,
     onSelect,
   }: {
@@ -22,6 +23,7 @@
     slotHtml?: string;
     slotContent?: string;
     size?: "small" | "large";
+    wide?: boolean;
     selected?: boolean;
     onSelect?: (storyId: string) => void;
   } = $props();
@@ -129,6 +131,7 @@
   role="button"
   class="quick-view-card"
   class:large={size === "large"}
+  class:wide={wide}
   class:selected={selected}
   aria-pressed={selected}
   onclick={handleClick}
