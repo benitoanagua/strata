@@ -31,6 +31,7 @@
         label="Por hacer"
         group="editorial-workflow"
         handle=".kanban-handle"
+        handle-visibility="press"
         threshold="5"
         duration="180"
         onstrata-sort-added={announce("añadida")}
@@ -56,6 +57,7 @@
         label="En progreso"
         group="editorial-workflow"
         handle=".kanban-handle"
+        handle-visibility="press"
         threshold="5"
         duration="180"
         onstrata-sort-added={announce("añadida")}
@@ -76,6 +78,7 @@
         label="Publicado"
         group="editorial-workflow"
         handle=".kanban-handle"
+        handle-visibility="press"
         threshold="5"
         duration="180"
         onstrata-sort-added={announce("añadida")}
@@ -112,9 +115,16 @@
   .task-card > div { display:grid; gap:4px; min-width:0; flex:1; }
   .task-card strong { font-size:11px; font-weight:600; }
   .task-card small { color:var(--strata-color-text-secondary); font-size:9px; line-height:1.3; }
-  /* The grip stays interactive even when visually hidden. Set this variable to 0 to hide it. */
-  .kanban-handle { flex:0 0 auto; display:grid; place-items:center; width:22px; height:28px; padding:0; border:0; border-radius:var(--strata-radius-small); background:transparent; color:var(--strata-color-text-secondary); font-size:15px; line-height:1; opacity:var(--kanban-handle-opacity,.28); cursor:grab; touch-action:none; transition:opacity 140ms ease, background 140ms ease; }
-  .task-card:hover .kanban-handle, .kanban-handle:focus-visible { opacity:1; background:var(--strata-color-surface-hover); }
+  /* The grip is a quiet text-like affordance; visibility is configurable per sortable. */
+  .kanban-handle { flex:0 0 auto; display:grid; place-items:center; width:18px; height:28px; padding:0; border:0; border-radius:0; outline:0; background:transparent; color:var(--strata-color-text-tertiary); font:inherit; font-size:15px; line-height:1; opacity:.45; cursor:grab; touch-action:none; transition:opacity 140ms ease; }
+  strata-sortable[handle-visibility="always"] .kanban-handle { opacity:.65; }
+  strata-sortable[handle-visibility="hover"] .kanban-handle { opacity:0; }
+  strata-sortable[handle-visibility="hover"] .task-card:hover .kanban-handle,
+  strata-sortable[handle-visibility="hover"] .kanban-handle:focus-visible { opacity:.8; }
+  strata-sortable[handle-visibility="press"] .kanban-handle { opacity:0; }
+  strata-sortable[handle-visibility="press"] .kanban-handle:active,
+  strata-sortable[handle-visibility="press"] .kanban-handle:focus-visible { opacity:.8; }
+  strata-sortable[handle-visibility="hidden"] .kanban-handle { opacity:0; }
   .kanban-handle:active { cursor:grabbing; }
   @media (prefers-reduced-motion:reduce) { .kanban-handle { transition:none; } }
   .priority { padding:3px 5px; border-radius:var(--strata-radius-small); background:var(--strata-color-surface-hover); color:var(--strata-color-text-secondary); font-size:8px; white-space:nowrap; }
