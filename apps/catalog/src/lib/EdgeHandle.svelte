@@ -57,7 +57,7 @@
   }
 
   .edge-handle-open {
-    right: calc(min(420px, 100vw - 16px) - 34px);
+    right: 0;
     border-right: 1px solid var(--strata-color-border-strong);
     border-radius: var(--strata-radius-small) 0 0 var(--strata-radius-small);
   }
