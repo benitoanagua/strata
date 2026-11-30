@@ -48,7 +48,7 @@ export class StrataGallery extends StrataElement {
       .navigation { display:flex; flex:0 0 auto; justify-content:center; align-items:center; gap:var(--strata-space-2); flex-wrap:wrap; }
       .navigation button { overflow:hidden; border:1px solid var(--strata-color-border-subtle); color:var(--strata-color-text-secondary); }
       .navigation button[aria-current="true"] { border-color:var(--strata-color-border-strong); outline:1px solid var(--strata-color-focus-ring); outline-offset:2px; }
-      .navigation.dots button { width:.5rem; height:.5rem; min-width:.5rem; min-height:.5rem; padding:0; border:0; border-radius:50%; background:var(--strata-color-border-strong); }
+      .navigation.dots button { width:.5rem; height:.5rem; min-width:.5rem; min-height:.5rem; padding:0; border:0; border-radius:2px; background:var(--strata-color-border-strong); }
       .navigation.dots button[aria-current="true"] { background:var(--strata-color-text-primary); outline:1px solid var(--strata-color-focus-ring); }
       .navigation.thumbnails button { width:3.25rem; height:2.25rem; min-width:3.25rem; min-height:2.25rem; padding:0; }
       .navigation img { display:block; width:100%; height:100%; object-fit:cover; }
@@ -88,7 +88,6 @@ export class StrataGallery extends StrataElement {
   @property({ type: Boolean, attribute: "pause-on-hover" }) pauseOnHover = true;
   @state() private index = -1;
   private previouslyFocused: HTMLElement | null = null;
-  private dialogWasOpened = false;
   private autoplayTimer?: number;
   private swipeStart: { x: number; y: number } | null = null;
 
@@ -144,7 +143,6 @@ export class StrataGallery extends StrataElement {
       if (dialog && !dialog.open) {
         if (typeof dialog.showModal === "function") dialog.showModal();
         else dialog.setAttribute("open", "");
-        this.dialogWasOpened = true;
       }
       this.renderRoot.querySelector<HTMLButtonElement>(".close")?.focus();
     });
@@ -180,8 +178,11 @@ export class StrataGallery extends StrataElement {
 
   private close = () => {
     const dialog = this.renderRoot.querySelector("dialog");
-    if (dialog?.open && typeof dialog.close === "function") dialog.close();
-    else dialog?.removeAttribute("open");
+    if (dialog?.open && typeof dialog.close === "function") {
+      dialog.close();
+      return;
+    }
+    dialog?.removeAttribute("open");
     this.resetLightboxState();
   };
 
@@ -189,7 +190,6 @@ export class StrataGallery extends StrataElement {
     this.stopAutoplay();
     this.index = -1;
     this.swipeStart = null;
-    this.dialogWasOpened = false;
     this.updateComplete.then(() => this.previouslyFocused?.focus());
   };
 
