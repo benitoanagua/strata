@@ -8,7 +8,7 @@
 
 ### Breaking changes
 
-- Remove the previous carousel element and item API. Use `strata-content-slider` for multi-item tracks or `strata-slideshow` for one active slide.
+- Replace the former combined media-navigation API with `strata-content-slider` for multi-item tracks or `strata-slideshow` for one active slide.
 
 ## 5.0.0
 
