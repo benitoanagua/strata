@@ -47,7 +47,7 @@ export class StrataCarousel extends LitElement {
   }
   private get gapSize() {
     switch (this.gap) {
-      case "none": return "0px";
+      case "0": return "0px";
       case "small": return "8px";
       case "large": return "24px";
       default: return "16px";
