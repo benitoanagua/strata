@@ -6,7 +6,6 @@ import type {
   OverlayAlign,
   OverlayPosition,
   OverlayFill,
-  OverlayBox,
 } from "../../types/overlay.js";
 import type { CardHeading, CardAspectRatio } from "../../types/card.js";
 import { TitleRendererMixin } from "../../mixins/TitleRenderer.js";
@@ -21,8 +20,6 @@ export class StrataOverlay extends BaseClass {
   @property({ type: String }) title = "";
   /** Grayscale the image layer without affecting overlay text. */
   @property({ type: Boolean }) monochrome = true;
-  /** Use the active token theme by default, or force light/dark presentation. */
-  @property({ type: String }) theme: "auto" | "light" | "dark" = "auto";
   @property({ type: String }) url = "";
   @property({ type: String, attribute: "feature-image" }) feature_image = "";
   /** Empty image alt text marks the feature image as decorative. */
@@ -34,15 +31,11 @@ export class StrataOverlay extends BaseClass {
   @property({ type: String, attribute: "aspect-ratio" })
   aspect_ratio: CardAspectRatio = "monitor";
   @property({ type: Number, reflect: true }) heading: CardHeading = 2;
-  @property({ type: Boolean, attribute: "show-meta" }) show_meta = false;
-  @property({ type: Boolean, attribute: "show-category" }) show_category = false;
   @property({ type: String, attribute: "font-group" })
   font_group: "default" | "supplement" | "sans" | "serif" = "default";
   @property({ type: String }) align: OverlayAlign = "center";
   @property({ type: String }) position: OverlayPosition = "center";
-  @property({ type: String }) box: OverlayBox = "background";
   @property({ type: String }) fill: OverlayFill = "full";
-  @property({ type: Boolean, attribute: "is-dark" }) is_dark = false;
 
   protected createRenderRoot() {
     return this;
@@ -55,12 +48,10 @@ export class StrataOverlay extends BaseClass {
       `strata-overlay--position-${this.position}`,
       `strata-overlay--aspect-${this.aspect_ratio}`,
       `strata-overlay--font-${this.font_group}`,
-      `strata-overlay--theme-${this.is_dark ? "dark" : this.theme}`,
     ];
     if (this.feature_image) classes.push("strata-overlay--has-image");
     if (this.monochrome) classes.push("strata-overlay--monochrome");
-    if (this.fill !== "none") classes.push(`strata-overlay--fill-${this.fill}`);
-    classes.push(`strata-overlay--box-${this.box}`);
+    classes.push(`strata-overlay--fill-${this.fill}`);
     return classes.join(" ");
   }
 
@@ -73,7 +64,7 @@ export class StrataOverlay extends BaseClass {
           ? html`<img class="strata-overlay__image" src="${image}" alt="${this.image_alt}" loading="lazy" decoding="async" />`
           : ""}
         <div class="strata-overlay__content">
-          ${this.show_category && this.tag_name
+          ${this.tag_name
             ? html`<span class="strata-overlay__category">${this.tag_name}</span>`
             : ""}
           ${this.title
@@ -81,7 +72,7 @@ export class StrataOverlay extends BaseClass {
               ? html`<a href="${url}" class="strata-overlay__title-link">${this.renderTitle()}</a>`
               : this.renderTitle("strata-overlay__title")
             : ""}
-          ${this.show_meta
+          ${(this.author_name || this.published_at || this.reading_time)
             ? html`
                 <ul class="strata-overlay__meta" aria-label="Article metadata">
                   ${this.author_name
