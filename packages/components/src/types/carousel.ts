@@ -1,3 +1,5 @@
+export type CarouselGap = "0" | "small" | "medium" | "large";
+
 export type CarouselChangeSource =
   | "next"
   | "previous"
