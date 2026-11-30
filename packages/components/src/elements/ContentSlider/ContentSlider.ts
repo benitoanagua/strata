@@ -49,10 +49,10 @@ export class StrataContentSlider extends LitElement {
     this.count = this.items.length;
     this.visible = Math.max(1, Math.floor(this.viewport.clientWidth < 720 ? this.mobile : this.desktop));
     this.index = Math.min(this.index, this.maxIndex);
-    this.scrollTo(this.index, false);
+    this.scrollToIndex(this.index, false);
     this.syncAutoplay();
   };
-  private scrollTo(index: number, smooth = true) {
+  private scrollToIndex(index: number, smooth = true) {
     const item = this.items[index];
     if (!item || !this.viewport) return;
     const left = this.viewport.scrollLeft + item.getBoundingClientRect().left - this.viewport.getBoundingClientRect().left;
@@ -66,18 +66,18 @@ export class StrataContentSlider extends LitElement {
     const next = Math.max(0, Math.min(index, this.maxIndex));
     if (next === this.index) return;
     this.index = next;
-    this.scrollTo(next);
+    this.scrollToIndex(next);
     this.dispatchEvent(new CustomEvent("strata-content-slider-change", {
       detail: { index: next, total: this.count, visible: this.visible, source }, bubbles: true, composed: true
     }));
   }
   private next = () => {
     if (this.index < this.maxIndex) this.change(this.index + 1, "next");
-    else if (this.loop) { this.index = 0; this.scrollTo(0); this.emitLoop("next"); }
+    else if (this.loop) { this.index = 0; this.scrollToIndex(0); this.emitLoop("next"); }
   };
   private previous = () => {
     if (this.index > 0) this.change(this.index - 1, "previous");
-    else if (this.loop) { this.index = this.maxIndex; this.scrollTo(this.maxIndex); this.emitLoop("previous"); }
+    else if (this.loop) { this.index = this.maxIndex; this.scrollToIndex(this.maxIndex); this.emitLoop("previous"); }
   };
   private emitLoop(source: string) {
     this.dispatchEvent(new CustomEvent("strata-content-slider-change", {
