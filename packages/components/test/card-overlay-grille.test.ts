@@ -98,6 +98,27 @@ describe("strata-card contract", () => {
     card.remove();
   });
 
+  it("keeps media icon and shade bounded by the image frame", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & {
+      is_media: boolean;
+      feature_image: string;
+      icon: string;
+      updateComplete: Promise<unknown>;
+    };
+    card.is_media = true;
+    card.feature_image = "/sample.jpg";
+    for (const icon of ["photo", "video", "gallery"]) {
+      card.icon = icon;
+      await card.updateComplete;
+      const figure = card.querySelector("figure.strata-card__figure");
+      expect(figure?.querySelector("img.strata-card__image")).not.toBeNull();
+      expect(figure?.querySelector(".strata-card__media-shade")).not.toBeNull();
+      expect(figure?.querySelector(".strata-card__media-icon")).not.toBeNull();
+      expect(figure?.parentElement?.classList.contains("strata-card__container--responsive-row")).toBe(true);
+    }
+    card.remove();
+  });
+
   it("renders the supplied image for every supported media width", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
       is_media: boolean;
