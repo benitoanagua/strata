@@ -562,7 +562,7 @@ describe("strata-slideshow", () => {
   });
 
   it("supports the documented aspect ratios and falls back for invalid values", async () => {
-    const el = await createSlideshow() as HTMLElement & {
+    const el = await createSlideshow() as unknown as HTMLElement & {
       ratio: string;
       updateComplete: Promise<unknown>;
     };
