@@ -1444,6 +1444,9 @@ export const catalog: readonly CatalogEntry[] = [
       select("sort", "Sort", "", ["", "asc", "desc"]),
       bool("hues", "Rainbow chips", true),
       bool("hideTools", "Hide tools"),
+      bool("searchable", "Search", true),
+      text("searchPlaceholder", "Search placeholder", "Search"),
+      list("facets", "Facets (JSON)", '[{"name":"status","label":"Status","options":["Draft","Published"]}]'),
       text("label", "Label", "Filter"),
     ],
     events: [
@@ -1497,11 +1500,12 @@ export const catalog: readonly CatalogEntry[] = [
     category: "Editorial",
     tagName: "strata-gallery",
     description:
-      "Masonry columns of figures with a keyboard-friendly lightbox.",
+      "Masonry image and video gallery with an accessible lightbox.",
     maturity: "beta",
     controls: [
       num("columns", "Columns", 3),
       bool("lightbox", "Lightbox", true),
+      bool("showCounter", "Show counter", true),
       text("label", "Label", "Gallery"),
     ],
     slotHtml:
@@ -1512,6 +1516,33 @@ export const catalog: readonly CatalogEntry[] = [
     a11y: "Lightbox is a dialog with Close/Previous/Next buttons and Escape support.",
   },
   {
+  {
+    id: "sortable",
+    name: "Sortable",
+    category: "Data & Content",
+    tagName: "strata-sortable",
+    description: "Reorder slotted content with pointer drag or keyboard arrows.",
+    maturity: "beta",
+    controls: [text("label", "Label", "Reorder items"), bool("disabled", "Disabled")],
+    slotHtml: "<div>First item</div><div>Second item</div><div>Third item</div>",
+    events: [{ name: "strata-sort", detail: "{ items, order }", description: "Fired after reorder." }],
+    a11y: "Items can be reordered with pointer drag or ArrowUp and ArrowDown.",
+  },
+  {
+    id: "description-list",
+    name: "DescriptionList",
+    category: "Data & Content",
+    tagName: "strata-description-list",
+    description: "Semantic term/value pairs for specifications and record details.",
+    maturity: "beta",
+    controls: [
+      list("items", "Items (JSON)", '[{"term":"Status","description":"Published"},{"term":"Category","description":"Design systems"}]'),
+      num("columns", "Columns", 1),
+      select("orientation", "Orientation", "horizontal", ["horizontal", "vertical"]),
+      bool("divided", "Dividers", true),
+      text("label", "Label", "Details"),
+    ],
+  },
     id: "page-layout",
     name: "PageLayout",
     category: "Editorial",
