@@ -1506,22 +1506,24 @@ export const catalog: readonly CatalogEntry[] = [
     category: "Editorial",
     tagName: "strata-gallery",
     description:
-      "Masonry image and video gallery with an accessible lightbox.",
+      "Responsive image/video gallery with masonry, variable-size mosaic and uniform layouts.",
     maturity: "beta",
     controls: [
       num("columns", "Columns", 3),
+      select("layout", "Layout", "masonry", ["masonry", "mosaic", "uniform"]),
       bool("lightbox", "Lightbox", true),
       bool("showCounter", "Show counter", true),
       text("label", "Label", "Gallery"),
     ],
     slotHtml:
-      '<figure><img alt="Montañas al amanecer" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=640"></img><figcaption>Montañas al amanecer</figcaption></figure>' +
-      '<figure><img alt="Costa rocosa" src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=640"></img><figcaption>Costa rocosa</figcaption></figure>' +
-      '<figure><img alt="Bosque" src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=640"></img><figcaption>Bosque</figcaption></figure>',
+      '<figure data-size="large"><img alt="Montañas al amanecer" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900"></img><figcaption>Montañas al amanecer</figcaption></figure>' +
+      '<figure data-size="tall"><img alt="Costa rocosa" src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=640"></img><figcaption>Costa rocosa</figcaption></figure>' +
+      '<figure><img alt="Bosque" src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=640"></img><figcaption>Bosque</figcaption></figure>' +
+      '<figure data-size="wide"><img alt="Desierto" src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=900"></img><figcaption>Desierto</figcaption></figure>' +
+      '<figure><img alt="Lago de montaña" src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=640"></img><figcaption>Lago de montaña</figcaption></figure>',
     slots: [{ name: "default", description: "figure children." }],
     a11y: "Lightbox is a dialog with Close/Previous/Next buttons and Escape support.",
   },
-  {
   {
     id: "sortable",
     name: "Sortable",
@@ -1534,6 +1536,7 @@ export const catalog: readonly CatalogEntry[] = [
     events: [{ name: "strata-sort", detail: "{ items, order }", description: "Fired after reorder." }],
     a11y: "Items can be reordered with pointer drag or ArrowUp and ArrowDown.",
   },
+  {
     id: "page-layout",
     name: "PageLayout",
     category: "Editorial",
