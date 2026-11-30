@@ -4,6 +4,7 @@ export * from "./types/button.js";
 export * from "./types/card.js";
 export * from "./types/content-slider.js";
 export * from "./types/slideshow.js";
+export * from "./types/sticky.js";
 export * from "./types/events.js";
 export * from "./types/modal.js";
 export * from "./types/overlay.js";
