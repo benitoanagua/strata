@@ -20,7 +20,6 @@ export class StrataSlideshow extends LitElement {
   @state() private index = 0;
   @state() private count = 0;
   @query(".track") private track?: HTMLElement;
-  @query(".frame") private frame?: HTMLElement;
   @query("slot") private slotElement?: HTMLSlotElement;
 
   private timer?: number;
