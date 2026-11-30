@@ -66,6 +66,57 @@ test.describe("STRATA responsive layout", () => {
     });
   }
 
+  test("card keeps a consistent gap between media and content in every layout", async ({
+    page,
+  }) => {
+    await page.goto("/#/card");
+    const launcher = page.locator(".preview-stage > .preview-launch");
+    if (await launcher.count()) await launcher.click();
+
+    const card = page.locator(".preview-stage > strata-card");
+    await expect(card).toBeAttached();
+
+    for (const viewport of [
+      { width: 1280, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(viewport);
+
+      for (const layout of [
+        { align: "left", width: "is-half" },
+        { align: "right", width: "is-half" },
+        { align: "bottom", width: "is-half" },
+        { align: "left", width: "is-full" },
+      ]) {
+        const gap = await card.evaluate(async (element, config) => {
+          const component = element as HTMLElement & {
+            feature_image: string;
+            media_align: string;
+            media_width: string;
+            elevation: boolean;
+            updateComplete: Promise<unknown>;
+          };
+          component.feature_image = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+          component.media_align = config.align;
+          component.media_width = config.width;
+          component.elevation = true;
+          await component.updateComplete;
+          const container = component.querySelector(
+            ".strata-card__container",
+          )!;
+          return Number.parseFloat(getComputedStyle(container).rowGap === "normal"
+            ? getComputedStyle(container).columnGap
+            : getComputedStyle(container).gap);
+        }, layout);
+
+        expect(
+          gap,
+          `media/content gap for ${layout.align} / ${layout.width} at ${viewport.width}px`,
+        ).toBeGreaterThan(0);
+      }
+    }
+  });
+
   test("modal preview mounts its overlay content", async ({ page }) => {
     test.setTimeout(60_000);
     await page.goto("/#/modal");
