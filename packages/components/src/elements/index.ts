@@ -129,6 +129,7 @@ declare global {
     "strata-quote": import("./Quote/Quote.js").StrataQuote;
     "strata-ticker": import("./Ticker/Ticker.js").StrataTicker;
     "strata-filter-bar": import("./FilterBar/FilterBar.js").StrataFilterBar;
+    "strata-filters": import("./FilterBar/FilterBar.js").StrataFilters;
     "strata-index-list": import("./IndexList/IndexList.js").StrataIndexList;
     "strata-ranked-list": import("./RankedList/RankedList.js").StrataRankedList;
     "strata-gallery": import("./Gallery/Gallery.js").StrataGallery;
