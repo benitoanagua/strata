@@ -431,9 +431,11 @@ describe("strata-carousel", () => {
   it("renders labelled arrows and dots and navigates slides", async () => {
     const el = document.createElement("strata-carousel") as HTMLElement & {
       desktop: number;
+      navigation: "counter" | "dots" | "none";
       updateComplete: Promise<unknown>;
     };
     el.desktop = 1;
+    el.navigation = "dots";
     el.innerHTML =
       "<strata-carousel-item>One</strata-carousel-item>" +
       "<strata-carousel-item>Two</strata-carousel-item>" +
