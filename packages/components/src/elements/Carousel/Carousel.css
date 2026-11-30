@@ -95,7 +95,7 @@
 }
 
 .arrows button:focus-visible,
-.dot:focus-visible {
+.strata-carousel__dot:focus-visible {
   outline: 2px solid var(--strata-color-focus-ring);
   outline-offset: 3px;
 }
@@ -106,7 +106,7 @@
   gap: var(--strata-space-2);
 }
 
-.dot {
+.strata-carousel__dot {
   width: 0.45rem;
   height: 0.45rem;
   padding: 0;
@@ -117,7 +117,7 @@
   cursor: pointer;
 }
 
-.dot[data-active] {
+.strata-carousel__dot[data-active] {
   width: 1.35rem;
   border-radius: 1rem;
   background: var(--strata-color-text-primary);
