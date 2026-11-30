@@ -26,16 +26,16 @@
   .edge-handle {
     position: fixed;
     z-index: 82;
-    top: 50%;
+    top: 78px;
     right: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     width: 34px;
-    min-height: 132px;
+    min-height: 112px;
     padding: 12px 7px;
-    transform: translateY(-50%);
+    transform: none;
     border: 1px solid var(--strata-color-border-strong);
     border-right: 0;
     border-radius: var(--strata-radius-small) 0 0 var(--strata-radius-small);
@@ -44,6 +44,7 @@
     box-shadow: var(--catalog-shadow-1);
     cursor: pointer;
     transition: right 180ms ease, background 120ms ease, color 120ms ease;
+
   }
 
   .edge-handle:hover {
@@ -56,7 +57,7 @@
   }
 
   .edge-handle-open {
-    right: max(0px, calc(var(--catalog-playground-width) - 34px));
+    right: calc(min(420px, 100vw - 16px) - 34px);
     border-right: 1px solid var(--strata-color-border-strong);
     border-radius: var(--strata-radius-small) 0 0 var(--strata-radius-small);
   }
