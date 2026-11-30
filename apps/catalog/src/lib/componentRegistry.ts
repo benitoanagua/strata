@@ -1517,7 +1517,7 @@ export const catalog: readonly CatalogEntry[] = [
       select("navigation", "Lightbox navigation", "none", ["none", "dots", "thumbnails"]),
       bool("autoplay", "Autoplay"),
       num("autoplayInterval", "Autoplay interval (ms)", 7000),
-      bool("pauseOnHover", "Pause on hover", true),
+      bool("pauseOnHover", "Pause on hover", false),
       text("label", "Label", "Gallery"),
     ],
     slotHtml:
