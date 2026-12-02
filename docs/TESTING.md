@@ -31,12 +31,12 @@ pnpm changeset status   # changeset validity (run before releases)
     restore-on-clear, selection of every canonical entry, typed controls
     (boolean/number), reset, snippet generation + clipboard copy, API/a11y
     tabs, compound fixtures, all five scenarios, surface/viewport controls.
-  - `components.spec.ts` — axe scan (critical+serious) and visual baseline
-    for every catalog entry in light and dark themes.
+  - `components.spec.ts` — axe scan (critical+serious) and a render smoke
+    screenshot for every catalog entry in light and dark themes.
   - `dark-mode.spec.ts` — theme/surface matrix (light/dark × auto/light/
     dark/grid), `prefers-color-scheme` system theme, preference persistence,
     computed-background assertions on sidebar/topbar/canvas, the viewer
-    settings panel, and representative light/dark page snapshots.
+    settings panel, and representative light/dark page screenshots.
   - `design-system.spec.ts`, `regression.spec.ts` — catalog contract and
     responsive layout checks.
   - `a11y.spec.ts` — critical axe violations on the catalog shell.
@@ -55,8 +55,9 @@ Critical axe violations fail CI. Keyboard/focus behavior and accessible
 labels are tested alongside component contracts; the overlay family
 (Escape, focus trap/restore) is covered in `fixes.test.ts`.
 
-## Visual baselines
+## Screenshots
 
-Screenshot baselines under `packages/testing/visual/*-snapshots/` are local
-artifacts only (gitignored — see `AGENTS.md`). Regenerate with
-`pnpm test:visual:update` after intentional visual changes.
+Browser specs take screenshots only as render smoke checks (the capture must
+succeed and be non-empty). STRATA stores no pixel baselines and runs no
+pixel-diff comparison; geometry and styling are asserted through computed
+styles and bounding boxes. Never commit images (see `AGENTS.md`).

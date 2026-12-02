@@ -47,6 +47,6 @@
   },
   "homepage": "https://github.com/benitoanagua/strata#readme",
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   }
 }

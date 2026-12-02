@@ -8,12 +8,6 @@ export default defineConfig({
     reducedMotion: "reduce",
     viewport: { width: 1280, height: 900 },
   },
-  expect: {
-    toHaveScreenshot: {
-      maxDiffPixelRatio: 0.02,
-      animations: "disabled",
-    },
-  },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command:

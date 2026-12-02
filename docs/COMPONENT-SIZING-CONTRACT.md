@@ -65,4 +65,4 @@ multi-line inputs, icon-only targets) recorded in the component contract tests a
 - Unit tests assert API/reflection; real geometry is verified in the
   catalog Playwright suite (`catalog.spec.ts`): panel overflow, demo
   stage fit and the shared 44px field height are covered there.
-- Visual baselines catch unintended size changes per component.
+- The catalog suite asserts rendered sizes per component; there are no pixel baselines.

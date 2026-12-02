@@ -21,7 +21,8 @@ packages/components     # @strata-design-system/components — published
 packages/prose          # @strata-design-system/prose — published reading layer
 packages/testing        # @strata/testing — private
 integrations/mediawiki  # @strata/integration-mediawiki — private
- tooling                # lint + token validation
+integrations/vitepress  # @strata/integration-vitepress — private
+tooling                 # lint, token validation and release checks
 docs
 ```
 

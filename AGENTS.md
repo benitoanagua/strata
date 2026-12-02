@@ -6,10 +6,9 @@ Rules for agents working in this repository.
 
 - **Do not commit images.** No PNG/JPG/SVG screenshots, snapshots, fixtures
   or binary assets in git — anywhere in the repo.
-- Playwright screenshot baselines under
-  `packages/testing/visual/*-snapshots/` are **local artifacts only**.
-  `.gitignore` covers `*-snapshots/`; `git rm --cached` any that slip in.
-  Baselines are regenerated with `pnpm test:visual:update`.
+- STRATA stores no Playwright pixel baselines; browser specs only take
+  screenshots as render smoke checks. `.gitignore` still covers `*-snapshots/`
+  as a guard; `git rm --cached` any that slip in.
 - Generated build artifacts (`dist/`, `resources/strata-*.css`,
   `integrations/*/theme/strata-*.css`) are also never committed.
 
@@ -27,3 +26,19 @@ Rules for agents working in this repository.
 - `pnpm check` must be green before considering a task done.
 - If something cannot be verified (Playwright browsers, Docker, MediaWiki),
   say so explicitly instead of claiming it passed.
+
+## Releases
+
+- Publish only through the CI `Release` job (`.github/workflows/ci.yml`) using
+  npm trusted publishing (OIDC). **Never run `npm publish` or `pnpm publish`
+  by hand.**
+- Do not add `registry-url` to `actions/setup-node`, nor `NODE_AUTH_TOKEN` /
+  `NPM_TOKEN`, in the Release job: an empty token disables OIDC (`ENEEDAUTH`).
+  Keep `id-token: write`, Node 22 and `npm >= 11.5.1`.
+- Do not suggest disabling npm 2FA.
+- Create changesets by hand in `.changeset/<name>.md` (the interactive CLI
+  waits for an editor). Use `patch` unless a minor/major is intended; list only
+  the four public packages. Run `pnpm prettier --write .changeset` before
+  committing.
+- A published version can never be republished: bump to the next version.
+- Details: `docs/RELEASING.md`.

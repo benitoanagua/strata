@@ -18,10 +18,6 @@
   "dependencies": {
     "@strata-design-system/tokens": "workspace:*"
   },
-  "scripts": {
-    "build": "mkdir -p dist && cp prose.css dist/prose.css",
-    "typecheck": "node -e \"console.log('no types')\""
-  },
   "publishConfig": {
     "access": "public"
   },
@@ -42,6 +38,6 @@
   },
   "homepage": "https://github.com/benitoanagua/strata#readme",
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   }
 }

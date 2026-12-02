@@ -144,5 +144,5 @@ if (errors.length) {
 }
 console.log(
   "Package verification passed for: " +
-    PUBLIC.map((n) => `@strata/${n}`).join(", "),
+    PUBLIC.map((n) => `@strata-design-system/${n}`).join(", "),
 );
