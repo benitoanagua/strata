@@ -1,0 +1,16 @@
+{
+  "mode": "pre",
+  "tag": "next",
+  "initialVersions": {
+    "@strata/catalog": "2.5.1",
+    "@strata/integration-mediawiki": "1.1.0",
+    "@strata/integration-vitepress": "0.1.0",
+    "@strata-design-system/components": "0.1.0",
+    "@strata-design-system/core": "0.1.0",
+    "@strata-design-system/prose": "0.1.0",
+    "@strata/testing": "2.5.1",
+    "@strata-design-system/tokens": "0.1.0",
+    "@strata/token-validator": "2.3.0"
+  },
+  "changesets": []
+}
