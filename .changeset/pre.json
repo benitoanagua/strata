@@ -12,5 +12,8 @@
     "@strata-design-system/tokens": "0.1.0",
     "@strata/token-validator": "2.3.0"
   },
-  "changesets": ["initial-public-release"]
+  "changesets": [
+    "initial-public-release",
+    "primer-publish-oidc"
+  ]
 }

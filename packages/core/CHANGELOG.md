@@ -1,5 +1,13 @@
 # @strata-design-system/core
 
+## 0.2.0-next.1
+
+### Patch Changes
+
+- 643439e: Primer publish vía trusted publishing (OIDC)
+- Updated dependencies [643439e]
+  - @strata-design-system/tokens@0.2.0-next.1
+
 ## 0.2.0-next.0
 
 ### Minor Changes

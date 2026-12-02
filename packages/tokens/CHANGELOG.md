@@ -1,5 +1,11 @@
 # @strata-design-system/tokens
 
+## 0.2.0-next.1
+
+### Patch Changes
+
+- 643439e: Primer publish vía trusted publishing (OIDC)
+
 ## 0.2.0-next.0
 
 ### Minor Changes
