@@ -1,11 +1,13 @@
 {
   "name": "@strata/prose",
-  "version": "5.0.0",
+  "version": "0.1.0",
   "description": "STRATA reading layer — platform-agnostic editorial prose styles on STRATA tokens",
   "license": "MIT",
   "type": "module",
   "files": [
-    "prose.css"
+    "prose.css",
+    "LICENSE",
+    "README.md"
   ],
   "exports": {
     "./prose.css": "./prose.css"
@@ -38,5 +40,8 @@
   "bugs": {
     "url": "https://github.com/benitoanagua/strata/issues"
   },
-  "homepage": "https://github.com/benitoanagua/strata#readme"
+  "homepage": "https://github.com/benitoanagua/strata#readme",
+  "engines": {
+    "node": ">=18"
+  }
 }

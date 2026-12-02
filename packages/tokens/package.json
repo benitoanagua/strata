@@ -1,6 +1,6 @@
 {
   "name": "@strata/tokens",
-  "version": "5.0.0",
+  "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,7 +15,9 @@
   },
   "files": [
     "dist",
-    "src/tokens.json"
+    "src/tokens.json",
+    "LICENSE",
+    "README.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && node build-css.mjs",
@@ -45,5 +47,8 @@
   "bugs": {
     "url": "https://github.com/benitoanagua/strata/issues"
   },
-  "homepage": "https://github.com/benitoanagua/strata#readme"
+  "homepage": "https://github.com/benitoanagua/strata#readme",
+  "engines": {
+    "node": ">=18"
+  }
 }

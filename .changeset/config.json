@@ -6,7 +6,7 @@
     ["@strata/tokens", "@strata/core", "@strata/components", "@strata/prose"]
   ],
   "linked": [],
-  "access": "restricted",
+  "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "privatePackages": {

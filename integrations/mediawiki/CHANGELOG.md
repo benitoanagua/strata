@@ -1,5 +1,12 @@
 # @strata/mediawiki-skin
 
+## Unreleased
+
+### Patch Changes
+
+- MediaWiki skin compliance with the physical-form laws: `design-rules.mjs` now scans `integrations/mediawiki` and rejects raw colors (`#hex`, `rgb()`, `hsl()`) outside token definitions; generated `strata-*.css` sync artifacts are excluded. MediaWiki print styles use system colors (`Canvas`/`GrayText`) instead of hex.
+- Harden the MediaWiki skin distribution: `dist/Strata/` build with version injection, Composer metadata (`mediawiki-skin` + `installer-name`), optional release zip, generated `skins.strata.fonts` JS module for Google Fonts (ResourceLoader CSS stays local; skins cannot edit `<head>`), packaging tests, and a `mediawiki:1.43` docker-compose smoke environment verified end-to-end.
+
 ## 1.1.0
 
 ### Minor Changes

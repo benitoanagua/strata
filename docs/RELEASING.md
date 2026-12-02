@@ -20,3 +20,15 @@ pnpm changeset
 ```
 
 List only the public packages you actually changed; the fixed group handles the rest. Private packages must not appear in changesets.
+
+## Publishing pipeline
+
+The `Release` job in `.github/workflows/ci.yml` runs only on `main`, after both `verify` and `visual` pass. It builds the workspace, runs `pnpm verify:packages` (pack each public package, check tarball contents, `publint`, `attw`, clean-install smoke test) and then `changeset publish`.
+
+Requirements outside the repository:
+
+- The `strata` organization must exist on npm and own the `@strata` scope.
+- Repository secret `NPM_TOKEN` (automation token), or configure npm trusted publishing for each package and drop the token. Provenance requires a public GitHub repository matching `repository.url`.
+- GitHub Actions must be allowed to create pull requests (Settings → Actions → General).
+
+First release: publish with `npm dist-tag` discipline — release a prerelease (`pnpm changeset pre enter next`) and verify installation from npm before promoting to `latest`.

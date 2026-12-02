@@ -1,18 +1,23 @@
 # @strata/components
 
-## Unreleased
+## 0.1.0
 
 ### Added
 
 - Add `strata-sticky`, a native sticky-positioning component with viewport offsets, scroll threshold, responsive activation, show-on-up behavior and a typed state-change event.
-
-### Added
-
 - Add `strata-carousel` for responsive multi-item horizontal browsing and `strata-slideshow` for single-slide editorial presentations. Both expose keyboard navigation, optional autoplay, reduced-motion handling and typed change events.
 
 ### Breaking changes
 
 - Replace the former combined media-navigation API with `strata-carousel` for multi-item tracks or `strata-slideshow` for one active slide.
+
+### Migration guide
+
+The previous combined media-navigation API is removed. Migrate as follows:
+
+- Multi-item horizontal browsing (carousels, galleries, item tracks) → `<strata-carousel>`. It exposes keyboard navigation, optional autoplay, reduced-motion handling and typed `strata-change` events.
+- Single active slide (hero slideshows, editorial presentations) → `<strata-slideshow>`. Same navigation and motion safeguards, one slide active at a time.
+- If you were using the former combined media-navigation component, replace it with `<strata-carousel>` (multiple items) or `<strata-slideshow>` (single slide) and update any event listeners to the typed `strata-change` event.
 
 ## 5.0.0
 

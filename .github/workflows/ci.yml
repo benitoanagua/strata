@@ -26,6 +26,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Audit design system
         run: pnpm run audit
+      - name: Format check
+        run: pnpm format:check
       - name: Lint
         run: pnpm lint
       - name: Typecheck
@@ -34,6 +36,8 @@ jobs:
         run: pnpm build
       - name: Unit and contract tests
         run: pnpm test
+      - name: Verify publishable packages (pack, publint, attw, clean install)
+        run: pnpm verify:packages
 
   visual:
     name: Browser & accessibility
@@ -62,11 +66,12 @@ jobs:
   changesets:
     name: Release
     runs-on: ubuntu-latest
-    needs: verify
+    needs: [verify, visual]
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
       pull-requests: write
+      id-token: write # npm provenance / trusted publishing
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -75,13 +80,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          registry-url: https://registry.npmjs.org
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Create Release Pull Request or Publish
         uses: changesets/action@v1
         with:
-          publish: pnpm release
+          # dist/ is gitignored: build before publishing or the tarballs are empty
+          publish: pnpm release:publish
           version: pnpm changeset version
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"
