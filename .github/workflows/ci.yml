@@ -5,9 +5,14 @@ on:
     branches: [main]
   pull_request:
 
+# Permisos mínimos por defecto; el job Release pide los suyos.
+permissions:
+  contents: read
+
+# En main no se cancela: un run nuevo no debe matar un Release a medio publicar.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   verify:
@@ -22,6 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Audit design system
@@ -52,6 +58,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Install Playwright browser
@@ -66,31 +73,37 @@ jobs:
   changesets:
     name: Release
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: [verify, visual]
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
       pull-requests: write
-      id-token: write # npm provenance / trusted publishing
+      id-token: write # trusted publishing (OIDC) + provenance
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
           version: 10.0.0
+      # Sin `registry-url`: escribe un .npmrc con NODE_AUTH_TOKEN (vacío)
+      # y eso impide que npm use OIDC (ENEEDAUTH).
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
+          cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      # Trusted publishing requiere npm >= 11.5.1 (Node 22 trae npm 10.x).
+      - name: Update npm for trusted publishing
+        run: |
+          npm install -g npm@^11.5.1
+          npm --version
       - name: Create Release Pull Request or Publish
         uses: changesets/action@v1
         with:
-          # dist/ is gitignored: build before publishing or the tarballs are empty
+          # dist/ está en .gitignore: el script debe compilar antes de publicar
           publish: pnpm release:publish
           version: pnpm changeset version
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: "true"
