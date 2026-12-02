@@ -67,9 +67,9 @@ for (const [name, file] of Object.entries(tarballs)) {
     fail(`${name}: publint reported problems`);
   }
   if (
-    name === "@strata/components" ||
-    name === "@strata/core" ||
-    name === "@strata/tokens"
+    name === "@strata-design-system/components" ||
+    name === "@strata-design-system/core" ||
+    name === "@strata-design-system/tokens"
   ) {
     try {
       run(
@@ -108,12 +108,12 @@ const probe = `
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const specs = [
-  "@strata/tokens/styles.css", "@strata/tokens/tokens.json", "@strata/tokens/fonts.css",
-  "@strata/components/styles.css", "@strata/prose/prose.css",
+  "@strata-design-system/tokens/styles.css", "@strata-design-system/tokens/tokens.json", "@strata-design-system/tokens/fonts.css",
+  "@strata-design-system/components/styles.css", "@strata-design-system/prose/prose.css",
 ];
 for (const s of specs) require.resolve(s);
-await import("@strata/tokens");
-await import("@strata/core");
+await import("@strata-design-system/tokens");
+await import("@strata-design-system/core");
 console.log("resolved " + specs.length + " subpaths");
 `;
 writeFileSync(join(proj, "probe.mjs"), probe);
@@ -124,10 +124,15 @@ try {
 }
 if (
   !existsSync(
-    join(proj, "node_modules/@strata/components/dist/strata-components.es.js"),
+    join(
+      proj,
+      "node_modules/@strata-design-system/components/dist/strata-components.es.js",
+    ),
   )
 ) {
-  fail("@strata/components dist entry missing after clean install");
+  fail(
+    "@strata-design-system/components dist entry missing after clean install",
+  );
 }
 
 if (errors.length) {

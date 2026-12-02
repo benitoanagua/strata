@@ -1253,7 +1253,7 @@ export const catalog: readonly CatalogEntry[] = [
     category: "Data & Content",
     tagName: "strata-prose",
     description:
-      "Reading wrapper for long-form content. Requires @strata/prose/prose.css.",
+      "Reading wrapper for long-form content. Requires @strata-design-system/prose/prose.css.",
     maturity: "beta",
     controls: [],
     slotHtml: `<h1>On the architecture of quiet interfaces</h1>
@@ -1265,7 +1265,7 @@ export const catalog: readonly CatalogEntry[] = [
 <p>Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search. A footnote marker looks like this.<sup class="footnote-ref"><a href="#fn1" id="fnref1">1</a></sup></p>
 <div class="footnotes"><ol><li id="fn1">See <em>Design Laws</em>, §3, for the measure contract.</li></ol></div>`,
     notes:
-      "Import '@strata/prose/prose.css' in the host page; the element only adds the .strata-prose class.",
+      "Import '@strata-design-system/prose/prose.css' in the host page; the element only adds the .strata-prose class.",
   },
 
   // ── Editorial ──────────────────────────────────────────────────────────

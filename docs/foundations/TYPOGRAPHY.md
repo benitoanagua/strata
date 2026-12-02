@@ -13,14 +13,14 @@ from tone, size and weight — not from containers or color.
 | Interface      | Source Sans 3   | `--strata-font-sans`  | `StrataBase` host, buttons, forms, menus, navigation, dashboard chrome                                                   |
 | Machine        | Source Code Pro | `--strata-font-mono`  | Tags, badges, breadcrumbs, pagination, stepper/number values, `DataTable` `.numeric` cells, metadata                     |
 
-Fonts load from Google Fonts via `@strata/tokens/fonts.css` (single URL in
+Fonts load from Google Fonts via `@strata-design-system/tokens/fonts.css` (single URL in
 `tokens.json → fontsUrl`). The repository never ships font files or
 `@fontsource` packages.
 
 ## Type tokens
 
 `tokens.json → typography` emits two custom properties per style in
-`@strata/tokens/styles.css`:
+`@strata-design-system/tokens/styles.css`:
 
 - `--strata-type-<name>` — a `font` shorthand fragment
   (`{weight} {size}px/{line-height}px`), family-agnostic. Compose it as
@@ -37,7 +37,7 @@ titles are modest (max ~24 px), medium weight, often with a hairline filete.
 `reading-body` (14 px / 21 px, ~1.5 leading) is the LaTeX 10 pt body on a
 screen. `reading-small` (13/20) covers captions and notes;
 `reading-large` (17/26) covers standfirsts. The `.strata-prose` layer
-(`@strata/prose/prose.css`) applies `reading-body` and caps the measure at
+(`@strata-design-system/prose/prose.css`) applies `reading-body` and caps the measure at
 **70 ch**, inside the 65–75 character window at any size.
 
 ## Rules of thumb

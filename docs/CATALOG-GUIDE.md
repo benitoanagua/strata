@@ -1,6 +1,6 @@
 # STRATA Catalog — User Guide
 
-The catalog is a live documentation and exploration app for `@strata/components`.
+The catalog is a live documentation and exploration app for `@strata-design-system/components`.
 It renders the real Lit custom elements — nothing is mocked or re-implemented.
 
 ## Running
@@ -103,7 +103,7 @@ renderer as a Svelte action for the variant/state galleries.
 The _Examples_ tab shows a consumer-ready snippet:
 
 ```html
-import "@strata/components";
+import "@strata-design-system/components";
 
 <strata-button label="Continue" variant="outlined"></strata-button>
 ```

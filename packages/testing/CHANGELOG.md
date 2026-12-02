@@ -19,6 +19,6 @@
 - Updated dependencies [9aca5f6]
 - Updated dependencies [73ae47f]
 - Updated dependencies [4a25a52]
-  - @strata/tokens@3.0.0
-  - @strata/components@3.0.0
-  - @strata/core@3.0.0
+  - @strata-design-system/tokens@3.0.0
+  - @strata-design-system/components@3.0.0
+  - @strata-design-system/core@3.0.0

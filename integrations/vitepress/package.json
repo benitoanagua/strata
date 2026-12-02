@@ -1,7 +1,7 @@
 {
   "name": "@strata/integration-vitepress",
   "version": "0.1.0",
-  "description": "STRATA theme layer for VitePress — proves @strata/prose is platform-agnostic",
+  "description": "STRATA theme layer for VitePress — proves @strata-design-system/prose is platform-agnostic",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "node -e \"console.log('no types')\""
   },
   "dependencies": {
-    "@strata/prose": "workspace:*",
-    "@strata/tokens": "workspace:*"
+    "@strata-design-system/prose": "workspace:*",
+    "@strata-design-system/tokens": "workspace:*"
   }
 }

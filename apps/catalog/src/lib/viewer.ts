@@ -4,7 +4,7 @@ import type {
   ViewerSurfacePreference,
   ViewerThemePreference,
   ViewerViewportPreference,
-} from "@strata/components";
+} from "@strata-design-system/components";
 
 export type {
   ViewerMotionPreference,

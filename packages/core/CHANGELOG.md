@@ -1,22 +1,22 @@
-# @strata/core
+# @strata-design-system/core
 
 ## 5.0.0
 
 ### Patch Changes
 
-- @strata/tokens@5.0.0
+- @strata-design-system/tokens@5.0.0
 
 ## 4.1.0
 
 ### Patch Changes
 
-- @strata/tokens@4.1.0
+- @strata-design-system/tokens@4.1.0
 
 ## 4.0.0
 
 ### Patch Changes
 
-- @strata/tokens@4.0.0
+- @strata-design-system/tokens@4.0.0
 
 ## 3.1.0
 
@@ -30,13 +30,13 @@
   - `strata-tab` no longer emits `aria-controls` (IDREFs cannot cross Shadow DOM boundaries); `strata-progress` exposes an accessible name via a new `label` property.
   - `ThemeToggle`, `Carousel`, `Card`, `Progress`, `Skeleton` and `Divider` tolerate missing `localStorage`/`matchMedia`/`ResizeObserver` and zero-intrinsic-width hosts no longer collapse inside flex containers.
   - CI installs with `--frozen-lockfile`.
-  - `docs/AUDIT.md` consolidates the three overlapping audit documents; placeholder `docs/components` and `docs/patterns` removed; `@strata/core` gains README and LICENSE.
+  - `docs/AUDIT.md` consolidates the three overlapping audit documents; placeholder `docs/components` and `docs/patterns` removed; `@strata-design-system/core` gains README and LICENSE.
 
 ### Patch Changes
 
 - 1ca6e99: Release metadata alignment (no runtime changes):
 
-  - `.changeset/config.json` now groups the four publishable packages (`@strata/tokens`, `@strata/core`, `@strata/components`, `@strata/prose`) as `fixed` so they version together, and sets `privatePackages.version: false` so private workspace packages are never bumped by Changesets.
+  - `.changeset/config.json` now groups the four publishable packages (`@strata-design-system/tokens`, `@strata-design-system/core`, `@strata-design-system/components`, `@strata-design-system/prose`) as `fixed` so they version together, and sets `privatePackages.version: false` so private workspace packages are never bumped by Changesets.
   - `publishConfig.access: "public"` added to all publishable packages; `files`, `exports`, `types` and `sideEffects` audited (`pnpm pack` tarballs verified clean).
   - Root `CHANGELOG.md` is now an index pointing to per-package changelogs; policy documented in `docs/RELEASING.md`.
   - `@strata/integration-mediawiki` build emits `dist/Strata/` with `skin.json` version injected from `package.json` (source `skin.json` aligned to 1.1.0, real repo URL and author).
@@ -47,7 +47,7 @@
 - Updated dependencies [1ca6e99]
 - Updated dependencies [6a942ce]
 - Updated dependencies [81b47a8]
-  - @strata/tokens@3.1.0
+  - @strata-design-system/tokens@3.1.0
 
 ## 3.0.0
 
@@ -75,7 +75,7 @@
   - Cover all 48 canonical components in the catalog registry, including typed property controls and composed slot previews.
   - Update controls on `input` so the preview reacts while typing.
   - Serve the built catalog with `vite preview` in Playwright to remove dev-server cold-start flakiness.
-  - Add a `./styles.css` export to `@strata/components` and an export map + `files` allowlist to `@strata/core`.
+  - Add a `./styles.css` export to `@strata-design-system/components` and an export map + `files` allowlist to `@strata-design-system/core`.
   - Upgrade `vitest` to 4.x to resolve critical `tinypool` advisories.
 
 - Updated dependencies [f4c602e]
@@ -83,4 +83,4 @@
 - Updated dependencies [b3695eb]
 - Updated dependencies [14acb1b]
 - Updated dependencies [4a25a52]
-  - @strata/tokens@3.0.0
+  - @strata-design-system/tokens@3.0.0

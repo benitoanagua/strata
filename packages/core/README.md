@@ -1,4 +1,4 @@
-# @strata/core
+# @strata-design-system/core
 
 Shared STRATA design-system primitives: type contracts, the Scale Law geometry table and theme helpers.
 
@@ -12,10 +12,10 @@ Shared STRATA design-system primitives: type contracts, the Scale Law geometry t
 ## Usage
 
 ```ts
-import { strataGeometry, setStrataTheme } from "@strata/core";
+import { strataGeometry, setStrataTheme } from "@strata-design-system/core";
 
 const { radius, border, elevation } = strataGeometry("medium");
 setStrataTheme("dark");
 ```
 
-Components should prefer CSS custom properties (`--strata-*`) emitted by `@strata/tokens`; this package is for logic that needs the values in TypeScript.
+Components should prefer CSS custom properties (`--strata-*`) emitted by `@strata-design-system/tokens`; this package is for logic that needs the values in TypeScript.

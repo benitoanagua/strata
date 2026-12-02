@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STRATA_COMPONENT_CATALOG } from "@strata/components";
+import { STRATA_COMPONENT_CATALOG } from "@strata-design-system/components";
 
 describe("STRATA component catalog", () => {
   it("contains the canonical 76 components (including close-button)", () => {

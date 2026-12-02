@@ -12,9 +12,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@strata/components": "workspace:*",
-    "@strata/prose": "workspace:*",
-    "@strata/tokens": "workspace:*",
+    "@strata-design-system/components": "workspace:*",
+    "@strata-design-system/prose": "workspace:*",
+    "@strata-design-system/tokens": "workspace:*",
     "shiki": "4.6.0",
     "svelte": "^5.20.0"
   },

@@ -6,7 +6,7 @@ STRATA is a contemporary editorial design system for mobile-first interfaces. It
 
 - **Monochrome establishes structure.**
 - **Color is an exception, never a system — but it is obligatory when its absence reduces clarity.** (One scoped exception: taxonomy hues tell tags and categories apart; see `docs/DESIGN-LAWS.md` §4.) STRATA is grayscale-first (the ink ramp of the editorial CVs); a single accent is optional and disabled by default, and only three desaturated status colors exist, always paired with a non-color cue. Semantic color must be used for destructive, success and warning actions — including solid surfaces when emphasis warrants it; component-level rules live in `docs/COMPONENT-UX-CONTRACT.md`.
-- **Typography leads hierarchy.** Source Serif 4 is the reading (body) family, Source Sans 3 is the interface family (dashboards, menus), and Source Code Pro is reserved for tags, data and numeric alignment. Fonts load from Google Fonts, never from the repository (`@strata/tokens/fonts.css`).
+- **Typography leads hierarchy.** Source Serif 4 is the reading (body) family, Source Sans 3 is the interface family (dashboards, menus), and Source Code Pro is reserved for tags, data and numeric alignment. Fonts load from Google Fonts, never from the repository (`@strata-design-system/tokens/fonts.css`).
 - **Physical scale determines structural weight.** `micro → small → medium → large → hero` controls radius and border monotonically; elevation is abolished — separation comes from hairlines, whitespace and tonal surfaces.
 - **Semantic importance never overrides physical scale.**
 - **Carbon Icons via Iconify is the only icon collection.** Use `iconify-icon` with `carbon:*` names.
@@ -15,10 +15,10 @@ STRATA is a contemporary editorial design system for mobile-first interfaces. It
 
 ```text
 apps/catalog            # internal Svelte playground (private)
-packages/tokens         # @strata/tokens — published
-packages/core           # @strata/core — published
-packages/components     # @strata/components — published
-packages/prose          # @strata/prose — published reading layer
+packages/tokens         # @strata-design-system/tokens — published
+packages/core           # @strata-design-system/core — published
+packages/components     # @strata-design-system/components — published
+packages/prose          # @strata-design-system/prose — published reading layer
 packages/testing        # @strata/testing — private
 integrations/mediawiki  # @strata/integration-mediawiki — private
  tooling                # lint + token validation
@@ -37,7 +37,7 @@ pnpm test:visual
 pnpm test:a11y
 ```
 
-The Svelte catalog is a private development tool under `apps/catalog`. It renders the canonical component registry with live property controls derived from Lit metadata, copyable snippets and composed editorial scenarios — see `docs/CATALOG-GUIDE.md`. Published Web Components remain in `@strata/components`.
+The Svelte catalog is a private development tool under `apps/catalog`. It renders the canonical component registry with live property controls derived from Lit metadata, copyable snippets and composed editorial scenarios — see `docs/CATALOG-GUIDE.md`. Published Web Components remain in `@strata-design-system/components`.
 
 ## Documentation
 

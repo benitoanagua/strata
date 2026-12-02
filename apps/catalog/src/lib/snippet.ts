@@ -96,7 +96,7 @@ export function buildSnippet(input: SnippetInput): string {
   const body = inner
     ? `${open}\n${formatSlot(inner)}\n</${tagName}>`
     : `${open}</${tagName}>`;
-  return `import "@strata/components";\n\n${body}\n`;
+  return `import "@strata-design-system/components";\n\n${body}\n`;
 }
 
 function jsString(value: string) {
@@ -118,7 +118,7 @@ export function buildJsSnippet(input: SnippetInput): string {
   const attrs = collectAttrs(controls, values);
   const varName = elementVarName(tagName);
   const lines = [
-    'import "@strata/components";',
+    'import "@strata-design-system/components";',
     "",
     `const ${varName} = document.createElement("${tagName}");`,
   ];
@@ -141,7 +141,7 @@ export function buildJsSnippet(input: SnippetInput): string {
   return lines.join("\n");
 }
 
-export const INSTALL_SNIPPET = "pnpm add @strata/components\n";
+export const INSTALL_SNIPPET = "pnpm add @strata-design-system/components\n";
 
 export interface SnippetExample {
   id: string;

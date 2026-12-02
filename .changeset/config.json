@@ -3,7 +3,12 @@
   "changelog": "@changesets/cli/changelog",
   "commit": false,
   "fixed": [
-    ["@strata/tokens", "@strata/core", "@strata/components", "@strata/prose"]
+    [
+      "@strata-design-system/tokens",
+      "@strata-design-system/core",
+      "@strata-design-system/components",
+      "@strata-design-system/prose"
+    ]
   ],
   "linked": [],
   "access": "public",

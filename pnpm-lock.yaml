@@ -41,13 +41,13 @@ importers:
 
   apps/catalog:
     dependencies:
-      '@strata/components':
+      '@strata-design-system/components':
         specifier: workspace:*
         version: link:../../packages/components
-      '@strata/prose':
+      '@strata-design-system/prose':
         specifier: workspace:*
         version: link:../../packages/prose
-      '@strata/tokens':
+      '@strata-design-system/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
       shiki:
@@ -78,19 +78,19 @@ importers:
 
   integrations/mediawiki:
     dependencies:
-      '@strata/prose':
+      '@strata-design-system/prose':
         specifier: workspace:*
         version: link:../../packages/prose
-      '@strata/tokens':
+      '@strata-design-system/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
 
   integrations/vitepress:
     dependencies:
-      '@strata/prose':
+      '@strata-design-system/prose':
         specifier: workspace:*
         version: link:../../packages/prose
-      '@strata/tokens':
+      '@strata-design-system/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
 
@@ -99,10 +99,10 @@ importers:
       '@iconify-json/carbon':
         specifier: ^1.2.25
         version: 1.2.30
-      '@strata/core':
+      '@strata-design-system/core':
         specifier: workspace:*
         version: link:../core
-      '@strata/tokens':
+      '@strata-design-system/tokens':
         specifier: workspace:*
         version: link:../tokens
       iconify-icon:
@@ -133,7 +133,7 @@ importers:
 
   packages/core:
     dependencies:
-      '@strata/tokens':
+      '@strata-design-system/tokens':
         specifier: workspace:*
         version: link:../tokens
     devDependencies:
@@ -143,19 +143,19 @@ importers:
 
   packages/prose:
     dependencies:
-      '@strata/tokens':
+      '@strata-design-system/tokens':
         specifier: workspace:*
         version: link:../tokens
 
   packages/testing:
     dependencies:
-      '@strata/components':
+      '@strata-design-system/components':
         specifier: workspace:*
         version: link:../components
-      '@strata/core':
+      '@strata-design-system/core':
         specifier: workspace:*
         version: link:../core
-      '@strata/tokens':
+      '@strata-design-system/tokens':
         specifier: workspace:*
         version: link:../tokens
     devDependencies:

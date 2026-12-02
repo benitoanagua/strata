@@ -1,4 +1,4 @@
-@import "@strata/tokens/styles.css";
+@import "@strata-design-system/tokens/styles.css";
 
 :root {
   --catalog-playground-width: min(420px, calc(100vw - 16px));

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Copies @strata/tokens styles.css and @strata/prose prose.css into
+ * Copies @strata-design-system/tokens styles.css and @strata-design-system/prose prose.css into
  * theme/ so a VitePress site can import them from .vitepress/theme.
  * Generated artifacts are gitignored.
  */

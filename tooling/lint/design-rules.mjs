@@ -35,7 +35,7 @@ const rawColor = /#[0-9a-fA-F]{3,8}\b|\brgb\(|\brgba\(|\bhsl\(|\bhsla\(/;
 const removedColorToken =
   /--strata-color-(?:red|orange|yellow|green|blue|indigo|violet)\b|--strata-color-status-(?:info|caution|context|special)\b/;
 
-// Generated artifacts synced from @strata/tokens / @strata/prose.
+// Generated artifacts synced from @strata-design-system/tokens / @strata-design-system/prose.
 const GENERATED = /^strata-(tokens|fonts|prose)\.css$/;
 
 function walk(dir) {

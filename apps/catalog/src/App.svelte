@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { StrataTreeNode } from "@strata/components";
+  import type { StrataTreeNode } from "@strata-design-system/components";
   import Controls from "./lib/PropertyControls.svelte";
   import QuickPreview from "./lib/QuickPreview.svelte";
   import { createStoryManifest } from "./stories/storyManifest";
@@ -682,9 +682,9 @@
                   {/if}
                 </p>
                 <p class="mono-note">
-                  Import once: <code>import "@strata/components";</code> — styles:
-                  <code>@strata/components/styles.css</code>, tokens:{" "}
-                  <code>@strata/tokens/styles.css</code>.
+                  Import once: <code>import "@strata-design-system/components";</code> — styles:
+                  <code>@strata-design-system/components/styles.css</code>, tokens:{" "}
+                  <code>@strata-design-system/tokens/styles.css</code>.
                 </p>
               </div>
             </section>

@@ -1,5 +1,5 @@
 {
-  "name": "@strata/components",
+  "name": "@strata-design-system/components",
   "version": "0.1.0",
   "type": "module",
   "description": "STRATA Design System Web Components",
@@ -28,8 +28,8 @@
   },
   "dependencies": {
     "@iconify-json/carbon": "^1.2.25",
-    "@strata/core": "workspace:*",
-    "@strata/tokens": "workspace:*",
+    "@strata-design-system/core": "workspace:*",
+    "@strata-design-system/tokens": "workspace:*",
     "iconify-icon": "^3.0.2"
   },
   "devDependencies": {

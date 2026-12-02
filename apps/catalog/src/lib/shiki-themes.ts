@@ -1,4 +1,4 @@
-import tokens from "@strata/tokens/tokens.json";
+import tokens from "@strata-design-system/tokens/tokens.json";
 import type { ThemeRegistration } from "shiki/types";
 
 type DocsTheme = "light" | "dark";

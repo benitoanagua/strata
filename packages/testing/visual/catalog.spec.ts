@@ -256,7 +256,7 @@ test("snippet tab shows copyable markup for the selected component", async ({
   await page.goto("/#/badge");
   await page.getByRole("tab", { name: "Examples" }).click();
   const code = await snippetCode(page);
-  expect(code).toContain('import "@strata/components"');
+  expect(code).toContain('import "@strata-design-system/components"');
   expect(code).toContain("<strata-badge");
   await page.locator(".code-tools strata-button").click();
   await expect(page.locator(".code-tools strata-button")).toContainText(
@@ -282,7 +282,7 @@ test("snippet tabs switch language and copy the active source", async ({
 
   await tabs.getByRole("tab", { name: "JavaScript" }).click();
   const js = await snippetCode(page);
-  expect(js).toContain('import "@strata/components"');
+  expect(js).toContain('import "@strata-design-system/components"');
   expect(js).toContain('document.createElement("strata-button")');
   expect(js).toContain("document.body.append(button)");
 
@@ -292,11 +292,11 @@ test("snippet tabs switch language and copy the active source", async ({
 
   await tabs.getByRole("tab", { name: "Install" }).click();
   await expect(page.locator(".code-scroll")).toContainText(
-    "pnpm add @strata/components",
+    "pnpm add @strata-design-system/components",
   );
   await page.locator(".code-tools strata-button").click();
   const install = await page.evaluate(() => navigator.clipboard.readText());
-  expect(install?.trim()).toBe("pnpm add @strata/components");
+  expect(install?.trim()).toBe("pnpm add @strata-design-system/components");
 });
 
 test("snippet line numbers toggle and long snippets expand", async ({

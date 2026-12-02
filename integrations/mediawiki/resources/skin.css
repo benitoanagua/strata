@@ -1,6 +1,6 @@
 /* ==========================================================================
    STRATA MediaWiki skin — platform layer only.
-   Reading styles live in @strata/prose (strata-prose.css); tokens in
+   Reading styles live in @strata-design-system/prose (strata-prose.css); tokens in
    strata-tokens.css; fonts in strata-fonts.css. This file keeps only what
    is specific to MediaWiki: layout, header, sidebar portlets, TOC,
    wikitable, infobox, categories and print chrome.
@@ -162,7 +162,7 @@ body {
 }
 
 /* ---------- Parser output: MW-specific structures ---------- */
-/* Generic reading styles come from @strata/prose via .strata-prose on
+/* Generic reading styles come from @strata-design-system/prose via .strata-prose on
    .mw-body-content in skin.mustache. */
 
 .mw-parser-output table.wikitable {

@@ -1,7 +1,7 @@
 /* ==========================================================================
    STRATA Prose — platform-agnostic reading layer
    Serif body, LaTeX-editorial measure, filetes instead of shadows.
-   Consumes only --strata-* custom properties from @strata/tokens.
+   Consumes only --strata-* custom properties from @strata-design-system/tokens.
    Apply the `.strata-prose` class to the article/container root.
    ========================================================================== */
 

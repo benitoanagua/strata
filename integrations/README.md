@@ -9,8 +9,8 @@ to npm.
 
 Every integration follows the same shape:
 
-1. **Consume** `@strata/tokens` (CSS custom properties, `styles.css`,
-   `fontsUrl`) and `@strata/prose` (the platform-agnostic reading layer,
+1. **Consume** `@strata-design-system/tokens` (CSS custom properties, `styles.css`,
+   `fontsUrl`) and `@strata-design-system/prose` (the platform-agnostic reading layer,
    `.strata-prose`). Never duplicate token values or prose rules — import or
    copy them at build time so they stay in sync.
 2. **Build** a platform-specific artifact:

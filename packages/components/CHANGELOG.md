@@ -1,4 +1,4 @@
-# @strata/components
+# @strata-design-system/components
 
 ## 0.1.0
 
@@ -28,8 +28,8 @@ The previous combined media-navigation API is removed. Migrate as follows:
 ### Patch Changes
 
 - 600f162: Harden public URL handling and browser test reliability. `strata-card`, `strata-overlay` and `strata-button` now route link props through the shared `safeHref` sanitizer used by the rest of the library, so `javascript:` and other unsafe schemes can no longer reach `href` attributes; `strata-overlay` also quotes its `background-image` URL so `feature-image` cannot break out of the inline style declaration. Playwright screenshot coverage now asserts rendered DOM instead of a PNG byte-size threshold that sparse previews could not satisfy, and component navigation uses `domcontentloaded` to avoid `load`-event timeouts.
-  - @strata/tokens@5.0.0
-  - @strata/core@5.0.0
+  - @strata-design-system/tokens@5.0.0
+  - @strata-design-system/core@5.0.0
 
 ## 4.1.0
 
@@ -39,8 +39,8 @@ The previous combined media-navigation API is removed. Migrate as follows:
 
 ### Patch Changes
 
-- @strata/tokens@4.1.0
-- @strata/core@4.1.0
+- @strata-design-system/tokens@4.1.0
+- @strata-design-system/core@4.1.0
 
 ## 4.0.0
 
@@ -50,8 +50,8 @@ The previous combined media-navigation API is removed. Migrate as follows:
 
 ### Patch Changes
 
-- @strata/tokens@4.0.0
-- @strata/core@4.0.0
+- @strata-design-system/tokens@4.0.0
+- @strata-design-system/core@4.0.0
 
 ## Unreleased
 
@@ -81,7 +81,7 @@ The previous combined media-navigation API is removed. Migrate as follows:
   - `strata-tab` no longer emits `aria-controls` (IDREFs cannot cross Shadow DOM boundaries); `strata-progress` exposes an accessible name via a new `label` property.
   - `ThemeToggle`, `Card`, `Progress`, `Skeleton` and `Divider` tolerate missing `localStorage`/`matchMedia`/`ResizeObserver` and zero-intrinsic-width hosts no longer collapse inside flex containers.
   - CI installs with `--frozen-lockfile`.
-  - `docs/AUDIT.md` consolidates the three overlapping audit documents; placeholder `docs/components` and `docs/patterns` removed; `@strata/core` gains README and LICENSE.
+  - `docs/AUDIT.md` consolidates the three overlapping audit documents; placeholder `docs/components` and `docs/patterns` removed; `@strata-design-system/core` gains README and LICENSE.
 
 - 49a4d73: Add 16 editorial components for news and wiki sites (meta, tag-list, section-header, author-box, share, comment, comment-thread, article-header, entry, quote, ticker, filter-bar, index-list, ranked-list, gallery, page-layout), taxonomy hue tokens (`tagHue`, `data-tag-hues="mono"` opt-out), a `hue`/`href` API on `strata-tag`, and editorial prose styles (cite, drop cap, mark, zebra tables).
 
@@ -92,7 +92,7 @@ The previous combined media-navigation API is removed. Migrate as follows:
   - `tokens.json → typography` now emits `--strata-type-<name>` font shorthand fragments and `-tracking` vars; the 48/36/30 px display scale is removed (LaTeX-style modest titles) and a `reading-*` scale (14/21 body, ~1.5 leading) is added.
   - All literal `font:`/`font-family` declarations in components now compose the three role families (`serif` reading, `sans` chrome, `mono` data) — enforced by a new `fonts.test.ts` contract.
   - Content components (Card title/excerpt, Alert, Accordion panel, Modal body, DataTable text cells) render reading text in serif; chrome stays sans.
-  - New `strata-prose` element adds the `.strata-prose` class so `@strata/prose/prose.css` styles slotted long-form content; the catalog gains a prose demo page (article, table, quote, code, footnotes).
+  - New `strata-prose` element adds the `.strata-prose` class so `@strata-design-system/prose/prose.css` styles slotted long-form content; the catalog gains a prose demo page (article, table, quote, code, footnotes).
   - `prose.css` now uses `reading-body` tokens, a 70 `ch` measure, and system colors (`CanvasText`/`GrayText`) for print instead of raw hex.
 
 - 81b47a8: Status colors are never the sole signal, plus an opt-in strict-monochrome mode.
@@ -111,7 +111,7 @@ The previous combined media-navigation API is removed. Migrate as follows:
 
 - 1ca6e99: Release metadata alignment (no runtime changes):
 
-  - `.changeset/config.json` now groups the four publishable packages (`@strata/tokens`, `@strata/core`, `@strata/components`, `@strata/prose`) as `fixed` so they version together, and sets `privatePackages.version: false` so private workspace packages are never bumped by Changesets.
+  - `.changeset/config.json` now groups the four publishable packages (`@strata-design-system/tokens`, `@strata-design-system/core`, `@strata-design-system/components`, `@strata-design-system/prose`) as `fixed` so they version together, and sets `privatePackages.version: false` so private workspace packages are never bumped by Changesets.
   - `publishConfig.access: "public"` added to all publishable packages; `files`, `exports`, `types` and `sideEffects` audited (`pnpm pack` tarballs verified clean).
   - Root `CHANGELOG.md` is now an index pointing to per-package changelogs; policy documented in `docs/RELEASING.md`.
   - `@strata/integration-mediawiki` build emits `dist/Strata/` with `skin.json` version injected from `package.json` (source `skin.json` aligned to 1.1.0, real repo URL and author).
@@ -123,8 +123,8 @@ The previous combined media-navigation API is removed. Migrate as follows:
 - Updated dependencies [1ca6e99]
 - Updated dependencies [6a942ce]
 - Updated dependencies [81b47a8]
-  - @strata/core@3.1.0
-  - @strata/tokens@3.1.0
+  - @strata-design-system/core@3.1.0
+  - @strata-design-system/tokens@3.1.0
 
 ## 3.0.0
 
@@ -154,9 +154,9 @@ The previous combined media-navigation API is removed. Migrate as follows:
 
 - 86d9456: Load fonts from Google Fonts instead of bundling them.
 
-  - Remove `@fontsource/*` dependencies; `styles.css` no longer embeds fonts, so `@strata/components` drops ~1.4 MB of base64 `woff` data.
+  - Remove `@fontsource/*` dependencies; `styles.css` no longer embeds fonts, so `@strata-design-system/components` drops ~1.4 MB of base64 `woff` data.
   - Add `--strata-font-serif` (Source Serif 4) for reading text; sans stays the UI family and mono is reserved for tags and data.
-  - Add `@strata/tokens/fonts.css` and a `fontsUrl` token as the single source for the Google Fonts URL. Consumers must import `fonts.css` or add the `<link>` themselves.
+  - Add `@strata-design-system/tokens/fonts.css` and a `fontsUrl` token as the single source for the Google Fonts URL. Consumers must import `fonts.css` or add the `<link>` themselves.
   - Token validator now enforces the Google Fonts contract.
 
 - 4a25a52: Assign type families by role, aligned with the LaTeX CV reference.
@@ -169,7 +169,7 @@ The previous combined media-navigation API is removed. Migrate as follows:
 
 - 14acb1b: Fix typecheck, token resolution and Playwright setup.
 
-  - Emit declaration files for `@strata/components` via vite-plugin-dts.
+  - Emit declaration files for `@strata-design-system/components` via vite-plugin-dts.
   - Standardize gray token naming and add missing semantic tokens (`actionPrimary`, `surfaceDefault`, `surfaceSubtle`).
   - Correct component export map and legacy bridge imports.
   - Remove dead root `.storybook` directory.
@@ -181,7 +181,7 @@ The previous combined media-navigation API is removed. Migrate as follows:
   - Cover all 48 canonical components in the catalog registry, including typed property controls and composed slot previews.
   - Update controls on `input` so the preview reacts while typing.
   - Serve the built catalog with `vite preview` in Playwright to remove dev-server cold-start flakiness.
-  - Add a `./styles.css` export to `@strata/components` and an export map + `files` allowlist to `@strata/core`.
+  - Add a `./styles.css` export to `@strata-design-system/components` and an export map + `files` allowlist to `@strata-design-system/core`.
   - Upgrade `vitest` to 4.x to resolve critical `tinypool` advisories.
 
 - Updated dependencies [f4c602e]
@@ -190,5 +190,5 @@ The previous combined media-navigation API is removed. Migrate as follows:
 - Updated dependencies [14acb1b]
 - Updated dependencies [9aca5f6]
 - Updated dependencies [4a25a52]
-  - @strata/tokens@3.0.0
-  - @strata/core@3.0.0
+  - @strata-design-system/tokens@3.0.0
+  - @strata-design-system/core@3.0.0

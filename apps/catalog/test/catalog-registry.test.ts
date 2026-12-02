@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import "@strata/components";
-import { STRATA_COMPONENT_CATALOG } from "@strata/components";
+import "@strata-design-system/components";
+import { STRATA_COMPONENT_CATALOG } from "@strata-design-system/components";
 import { catalog, categories, entryById } from "../src/lib/componentRegistry";
 import { deriveControls } from "../src/lib/props";
 

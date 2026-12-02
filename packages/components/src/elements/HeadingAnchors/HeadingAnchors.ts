@@ -9,7 +9,7 @@ import {
 
 /**
  * Progressive enhancement: appends a permalink anchor (`a.strata-anchor`,
- * styled by `@strata/prose`) to every heading of `target`, giving ids to
+ * styled by `@strata-design-system/prose`) to every heading of `target`, giving ids to
  * headings that lack one. Renders nothing itself.
  */
 @customElement("strata-heading-anchors")

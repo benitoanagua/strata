@@ -15,7 +15,7 @@ the skin name (`Strata`), because `skin.json` registers it as
 - **Header**: site name, tagline, search box and top portlets — sans-serif.
 - **Sidebar**: remaining navigation portlets — sans-serif.
 - **Content**: `.mw-parser-output` gets the platform-agnostic
-  `@strata/prose` stylesheet (`.strata-prose`) — Source Serif 4 with a
+  `@strata-design-system/prose` stylesheet (`.strata-prose`) — Source Serif 4 with a
   `--strata-editorial-measure` (560 px ≈ 65–75 characters) reading measure.
 - **Categories**: rendered as mono-spaced tag chips.
 - **TOC, wikitable, infobox, references** styled with filete borders and
@@ -31,13 +31,13 @@ the skin name (`Strata`), because `skin.json` registers it as
 
    ```sh
    pnpm install
-   pnpm --filter @strata/tokens build
-   pnpm --filter @strata/prose build   # if it has a build step; prose.css is source
+   pnpm --filter @strata-design-system/tokens build
+   pnpm --filter @strata-design-system/prose build   # if it has a build step; prose.css is source
    pnpm --filter @strata/integration-mediawiki build
    ```
 
-   `scripts/sync-tokens.mjs` copies `@strata/tokens` `dist/styles.css` and
-   `@strata/prose` `prose.css` into `resources/strata-tokens.css` and
+   `scripts/sync-tokens.mjs` copies `@strata-design-system/tokens` `dist/styles.css` and
+   `@strata-design-system/prose` `prose.css` into `resources/strata-tokens.css` and
    `resources/strata-prose.css`. Those files (and `dist/`) are gitignored
    build artifacts regenerated on every build.
 
@@ -80,10 +80,10 @@ the skin name (`Strata`), because `skin.json` registers it as
 - All colors, spacing, radii and fonts come from `--strata-*` custom
   properties emitted by `resources/strata-tokens.css`. To retheme, override
   the variables in `resources/skin.css` (or ship a `common.css` user style).
-- The reading styles live in `@strata/prose`; skin-specific tweaks go in
+- The reading styles live in `@strata-design-system/prose`; skin-specific tweaks go in
   `resources/skin.css`, not in `prose.css`.
 - To enable the single optional accent for links/focus, set
-  `accent.enabled: true` in `@strata/tokens` before building — the skin's
+  `accent.enabled: true` in `@strata-design-system/tokens` before building — the skin's
   link color already reads `--strata-color-accent-link` with a monochrome
   fallback.
 - Fonts come from Google Fonts via the `skins.strata.fonts` JS module
@@ -130,7 +130,7 @@ ResourceLoader-served CSS itself needs no CSP changes.
   (`strata-tokens.css`, `strata-prose.css`, `skin.css`); if you bypass
   ResourceLoader, include those three files yourself in order.
 - The generated `strata-*.css` files and `dist/` are build artifacts —
-  regenerate them after changing `@strata/tokens` or `@strata/prose`.
+  regenerate them after changing `@strata-design-system/tokens` or `@strata-design-system/prose`.
 
 ## Adding another integration
 

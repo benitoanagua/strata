@@ -3,13 +3,13 @@
 STRATA is a pnpm + Turborepo monorepo. The design system is deliberately layered without unnecessary abstraction.
 
 ```text
-@strata/tokens
+@strata-design-system/tokens
       ↓
-@strata/core
+@strata-design-system/core
       ↓
-@strata/components
+@strata-design-system/components
       ↓
-@strata/prose ──→ integrations/*
+@strata-design-system/prose ──→ integrations/*
       ↓
 apps/catalog
       ↓
@@ -19,17 +19,17 @@ apps/catalog
 ## Repository layout convention
 
 - `apps/` — executables or deployables. Only `apps/catalog` (the internal Svelte playground) lives here.
-- `packages/` — what gets published to npm: `@strata/tokens`, `@strata/core`, `@strata/components`, `@strata/prose`.
+- `packages/` — what gets published to npm: `@strata-design-system/tokens`, `@strata-design-system/core`, `@strata-design-system/components`, `@strata-design-system/prose`.
 - `integrations/` — platform adapters that consume `packages/*` and translate STRATA into a foreign system's conventions. Currently `@strata/integration-mediawiki` and `@strata/integration-vitepress`; see `integrations/README.md` for the contract.
 - `tooling/` — lint rules, token validation and shared configuration.
 
 ## Packages
 
-- `@strata/tokens`: primitive and semantic design tokens, CSS output, typography and a grayscale-first color contract with optional accent.
-- `@strata/core`: shared type contracts, theme utilities and the Scale Law.
-- `@strata/components`: publishable Lit Web Components and their public TypeScript contracts.
-- `@strata/prose`: platform-agnostic reading layer (serif body, editorial measure, filetes) exported as `prose.css`. Any site can consume it on top of `@strata/tokens`.
-- `@strata/integration-mediawiki` (private): MediaWiki 1.39+ skin; keeps only `.mw-*` chrome and delegates article styling to `@strata/prose`.
+- `@strata-design-system/tokens`: primitive and semantic design tokens, CSS output, typography and a grayscale-first color contract with optional accent.
+- `@strata-design-system/core`: shared type contracts, theme utilities and the Scale Law.
+- `@strata-design-system/components`: publishable Lit Web Components and their public TypeScript contracts.
+- `@strata-design-system/prose`: platform-agnostic reading layer (serif body, editorial measure, filetes) exported as `prose.css`. Any site can consume it on top of `@strata-design-system/tokens`.
+- `@strata/integration-mediawiki` (private): MediaWiki 1.39+ skin; keeps only `.mw-*` chrome and delegates article styling to `@strata-design-system/prose`.
 - `@strata/integration-vitepress` (private): minimal VitePress theme consuming tokens + prose — proof the reading layer is platform-agnostic.
 - `@strata/testing`: component contract, accessibility and visual tests.
 - `@strata/catalog` (private, `apps/catalog`): internal Svelte playground that consumes the component package.

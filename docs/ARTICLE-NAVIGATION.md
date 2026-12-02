@@ -11,7 +11,7 @@ Components for moving around inside one long article. All are light on chrome: t
 | `strata-cite` + `strata-references` | `[n]` markers numbered by first appearance; references listed in that order with lettered back-links and click-to-reveal highlight.                     | cite: `ref`, `note`; references: `items` JSON or child `<li id>`                                |
 | `strata-hatnote`                    | "Para otros usos, véase…" line.                                                                                                                         | `lead`, `items`                                                                                 |
 | `strata-article-nav`                | Previous / next.                                                                                                                                        | `prev`, `prev-href`, `next`, `next-href`                                                        |
-| `strata-heading-anchors`            | Adds `#` permalinks to headings (styled by `@strata/prose`).                                                                                            | `target`, `levels`                                                                              |
+| `strata-heading-anchors`            | Adds `#` permalinks to headings (styled by `@strata-design-system/prose`).                                                                              | `target`, `levels`                                                                              |
 
 `strata-toc` emits `strata-change` with `{ id, text }` when the current section changes, and exposes `refresh()` after you inject content.
 

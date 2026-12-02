@@ -1,7 +1,7 @@
 # @strata/integration-vitepress
 
-Minimal proof that `@strata/prose` is platform-agnostic: it consumes
-`@strata/tokens` + `@strata/prose` and emits a VitePress theme directory
+Minimal proof that `@strata-design-system/prose` is platform-agnostic: it consumes
+`@strata-design-system/tokens` + `@strata-design-system/prose` and emits a VitePress theme directory
 (`theme/`) with the synced stylesheets and a thin chrome override
 (sans for nav/sidebar, serif for `.vp-doc`, mono for code).
 

@@ -1,5 +1,5 @@
 {
-  "name": "@strata/prose",
+  "name": "@strata-design-system/prose",
   "version": "0.1.0",
   "description": "STRATA reading layer — platform-agnostic editorial prose styles on STRATA tokens",
   "license": "MIT",
@@ -16,7 +16,7 @@
     "*.css"
   ],
   "dependencies": {
-    "@strata/tokens": "workspace:*"
+    "@strata-design-system/tokens": "workspace:*"
   },
   "scripts": {
     "build": "mkdir -p dist && cp prose.css dist/prose.css",

@@ -13,9 +13,9 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@strata/components": "workspace:*",
-    "@strata/core": "workspace:*",
-    "@strata/tokens": "workspace:*"
+    "@strata-design-system/components": "workspace:*",
+    "@strata-design-system/core": "workspace:*",
+    "@strata-design-system/tokens": "workspace:*"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",

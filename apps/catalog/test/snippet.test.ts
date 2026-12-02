@@ -29,7 +29,7 @@ describe("buildSnippet", () => {
       values: { label: "Save" },
     });
     expect(code).toBe(
-      'import "@strata/components";\n\n<strata-button label="Save"></strata-button>\n',
+      'import "@strata-design-system/components";\n\n<strata-button label="Save"></strata-button>\n',
     );
   });
 
@@ -117,7 +117,7 @@ describe("buildSnippet", () => {
       values: { label: "Name", value: "" },
     });
     expect(code).toBe(
-      'import "@strata/components";\n\n<strata-text-field label="Name"></strata-text-field>\n',
+      'import "@strata-design-system/components";\n\n<strata-text-field label="Name"></strata-text-field>\n',
     );
   });
 });
@@ -135,7 +135,7 @@ describe("buildJsSnippet", () => {
 
   it("creates the element, sets attributes and appends it", () => {
     const code = buildJsSnippet(input);
-    expect(code).toContain('import "@strata/components";');
+    expect(code).toContain('import "@strata-design-system/components";');
     expect(code).toContain(
       'const button = document.createElement("strata-button");',
     );
@@ -197,7 +197,7 @@ describe("buildExamples", () => {
 describe("highlightSnippet", () => {
   it("returns per-line tokens whose contents reproduce the source", async () => {
     const code =
-      'import "@strata/components";\n\n<strata-button label="Save"></strata-button>';
+      'import "@strata-design-system/components";\n\n<strata-button label="Save"></strata-button>';
     const result = await highlightSnippet(code, "html", "light");
     const text = result.lines
       .map((line) => line.map((t) => t.content).join(""))

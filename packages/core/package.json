@@ -1,5 +1,5 @@
 {
-  "name": "@strata/core",
+  "name": "@strata-design-system/core",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -21,7 +21,7 @@
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@strata/tokens": "workspace:*"
+    "@strata-design-system/tokens": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.7.0"

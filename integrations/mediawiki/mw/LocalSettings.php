@@ -29,7 +29,7 @@ $wgEnableUploads = false;
 
 # CSP note: the skin loads Google Fonts through its `skins.strata.fonts`
 # ResourceLoader JS module (resources/strata-fonts.js, generated from
-# @strata/tokens fontsUrl). If a site sets $wgCSPDefaultSrc / style-src it
+# @strata-design-system/tokens fontsUrl). If a site sets $wgCSPDefaultSrc / style-src it
 # must allow fonts.googleapis.com (style-src) and fonts.gstatic.com
 # (font-src). See docs/MEDIAWIKI.md.
 

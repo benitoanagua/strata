@@ -1,4 +1,4 @@
-import type { StrataTreeNode } from "@strata/components";
+import type { StrataTreeNode } from "@strata-design-system/components";
 import { catalog, categories, type CatalogEntry } from "./componentRegistry";
 import { deriveControls, variantControls } from "./props";
 import { scenarios } from "./scenarios";

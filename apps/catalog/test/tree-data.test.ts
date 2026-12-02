@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import "@strata/components";
-import type { StrataTreeNode } from "@strata/components";
+import "@strata-design-system/components";
+import type { StrataTreeNode } from "@strata-design-system/components";
 import { buildTreeNodes, LIBRARY_NODE_ID } from "../src/lib/treeData";
 import { deriveControls, variantControls } from "../src/lib/props";
 import { catalog, entryById } from "../src/lib/componentRegistry";

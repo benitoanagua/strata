@@ -10,8 +10,8 @@
     "pack:zip": "node scripts/pack-zip.mjs"
   },
   "dependencies": {
-    "@strata/tokens": "workspace:*",
-    "@strata/prose": "workspace:*"
+    "@strata-design-system/tokens": "workspace:*",
+    "@strata-design-system/prose": "workspace:*"
   },
   "files": [
     "dist"
