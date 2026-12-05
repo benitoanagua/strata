@@ -1,5 +1,74 @@
 # @strata-design-system/components
 
+## 0.2.0-next.2
+
+### Minor Changes
+
+- 3dad2db: Add native HTML form association (`formAssociated = true` and `ElementInternals`) across all eleven form controls (`TextField`, `SearchField`, `NumberField`, `DateField`, `Select`, `Checkbox`, `Radio`, `RadioGroup`, `Switch`, `Slider`, `FileUpload`) and `strata-button` (`type="submit|reset"` via `form.requestSubmit(submitter)` / `form.reset()`). (`strata-textarea` arrived later, see `ssr-form-components`.)
+
+  - Form controls now participate in `FormData` (including `FormData` file entries for `FileUpload`), expose `form`, `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()`, and `setCustomValidity()`, implement `formResetCallback`, `formDisabledCallback`, and `formStateRestoreCallback`, and render native constraint validation errors in their accessible `role="alert"` error zone.
+  - `strata-button` adds `name`, `value`, `form`, `formaction`, `formmethod`, `formenctype`, `formtarget`, and `formnovalidate`, submits or resets its associated `<form>` without double-submitting, and blocks submission when `disabled`, `loading`, or form-disabled.
+  - Fixed-group minor release: note that `strata-checkbox`, `strata-switch`, `strata-radio`, and `strata-radio-group` now enforce single-selection / reset defaults captured on connect.
+
+- f3fde4c: feat(components): SSR-oriented components — textarea, empty-state, description-list, fieldset/form-row/form-actions, button confirm, DataTable light DOM
+
+  New components (all slot/light-DOM friendly and readable before `strata.js`
+  upgrades them, catalog maturity Beta):
+
+  - `strata-textarea`: form-associated multiline field (rows, resize,
+    counter with aria-live=polite, hint, error/error-message, spellcheck,
+    autocomplete); newlines preserved in value and FormData.
+  - `strata-empty-state`: optional carbon:* icon, title, description and
+    actions slots; default/compact variants; no live region.
+  - `strata-description-list`: native dl/dt/dd ficha from server-rendered
+    rows; horizontal from 720px, stacked on mobile; empty values show an
+    accessible em dash.
+  - `strata-fieldset` (real fieldset/legend, disabled propagates to descendant
+    form-associated controls), `strata-form-row` (1–3 responsive columns) and
+    `strata-form-actions` (consistent action order on mobile).
+
+  Changed:
+
+  - `strata-button`: `confirm-title` / `confirm-message` / `confirm-label`
+    open an accessible strata-modal before submitting (requestSubmit with the
+    original submitter; formnovalidate, name/value preserved; no double
+    submit; no window.confirm).
+  - `strata-data-table`: a server-rendered light-DOM `<table>` is slotted and
+    wins over columns/rows props; styled via light-DOM DataTable.css.
+  - All form controls now bind the kebab-case `error-message` attribute
+    (previously the attribute was `errormessage`, so Razor ModelState bindings
+    did not work).
+
+  **Behavior change:** the reflected attribute of the `errorMessage` property
+  is now `error-message` instead of `errormessage`. Markup or JS that set
+  `errormessage="…"` must switch to `error-message="…"`. (0.x prerelease, but
+  worth flagging: this is what makes Razor `@ModelState` bindings work.)
+
+- 588d8b8: feat(theme): write strata-theme cookie alongside localStorage for SSR/Razor zero-FOUC
+
+  setStrataTheme and getStrataTheme in @strata-design-system/core now read and
+  write a strata-theme cookie (SameSite=Lax; Path=/; Max-Age=1year) alongside
+  localStorage. An ASP.NET Razor server can read the cookie on the next request
+  and render data-theme on html before first paint with zero FOUC and no inline script.
+
+  - setStrataTheme("dark"|"light") writes both cookie and localStorage.
+  - setStrataTheme("auto") deletes both so the server omits data-theme and
+    prefers-color-scheme applies.
+  - getStrataTheme() now checks in priority: data-theme attr, cookie,
+    localStorage, prefers-color-scheme.
+  - StrataTheme type now includes "auto" as a valid value.
+  - strata-theme-toggle delegates to setStrataTheme/getStrataTheme from core.
+
+### Patch Changes
+
+- 8c75737: Raise `engines.node` to `>=20` (Node 18 is end-of-life) and drop the unused `dist/` copy step from the `prose` build.
+- Updated dependencies [3dad2db]
+- Updated dependencies [8c75737]
+- Updated dependencies [f3fde4c]
+- Updated dependencies [588d8b8]
+  - @strata-design-system/tokens@0.2.0-next.2
+  - @strata-design-system/core@0.2.0-next.2
+
 ## 0.2.0-next.1
 
 ### Patch Changes
