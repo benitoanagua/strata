@@ -1,0 +1,36 @@
+/* Light-DOM styles for strata-data-table when the table markup is
+ * server-rendered (slotted <table>). The prop-driven shadow table keeps its
+ * own styles inside DataTable.ts. Tokens only; no raw colors, no box-shadow. */
+
+strata-data-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--strata-type-body-medium) var(--strata-font-serif);
+}
+
+strata-data-table th {
+  padding: 10px;
+  border-bottom: var(--strata-border-large) solid
+    var(--strata-color-border-strong);
+  font: var(--strata-type-label-medium) var(--strata-font-sans);
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+strata-data-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--strata-color-border-subtle);
+}
+
+strata-data-table td.numeric,
+strata-data-table th.numeric {
+  font-family: var(--strata-font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+strata-data-table tbody tr:hover {
+  background: var(--strata-color-gray-50);
+}

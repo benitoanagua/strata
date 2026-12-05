@@ -28,6 +28,11 @@ test("SSR host with strata.js: a11y clean in light and dark, badges carry icon+t
     )
     .toBe(true);
 
+  // b) strata-data-table slots the server-rendered table (light DOM wins).
+  const ssrTable = page.locator("strata-data-table").first().locator("table");
+  await expect(ssrTable).toBeVisible();
+  await expect(ssrTable.locator("tbody tr")).toHaveCount(2);
+
   // a) App shell landmarks: banner (topbar), complementary (sidenav), main.
   await expect(page.locator("header.topbar")).toBeVisible();
   await expect(page.locator("aside.sidenav")).toBeVisible();
@@ -127,9 +132,12 @@ test("SSR host before strata.js loads: reading content stays visible, popover bo
     ),
   ).toBe(true);
 
-  // Reading content is visible without JS.
+  // Reading content is visible without JS, including the slotted SSR table.
   await expect(page.locator("main#main h1")).toBeVisible();
   await expect(page.locator("table.plain tbody tr")).toHaveCount(2);
+  await expect(
+    page.locator("strata-data-table").first().locator("table tbody tr"),
+  ).toHaveCount(2);
   await expect(page.locator("a.skip-link")).toBeAttached();
 
   // d) Popover degrades: trigger visible, menu body hidden (anti-FOUC rule).

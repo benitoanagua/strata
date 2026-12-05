@@ -82,15 +82,30 @@ describe("SSR host maquette (Razor-like markup)", () => {
 });
 
 describe("b) strata-data-table and light-DOM SSR markup", () => {
-  it("has no <slot>: server-rendered <table> children are ignored (gap fixed in a later phase)", async () => {
+  it("slots server-rendered <table> children (light DOM wins over columns/rows props)", async () => {
     const el = document.createElement("strata-data-table");
+    el.setAttribute("columns", "A|B");
     el.innerHTML = "<table><tbody><tr><td>SSR</td></tr></tbody></table>";
     document.body.appendChild(el);
     await (el as unknown as { updateComplete: Promise<unknown> })
       .updateComplete;
-    expect(el.shadowRoot?.querySelector("slot")).toBeNull();
-    // Without columns/rows props the shadow table is not even rendered.
+    const slot = el.shadowRoot?.querySelector("slot");
+    expect(slot).toBeTruthy();
+    // Slotted table wins: no generated <table> in the shadow root.
     expect(el.shadowRoot?.querySelector("table")).toBeNull();
+    expect(el.querySelector("table tbody td")?.textContent).toBe("SSR");
+    el.remove();
+  });
+
+  it("still renders the prop-driven table when no table is slotted", async () => {
+    const el = document.createElement("strata-data-table");
+    el.setAttribute("columns", "A|B");
+    el.setAttribute("rows", "1|2");
+    document.body.appendChild(el);
+    await (el as unknown as { updateComplete: Promise<unknown> })
+      .updateComplete;
+    expect(el.shadowRoot?.querySelector("table")).toBeTruthy();
+    expect(el.shadowRoot?.querySelectorAll("tbody td").length).toBe(2);
     el.remove();
   });
 });

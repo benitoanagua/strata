@@ -37,12 +37,15 @@ papel de `/_content/<PackageId>/`):
 
 ### b) ¿DataTable acepta filas/celdas como HTML hijo (light DOM)?
 
-**No.** `strata-data-table` no tiene ningún `<slot>`: el HTML de tabla
-renderizado por el servidor dentro del elemento **se ignora por completo**
-(test `ssr-host.test.ts`: `shadowRoot.querySelector("slot") === null` y sin
-`columns`/`rows` ni siquiera renderiza `<table>`). Requiere las props
-`columns`/`rows` (pipe/JSON). **Fix planificado**: aceptar `thead`/`tbody`
-como light DOM con mejora progresiva (FASE posterior).
+**Sí (corregido durante la integración).** Inicialmente `strata-data-table`
+tenía un `<slot>`: el HTML de tabla del servidor se ignoraba. Ahora el
+componente emite `<slot>` cuando detecta un `<table>` hijo (light DOM gana
+sobre las props `columns`/`rows`), y los estilos del `<table>` slotted viven
+en `DataTable.css` (light DOM, vía `main.css`). Sin JS es una tabla normal
+estilizada. Verificado en `ssr-host.test.ts` (jsdom) y en
+`packages/testing/visual/ssr-host.spec.ts` (Chromium, con y sin `strata.js`).
+La ordenación/paginación quedan como mejora progresiva futura (no
+implementadas; sin JS la tabla es полностью legible).
 
 ### c) ¿Badge/TagList tienen variantes semánticas de estado con AA y señal no-color?
 

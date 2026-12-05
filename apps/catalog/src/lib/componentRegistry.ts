@@ -173,6 +173,9 @@ export const catalog: readonly CatalogEntry[] = [
       text("formenctype", "Form enctype"),
       text("formtarget", "Form target"),
       bool("formnovalidate", "Form novalidate"),
+      text("confirmTitle", "Confirm title"),
+      text("confirmMessage", "Confirm message"),
+      text("confirmLabel", "Confirm label", "Confirm"),
     ],
     a11y: "Renders a native <button> (type=button by default, so it never submits a form accidentally) or an <a role=button> when href is set. Form-associated (`formAssociated = true`): type=submit validates and calls form.requestSubmit(submitter), type=reset calls form.reset(), and disabled/loading block submission. Set aria-label for icon-only usage.",
   },
@@ -1195,7 +1198,7 @@ export const catalog: readonly CatalogEntry[] = [
     ],
     a11y: 'Renders a native <table>; mark numeric columns with {"numeric":true} for mono/tabular figures.',
     notes:
-      "Columns/rows accept JSON or pipe-delimited strings; there is no slotted markup API yet (SSR support planned).",
+      "Columns/rows accept JSON or pipe-delimited strings. Server-rendered <table> children are slotted instead and win when present (SSR support); they are styled by the light-DOM DataTable.css.",
   },
   {
     id: "description-list",

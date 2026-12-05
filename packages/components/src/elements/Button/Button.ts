@@ -1,5 +1,5 @@
 import { LitElement, html, nothing, unsafeCSS } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Button.css?inline";
 import type {
@@ -45,6 +45,18 @@ export class StrataButton extends LitElement {
   @property({ type: String }) formenctype = "";
   @property({ type: String }) formtarget = "";
   @property({ type: Boolean, reflect: true }) formnovalidate = false;
+  /**
+   * Declarative destructive confirmation: when any `confirm-*` attribute is
+   * present, a submit click opens an accessible modal instead of submitting;
+   * only the modal's confirm button continues with
+   * `form.requestSubmit(submitter)` (name/value, formaction/formmethod and
+   * formnovalidate preserved, no double submit).
+   */
+  @property({ attribute: "confirm-title" }) confirmTitle = "";
+  @property({ attribute: "confirm-message" }) confirmMessage = "";
+  @property({ attribute: "confirm-label" }) confirmLabel = "";
+
+  @state() private confirmOpen = false;
 
   get form(): HTMLFormElement | null {
     if (this.formAttr) {
@@ -89,15 +101,70 @@ export class StrataButton extends LitElement {
 
     if (this.type === "submit") {
       e.preventDefault();
-      const form = this.form;
-      const submitter = this.querySelector("button");
-      if (form && submitter) {
-        form.requestSubmit(submitter);
+      if (this.confirmEnabled) {
+        // First click opens the confirmation modal; the modal's confirm
+        // button performs the real submit. Guard against re-entry.
+        if (!this.confirmOpen) this.confirmOpen = true;
+        return;
       }
+      this.submitForm();
     } else if (this.type === "reset") {
       e.preventDefault();
       this.form?.reset();
     }
+  }
+
+  private get confirmEnabled(): boolean {
+    return (
+      this.confirmTitle !== "" ||
+      this.confirmMessage !== "" ||
+      this.hasAttribute("confirm-label")
+    );
+  }
+
+  private submitForm() {
+    const form = this.form;
+    const submitter = this.querySelector("button");
+    if (form && submitter) {
+      form.requestSubmit(submitter);
+    }
+  }
+
+  private handleConfirm = (e: Event) => {
+    e.preventDefault();
+    e.stopPropagation();
+    this.confirmOpen = false;
+    this.submitForm();
+  };
+
+  private handleConfirmCancel = (e: Event) => {
+    e.preventDefault();
+    e.stopPropagation();
+    this.confirmOpen = false;
+  };
+
+  private renderConfirmModal() {
+    if (!this.confirmEnabled) return nothing;
+    return html`<strata-modal
+      ?open=${this.confirmOpen}
+      title=${this.confirmTitle || "Confirm"}
+      @modal-close=${() => (this.confirmOpen = false)}
+    >
+      ${this.confirmMessage ? html`<p>${this.confirmMessage}</p>` : nothing}
+      <strata-button
+        slot="actions"
+        variant="filled"
+        color="error"
+        label=${this.confirmLabel || "Confirm"}
+        @click=${this.handleConfirm}
+      ></strata-button>
+      <strata-button
+        slot="actions"
+        variant="text"
+        label="Cancel"
+        @click=${this.handleConfirmCancel}
+      ></strata-button>
+    </strata-modal>`;
   }
 
   private createRippleEffect(event: MouseEvent) {
@@ -206,6 +273,7 @@ export class StrataButton extends LitElement {
           <span class="strata-button__ripple"></span>
           ${this.renderContent()}
         </a>
+        ${this.renderConfirmModal()}
       `;
     }
 
@@ -229,6 +297,7 @@ export class StrataButton extends LitElement {
         <span class="strata-button__ripple"></span>
         ${this.renderContent()}
       </button>
+      ${this.renderConfirmModal()}
     `;
   }
 }
