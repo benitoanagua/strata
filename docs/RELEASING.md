@@ -75,34 +75,33 @@ The `StrataDesignSystem.Web` NuGet package is built from `integrations/aspnet/nu
 
 ### Manual prerequisites (one-time, done by the repo owner)
 
-1. **Create an API key that can create the package from CI.** Create a free account at <https://www.nuget.org>, then Account → API Keys → Create:
-   - Name: `strata-ci`
-   - Glob pattern: `StrataDesignSystem.Web`
-   - Scopes: **Push new packages and package versions** (the plain "Push" scope cannot create a new package ID)
-   - Expiry: 1 year (renew annually)
+1. **Create a Trusted Publishing policy on nuget.org** (no API key, no GitHub secret). Sign in at <https://www.nuget.org> → user menu → **Trusted Publishing → Create**:
+   - Policy Name: `strata-release`
+   - Package Owner: `benitoanagua` (the nuget.org username, also used as `user:` in the `NuGet/login@v1` step)
+   - CI/CD Provider: **GitHub Actions**
+   - Repository Owner: `benitoanagua`
+   - Repository: `strata`
+   - Workflow File: `ci.yml` (the file that contains the Release job)
+   - Environment: _empty_ (the Release job does not use `environment:`)
+   - Scopes: Push → **Push new packages and package versions**; do not check "Unlist" or "Stage"
+   - Glob Patterns: `StrataDesignSystem.Web`
 
-   With this key the CI can push `StrataDesignSystem.Web` on the first release run and claim the ID itself — **no manual push is needed to reserve the ID**. The manual push (`dotnet nuget push … --api-key <key> --source https://api.nuget.org/v3/index.json`) is only the plan B if the first CI push fails.
+   The first CI push can claim the `StrataDesignSystem.Web` ID itself — **no manual push is needed to reserve the ID**. **If `ci.yml` is renamed/moved or the repository is renamed/transferred, update the policy to match**, otherwise `NuGet/login@v1` fails with "no matching policy". For private repositories the policy stays temporary for 7 days until the first successful login, then it becomes permanent.
 
-2. **Add the GitHub secret.** Repository Settings → Secrets and variables → Actions → New repository secret:
-   - Name: `NUGET_API_KEY`
-   - Value: the API key from step 1.
-
-3. _(Optional)_ Configure [nuget.org Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/publish-a-package#trusted-publisher) once it becomes generally available, to remove the long-lived API key.
-
-4. _(Optional, manual)_ Reserve the `StrataDesignSystem.*` prefix on nuget.org (prefix reservation request) so future STRATA packages (`StrataDesignSystem.Abstractions`, …) are grouped under the owner's namespace.
+2. _(Optional, manual)_ Reserve the `StrataDesignSystem.*` prefix on nuget.org (prefix reservation request) so future STRATA packages (`StrataDesignSystem.Abstractions`, …) are grouped under the owner's namespace.
 
 ### CI flow (automated)
 
 - Every push/PR: `verify` job builds the .nupkg and uploads it as a GitHub Actions artifact (`nuget-package`).
 - On `main` only, after `changesets/action` publishes to npm (`steps.changesets.outputs.published == 'true'`): the Release job runs `pnpm pack:nuget` again and pushes to nuget.org with `--skip-duplicate`.
-- If `NUGET_API_KEY` is not set the step fails with a clear error rather than silently skipping.
+- NuGet publish uses Trusted Publishing: the `NuGet login (OIDC → temporary API key)` step (`NuGet/login@v1`, requires `id-token: write`) exchanges the job's ID token for a short-lived API key matched by the `strata-release` policy on nuget.org. If it fails with 401/403 or "no matching policy", compare the policy (repository, workflow file, environment, user) with the actual run.
 
 ### If the NuGet push fails after npm was already published
 
 A re-run of the Release job does **not** push to NuGet again: `published` is only `'true'` on the run that merges the Version PR, so a retry skips the NuGet step entirely. Recovery procedure:
 
 1. Download the `nuget-package` artifact from the `verify` job of the release run (or run `pnpm pack:nuget` locally **on the commit the release tag points to** — after the Version PR merge).
-2. Push it manually: `dotnet nuget push StrataDesignSystem.Web.<version>.nupkg --api-key $NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate`.
+2. Push it manually from your own terminal with a **personal API key** created outside this flow (nuget.org → Account → API Keys → Create; scope "Push new packages and package versions", glob `StrataDesignSystem.Web`). Never commit or paste the key: `dotnet nuget push StrataDesignSystem.Web.<version>.nupkg --api-key <YOUR_KEY> --source https://api.nuget.org/v3/index.json --skip-duplicate`. Revoke the key when done.
 
 Never build the .nupkg **before** merging the Version PR: a locally packed .nupkg would carry the npm version that is already published but without the new components, and `--skip-duplicate` would then refuse the correct package later.
 
