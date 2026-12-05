@@ -39,6 +39,9 @@ export { StrataNav } from "./Nav/Nav.js";
 export { StrataNavItem } from "./NavItem/NavItem.js";
 export { StrataDataTable } from "./DataTable/DataTable.js";
 export { StrataDescriptionList } from "./DescriptionList/DescriptionList.js";
+export { StrataFieldset } from "./Fieldset/Fieldset.js";
+export { StrataFormRow } from "./FormRow/FormRow.js";
+export { StrataFormActions } from "./FormActions/FormActions.js";
 export { StrataPagination } from "./Pagination/Pagination.js";
 
 export { StrataAvatar } from "./Avatar/Avatar.js";
@@ -175,6 +178,9 @@ declare global {
     "strata-nav-item": import("./NavItem/NavItem.js").StrataNavItem;
     "strata-data-table": import("./DataTable/DataTable.js").StrataDataTable;
     "strata-description-list": import("./DescriptionList/DescriptionList.js").StrataDescriptionList;
+    "strata-fieldset": import("./Fieldset/Fieldset.js").StrataFieldset;
+    "strata-form-row": import("./FormRow/FormRow.js").StrataFormRow;
+    "strata-form-actions": import("./FormActions/FormActions.js").StrataFormActions;
     "strata-pagination": import("./Pagination/Pagination.js").StrataPagination;
     "strata-avatar": import("./Avatar/Avatar.js").StrataAvatar;
     "strata-breadcrumb": import("./Breadcrumb/Breadcrumb.js").StrataBreadcrumb;

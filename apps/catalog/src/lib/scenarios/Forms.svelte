@@ -48,29 +48,31 @@
 <div class="scenario scenario-forms">
   <form onsubmit={handleSubmit} onreset={handleReset}>
     <div class="form-grid">
-      <strata-text-field
-        name="fullName"
-        label="Nombre completo"
-        placeholder="Ana Ríos"
-        value={name}
-        required
-        onstrata-input={(e: Event) => (name = String(detail(e).value ?? ""))}
-      ></strata-text-field>
+      <strata-form-row columns="2">
+        <strata-text-field
+          name="fullName"
+          label="Nombre completo"
+          placeholder="Ana Ríos"
+          value={name}
+          required
+          onstrata-input={(e: Event) => (name = String(detail(e).value ?? ""))}
+        ></strata-text-field>
+        <strata-text-field
+          name="email"
+          type="email"
+          label="Correo"
+          placeholder="ana@example.org"
+          value={email}
+          error={Boolean(emailError)}
+          errorMessage={emailError}
+          onstrata-input={(e: Event) => (email = String(detail(e).value ?? ""))}
+        ></strata-text-field>
+      </strata-form-row>
       <strata-search-field
         name="query"
         label="Buscar"
         placeholder="Buscar en el archivo…"
       ></strata-search-field>
-      <strata-text-field
-        name="email"
-        type="email"
-        label="Correo"
-        placeholder="ana@example.org"
-        value={email}
-        error={Boolean(emailError)}
-        errorMessage={emailError}
-        onstrata-input={(e: Event) => (email = String(detail(e).value ?? ""))}
-      ></strata-text-field>
       <strata-textarea
         name="summary"
         label="Resumen"
@@ -91,23 +93,25 @@
         required
         onstrata-change={(e: Event) => (qty = Number(detail(e).value ?? qty))}
       ></strata-number-field>
-      <strata-date-field
-        name="shipDate"
-        label="Fecha de envío"
-        value="2026-11-22"
-        required
-      ></strata-date-field>
-      <strata-select
-        name="region"
-        label="Región"
-        value="andean"
-        required
-        options={[
-          { value: "andean", label: "Andina" },
-          { value: "litoral", label: "Litoral" },
-          { value: "chaco", label: "Chaco" },
-        ]}
-      ></strata-select>
+      <strata-fieldset legend="Procedencia" hint="Origen geográfico del artículo.">
+        <strata-select
+          name="region"
+          label="Región"
+          value="andean"
+          required
+          options={[
+            { value: "andean", label: "Andina" },
+            { value: "litoral", label: "Litoral" },
+            { value: "chaco", label: "Chaco" },
+          ]}
+        ></strata-select>
+        <strata-date-field
+          name="shipDate"
+          label="Fecha de envío"
+          value="2026-11-22"
+          required
+        ></strata-date-field>
+      </strata-fieldset>
       <strata-file-upload
         name="attachments"
         label="Adjuntar archivo"
@@ -163,7 +167,7 @@
       ></strata-slider>
     </div>
 
-    <div class="form-actions">
+    <strata-form-actions>
       <strata-button
         type="submit"
         name="intent"
@@ -184,6 +188,6 @@
       {#if fileCount}
         <span class="mono-note">{fileCount} archivo(s) adjunto(s)</span>
       {/if}
-    </div>
+    </strata-form-actions>
   </form>
 </div>

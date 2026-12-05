@@ -265,6 +265,63 @@ export const catalog: readonly CatalogEntry[] = [
     a11y: "Form-associated (`formAssociated = true`). Label is associated via for/id; hint and errors are linked with aria-describedby; the counter is aria-live=polite; errors render with role=alert and a carbon icon. SSR value comes from the value attribute (newlines preserved).",
   },
   {
+    id: "fieldset",
+    name: "Fieldset",
+    category: "Forms",
+    tagName: "strata-fieldset",
+    description:
+      "Form grouping with a real <fieldset>/<legend>; disabled propagates to descendant form-associated controls.",
+    maturity: "beta",
+    controls: [
+      text("legend", "Legend", "Procedencia"),
+      text("hint", "Hint", "Dónde se originó el artículo."),
+      bool("disabled", "Disabled"),
+    ],
+    slotHtml:
+      '<strata-select name="origin" label="Región de origen" options="Andina|Litoral|Chaco" value="Andina"></strata-select>' +
+      '<strata-text-field name="source" label="Fuente"></strata-text-field>',
+    slots: [
+      {
+        name: "legend",
+        description: "Legend content when the legend prop is empty.",
+      },
+      { name: "default", description: "Grouped controls." },
+    ],
+    a11y: "Real fieldset/legend gives the group an accessible name. disabled is forwarded to descendant form-associated controls via formDisabledCallback.",
+  },
+  {
+    id: "form-row",
+    name: "FormRow",
+    category: "Forms",
+    tagName: "strata-form-row",
+    description:
+      "Responsive row for 1–3 sibling controls; collapses to one column under 640px.",
+    maturity: "beta",
+    controls: [select("columns", "Columns", "2", ["1", "2", "3"])],
+    slotHtml:
+      '<strata-text-field name="first" label="Nombre"></strata-text-field>' +
+      '<strata-text-field name="last" label="Apellido"></strata-text-field>',
+    slots: [
+      { name: "default", description: "Controls to lay out in the row." },
+    ],
+    a11y: "Pure layout wrapper; no semantics of its own.",
+  },
+  {
+    id: "form-actions",
+    name: "FormActions",
+    category: "Forms",
+    tagName: "strata-form-actions",
+    description:
+      "Action bar for submit/cancel; aligned to the end on desktop, stacked in DOM order on mobile.",
+    maturity: "beta",
+    controls: [],
+    slotHtml:
+      '<strata-button type="submit" variant="filled" label="Guardar"></strata-button>' +
+      '<strata-button type="reset" variant="outlined" label="Restablecer"></strata-button>',
+    slots: [{ name: "default", description: "Action buttons." }],
+    a11y: "Pure layout wrapper; keeps a consistent action order on mobile.",
+  },
+  {
     id: "search-field",
     name: "SearchField",
     category: "Forms",
