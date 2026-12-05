@@ -33,3 +33,8 @@ Changed:
 - All form controls now bind the kebab-case `error-message` attribute
   (previously the attribute was `errormessage`, so Razor ModelState bindings
   did not work).
+
+**Behavior change:** the reflected attribute of the `errorMessage` property
+is now `error-message` instead of `errormessage`. Markup or JS that set
+`errormessage="…"` must switch to `error-message="…"`. (0.x prerelease, but
+worth flagging: this is what makes Razor `@ModelState` bindings work.)
