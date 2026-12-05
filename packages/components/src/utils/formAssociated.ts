@@ -1,0 +1,497 @@
+import { css, html } from "lit";
+
+export interface ValidityFlags {
+  valueMissing?: boolean;
+  typeMismatch?: boolean;
+  patternMismatch?: boolean;
+  tooLong?: boolean;
+  tooShort?: boolean;
+  rangeUnderflow?: boolean;
+  rangeOverflow?: boolean;
+  stepMismatch?: boolean;
+  badInput?: boolean;
+  customError?: boolean;
+}
+
+export interface ValidityResult {
+  flags: ValidityFlags;
+  message: string;
+}
+
+const VALIDITY_KEYS: ReadonlyArray<keyof ValidityFlags> = [
+  "badInput",
+  "customError",
+  "patternMismatch",
+  "rangeOverflow",
+  "rangeUnderflow",
+  "stepMismatch",
+  "tooLong",
+  "tooShort",
+  "typeMismatch",
+  "valueMissing",
+];
+
+export function createValidityState(flags: ValidityFlags = {}): ValidityState {
+  const normalized: Record<string, boolean> = {};
+  let hasError = false;
+  for (const key of VALIDITY_KEYS) {
+    const active = Boolean(flags[key]);
+    normalized[key] = active;
+    if (active) hasError = true;
+  }
+  normalized.valid = !hasError;
+  return normalized as unknown as ValidityState;
+}
+
+export function attachFormInternals(
+  el: HTMLElement,
+): ElementInternals | undefined {
+  if (typeof el.attachInternals !== "function") return undefined;
+  try {
+    return el.attachInternals();
+  } catch {
+    return undefined;
+  }
+}
+
+export const strataFieldErrorStyles = css`
+  .strata-field-wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .strata-field-error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font: var(--strata-type-label-medium) var(--strata-font-sans);
+    color: var(--strata-color-status-error);
+  }
+  .strata-field-error iconify-icon {
+    font-size: 1em;
+    flex: 0 0 auto;
+  }
+  .strata-field[data-invalid="true"],
+  [aria-invalid="true"] {
+    border-color: var(--strata-color-status-error);
+  }
+`;
+
+export function renderErrorAlert(
+  id: string,
+  message: string,
+  className = "strata-field-error",
+) {
+  return html`<p id=${id} class=${className} role="alert">
+    <iconify-icon icon="carbon:error" aria-hidden="true"></iconify-icon
+    >${message}
+  </p>`;
+}
+
+export function createUniqueId(prefix: string): string {
+  return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+export function hasInvalidFlags(flags: ValidityFlags): boolean {
+  return VALIDITY_KEYS.some((key) => Boolean(flags[key]));
+}
+
+export function validateTextConstraints(opts: {
+  value: string;
+  required?: boolean;
+  pattern?: string;
+  minlength?: number;
+  maxlength?: number;
+  type?: string;
+  input?: HTMLInputElement | null;
+}): ValidityResult {
+  const {
+    value,
+    required = false,
+    pattern = "",
+    minlength = 0,
+    maxlength = -1,
+    type = "text",
+    input,
+  } = opts;
+
+  if (required && value.length === 0) {
+    return {
+      flags: { valueMissing: true },
+      message: "Please fill out this field.",
+    };
+  }
+
+  if (value.length > 0) {
+    if (
+      input?.validity?.typeMismatch ||
+      (type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) ||
+      (type === "url" && !isValidUrl(value))
+    ) {
+      return {
+        flags: { typeMismatch: true },
+        message:
+          type === "email"
+            ? "Please enter an email address."
+            : type === "url"
+              ? "Please enter a URL."
+              : "Please enter a valid value.",
+      };
+    }
+
+    if (minlength > 0 && value.length < minlength) {
+      return {
+        flags: { tooShort: true },
+        message: `Please lengthen this text to ${minlength} characters or more.`,
+      };
+    }
+
+    if (maxlength >= 0 && value.length > maxlength) {
+      return {
+        flags: { tooLong: true },
+        message: `Please shorten this text to no more than ${maxlength} characters.`,
+      };
+    }
+
+    if (pattern && !matchesPattern(value, pattern)) {
+      return {
+        flags: { patternMismatch: true },
+        message: "Please match the requested format.",
+      };
+    }
+  }
+
+  return { flags: {}, message: "" };
+}
+
+function isValidUrl(value: string): boolean {
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function matchesPattern(value: string, pattern: string): boolean {
+  try {
+    return new RegExp(`^(?:${pattern})$`, "u").test(value);
+  } catch {
+    try {
+      return new RegExp(`^(?:${pattern})$`).test(value);
+    } catch {
+      return true;
+    }
+  }
+}
+
+function decimalPlaces(num: number): number {
+  if (!Number.isFinite(num)) return 0;
+  const str = String(num);
+  const dot = str.indexOf(".");
+  if (dot === -1) return 0;
+  const exp = str.indexOf("e-");
+  if (exp !== -1) {
+    return Number(str.slice(exp + 2)) + Math.max(0, exp - dot - 1);
+  }
+  return str.length - dot - 1;
+}
+
+export function validateNumberConstraints(opts: {
+  value: number;
+  empty?: boolean;
+  required?: boolean;
+  min?: number;
+  max?: number;
+  step?: number;
+}): ValidityResult {
+  const {
+    value,
+    empty = false,
+    required = false,
+    min = -Infinity,
+    max = Infinity,
+    step = 1,
+  } = opts;
+
+  if (required && (empty || Number.isNaN(value))) {
+    return {
+      flags: { valueMissing: true },
+      message: "Please fill out this field.",
+    };
+  }
+
+  if (!empty && Number.isNaN(value)) {
+    return {
+      flags: { badInput: true },
+      message: "Please enter a number.",
+    };
+  }
+
+  if (!empty && Number.isFinite(value)) {
+    if (Number.isFinite(min) && value < min) {
+      return {
+        flags: { rangeUnderflow: true },
+        message: `Value must be greater than or equal to ${min}.`,
+      };
+    }
+    if (Number.isFinite(max) && value > max) {
+      return {
+        flags: { rangeOverflow: true },
+        message: `Value must be less than or equal to ${max}.`,
+      };
+    }
+    if (Number.isFinite(step) && step > 0) {
+      const base = Number.isFinite(min) ? min : 0;
+      const scale = Math.pow(
+        10,
+        Math.min(
+          10,
+          Math.max(
+            decimalPlaces(value),
+            decimalPlaces(base),
+            decimalPlaces(step),
+          ),
+        ),
+      );
+      const scaledDelta = Math.round((value - base) * scale);
+      const scaledStep = Math.round(step * scale);
+      if (scaledStep > 0 && Math.abs(scaledDelta % scaledStep) > 1e-6) {
+        return {
+          flags: { stepMismatch: true },
+          message: "Please enter a valid value.",
+        };
+      }
+    }
+  }
+
+  return { flags: {}, message: "" };
+}
+
+export function validateDateConstraints(opts: {
+  value: string;
+  required?: boolean;
+  min?: string;
+  max?: string;
+}): ValidityResult {
+  const { value, required = false, min = "", max = "" } = opts;
+
+  if (required && !value) {
+    return {
+      flags: { valueMissing: true },
+      message: "Please fill out this field.",
+    };
+  }
+
+  if (value) {
+    if (min && value < min) {
+      return {
+        flags: { rangeUnderflow: true },
+        message: `Value must be ${min} or later.`,
+      };
+    }
+    if (max && value > max) {
+      return {
+        flags: { rangeOverflow: true },
+        message: `Value must be ${max} or earlier.`,
+      };
+    }
+  }
+
+  return { flags: {}, message: "" };
+}
+
+export function submitFormOnEnter(
+  event: KeyboardEvent,
+  form: HTMLFormElement | null,
+): void {
+  if (event.key !== "Enter" || event.defaultPrevented || !form) return;
+  const strataSubmit = form.querySelector<HTMLElement>(
+    'strata-button[type="submit"]:not([disabled])',
+  );
+  const submitter = strataSubmit?.querySelector("button") ?? undefined;
+  if (submitter && !submitter.disabled) {
+    event.preventDefault();
+    form.requestSubmit(submitter);
+    return;
+  }
+  event.preventDefault();
+  form.requestSubmit();
+}
+
+export class StrataFormController {
+  readonly internals: ElementInternals | undefined;
+  formDisabled = false;
+  validityReported = false;
+  private customError = "";
+  private fallbackFlags: ValidityFlags = {};
+  private fallbackMessage = "";
+  private willValidateFlag = true;
+  private checkingSilently = false;
+  private listenerAttached = false;
+
+  constructor(
+    private readonly host: HTMLElement & {
+      requestUpdate: () => void;
+    },
+  ) {
+    this.internals = attachFormInternals(host);
+  }
+
+  connect(): void {
+    if (!this.listenerAttached) {
+      this.host.addEventListener("invalid", () => {
+        if (!this.checkingSilently && !this.validityReported) {
+          this.validityReported = true;
+          this.host.requestUpdate();
+        }
+      });
+      this.listenerAttached = true;
+    }
+  }
+
+  get form(): HTMLFormElement | null {
+    return this.internals?.form ?? this.host.closest("form");
+  }
+
+  get willValidate(): boolean {
+    if (
+      this.internals &&
+      typeof this.internals.willValidate === "boolean" &&
+      typeof this.internals.setValidity === "function"
+    ) {
+      return this.internals.willValidate;
+    }
+    return this.willValidateFlag;
+  }
+
+  get validity(): ValidityState {
+    if (
+      this.internals &&
+      this.internals.validity &&
+      typeof this.internals.setValidity === "function"
+    ) {
+      return this.internals.validity;
+    }
+    return createValidityState(this.fallbackFlags);
+  }
+
+  get validationMessage(): string {
+    if (
+      this.internals &&
+      typeof this.internals.validationMessage === "string" &&
+      typeof this.internals.setValidity === "function"
+    ) {
+      return this.internals.validationMessage;
+    }
+    return this.fallbackMessage;
+  }
+
+  setValue(
+    value: File | string | FormData | null,
+    state?: File | string | FormData | null,
+  ): void {
+    if (typeof this.internals?.setFormValue === "function") {
+      this.internals.setFormValue(value, state);
+    }
+  }
+
+  syncValidity(
+    disabled: boolean,
+    result: ValidityResult,
+    anchor?: HTMLElement | null,
+  ): void {
+    this.willValidateFlag = !disabled;
+    if (disabled) {
+      this.fallbackFlags = {};
+      this.fallbackMessage = "";
+      this.validityReported = false;
+      if (typeof this.internals?.setValidity === "function") {
+        this.internals.setValidity({});
+      }
+      return;
+    }
+
+    const flags: ValidityFlags = { ...result.flags };
+    let message = result.message;
+    if (this.customError) {
+      flags.customError = true;
+      message = this.customError;
+    }
+
+    if (hasInvalidFlags(flags)) {
+      const msg = message || "Invalid value.";
+      this.fallbackFlags = flags;
+      this.fallbackMessage = msg;
+      if (typeof this.internals?.setValidity === "function") {
+        this.internals.setValidity(flags, msg, anchor ?? undefined);
+      }
+    } else {
+      this.fallbackFlags = {};
+      this.fallbackMessage = "";
+      this.validityReported = false;
+      if (typeof this.internals?.setValidity === "function") {
+        this.internals.setValidity({});
+      }
+    }
+  }
+
+  setCustomValidity(message: string): void {
+    this.customError = message;
+  }
+
+  checkValidity(): boolean {
+    if (!this.willValidate) return true;
+    this.checkingSilently = true;
+    try {
+      if (typeof this.internals?.checkValidity === "function") {
+        return this.internals.checkValidity();
+      }
+      const valid = this.validity.valid;
+      if (!valid) {
+        this.host.dispatchEvent(new Event("invalid", { cancelable: true }));
+      }
+      return valid;
+    } finally {
+      this.checkingSilently = false;
+    }
+  }
+
+  reportValidity(): boolean {
+    if (!this.willValidate) return true;
+    const valid =
+      typeof this.internals?.reportValidity === "function"
+        ? this.internals.reportValidity()
+        : this.checkValidity();
+    const nextReported = !valid;
+    if (this.validityReported !== nextReported) {
+      this.validityReported = nextReported;
+      this.host.requestUpdate();
+    }
+    return valid;
+  }
+
+  reset(): void {
+    this.customError = "";
+    this.validityReported = false;
+    this.fallbackFlags = {};
+    this.fallbackMessage = "";
+    if (typeof this.internals?.setValidity === "function") {
+      this.internals.setValidity({});
+    }
+  }
+
+  activeErrorMessage(
+    explicitError: boolean,
+    explicitMessage: string,
+  ): string | null {
+    if (explicitError) {
+      return explicitMessage || null;
+    }
+    if (this.validityReported && !this.validity.valid) {
+      return this.validationMessage || null;
+    }
+    return null;
+  }
+}

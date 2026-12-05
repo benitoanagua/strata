@@ -153,8 +153,31 @@ export const strataComponentStyles = css`
     border-radius: var(--strata-radius-small);
     background: var(--strata-color-surface-default);
   }
-  :host([disabled]) .strata-field {
+  :host([disabled]) .strata-field,
+  :host(:disabled) .strata-field {
     opacity: 0.45;
+  }
+  .strata-field-wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .strata-field-error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font: var(--strata-type-label-medium) var(--strata-font-sans);
+    color: var(--strata-color-status-error);
+  }
+  .strata-field-error iconify-icon {
+    font-size: 1em;
+    flex: 0 0 auto;
+  }
+  .strata-field[data-invalid="true"],
+  .strata-field input[aria-invalid="true"],
+  .strata-field select[aria-invalid="true"] {
+    border-color: var(--strata-color-status-error);
   }
   .strata-field input {
     border: 0;

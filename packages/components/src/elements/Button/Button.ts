@@ -10,10 +10,15 @@ import type {
   ButtonType,
 } from "../../types/button.js";
 import { safeHref } from "../../utils/items.js";
+import { attachFormInternals } from "../../utils/formAssociated.js";
 
 @customElement("strata-button")
 export class StrataButton extends LitElement {
+  static formAssociated = true;
   static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
+
+  private readonly internals = attachFormInternals(this);
+  private formDisabled = false;
 
   @property({ type: String }) label = "";
   /**
@@ -32,23 +37,71 @@ export class StrataButton extends LitElement {
   @property({ type: Boolean, attribute: "trailing-icon" }) trailingIcon = false;
   @property({ type: Boolean, attribute: "full-width", reflect: true })
   fullWidth = false;
+  @property({ type: String, reflect: true }) name = "";
+  @property({ type: String }) value = "";
+  @property({ type: String, attribute: "form" }) formAttr = "";
+  @property({ type: String }) formaction = "";
+  @property({ type: String }) formmethod = "";
+  @property({ type: String }) formenctype = "";
+  @property({ type: String }) formtarget = "";
+  @property({ type: Boolean, reflect: true }) formnovalidate = false;
+
+  get form(): HTMLFormElement | null {
+    if (this.formAttr) {
+      const target = this.ownerDocument?.getElementById(this.formAttr);
+      if (target instanceof HTMLFormElement) return target;
+    }
+    return this.internals?.form ?? this.closest("form");
+  }
+
+  formDisabledCallback(disabled: boolean) {
+    this.formDisabled = disabled;
+    this.requestUpdate();
+  }
+
+  override click() {
+    const inner = this.querySelector("button, a") as HTMLElement | null;
+    if (inner) {
+      inner.click();
+      return;
+    }
+    super.click();
+  }
 
   protected createRenderRoot() {
     return this;
   }
 
+  private get isEffectivelyDisabled(): boolean {
+    return this.disabled || this.loading || this.formDisabled;
+  }
+
   private handleClick(e: Event) {
-    if (this.disabled || this.loading) {
+    if (this.isEffectivelyDisabled) {
       e.preventDefault();
       e.stopPropagation();
       return;
     }
 
     this.createRippleEffect(e as MouseEvent);
+
+    if (safeHref(this.href)) return;
+
+    if (this.type === "submit") {
+      e.preventDefault();
+      const form = this.form;
+      const submitter = this.querySelector("button");
+      if (form && submitter) {
+        form.requestSubmit(submitter);
+      }
+    } else if (this.type === "reset") {
+      e.preventDefault();
+      this.form?.reset();
+    }
   }
 
   private createRippleEffect(event: MouseEvent) {
-    if (this.loading || this.disabled) return;
+    if (this.isEffectivelyDisabled) return;
     // Keyboard-triggered clicks report detail 0 — no pointer position.
     if (event.detail === 0) return;
 
@@ -91,7 +144,8 @@ export class StrataButton extends LitElement {
       `strata-button--color-${this.color}`,
     ];
 
-    if (this.disabled) classes.push("strata-button--disabled");
+    if (this.disabled || this.formDisabled)
+      classes.push("strata-button--disabled");
     if (this.loading) classes.push("strata-button--loading");
     if (this.fullWidth) classes.push("strata-button--full-width");
     if (this.href) classes.push("strata-button--as-link");
@@ -139,7 +193,7 @@ export class StrataButton extends LitElement {
     const classes = this.getButtonClasses();
 
     const href = safeHref(this.href);
-    if (href && !this.disabled && !this.loading) {
+    if (href && !this.isEffectivelyDisabled) {
       return html`
         <a
           class="${classes}"
@@ -158,8 +212,16 @@ export class StrataButton extends LitElement {
     return html`
       <button
         class="${classes}"
-        ?disabled="${this.disabled || this.loading}"
+        ?disabled="${this.isEffectivelyDisabled}"
         type="${this.type}"
+        name=${this.name || nothing}
+        value=${this.value || nothing}
+        form=${this.formAttr || nothing}
+        formaction=${this.formaction || nothing}
+        formmethod=${this.formmethod || nothing}
+        formenctype=${this.formenctype || nothing}
+        formtarget=${this.formtarget || nothing}
+        ?formnovalidate=${this.formnovalidate}
         aria-label=${this.ariaLabel || nothing}
         aria-busy=${this.loading ? "true" : nothing}
         @click="${this.handleClick}"
