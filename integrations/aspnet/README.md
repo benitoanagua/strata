@@ -1,0 +1,139 @@
+# @strata/integration-aspnet
+
+Static web asset adapter for **ASP.NET Core MVC / Razor** hosts (such as MamayaWiki) that consume STRATA without Node.js in their repository and serve static files under a strict Content Security Policy (CSP).
+
+## Build the artifact
+
+```bash
+pnpm --filter @strata/integration-aspnet build
+```
+
+Output directory: `integrations/aspnet/dist/strata-web/` (gitignored; generated on demand). It emits **only** these four files:
+
+| File               | Contents                                                                                                                               |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `strata.css`       | `@strata-design-system/tokens` + `@strata-design-system/components` + `@strata-design-system/prose` + `:not(:defined)` anti-FOUC rules |
+| `strata-fonts.css` | Google Fonts `@import` (`Source Serif 4`, `Source Sans 3`, `Source Code Pro`) + `--strata-font-*` root custom properties               |
+| `strata.js`        | Self-contained ES module (`components` + `lit` + `iconify-icon` + bundled `carbon:*` icons); zero bare specifiers, zero importmap      |
+| `manifest.json`    | Schema metadata (`strataVersion`, `gitSha`, `generatedAt`, SHA-256 hashes & byte sizes of the three assets, `elements`, `fonts`)       |
+
+Asset hashes (`strata.css`, `strata-fonts.css`, `strata.js`) are deterministic across builds for identical inputs; only `manifest.json`'s `generatedAt` timestamp varies.
+
+## Installation in an ASP.NET Core host
+
+Copy the contents of `integrations/aspnet/dist/strata-web/` into `wwwroot/lib/strata/` in the ASP.NET Core project:
+
+```text
+wwwroot/lib/strata/
+  strata.css
+  strata-fonts.css
+  strata.js
+  manifest.json
+```
+
+### Load order (`_Layout.cshtml`)
+
+Load `strata-fonts.css` and `strata.css` in `<head>`, and load `strata.js` as a module:
+
+```html
+<!doctype html>
+<html lang="es" data-theme="@theme">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="~/lib/strata/strata-fonts.css"
+      asp-append-version="true"
+    />
+    <link
+      rel="stylesheet"
+      href="~/lib/strata/strata.css"
+      asp-append-version="true"
+    />
+    <script
+      type="module"
+      src="~/lib/strata/strata.js"
+      asp-append-version="true"
+    ></script>
+  </head>
+  <body>
+    <main class="strata-prose">@RenderBody()</main>
+  </body>
+</html>
+```
+
+## Content Security Policy (CSP)
+
+`strata.js` contains no `eval`, no `new Function`, and no bare module specifiers; Lit and `iconify-icon` use `adoptedStyleSheets` in Shadow DOM. Recommended CSP headers:
+
+```text
+default-src 'self';
+script-src 'self';
+style-src 'self' https://fonts.googleapis.com;
+style-src-attr 'unsafe-inline';
+font-src 'self' https://fonts.gstatic.com;
+img-src 'self' data:;
+```
+
+- **No `'unsafe-inline'` in `script-src` and no `'unsafe-eval'`** are ever required.
+- `https://fonts.googleapis.com` (`style-src`) and `https://fonts.gstatic.com` (`font-src`) match `manifest.json` `fonts.hosts` (`@import` in `strata-fonts.css` loads Google Fonts).
+- `style-src-attr 'unsafe-inline'` is recommended only if you use components that bind dynamic CSS custom properties/widths via `style="..."` attributes (`strata-progress`, `strata-reading-progress`, `strata-skeleton`, `strata-list`, `strata-gallery`, `strata-carousel`, `strata-slideshow`, `strata-toc`, `strata-sortable`). If your CSP omits `style-src-attr` completely, avoid those dynamic-inline-style props or allow `style-src-attr 'unsafe-inline'` (note `style-src` for `<style>`/`<link>` remains strictly `'self' https://fonts.googleapis.com`).
+
+## Light and dark theme contract
+
+STRATA controls light/dark theme via the `data-theme` attribute on `<html>` (`document.documentElement`):
+
+- `data-theme="light"` forces the light palette (`color-scheme: light`).
+- `data-theme="dark"` forces the dark palette (`color-scheme: dark`).
+- When `data-theme` is **omitted**, `strata.css` automatically follows `@media (prefers-color-scheme: dark)`.
+
+### Applying theme before first paint (no inline `<script>`)
+
+Because strict CSP forbids inline `<script>` tags in `<head>`, do **not** embed a theme-init inline script:
+
+1. **Server-side (recommended for Razor / SSR, zero FOUC):** Persist the user's choice in a cookie (e.g., `strata-theme=dark|light`, `SameSite=Lax; Path=/`) or user profile, and render `data-theme` directly on `<html>` in `_Layout.cshtml`. Omit the attribute when `"auto"` so `prefers-color-scheme` applies immediately.
+2. **Client-side toggle & persistence:** `strata.js` exports `setStrataTheme(theme, root?)` and `getStrataTheme(root?)`. `<strata-theme-toggle>` reads and writes `localStorage.getItem("strata-theme")`, sets `data-theme` on `<html>`, and dispatches `theme-change` on `window`. If you also want an external pre-paint script without server cookies, host a separate static `<script src="~/lib/strata/theme-init.js"></script>` under `'self'`.
+
+```js
+import { setStrataTheme, getStrataTheme } from "/lib/strata/strata.js";
+
+setStrataTheme("dark");
+```
+
+## Icons (`carbon:*` only)
+
+All Carbon icons referenced internally by STRATA components (`packages/components/src/carbon-icons.json`) are pre-registered inside `strata.js` via `addCollection` and resolve offline with zero network calls.
+
+STRATA policy permits **only** `carbon:*` icons (`@iconify-json/carbon`). To register additional `carbon:*` icons used dynamically by your Razor views (e.g., `<strata-button icon="carbon:save">`) without hitting the public Iconify API under CSP, import `addIcon` or `addCollection` from `strata.js` in your static app module:
+
+```js
+import { addIcon, addCollection } from "/lib/strata/strata.js";
+
+addIcon("carbon:save", {
+  body: '<path fill="currentColor" d="..."/>',
+  width: 32,
+  height: 32,
+});
+```
+
+## Native HTML `<form>` & Razor integration
+
+All ten STRATA form controls (`strata-text-field`, `strata-search-field`, `strata-number-field`, `strata-date-field`, `strata-select`, `strata-checkbox`, `strata-radio`, `strata-radio-group`, `strata-switch`, `strata-slider`, `strata-file-upload`) and `strata-button` are form-associated (`static formAssociated = true` with `ElementInternals`):
+
+- Standard `<form method="post">` + `@Html.AntiForgeryToken()` works directly: controls submit their `name`/`value` in `FormData` (and `File` entries for `strata-file-upload`), participate in `form.reset()`, `fieldset[disabled]`, `checkValidity()`, and `reportValidity()`, and render validation errors in their accessible `role="alert"` zone.
+- `<strata-button type="submit">` invokes `form.requestSubmit(submitter)` (preserving `name`/`value`, `formaction`, `formmethod`, and `formnovalidate`); `<strata-button type="reset">` calls `form.reset()`.
+- Server-side `ModelState` validation errors from Razor can be bound directly to `error` and `error-message="..."` attributes on any form control.
+
+## Progressive enhancement & anti-FOUC
+
+`strata.css` includes `:not(:defined)` rules at the end of the stylesheet:
+
+- Content inside undefined custom elements stays **visible** (`display: block` / `inline-block` / `inline-flex` with matching `min-height` and token typography) so SSR HTML is immediately readable before `strata.js` upgrades elements.
+- Closed overlays (`strata-modal:not(:defined):not([open])`, `strata-drawer:not(:defined):not([open])`, `strata-message-bar:not(:defined):not([open])`, and `strata-popover` body content when `:not([open])`) remain hidden until opened or upgraded.
+
+## Updating the bundle
+
+1. Pull or build the updated STRATA packages: `pnpm build` (which builds `tokens`, `core`, `components`, `prose`, and `@strata/integration-aspnet`).
+2. Copy the new `integrations/aspnet/dist/strata-web/*` files into the host's `wwwroot/lib/strata/`.
+3. Verify integrity against `manifest.json` (`strataVersion`, `files[].sha256`, `files[].bytes`, `elements`).

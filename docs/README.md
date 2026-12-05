@@ -13,6 +13,7 @@ migration notes, audit snapshots and temporary implementation reports.
 - [Catalog layout contract](CATALOG-LAYOUT-CONTRACT.md) — truthful component previews
 - [Editorial components](EDITORIAL-COMPONENTS.md) — editorial API mapping
 - [Article navigation](ARTICLE-NAVIGATION.md) — reading and wiki navigation
+- [ASP.NET Core integration](../integrations/aspnet/README.md) — static bundle for Razor/MVC under strict CSP
 - [MediaWiki integration](MEDIAWIKI.md) — current skin integration
 - [Integrations](../integrations/README.md) — platform adapter contract
 

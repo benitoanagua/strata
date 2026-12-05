@@ -29,10 +29,12 @@ Every integration follows the same shape:
 
 | Directory    | Package                         | Target                          | Artifact           |
 | ------------ | ------------------------------- | ------------------------------- | ------------------ |
+| `aspnet/`    | `@strata/integration-aspnet`    | ASP.NET Core MVC / Razor (CSP)  | `dist/strata-web/` |
 | `mediawiki/` | `@strata/integration-mediawiki` | MediaWiki 1.39+ (Mustache skin) | `dist/Strata/`     |
 | `vitepress/` | `@strata/integration-vitepress` | VitePress docs sites            | theme CSS + config |
 
 Platform-specific code stays here. Anything reusable across platforms
 (reading styles, tokens, prose components) belongs in `packages/`.
 
-See `docs/MEDIAWIKI.md` for the MediaWiki installation guide.
+See `docs/MEDIAWIKI.md` for the MediaWiki installation guide and
+`integrations/aspnet/README.md` for the ASP.NET Core integration guide.

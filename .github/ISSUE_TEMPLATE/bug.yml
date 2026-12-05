@@ -1,0 +1,75 @@
+name: Bug Report
+description: Report a defect in a STRATA component, token contract, or platform adapter.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please verify against `docs/COMPONENT-CONTRACT.md`, `docs/COMPONENT-UX-CONTRACT.md`, `docs/DESIGN-LAWS.md`, and `docs/COMPONENT-CHECKLIST.md`.
+        **Repository rule (`AGENTS.md`):** never attach or commit screenshots, images, or binary assets — describe visual issues and provide a minimal HTML/JS reproduction.
+
+  - type: input
+    id: component_or_package
+    attributes:
+      label: Component, package, or integration
+      description: Which component (`strata-*`), package (`@strata-design-system/*`), or integration (`@strata/integration-*`) is affected?
+      placeholder: e.g., strata-select / @strata/integration-aspnet
+    validations:
+      required: true
+
+  - type: input
+    id: browser_version
+    attributes:
+      label: Browser and version
+      description: Exact browser name, version, and OS (plus STRATA version / commit SHA).
+      placeholder: e.g., Chromium 131.0.6778 / Linux, STRATA 0.2.0-next.1
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem description (expected vs actual)
+      description: Clearly state what you expected to happen and what actually happened.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproducible case
+      description: Provide the smallest self-contained HTML / Razor / JavaScript snippet that reproduces the bug.
+      placeholder: |
+        ```html
+        <form>
+          <strata-text-field name="title" required></strata-text-field>
+          <strata-button type="submit" label="Save"></strata-button>
+        </form>
+        ```
+    validations:
+      required: true
+
+  - type: textarea
+    id: platform_evidence
+    attributes:
+      label: Evidence from consuming platform
+      description: Describe the host context (CSP headers, SSR, form submission, theme) without attaching images or binaries.
+    validations:
+      required: true
+
+  - type: textarea
+    id: contract_impact
+    attributes:
+      label: Contract, accessibility, states, and form-association impact
+      description: Note which rules in `docs/DESIGN-LAWS.md`, `docs/COMPONENT-UX-CONTRACT.md`, `docs/COMPONENT-CHECKLIST.md`, or form association are violated.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope_exclusions
+    attributes:
+      label: Acceptance criteria and what is NOT included
+      description: Define expected verification (unit/contract/a11y tests per `docs/COMPONENT-CHECKLIST.md`) and any intentional out-of-scope boundaries.
+    validations:
+      required: true

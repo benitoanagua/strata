@@ -1,0 +1,93 @@
+name: Component Request
+description: Propose a new component aligned with STRATA Design Laws and contracts.
+title: "[Component]: "
+labels: ["enhancement", "components"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before submitting, review `docs/DESIGN-LAWS.md`, `docs/COMPONENT-UX-CONTRACT.md`, `docs/COMPONENT-CONTRACT.md`, and `docs/COMPONENT-CHECKLIST.md`.
+        **Repository rule (`AGENTS.md`):** never attach or commit screenshots, images, or binary fixtures to the repository — describe visual evidence in text/HTML.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and use case
+      description: What user or editorial need does this solve, and why can it not be solved today?
+      placeholder: Describe the concrete workflow in the consuming product...
+    validations:
+      required: true
+
+  - type: textarea
+    id: platform_evidence
+    attributes:
+      label: Evidence from consuming platform
+      description: Reference the host platform (e.g., MamayaWiki ASP.NET Core, MediaWiki, VitePress), affected views, and constraints (CSP, SSR, mobile). Describe only — do not attach images or binaries.
+      placeholder: "Platform: MamayaWiki (ASP.NET Core MVC/Razor)\nView/Route: ...\nObserved friction: ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed_api
+    attributes:
+      label: Proposed API (props, events, slots, and axes)
+      description: List tag name (`strata-*`), props, custom events, slots, and keep `variant`, `color`, `size`, and `type` strictly separated per `docs/COMPONENT-UX-CONTRACT.md`.
+      placeholder: |
+        Tag: `<strata-...>`
+        Props:
+        - `variant`: ...
+        - `color`: ...
+        - `size`: micro | small | medium | large | hero
+        - `type`: ...
+        Events: `strata-...`
+        Slots: default / named
+    validations:
+      required: true
+
+  - type: textarea
+    id: design_laws_ux
+    attributes:
+      label: Design Laws & UX Contract compliance
+      description: Confirm compliance with `docs/DESIGN-LAWS.md` and `docs/COMPONENT-UX-CONTRACT.md` (grayscale-first, `--strata-*` tokens only, no `box-shadow`, 0–2 px radius scale, Google Fonts only, `carbon:*` icons via `iconify-icon` only).
+      placeholder: Explain token usage, surface/filete hierarchy, and why color is or is not required.
+    validations:
+      required: true
+
+  - type: textarea
+    id: a11y_states
+    attributes:
+      label: Accessibility and interaction states
+      description: Document ARIA roles/attributes, accessible naming, keyboard navigation, reduced motion, and supported states (`default`, `hover`, `focus-visible`, `active`, `disabled`, `loading`, `error/success/warning`, `selected`).
+    validations:
+      required: true
+
+  - type: textarea
+    id: form_association
+    attributes:
+      label: Form association (if applicable)
+      description: If the component is a form control or submit/reset trigger, specify `static formAssociated = true`, `ElementInternals` (`setFormValue`, `setValidity`, `formResetCallback`, `formDisabledCallback`, `formStateRestoreCallback`), and `name`/`value`/`required`/`disabled`. Otherwise write "Not applicable".
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered (including composition)
+      description: Explain existing STRATA components or composition patterns evaluated and why they are insufficient.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance criteria and scope exclusions
+      description: Align acceptance criteria with `docs/COMPONENT-CHECKLIST.md` and explicitly state what is NOT included in this request.
+      placeholder: |
+        Included (aligned with `docs/COMPONENT-CHECKLIST.md`):
+        - [ ] Semantic `--strata-*` tokens only; passes `pnpm audit`
+        - [ ] Catalog example, unit/contract tests, and a11y checks
+
+        What is NOT included:
+        - ...
+    validations:
+      required: true

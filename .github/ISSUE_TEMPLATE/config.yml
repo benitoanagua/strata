@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: STRATA Component Checklist
+    url: https://github.com/benitoanagua/strata/blob/main/docs/COMPONENT-CHECKLIST.md
+    about: Review the requirements for Stable components before proposing or modifying a component.
+  - name: STRATA Design Laws & UX Contract
+    url: https://github.com/benitoanagua/strata/blob/main/docs/DESIGN-LAWS.md
+    about: Grayscale-first, Scale Law (0-2 px radius, no box-shadow), Carbon icons, and Google Fonts rules.

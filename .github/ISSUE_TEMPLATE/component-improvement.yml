@@ -1,0 +1,75 @@
+name: Component Improvement
+description: Propose an API, accessibility, form, or UX improvement to an existing STRATA component.
+title: "[Improvement]: "
+labels: ["enhancement", "components"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Improvements must preserve backward compatibility or document breaking changes clearly, and satisfy `docs/COMPONENT-CHECKLIST.md`, `docs/COMPONENT-CONTRACT.md`, `docs/COMPONENT-UX-CONTRACT.md`, and `docs/DESIGN-LAWS.md`.
+        **Repository rule (`AGENTS.md`):** never attach or commit screenshots, images, or binary files — describe evidence in text/code.
+
+  - type: input
+    id: component
+    attributes:
+      label: Affected component(s)
+      description: Canonical tag name(s) from `ComponentCatalog.ts`.
+      placeholder: e.g., strata-text-field, strata-button
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and use case
+      description: What limitation or friction does this improvement address?
+    validations:
+      required: true
+
+  - type: textarea
+    id: platform_evidence
+    attributes:
+      label: Evidence from consuming platform
+      description: Describe the consuming platform (MamayaWiki, MediaWiki, VitePress, catalog) and concrete scenario. Describe only — never attach images or binaries.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed_api
+    attributes:
+      label: Proposed API or behavior change
+      description: Specify added/changed props, events, slots, and confirm separation of `variant`, `color`, `size`, and `type` axes.
+    validations:
+      required: true
+
+  - type: textarea
+    id: design_laws_ux
+    attributes:
+      label: Design Laws & UX Contract compliance
+      description: Confirm adherence to `docs/DESIGN-LAWS.md` and `docs/COMPONENT-UX-CONTRACT.md` (no raw colors, no `box-shadow`, 0–2 px radii, `carbon:*` icons only, Google Fonts only).
+    validations:
+      required: true
+
+  - type: textarea
+    id: a11y_states_forms
+    attributes:
+      label: Accessibility, states, and form association
+      description: Describe impact on ARIA semantics, keyboard behavior, interaction states, and `ElementInternals` form association (if applicable).
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered (including composition)
+      description: Explain existing composition or platform-adapter approaches considered before modifying the component.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance criteria and scope exclusions
+      description: Align criteria with `docs/COMPONENT-CHECKLIST.md` and explicitly list what is NOT included.
+    validations:
+      required: true

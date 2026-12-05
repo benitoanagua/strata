@@ -20,7 +20,7 @@ apps/catalog
 
 - `apps/` — executables or deployables. Only `apps/catalog` (the internal Svelte playground) lives here.
 - `packages/` — what gets published to npm: `@strata-design-system/tokens`, `@strata-design-system/core`, `@strata-design-system/components`, `@strata-design-system/prose`.
-- `integrations/` — platform adapters that consume `packages/*` and translate STRATA into a foreign system's conventions. Currently `@strata/integration-mediawiki` and `@strata/integration-vitepress`; see `integrations/README.md` for the contract.
+- `integrations/` — platform adapters that consume `packages/*` and translate STRATA into a foreign system's conventions. Currently `@strata/integration-aspnet`, `@strata/integration-mediawiki` and `@strata/integration-vitepress`; see `integrations/README.md` for the contract.
 - `tooling/` — lint rules, token validation and shared configuration.
 
 ## Packages
@@ -29,6 +29,7 @@ apps/catalog
 - `@strata-design-system/core`: shared type contracts, theme utilities and the Scale Law.
 - `@strata-design-system/components`: publishable Lit Web Components and their public TypeScript contracts.
 - `@strata-design-system/prose`: platform-agnostic reading layer (serif body, editorial measure, filetes) exported as `prose.css`. Any site can consume it on top of `@strata-design-system/tokens`.
+- `@strata/integration-aspnet` (private): self-contained static web asset bundle (`strata.css`, `strata-fonts.css`, `strata.js`, `manifest.json`) for ASP.NET Core MVC/Razor hosts under strict CSP.
 - `@strata/integration-mediawiki` (private): MediaWiki 1.39+ skin; keeps only `.mw-*` chrome and delegates article styling to `@strata-design-system/prose`.
 - `@strata/integration-vitepress` (private): minimal VitePress theme consuming tokens + prose — proof the reading layer is platform-agnostic.
 - `@strata/testing`: component contract, accessibility and visual tests.
