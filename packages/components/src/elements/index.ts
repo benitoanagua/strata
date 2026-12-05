@@ -1,5 +1,9 @@
-import "../iconify.js";
 import "iconify-icon";
+import { registerStrataIcons } from "../iconify.js";
+
+registerStrataIcons();
+
+export { addCollection, addIcon, registerStrataIcons } from "../iconify.js";
 
 export { StrataAccordion } from "./Accordion/Accordion.js";
 export { StrataAccordionItem } from "./Accordion/AccordionItem.js";

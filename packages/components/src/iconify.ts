@@ -7,7 +7,17 @@
  * accept any `carbon:*` name, but consumers must register additional icons
  * themselves with `addIcon`/`addCollection` from `iconify-icon`.
  */
-import { addCollection } from "iconify-icon";
+import { addCollection, addIcon } from "iconify-icon";
 import carbonIcons from "./carbon-icons.json";
 
-addCollection(carbonIcons);
+let registered = false;
+
+export function registerStrataIcons(): void {
+  if (registered) return;
+  registered = true;
+  addCollection(carbonIcons);
+}
+
+registerStrataIcons();
+
+export { addCollection, addIcon };

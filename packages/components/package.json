@@ -62,6 +62,7 @@
   "homepage": "https://github.com/benitoanagua/strata#readme",
   "sideEffects": [
     "**/*.css",
+    "./src/iconify.ts",
     "./dist/strata-components.es.js"
   ],
   "peerDependencies": {

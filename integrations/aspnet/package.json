@@ -1,0 +1,31 @@
+{
+  "name": "@strata/integration-aspnet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "STRATA static web asset bundle for ASP.NET Core MVC/Razor under strict CSP",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@strata-design-system/components": "workspace:*",
+    "@strata-design-system/core": "workspace:*",
+    "@strata-design-system/prose": "workspace:*",
+    "@strata-design-system/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "jsdom": "^26.0.0",
+    "lit": "^3.3.3",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0",
+    "vitest": "^4.1.12"
+  },
+  "files": [
+    "dist"
+  ]
+}

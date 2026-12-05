@@ -5,6 +5,7 @@ const root = process.cwd();
 const roots = [
   path.join(root, "packages/components/src"),
   path.join(root, "integrations/mediawiki"),
+  path.join(root, "integrations/aspnet/src"),
 ];
 const violations = [];
 

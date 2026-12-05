@@ -1,0 +1,138 @@
+/* Anti-FOUC rules for undefined STRATA custom elements (:not(:defined)).
+ * Keeps progressive-enhancement content visible without jarring layout shifts,
+ * using STRATA tokens only (no raw colors, no box-shadow, 0-2px radii). */
+
+strata-accordion:not(:defined),
+strata-alert:not(:defined),
+strata-article-header:not(:defined),
+strata-article-nav:not(:defined),
+strata-author-box:not(:defined),
+strata-back-to-top:not(:defined),
+strata-breadcrumb:not(:defined),
+strata-card:not(:defined),
+strata-carousel:not(:defined),
+strata-comment:not(:defined),
+strata-comment-thread:not(:defined),
+strata-data-table:not(:defined),
+strata-date-field:not(:defined),
+strata-divider:not(:defined),
+strata-entry:not(:defined),
+strata-file-upload:not(:defined),
+strata-filter-bar:not(:defined),
+strata-filters:not(:defined),
+strata-gallery:not(:defined),
+strata-grille:not(:defined),
+strata-hatnote:not(:defined),
+strata-heading-anchors:not(:defined),
+strata-index-list:not(:defined),
+strata-list:not(:defined),
+strata-nav:not(:defined),
+strata-number-field:not(:defined),
+strata-page-layout:not(:defined),
+strata-pagination:not(:defined),
+strata-progress:not(:defined),
+strata-prose:not(:defined),
+strata-quote:not(:defined),
+strata-radio-group:not(:defined),
+strata-ranked-list:not(:defined),
+strata-reading-progress:not(:defined),
+strata-references:not(:defined),
+strata-search-field:not(:defined),
+strata-section-header:not(:defined),
+strata-select:not(:defined),
+strata-share:not(:defined),
+strata-skeleton:not(:defined),
+strata-slider:not(:defined),
+strata-slideshow:not(:defined),
+strata-sortable:not(:defined),
+strata-sticky:not(:defined),
+strata-surface:not(:defined),
+strata-tabs:not(:defined),
+strata-text-field:not(:defined),
+strata-ticker:not(:defined),
+strata-toc:not(:defined),
+strata-tree:not(:defined),
+strata-viewer-settings:not(:defined) {
+  display: block;
+  min-width: 0;
+  font-family: var(--strata-font-sans);
+  color: var(--strata-color-text-primary);
+}
+
+strata-prose:not(:defined) {
+  max-width: 70ch;
+  font: var(--strata-type-reading-body) var(--strata-font-serif);
+}
+
+strata-avatar:not(:defined),
+strata-badge:not(:defined),
+strata-checkbox:not(:defined),
+strata-cite:not(:defined),
+strata-logo:not(:defined),
+strata-meta:not(:defined),
+strata-nav-item:not(:defined),
+strata-radio:not(:defined),
+strata-reading-time:not(:defined),
+strata-spinner:not(:defined),
+strata-stepper:not(:defined),
+strata-switch:not(:defined),
+strata-tab:not(:defined),
+strata-tooltip:not(:defined) {
+  display: inline-block;
+  vertical-align: middle;
+  font-family: var(--strata-font-sans);
+  color: var(--strata-color-text-primary);
+}
+
+strata-button:not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font: var(--strata-type-label-large) var(--strata-font-sans);
+  color: var(--strata-color-text-primary);
+}
+
+strata-icon-button:not(:defined),
+strata-close-button:not(:defined),
+strata-theme-toggle:not(:defined) {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+strata-text-field:not(:defined),
+strata-search-field:not(:defined),
+strata-number-field:not(:defined),
+strata-date-field:not(:defined),
+strata-select:not(:defined) {
+  min-height: 44px;
+}
+
+strata-file-upload:not(:defined) {
+  min-height: 100px;
+  padding: var(--strata-space-4);
+  border: var(--strata-border-medium) dashed var(--strata-color-border-subtle);
+  border-radius: var(--strata-radius-small);
+}
+
+strata-nav:not(:defined) {
+  min-height: 48px;
+}
+
+strata-checkbox:not(:defined),
+strata-radio:not(:defined),
+strata-switch:not(:defined) {
+  min-height: 24px;
+}
+
+/* Closed overlays/drawers/message bars stay hidden until upgraded or opened. */
+strata-modal:not(:defined):not([open]),
+strata-drawer:not(:defined):not([open]),
+strata-message-bar:not(:defined):not([open]) {
+  display: none;
+}
+
+strata-popover:not(:defined):not([open]) > :not([slot="trigger"]) {
+  display: none;
+}
