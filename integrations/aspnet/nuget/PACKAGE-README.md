@@ -8,6 +8,11 @@ STRATA Design System for ASP.NET Core. Install this package to serve STRATA's CS
 dotnet add package StrataDesignSystem.Web
 ```
 
+## Environment notes
+
+- **Development**: `/_content/StrataDesignSystem.Web/*` is served automatically (verified: 200, `text/css` / `text/javascript` / `application/json`).
+- **Published app (Production)**: works out of the box on .NET 9+ templates (`MapStaticAssets()`). On .NET 8-style minimal hosting (`app.UseStaticFiles()`), add `builder.WebHost.UseStaticWebAssets();` when not in Development — otherwise the `/_content/…` assets are not served in Production.
+
 ## `_Layout.cshtml` snippet
 
 ```html

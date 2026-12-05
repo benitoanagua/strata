@@ -31,6 +31,16 @@ dotnet add package StrataDesignSystem.Web
 
 Then use `~/_content/StrataDesignSystem.Web/strata-fonts.css` etc. in `_Layout.cshtml` (see snippet below).
 
+> **Environments:** in Development the assets are served automatically. After
+> `dotnet publish` they are served automatically too (on .NET 9+ templates via
+> `MapStaticAssets()`; the assets are copied to `wwwroot/_content/` and listed
+> in `*.staticwebassets.endpoints.json`). On **.NET 8-style pipelines**
+> (`app.UseStaticFiles()` without `MapStaticAssets()`) you must add
+> `builder.WebHost.UseStaticWebAssets();` outside Development, otherwise
+> `/_content/…` returns errors in Production. Verified with Kestrel 10.0.15: Development
+> (build output) → 200 for all four assets; published output in Production →
+> 200 with `text/css` / `text/javascript` / `application/json`.
+
 ### Option B — Manual file copy
 
 Copy the contents of `integrations/aspnet/dist/strata-web/` into `wwwroot/lib/strata/` in the ASP.NET Core project:

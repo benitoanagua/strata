@@ -3,6 +3,13 @@ using Microsoft.AspNetCore.StaticFiles;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
+// net8.0 pipeline: RCL static web assets (/_content/StrataDesignSystem.Web/*)
+// are served automatically in Development; in Production they need this call.
+if (!builder.Environment.IsDevelopment())
+{
+    builder.WebHost.UseStaticWebAssets();
+}
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
