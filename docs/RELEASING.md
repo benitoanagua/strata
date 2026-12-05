@@ -95,13 +95,17 @@ The `StrataDesignSystem.Web` NuGet package is built from `integrations/aspnet/nu
 - Every push/PR: `verify` job builds the .nupkg and uploads it as a GitHub Actions artifact (`nuget-package`).
 - On `main` only, after `changesets/action` publishes to npm (`steps.changesets.outputs.published == 'true'`): the Release job runs `pnpm pack:nuget` again and pushes to nuget.org with `--skip-duplicate`.
 - NuGet publish uses Trusted Publishing: the `NuGet login (OIDC → temporary API key)` step (`NuGet/login@v1`, requires `id-token: write`) exchanges the job's ID token for a short-lived API key matched by the `strata-release` policy on nuget.org. If it fails with 401/403 or "no matching policy", compare the policy (repository, workflow file, environment, user) with the actual run.
+- Manual fallback (`workflow_dispatch`): the `nuget-publish` job in the same `ci.yml` builds and pushes the .nupkg via Trusted Publishing **without any API key**. It only runs on a manual dispatch on `main` (`verify`/`visual` are skipped in that case); on push/PR it never runs.
 
 ### If the NuGet push fails after npm was already published
 
-A re-run of the Release job does **not** push to NuGet again: `published` is only `'true'` on the run that merges the Version PR, so a retry skips the NuGet step entirely. Recovery procedure:
+A re-run of the Release job does **not** push to NuGet again: `published` is only `'true'` on the run that merges the Version PR, so a retry skips the NuGet step entirely. Recovery procedure — trigger the manual `nuget-publish` job (Trusted Publishing, no API key):
 
-1. Download the `nuget-package` artifact from the `verify` job of the release run (or run `pnpm pack:nuget` locally **on the commit the release tag points to** — after the Version PR merge).
-2. Push it manually from your own terminal with a **personal API key** created outside this flow (nuget.org → Account → API Keys → Create; scope "Push new packages and package versions", glob `StrataDesignSystem.Web`). Never commit or paste the key: `dotnet nuget push StrataDesignSystem.Web.<version>.nupkg --api-key <YOUR_KEY> --source https://api.nuget.org/v3/index.json --skip-duplicate`. Revoke the key when done.
+1. Actions → **CI** → **Run workflow** → branch `main` (or `gh workflow run ci.yml --ref main`). The workflow must stay named `ci.yml`: the `strata-release` policy on nuget.org is bound to that workflow file.
+2. The run executes only the `Publish NuGet (manual)` job: install, `pnpm build`, `pnpm pack:nuget`, `NuGet/login@v1` (OIDC → temporary API key) and `dotnet nuget push ... --skip-duplicate`.
+3. Watch the log: `setup-dotnet` 10.0.x and `pnpm pack:nuget` must pass and produce `StrataDesignSystem.Web.<version>.nupkg`; the login step must pass (if it fails with 401/403 or "no matching policy", compare the policy — repository `benitoanagua/strata`, workflow `ci.yml`, empty environment, nuget.org user `benitoanagua` — with the actual run; do not retry in a loop); the push must return 201/OK (or a duplicate notice if the version was already pushed).
+
+> Note (secondary, last resort): if Trusted Publishing cannot be used at all, the .nupkg can still be pushed by hand with a **personal API key** created outside this flow (nuget.org → Account → API Keys → Create; scope "Push new packages and package versions", glob `StrataDesignSystem.Web`): `dotnet nuget push StrataDesignSystem.Web.<version>.nupkg --api-key <YOUR_KEY> --source https://api.nuget.org/v3/index.json --skip-duplicate`. Never commit or paste the key, and revoke it when done. Build the package on the commit the release points to (after the Version PR merge), e.g. from the `nuget-package` artifact of the `verify` job.
 
 Never build the .nupkg **before** merging the Version PR: a locally packed .nupkg would carry the npm version that is already published but without the new components, and `--skip-duplicate` would then refuse the correct package later.
 
