@@ -140,11 +140,67 @@ addIcon("carbon:save", {
 
 ## Native HTML `<form>` & Razor integration
 
-All ten STRATA form controls (`strata-text-field`, `strata-search-field`, `strata-number-field`, `strata-date-field`, `strata-select`, `strata-checkbox`, `strata-radio`, `strata-radio-group`, `strata-switch`, `strata-slider`, `strata-file-upload`) and `strata-button` are form-associated (`static formAssociated = true` with `ElementInternals`):
+All eleven STRATA form controls (`strata-text-field`, `strata-textarea`, `strata-search-field`, `strata-number-field`, `strata-date-field`, `strata-select`, `strata-checkbox`, `strata-radio`, `strata-radio-group`, `strata-switch`, `strata-slider`, `strata-file-upload`) and `strata-button` are form-associated (`static formAssociated = true` with `ElementInternals`):
 
 - Standard `<form method="post">` + `@Html.AntiForgeryToken()` works directly: controls submit their `name`/`value` in `FormData` (and `File` entries for `strata-file-upload`), participate in `form.reset()`, `fieldset[disabled]`, `checkValidity()`, and `reportValidity()`, and render validation errors in their accessible `role="alert"` zone.
 - `<strata-button type="submit">` invokes `form.requestSubmit(submitter)` (preserving `name`/`value`, `formaction`, `formmethod`, and `formnovalidate`); `<strata-button type="reset">` calls `form.reset()`.
-- Server-side `ModelState` validation errors from Razor can be bound directly to `error` and `error-message="..."` attributes on any form control.
+- Server-side `ModelState` validation errors from Razor can be bound directly to `error` and `error-message="..."` attributes on any form control (kebab-case attribute, e.g. `error-message="@ModelState["Title"]..."`).
+
+### Razor snippets for the SSR-oriented components
+
+```razor
+{{!-- Multiline field: value attribute carries the server-rendered text (newlines preserved) --}}
+<strata-textarea name="Body" label="Contenido" rows="8" maxlength="5000" counter
+                 value="@Model.Body" required
+                 error="@(!ViewData.ModelState.IsValidField("Body"))"
+                 error-message="@ViewData.ModelState["Body"]?.Errors.FirstOrDefault()?.ErrorMessage">
+</strata-textarea>
+
+{{!-- Grouping: real fieldset/legend; disabled propagates to the controls inside --}}
+<strata-fieldset legend="Procedencia" hint="Origen geográfico del artículo.">
+  <strata-select name="Region" label="Región" options="Andina|Litoral|Chaco" value="@Model.Region"></strata-select>
+  <strata-form-row columns="2">
+    <strata-text-field name="Source" label="Fuente" value="@Model.Source"></strata-text-field>
+    <strata-date-field name="Date" label="Fecha" value="@Model.Date"></strata-date-field>
+  </strata-form-row>
+</strata-fieldset>
+
+{{!-- Empty state: slot-based, readable before strata.js loads --}}
+<strata-empty-state title="No hay artículos todavía" icon="carbon:document" variant="default">
+  <p>Aún no hay contenido en esta sección.</p>
+  <strata-button slot="actions" variant="filled" label="Crear artículo" href="/articulos/nuevo"></strata-button>
+</strata-empty-state>
+
+{{!-- Entity ficha: native dl/dt/dd rows rendered by the server --}}
+<strata-description-list label="Ficha del artículo">
+  <div><dt>Autor</dt><dd>@Model.Author</dd></div>
+  <div><dt>Estado</dt><dd><strata-badge tone="success" label="Publicado"></strata-badge></dd></div>
+  <div><dt>Licencia</dt><dd>@Model.License</dd></div>
+</strata-description-list>
+
+{{!-- Server-rendered table: the slotted <table> wins over columns/rows props --}}
+<strata-data-table>
+  <table>
+    <thead><tr><th>Autor</th><th class="numeric">Artículos</th></tr></thead>
+    <tbody>
+      @foreach (var u in Model.Users)
+      {
+        <tr><td>@u.Name</td><td class="numeric">@u.Count</td></tr>
+      }
+    </tbody>
+  </table>
+</strata-data-table>
+
+{{!-- Destructive confirmation: submit click opens an accessible modal first --}}
+<strata-form-actions>
+  <strata-button type="submit" label="Guardar" variant="filled" name="intent" value="save"></strata-button>
+  <strata-button type="submit" label="Eliminar" color="error" variant="outlined"
+                 name="intent" value="delete"
+                 confirm-title="Eliminar artículo"
+                 confirm-message="Esta acción no se puede deshacer."
+                 confirm-label="Sí, eliminar"></strata-button>
+</strata-form-actions>
+```
 
 ## Progressive enhancement & anti-FOUC
 
