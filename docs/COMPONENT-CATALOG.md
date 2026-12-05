@@ -18,7 +18,7 @@ NavItem · Tabs · Breadcrumb · Menu · MenuItem · Tree · Sticky
 
 ## Feedback
 
-Alert · Badge · Progress · Skeleton · Spinner · Tooltip
+Alert · Badge · EmptyState · Progress · Skeleton · Spinner · Tooltip
 
 ## Surfaces
 

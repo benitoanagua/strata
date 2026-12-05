@@ -16,6 +16,7 @@ export const STRATA_COMPONENT_CATALOG = [
   "surface",
   "divider",
   "badge",
+  "empty-state",
   "alert",
   "progress",
   "skeleton",

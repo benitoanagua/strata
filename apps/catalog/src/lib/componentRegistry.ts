@@ -747,6 +747,36 @@ export const catalog: readonly CatalogEntry[] = [
     a11y: "Status tones include a distinct icon alongside text; taxonomy hues always retain the text label. Use tone for state and hue for category.",
   },
   {
+    id: "empty-state",
+    name: "EmptyState",
+    category: "Feedback",
+    tagName: "strata-empty-state",
+    description:
+      "Empty-state placeholder: optional Carbon icon, title, description and actions. Slot-based, so server-rendered text stays readable before JS loads.",
+    maturity: "beta",
+    controls: [
+      text("title", "Title", "No hay artículos todavía"),
+      text("icon", "Icon", "carbon:document"),
+      select("variant", "Variant", "default", ["default", "compact"]),
+    ],
+    slotHtml:
+      "<p>Aún no hay contenido en esta sección. Crea el primer artículo para empezar.</p>" +
+      ' <strata-button slot="actions" variant="filled" label="Crear artículo"></strata-button>',
+    slots: [
+      {
+        name: "icon",
+        description: "Icon override; prefer the carbon:* icon prop.",
+      },
+      {
+        name: "title",
+        description: "Title content when the title prop is empty.",
+      },
+      { name: "default", description: "Description text." },
+      { name: "actions", description: "Action buttons." },
+    ],
+    a11y: "Plain content with a real heading; no live region. The icon is decorative (aria-hidden) and invalid non-carbon icon names render nothing.",
+  },
+  {
     id: "progress",
     name: "Progress",
     category: "Feedback",

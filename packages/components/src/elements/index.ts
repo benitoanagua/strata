@@ -25,6 +25,7 @@ export { StrataThemeToggle } from "./ThemeToggle/ThemeToggle.js";
 export { StrataSurface } from "./Surface/Surface.js";
 export { StrataDivider } from "./Divider/Divider.js";
 export { StrataBadge } from "./Badge/Badge.js";
+export { StrataEmptyState } from "./EmptyState/EmptyState.js";
 export { StrataAlert } from "./Alert/Alert.js";
 export { StrataProgress } from "./Progress/Progress.js";
 export { StrataSkeleton } from "./Skeleton/Skeleton.js";
@@ -159,6 +160,7 @@ declare global {
     "strata-surface": import("./Surface/Surface.js").StrataSurface;
     "strata-divider": import("./Divider/Divider.js").StrataDivider;
     "strata-badge": import("./Badge/Badge.js").StrataBadge;
+    "strata-empty-state": import("./EmptyState/EmptyState.js").StrataEmptyState;
     "strata-alert": import("./Alert/Alert.js").StrataAlert;
     "strata-progress": import("./Progress/Progress.js").StrataProgress;
     "strata-skeleton": import("./Skeleton/Skeleton.js").StrataSkeleton;
