@@ -75,25 +75,41 @@ The `StrataDesignSystem.Web` NuGet package is built from `integrations/aspnet/nu
 
 ### Manual prerequisites (one-time, done by the repo owner)
 
-1. **Reserve the package ID on nuget.org.** Create a free account at <https://www.nuget.org> and push the first version manually (`dotnet nuget push … --api-key <key> --source https://api.nuget.org/v3/index.json`) to claim `StrataDesignSystem.Web`. A package must exist before Trusted Publishing can be configured.
-
-2. **Create an API key.** On nuget.org → Account → API Keys → Create:
+1. **Create an API key that can create the package from CI.** Create a free account at <https://www.nuget.org>, then Account → API Keys → Create:
    - Name: `strata-ci`
    - Glob pattern: `StrataDesignSystem.Web`
-   - Scopes: Push, Push new packages
+   - Scopes: **Push new packages and package versions** (the plain "Push" scope cannot create a new package ID)
    - Expiry: 1 year (renew annually)
 
-3. **Add the GitHub secret.** Repository Settings → Secrets and variables → Actions → New repository secret:
-   - Name: `NUGET_API_KEY`
-   - Value: the API key from step 2.
+   With this key the CI can push `StrataDesignSystem.Web` on the first release run and claim the ID itself — **no manual push is needed to reserve the ID**. The manual push (`dotnet nuget push … --api-key <key> --source https://api.nuget.org/v3/index.json`) is only the plan B if the first CI push fails.
 
-4. _(Optional)_ Configure [nuget.org Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/publish-a-package#trusted-publisher) once it becomes generally available, to remove the long-lived API key.
+2. **Add the GitHub secret.** Repository Settings → Secrets and variables → Actions → New repository secret:
+   - Name: `NUGET_API_KEY`
+   - Value: the API key from step 1.
+
+3. _(Optional)_ Configure [nuget.org Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/publish-a-package#trusted-publisher) once it becomes generally available, to remove the long-lived API key.
+
+4. _(Optional, manual)_ Reserve the `StrataDesignSystem.*` prefix on nuget.org (prefix reservation request) so future STRATA packages (`StrataDesignSystem.Abstractions`, …) are grouped under the owner's namespace.
 
 ### CI flow (automated)
 
 - Every push/PR: `verify` job builds the .nupkg and uploads it as a GitHub Actions artifact (`nuget-package`).
 - On `main` only, after `changesets/action` publishes to npm (`steps.changesets.outputs.published == 'true'`): the Release job runs `pnpm pack:nuget` again and pushes to nuget.org with `--skip-duplicate`.
 - If `NUGET_API_KEY` is not set the step fails with a clear error rather than silently skipping.
+
+### If the NuGet push fails after npm was already published
+
+A re-run of the Release job does **not** push to NuGet again: `published` is only `'true'` on the run that merges the Version PR, so a retry skips the NuGet step entirely. Recovery procedure:
+
+1. Download the `nuget-package` artifact from the `verify` job of the release run (or run `pnpm pack:nuget` locally **on the commit the release tag points to** — after the Version PR merge).
+2. Push it manually: `dotnet nuget push StrataDesignSystem.Web.<version>.nupkg --api-key $NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate`.
+
+Never build the .nupkg **before** merging the Version PR: a locally packed .nupkg would carry the npm version that is already published but without the new components, and `--skip-duplicate` would then refuse the correct package later.
+
+### Consuming the packages in pre-mode
+
+- npm: install with the `next` dist-tag, e.g. `npm install @strata-design-system/components@next`.
+- NuGet: `dotnet add package StrataDesignSystem.Web --prerelease` (or pin the exact version, e.g. `0.2.0-next.2`). Prerelease versions are not selected by floating versions, so use `--prerelease` or the exact version.
 
 ### Local pack
 
