@@ -2,6 +2,12 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./visual",
+  // Run spec files in parallel across workers. Each spec file still runs its
+  // own tests sequentially, but multiple files run concurrently.
+  // The catalog preview server is stateless (read-only), so this is safe.
+  // On CI we cap at 2 to avoid OOM on the 2-core runner; locally 4 is fast.
+  workers: process.env.CI ? 2 : 4,
+  fullyParallel: false, // keep tests within a file sequential
   use: {
     baseURL: "http://127.0.0.1:5174",
     colorScheme: "light",

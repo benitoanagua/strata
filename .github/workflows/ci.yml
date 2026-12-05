@@ -48,7 +48,7 @@ jobs:
   visual:
     name: Browser & accessibility
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     needs: verify
     steps:
       - uses: actions/checkout@v4
