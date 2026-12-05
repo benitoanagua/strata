@@ -29,3 +29,13 @@ Selected navigation is communicated with color, typography and/or surface change
 ## Icons
 
 Use `iconify-icon` directly. `@iconify-json/carbon` is the only allowed collection. Do not introduce a second icon library or a STRATA icon registry unless an RFC is approved.
+
+## Form association
+
+All STRATA form controls (`strata-text-field`, `strata-search-field`, `strata-number-field`, `strata-date-field`, `strata-select`, `strata-checkbox`, `strata-radio`, `strata-radio-group`, `strata-switch`, `strata-slider`, `strata-file-upload`) and `strata-button` are form-associated custom elements (`static formAssociated = true` with `ElementInternals`):
+
+1. **Form submission (`FormData`)**: enabled controls with a `name` call `internals.setFormValue(...)` (`FormData` for `strata-file-upload`, `"on"` or `value` when checked for `Checkbox`/`Switch`/`Radio`, omitted when unchecked or disabled).
+2. **Constraint validation**: controls call `internals.setValidity(...)` for native constraints (`required`, `pattern`, `minlength`/`maxlength`, `min`/`max`/`step`, `type` where applicable) and expose `form`, `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()`, and `setCustomValidity()`.
+3. **Validation UI**: invalid reported states (via `reportValidity()`, form submission, or explicit `error`/`errorMessage`) render the message inside a `role="alert"` zone with `carbon:error`, setting `aria-invalid="true"` and `aria-describedby`.
+4. **Lifecycle callbacks**: every control implements `formResetCallback()`, `formDisabledCallback()`, and `formStateRestoreCallback()`.
+5. **Submit/Reset actions**: `strata-button` with `type="submit"` validates and submits its associated `<form>` via `form.requestSubmit(submitter)` (preserving `submitter`, `name`/`value`, `formaction`, `formmethod`, and `formnovalidate`, while preventing double submission); `type="reset"` calls `form.reset()`; `type="button"` never submits; `disabled` and `loading` block both.

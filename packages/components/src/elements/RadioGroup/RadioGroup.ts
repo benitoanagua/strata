@@ -73,7 +73,8 @@ export class StrataRadioGroup extends StrataElement {
         const initialChecked = this.childRadios().find(
           (r) => r.checked || r.hasAttribute("checked"),
         );
-        this.defaultValue = initialChecked?.value ?? "";
+        this.defaultValue =
+          initialChecked?.value || initialChecked?.getAttribute("value") || "";
       }
       this.defaultCaptured = true;
     }
@@ -107,8 +108,9 @@ export class StrataRadioGroup extends StrataElement {
   formResetCallback() {
     this.value = this.defaultValue;
     for (const radio of this.childRadios()) {
+      const radioVal = radio.value || radio.getAttribute("value") || "";
       radio.checked = Boolean(
-        this.defaultValue && radio.value === this.defaultValue,
+        this.defaultValue && radioVal === this.defaultValue,
       );
     }
     this.formCtrl.reset();
@@ -135,8 +137,12 @@ export class StrataRadioGroup extends StrataElement {
 
   private syncFromChildren() {
     if (!this.value) {
-      const checked = this.childRadios().find((r) => r.checked);
-      if (checked) this.value = checked.value;
+      const checked = this.childRadios().find(
+        (r) => r.checked || r.hasAttribute("checked"),
+      );
+      if (checked) {
+        this.value = checked.value || checked.getAttribute("value") || "";
+      }
     } else {
       this.syncChildrenToValue();
     }
@@ -144,7 +150,8 @@ export class StrataRadioGroup extends StrataElement {
 
   private syncChildrenToValue() {
     for (const radio of this.childRadios()) {
-      radio.checked = radio.value === this.value;
+      const radioVal = radio.value || radio.getAttribute("value") || "";
+      radio.checked = radioVal === this.value;
     }
   }
 
