@@ -26,7 +26,7 @@ Surface · Card · Dialog · Modal · Drawer · BottomSheet · Popover · Overla
 
 ## Data & Content
 
-DataTable · Pagination · List · ListItem · Accordion · Carousel · Slideshow · Grille · Avatar · Divider · Logo · Prose
+DataTable · DescriptionList · Pagination · List · ListItem · Accordion · Carousel · Slideshow · Grille · Avatar · Divider · Logo · Prose
 
 ## Editorial
 

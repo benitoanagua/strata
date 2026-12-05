@@ -1138,7 +1138,30 @@ export const catalog: readonly CatalogEntry[] = [
     ],
     a11y: 'Renders a native <table>; mark numeric columns with {"numeric":true} for mono/tabular figures.',
     notes:
-      "Columns/rows accept JSON or pipe-delimited strings; there is no slotted markup API.",
+      "Columns/rows accept JSON or pipe-delimited strings; there is no slotted markup API yet (SSR support planned).",
+  },
+  {
+    id: "description-list",
+    name: "DescriptionList",
+    category: "Data & Content",
+    tagName: "strata-description-list",
+    description:
+      "Entity ficha: native <dl>/<dt>/<dd> key-value rows from server-rendered light DOM. Horizontal from 720px, stacked on mobile; empty values show an accessible em dash.",
+    maturity: "beta",
+    controls: [text("label", "Label", "Ficha del artículo")],
+    slotHtml:
+      "<div><dt>Autor</dt><dd>Ana Beltrán</dd></div>" +
+      '<div><dt>Estado</dt><dd><strata-badge tone="success" label="Publicado"></strata-badge></dd></div>' +
+      "<div><dt>Licencia</dt><dd></dd></div>" +
+      '<div><dt>Enlace</dt><dd><a href="#/button">Ver artículo</a></dd></div>',
+    slots: [
+      {
+        name: "default",
+        description:
+          "Rows as <div><dt>Term</dt><dd>Value</dd></div> (native dl semantics).",
+      },
+    ],
+    a11y: "Native description-list semantics; empty <dd> renders an em dash via generated content; values wrap (overflow-wrap) and may contain links or badges.",
   },
   {
     id: "pagination",

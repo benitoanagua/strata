@@ -1,0 +1,23 @@
+/* Light-DOM typography for strata-description-list rows (dt/dd live in the
+ * host document, so they are styled from this global sheet, like Button.css).
+ * Tokens only; no raw colors, no box-shadow, radii within the 0-2px scale. */
+
+strata-description-list dt {
+  font: var(--strata-type-label-medium) var(--strata-font-sans);
+  color: var(--strata-color-text-secondary);
+}
+
+strata-description-list dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: var(--strata-type-body-medium) var(--strata-font-serif);
+  color: var(--strata-color-text-primary);
+}
+
+/* Empty values get an accessible em dash (generated content is exposed to
+ * assistive technology; paired with the visible dash, never color alone). */
+strata-description-list dd:empty::before {
+  content: "—";
+  color: var(--strata-color-text-secondary);
+}

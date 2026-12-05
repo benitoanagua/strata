@@ -29,6 +29,7 @@ export const STRATA_COMPONENT_CATALOG = [
   "nav",
   "nav-item",
   "data-table",
+  "description-list",
   "pagination",
   "avatar",
   "breadcrumb",
