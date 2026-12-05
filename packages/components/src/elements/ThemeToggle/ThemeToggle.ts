@@ -2,7 +2,8 @@ import { LitElement, html, unsafeCSS } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./ThemeToggle.css?inline";
-import type { ThemeChangeEvent, ThemeMode } from "../../types/events.js";
+import { getStrataTheme, setStrataTheme } from "@strata-design-system/core";
+import type { ThemeMode } from "../../types/events.js";
 
 @customElement("strata-theme-toggle")
 export class StrataThemeToggle extends LitElement {
@@ -16,53 +17,26 @@ export class StrataThemeToggle extends LitElement {
   }
 
   private loadTheme() {
-    let savedTheme: ThemeMode | null = null;
-    try {
-      savedTheme = localStorage.getItem("strata-theme") as ThemeMode | null;
-    } catch {
-      savedTheme = null;
-    }
-    const systemPrefersDark =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-    this.currentTheme = savedTheme || (systemPrefersDark ? "dark" : "light");
-    this.applyTheme(this.currentTheme, false);
+    // getStrataTheme checks (in order): data-theme attr, cookie, localStorage,
+    // prefers-color-scheme. This covers both SSR (cookie already applied) and
+    // pure-client scenarios.
+    this.currentTheme = getStrataTheme();
+    // Ensure the DOM attribute is set without re-writing storage on initial load.
+    document.documentElement.setAttribute("data-theme", this.currentTheme);
+    this.setAttribute("data-theme", this.currentTheme);
   }
 
-  private applyTheme(theme: ThemeMode, dispatchEvent = true) {
-    const htmlElement = document.documentElement;
-
-    if (theme === "dark") {
-      htmlElement.setAttribute("data-theme", "dark");
-    } else {
-      htmlElement.setAttribute("data-theme", "light");
-    }
-
+  private applyTheme(theme: ThemeMode) {
+    // setStrataTheme writes data-theme, the strata-theme cookie, localStorage,
+    // and dispatches the theme-change event on window.
+    setStrataTheme(theme);
     this.currentTheme = theme;
-    try {
-      localStorage.setItem("strata-theme", theme);
-    } catch {
-      // storage unavailable (SSR, privacy modes)
-    }
-
     this.setAttribute("data-theme", theme);
-
-    // Dispatch global event
-    if (dispatchEvent) {
-      const themeChangeEvent: ThemeChangeEvent = new CustomEvent(
-        "theme-change",
-        {
-          detail: { theme },
-        },
-      ) as ThemeChangeEvent;
-
-      window.dispatchEvent(themeChangeEvent);
-    }
   }
 
   private toggleTheme() {
-    const newTheme = this.currentTheme === "light" ? "dark" : "light";
+    const newTheme: ThemeMode =
+      this.currentTheme === "light" ? "dark" : "light";
     this.applyTheme(newTheme);
   }
 

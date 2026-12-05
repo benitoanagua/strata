@@ -92,13 +92,16 @@ STRATA controls light/dark theme via the `data-theme` attribute on `<html>` (`do
 
 Because strict CSP forbids inline `<script>` tags in `<head>`, do **not** embed a theme-init inline script:
 
-1. **Server-side (recommended for Razor / SSR, zero FOUC):** Persist the user's choice in a cookie (e.g., `strata-theme=dark|light`, `SameSite=Lax; Path=/`) or user profile, and render `data-theme` directly on `<html>` in `_Layout.cshtml`. Omit the attribute when `"auto"` so `prefers-color-scheme` applies immediately.
-2. **Client-side toggle & persistence:** `strata.js` exports `setStrataTheme(theme, root?)` and `getStrataTheme(root?)`. `<strata-theme-toggle>` reads and writes `localStorage.getItem("strata-theme")`, sets `data-theme` on `<html>`, and dispatches `theme-change` on `window`. If you also want an external pre-paint script without server cookies, host a separate static `<script src="~/lib/strata/theme-init.js"></script>` under `'self'`.
+1. **Server-side (recommended for Razor / SSR, zero FOUC):** Persist the user's choice in a cookie (`strata-theme=dark|light`, `SameSite=Lax; Path=/; Max-Age=31536000`) or user profile, and render `data-theme` directly on `<html>` in `_Layout.cshtml`. Omit the attribute when `"auto"` so `prefers-color-scheme` applies immediately.
+
+   `setStrataTheme` and `<strata-theme-toggle>` automatically write the `strata-theme` cookie alongside `localStorage` on every theme change, so the value is always present on the next server request with no extra code required.
+
+2. **Client-side toggle & persistence:** `strata.js` exports `setStrataTheme(theme, root?)` and `getStrataTheme(root?)`. `<strata-theme-toggle>` reads from (in priority order) `data-theme` attribute, the `strata-theme` cookie, `localStorage`, and `prefers-color-scheme` — and writes all three on change.
 
 ```js
 import { setStrataTheme, getStrataTheme } from "/lib/strata/strata.js";
 
-setStrataTheme("dark");
+setStrataTheme("dark"); // sets data-theme, cookie, localStorage, dispatches theme-change
 ```
 
 ## Icons (`carbon:*` only)
