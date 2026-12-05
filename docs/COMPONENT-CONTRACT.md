@@ -32,7 +32,7 @@ Use `iconify-icon` directly. `@iconify-json/carbon` is the only allowed collecti
 
 ## Form association
 
-All STRATA form controls (`strata-text-field`, `strata-search-field`, `strata-number-field`, `strata-date-field`, `strata-select`, `strata-checkbox`, `strata-radio`, `strata-radio-group`, `strata-switch`, `strata-slider`, `strata-file-upload`) and `strata-button` are form-associated custom elements (`static formAssociated = true` with `ElementInternals`):
+All STRATA form controls (`strata-text-field`, `strata-textarea`, `strata-search-field`, `strata-number-field`, `strata-date-field`, `strata-select`, `strata-checkbox`, `strata-radio`, `strata-radio-group`, `strata-switch`, `strata-slider`, `strata-file-upload`) and `strata-button` are form-associated custom elements (`static formAssociated = true` with `ElementInternals`):
 
 1. **Form submission (`FormData`)**: enabled controls with a `name` call `internals.setFormValue(...)` (`FormData` for `strata-file-upload`, `"on"` or `value` when checked for `Checkbox`/`Switch`/`Radio`, omitted when unchecked or disabled).
 2. **Constraint validation**: controls call `internals.setValidity(...)` for native constraints (`required`, `pattern`, `minlength`/`maxlength`, `min`/`max`/`step`, `type` where applicable) and expose `form`, `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()`, and `setCustomValidity()`.

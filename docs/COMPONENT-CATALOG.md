@@ -8,7 +8,7 @@ Button · IconButton · ButtonGroup · Stepper
 
 ## Forms
 
-TextField · SearchField · NumberField · DateField · Select · Checkbox · Radio · RadioGroup · Switch · Slider · FileUpload
+TextField · Textarea · SearchField · NumberField · DateField · Select · Checkbox · Radio · RadioGroup · Switch · Slider · FileUpload
 
 ## Navigation
 

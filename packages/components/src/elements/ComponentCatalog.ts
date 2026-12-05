@@ -21,6 +21,7 @@ export const STRATA_COMPONENT_CATALOG = [
   "skeleton",
   "icon-button",
   "text-field",
+  "textarea",
   "select",
   "checkbox",
   "switch",

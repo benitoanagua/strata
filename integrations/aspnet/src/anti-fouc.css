@@ -109,6 +109,10 @@ strata-select:not(:defined) {
   min-height: 44px;
 }
 
+strata-textarea:not(:defined) {
+  min-height: 88px;
+}
+
 strata-file-upload:not(:defined) {
   min-height: 100px;
   padding: var(--strata-space-4);

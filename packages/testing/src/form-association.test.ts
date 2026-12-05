@@ -264,6 +264,19 @@ const CONTROLS: ControlSpec[] = [
     },
   },
   {
+    tag: "strata-textarea",
+    validMarkup:
+      '<strata-textarea name="f" label="F" value="line one&#10;line two" required></strata-textarea>',
+    invalidMarkup:
+      '<strata-textarea name="f" label="F" required></strata-textarea>',
+    fieldName: "f",
+    expectedValue: "line one\nline two",
+    mutateForReset: async (el) => {
+      (el as unknown as { value: string }).value = "dirty";
+      await el.updateComplete;
+    },
+  },
+  {
     tag: "strata-search-field",
     validMarkup:
       '<strata-search-field name="f" label="F" value="ok" required></strata-search-field>',

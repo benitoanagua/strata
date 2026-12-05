@@ -30,6 +30,7 @@ export { StrataProgress } from "./Progress/Progress.js";
 export { StrataSkeleton } from "./Skeleton/Skeleton.js";
 export { StrataIconButton } from "./IconButton/IconButton.js";
 export { StrataTextField } from "./TextField/TextField.js";
+export { StrataTextarea } from "./Textarea/Textarea.js";
 export { StrataSelect } from "./Select/Select.js";
 export { StrataCheckbox } from "./Checkbox/Checkbox.js";
 export { StrataSwitch } from "./Switch/Switch.js";
@@ -163,6 +164,7 @@ declare global {
     "strata-skeleton": import("./Skeleton/Skeleton.js").StrataSkeleton;
     "strata-icon-button": import("./IconButton/IconButton.js").StrataIconButton;
     "strata-text-field": import("./TextField/TextField.js").StrataTextField;
+    "strata-textarea": import("./Textarea/Textarea.js").StrataTextarea;
     "strata-select": import("./Select/Select.js").StrataSelect;
     "strata-checkbox": import("./Checkbox/Checkbox.js").StrataCheckbox;
     "strata-switch": import("./Switch/Switch.js").StrataSwitch;

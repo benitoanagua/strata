@@ -2,6 +2,7 @@
   // Scenario E — native HTML <form> with form-associated controls & live FormData.
   let name = $state("");
   let email = $state("");
+  let summary = $state("");
   let qty = $state(2);
   let plan = $state("pro");
   let notify = $state(true);
@@ -33,6 +34,7 @@
   function handleReset() {
     name = "";
     email = "";
+    summary = "";
     qty = 2;
     plan = "pro";
     notify = true;
@@ -69,6 +71,16 @@
         errorMessage={emailError}
         onstrata-input={(e: Event) => (email = String(detail(e).value ?? ""))}
       ></strata-text-field>
+      <strata-textarea
+        name="summary"
+        label="Resumen"
+        hint="Se admite Markdown."
+        rows="4"
+        maxlength="500"
+        counter
+        value={summary}
+        onstrata-input={(e: Event) => (summary = String(detail(e).value ?? ""))}
+      ></strata-textarea>
       <strata-number-field
         name="quantity"
         label="Unidades"
