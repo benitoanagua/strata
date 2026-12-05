@@ -24,7 +24,7 @@ export class StrataSlider extends StrataElement {
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) required = false;
   @property({ type: Boolean, reflect: true }) error = false;
-  @property({ type: String }) errorMessage = "";
+  @property({ type: String, attribute: "error-message" }) errorMessage = "";
 
   @query("input") private inputEl?: HTMLInputElement;
 

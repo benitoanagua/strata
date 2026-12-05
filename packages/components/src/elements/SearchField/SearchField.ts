@@ -26,7 +26,7 @@ export class StrataSearchField extends StrataElement {
   @property({ type: Number }) minlength = 0;
   @property({ type: Number }) maxlength = -1;
   @property({ type: Boolean, reflect: true }) error = false;
-  @property({ type: String }) errorMessage = "";
+  @property({ type: String, attribute: "error-message" }) errorMessage = "";
 
   @query("input") private inputEl?: HTMLInputElement;
 

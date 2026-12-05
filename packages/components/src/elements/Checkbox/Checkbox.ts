@@ -50,7 +50,7 @@ export class StrataCheckbox extends LitElement {
   @property({ type: String }) value = "on";
   @property() label = "";
   @property({ type: Boolean, reflect: true }) error = false;
-  @property() errorMessage = "";
+  @property({ attribute: "error-message" }) errorMessage = "";
 
   @query("input") private inputEl?: HTMLInputElement;
 

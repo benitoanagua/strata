@@ -25,7 +25,7 @@ export class StrataNumberField extends StrataElement {
   @property({ type: Boolean, reflect: true }) required = false;
   @property({ type: String }) label = "Number";
   @property({ type: Boolean, reflect: true }) error = false;
-  @property({ type: String }) errorMessage = "";
+  @property({ type: String, attribute: "error-message" }) errorMessage = "";
 
   @query("input") private inputEl?: HTMLInputElement;
 

@@ -43,7 +43,7 @@ describe("status semantics never depend on color alone", () => {
   it("strata-text-field exposes error via aria-invalid, described text and icon", async () => {
     const el = await mount("strata-text-field", {
       error: "",
-      errorMessage: "Required field",
+      "error-message": "Required field",
     });
     const input = el.shadowRoot?.querySelector("input");
     expect(input?.getAttribute("aria-invalid")).toBe("true");

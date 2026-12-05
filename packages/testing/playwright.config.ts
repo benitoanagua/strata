@@ -15,11 +15,21 @@ export default defineConfig({
     viewport: { width: 1280, height: 900 },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command:
-      "pnpm --filter @strata/catalog preview --host 127.0.0.1 --port 5174 --strictPort",
-    url: "http://127.0.0.1:5174",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command:
+        "pnpm --filter @strata/catalog preview --host 127.0.0.1 --port 5174 --strictPort",
+      url: "http://127.0.0.1:5174",
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      // Serves the SSR host maquette (integrations/aspnet/test/fixtures/) and
+      // the built strata-web assets with the repo root as document root.
+      command: "node visual/fixtures/static-server.mjs 5199",
+      url: "http://127.0.0.1:5199/integrations/aspnet/test/fixtures/ssr-host.html",
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+  ],
 });

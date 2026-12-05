@@ -49,7 +49,7 @@ export class StrataFileUpload extends StrataElement {
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) required = false;
   @property({ type: Boolean, reflect: true }) error = false;
-  @property({ type: String }) errorMessage = "";
+  @property({ type: String, attribute: "error-message" }) errorMessage = "";
   @state() private fileNames: string[] = [];
   @state() private dragging = false;
 

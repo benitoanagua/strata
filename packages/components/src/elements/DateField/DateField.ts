@@ -24,7 +24,7 @@ export class StrataDateField extends StrataElement {
   @property({ type: String }) min = "";
   @property({ type: String }) max = "";
   @property({ type: Boolean, reflect: true }) error = false;
-  @property({ type: String }) errorMessage = "";
+  @property({ type: String, attribute: "error-message" }) errorMessage = "";
 
   @query("input") private inputEl?: HTMLInputElement;
 

@@ -1,0 +1,250 @@
+<!doctype html>
+<!--
+  SSR host maquette (Razor-like static output of MamayaWiki).
+  Served by packages/testing/visual/fixtures/static-server.mjs with the repo
+  root as document root, so STRATA assets resolve at
+  /integrations/aspnet/dist/strata-web/ exactly like /_content/<PackageId>/
+  resolves in an ASP.NET Core host that installs the NuGet package.
+-->
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maqueta SSR — MamayaWiki</title>
+    <link
+      rel="stylesheet"
+      href="/integrations/aspnet/dist/strata-web/strata-fonts.css"
+    />
+    <link
+      rel="stylesheet"
+      href="/integrations/aspnet/dist/strata-web/strata.css"
+    />
+    <script
+      type="module"
+      src="/integrations/aspnet/dist/strata-web/strata.js"
+    ></script>
+    <style>
+      /* Host chrome (topbar/sidenav shell) — plain CSS, no STRATA internals. */
+      body {
+        margin: 0;
+        background: var(--strata-color-surface-page);
+        color: var(--strata-color-text-primary);
+        font: var(--strata-type-body-medium) var(--strata-font-sans);
+      }
+      .skip-link {
+        position: absolute;
+        left: 8px;
+        top: -48px;
+        z-index: 200;
+        padding: 8px 12px;
+        background: var(--strata-color-surface-raised);
+        color: var(--strata-color-text-primary);
+        border: 1px solid var(--strata-color-border-subtle);
+        border-radius: var(--strata-radius-small);
+        transition: top 0.15s;
+      }
+      .skip-link:focus {
+        top: 8px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 8px 16px;
+        border-bottom: 1px solid var(--strata-color-border-subtle);
+      }
+      .topbar .brand {
+        font: var(--strata-type-headline-small) var(--strata-font-serif);
+        font-weight: 700;
+        text-decoration: none;
+        color: inherit;
+      }
+      .topbar strata-search-field {
+        min-width: min(320px, 40vw);
+      }
+      .topbar .user-menu {
+        margin-inline-start: auto;
+      }
+      .shell {
+        display: grid;
+        grid-template-columns: 240px minmax(0, 1fr);
+        gap: 24px;
+        padding: 16px;
+      }
+      .sidenav h2 {
+        margin: 16px 0 4px;
+        font: var(--strata-type-label-medium) var(--strata-font-sans);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--strata-color-text-secondary);
+      }
+      .sidenav strata-nav-item {
+        display: block;
+      }
+      main {
+        min-width: 0;
+      }
+      table.plain {
+        width: 100%;
+        border-collapse: collapse;
+        font: var(--strata-type-body-medium) var(--strata-font-serif);
+      }
+      table.plain th,
+      table.plain td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid var(--strata-color-border-subtle);
+      }
+      @media (max-width: 720px) {
+        .shell {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+
+    <header class="topbar">
+      <a class="brand" href="/">MamayaWiki</a>
+      <strata-search-field
+        name="q"
+        label="Buscar en la wiki"
+        placeholder="Buscar artículos…"
+      ></strata-search-field>
+      <strata-popover
+        class="user-menu"
+        label="Menú de usuario"
+        trigger-label="Abrir menú de usuario"
+      >
+        <strata-button slot="trigger" label="benito" variant="text"
+          >benito</strata-button
+        >
+        <strata-menu label="Opciones de usuario">
+          <strata-menu-item
+            label="Mi perfil"
+            href="/usuario/benito"
+          ></strata-menu-item>
+          <strata-menu-item
+            label="Preferencias"
+            href="/usuario/preferencias"
+          ></strata-menu-item>
+          <strata-menu-item
+            label="Cerrar sesión"
+            href="/salir"
+          ></strata-menu-item>
+        </strata-menu>
+      </strata-popover>
+    </header>
+
+    <div class="shell">
+      <aside class="sidenav" aria-label="Navegación lateral">
+        <h2>Contenido</h2>
+        <strata-nav label="Secciones de la wiki">
+          <strata-nav-item href="/" selected>Portada</strata-nav-item>
+          <strata-nav-item href="/recientes">Cambios recientes</strata-nav-item>
+          <strata-nav-item href="/especiales"
+            >Páginas especiales</strata-nav-item
+          >
+        </strata-nav>
+        <h2>Administración</h2>
+        <strata-nav label="Herramientas de administración">
+          <strata-nav-item href="/admin/usuarios">Usuarios</strata-nav-item>
+          <strata-nav-item href="/admin/registros">Registros</strata-nav-item>
+        </strata-nav>
+      </aside>
+
+      <main id="main" class="strata-prose">
+        <strata-breadcrumb
+          label="Ruta de navegación"
+          items='[{"label":"Inicio","href":"/"},{"label":"Artículos","href":"/articulos"},{"label":"Editar artículo"}]'
+        ></strata-breadcrumb>
+
+        <h1>Editar «Sistema solar»</h1>
+
+        <p>
+          Estado:
+          <strata-badge tone="success">Publicado</strata-badge>
+          <strata-badge tone="warning">En revisión</strata-badge>
+          <strata-badge tone="error">Rechazado</strata-badge>
+          <strata-badge tone="info">Borrador</strata-badge>
+          <strata-badge tone="neutral">Archivado</strata-badge>
+        </p>
+
+        <h2>Campos del artículo</h2>
+        <!-- Formulario POST con token antiforgery renderizado por el servidor.
+             ModelState["Title"] bound a error / error-message. -->
+        <form method="post" action="/articulos/guardar">
+          <input
+            type="hidden"
+            name="__RequestVerificationToken"
+            value="CfDJ8MaquetaTokenAntiforgeryDemo123"
+          />
+          <p>
+            <strata-text-field
+              name="Title"
+              label="Título"
+              value="Sistema solar"
+              required
+              maxlength="120"
+              error
+              error-message="Ya existe un artículo con este título."
+            ></strata-text-field>
+          </p>
+          <p>
+            <strata-select
+              name="Category"
+              label="Categoría"
+              options="Ciencia|Astronomía|Historia"
+              value="Astronomía"
+              required
+            ></strata-select>
+          </p>
+          <p>
+            <strata-button
+              type="submit"
+              label="Guardar cambios"
+              name="intent"
+              value="save"
+            ></strata-button>
+            <strata-button
+              type="reset"
+              label="Restablecer"
+              variant="text"
+            ></strata-button>
+          </p>
+        </form>
+
+        <h2>Autores (tabla SSR)</h2>
+        <table class="plain">
+          <thead>
+            <tr>
+              <th>Autor</th>
+              <th>Artículos</th>
+              <th>Registro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ana Beltrán</td>
+              <td>42</td>
+              <td>2024-03-01</td>
+            </tr>
+            <tr>
+              <td>Liu Wei</td>
+              <td>17</td>
+              <td>2025-11-20</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>Tabla con strata-data-table (props JS)</h2>
+        <strata-data-table
+          columns="Autor|Artículos|Registro"
+          rows="Ana Beltrán|42|2024-03-01
+Liu Wei|17|2025-11-20"
+        ></strata-data-table>
+      </main>
+    </div>
+  </body>
+</html>

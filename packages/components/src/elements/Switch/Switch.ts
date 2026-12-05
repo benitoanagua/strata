@@ -76,7 +76,7 @@ export class StrataSwitch extends LitElement {
   @property({ type: String }) value = "on";
   @property({ type: String }) label = "";
   @property({ type: Boolean, reflect: true }) error = false;
-  @property({ type: String }) errorMessage = "";
+  @property({ type: String, attribute: "error-message" }) errorMessage = "";
 
   @query("button") private buttonEl?: HTMLButtonElement;
 

@@ -88,7 +88,7 @@ export class StrataSelect extends StrataElement {
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) required = false;
   @property({ type: Boolean, reflect: true }) error = false;
-  @property() errorMessage = "";
+  @property({ attribute: "error-message" }) errorMessage = "";
   /**
    * Options as strings or { value, label, disabled } objects. Native <option>
    * children are supported too and are mirrored into the internal select.

@@ -79,7 +79,7 @@ export class StrataTextField extends StrataElement {
   @property({ type: Number }) maxlength = -1;
   @property({ type: String }) autocomplete = "";
   @property({ type: Boolean, reflect: true }) error = false;
-  @property() errorMessage = "";
+  @property({ attribute: "error-message" }) errorMessage = "";
 
   @query("input") private inputEl?: HTMLInputElement;
 
