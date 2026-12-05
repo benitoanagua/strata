@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <!-- Single source of truth for the package ID; change here only. -->
+    <PackageId>StrataDesignSystem.Web</PackageId>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <IsPackable>true</IsPackable>
+
+    <!-- Metadata -->
+    <Authors>STRATA Design System contributors</Authors>
+    <Description>STRATA Design System static web assets for ASP.NET Core. Delivers strata.css, strata-fonts.css and strata.js via Static Web Assets so they are served at /_content/StrataDesignSystem.Web/ with zero file copying.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/benitoanagua/strata</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/benitoanagua/strata</PackageProjectUrl>
+    <PackageTags>design-system;web-components;aspnetcore;razor;csp;wiki;lit;strata</PackageTags>
+    <PackageReadmeFile>PACKAGE-README.md</PackageReadmeFile>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+
+    <!-- Deterministic / SourceLink -->
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
+    <!-- wwwroot is populated by pack-nuget.mjs before dotnet pack; do not commit it -->
+    <StaticWebAssetsEnabled>true</StaticWebAssetsEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Package readme (separate from repo README) -->
+    <None Include="PACKAGE-README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <!-- SourceLink for GitHub -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All" />
+  </ItemGroup>
+
+</Project>

@@ -21,7 +21,8 @@
     "format": "prettier --write .",
     "test:all": "pnpm test && pnpm test:visual && pnpm test:a11y",
     "verify:packages": "node tooling/release/verify-packages.mjs",
-    "release:publish": "pnpm build && pnpm verify:packages && changeset publish"
+    "release:publish": "pnpm build && pnpm verify:packages && changeset publish",
+    "pack:nuget": "pnpm --filter @strata/integration-aspnet build && node integrations/aspnet/scripts/pack-nuget.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.0",
