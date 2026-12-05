@@ -1,0 +1,51 @@
+@model StrataSample.Models.ContactModel
+@{
+    ViewData["Title"] = "Contact";
+}
+
+@if (TempData["Success"] is string success)
+{
+    <strata-alert type="success" role="alert">@success</strata-alert>
+}
+
+<h1>Contact</h1>
+
+<form method="post" asp-action="Index">
+    @Html.AntiForgeryToken()
+
+    @{
+        var nameError = ViewData.ModelState["Name"]?.Errors.FirstOrDefault()?.ErrorMessage;
+        var emailError = ViewData.ModelState["Email"]?.Errors.FirstOrDefault()?.ErrorMessage;
+        var messageError = ViewData.ModelState["Message"]?.Errors.FirstOrDefault()?.ErrorMessage;
+    }
+
+    <strata-text-field
+        name="Name"
+        label="Name"
+        value="@Model.Name"
+        required
+        @(nameError != null ? "error" : "")
+        error-message="@nameError">
+    </strata-text-field>
+
+    <strata-text-field
+        name="Email"
+        label="Email"
+        type="email"
+        value="@Model.Email"
+        required
+        @(emailError != null ? "error" : "")
+        error-message="@emailError">
+    </strata-text-field>
+
+    <strata-text-field
+        name="Message"
+        label="Message"
+        value="@Model.Message"
+        required
+        @(messageError != null ? "error" : "")
+        error-message="@messageError">
+    </strata-text-field>
+
+    <strata-button type="submit">Send message</strata-button>
+</form>

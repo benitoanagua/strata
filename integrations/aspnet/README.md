@@ -21,6 +21,18 @@ Asset hashes (`strata.css`, `strata-fonts.css`, `strata.js`) are deterministic a
 
 ## Installation in an ASP.NET Core host
 
+### Option A — NuGet package (recommended)
+
+Install the `StrataDesignSystem.Web` package. Static Web Assets serve the files at `/_content/StrataDesignSystem.Web/` automatically — no file copying needed.
+
+```bash
+dotnet add package StrataDesignSystem.Web
+```
+
+Then use `~/_content/StrataDesignSystem.Web/strata-fonts.css` etc. in `_Layout.cshtml` (see snippet below).
+
+### Option B — Manual file copy
+
 Copy the contents of `integrations/aspnet/dist/strata-web/` into `wwwroot/lib/strata/` in the ASP.NET Core project:
 
 ```text
@@ -31,9 +43,13 @@ wwwroot/lib/strata/
   manifest.json
 ```
 
+Then use `~/lib/strata/strata-fonts.css` etc. in `_Layout.cshtml`.
+
 ### Load order (`_Layout.cshtml`)
 
-Load `strata-fonts.css` and `strata.css` in `<head>`, and load `strata.js` as a module:
+Load `strata-fonts.css` and `strata.css` in `<head>`, and load `strata.js` as a module.
+
+**NuGet path** (`/_content/StrataDesignSystem.Web/`):
 
 ```html
 <!doctype html>
@@ -43,17 +59,17 @@ Load `strata-fonts.css` and `strata.css` in `<head>`, and load `strata.js` as a 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link
       rel="stylesheet"
-      href="~/lib/strata/strata-fonts.css"
+      href="~/_content/StrataDesignSystem.Web/strata-fonts.css"
       asp-append-version="true"
     />
     <link
       rel="stylesheet"
-      href="~/lib/strata/strata.css"
+      href="~/_content/StrataDesignSystem.Web/strata.css"
       asp-append-version="true"
     />
     <script
       type="module"
-      src="~/lib/strata/strata.js"
+      src="~/_content/StrataDesignSystem.Web/strata.js"
       asp-append-version="true"
     ></script>
   </head>
@@ -62,6 +78,8 @@ Load `strata-fonts.css` and `strata.css` in `<head>`, and load `strata.js` as a 
   </body>
 </html>
 ```
+
+**Manual copy path** (`~/lib/strata/`): replace `~/_content/StrataDesignSystem.Web/` with `~/lib/strata/` in all three asset references above.
 
 ## Content Security Policy (CSP)
 

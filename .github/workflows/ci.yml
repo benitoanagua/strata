@@ -44,6 +44,18 @@ jobs:
         run: pnpm test
       - name: Verify publishable packages (pack, publint, attw, clean install)
         run: pnpm verify:packages
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build NuGet package (StrataDesignSystem.Web)
+        run: pnpm pack:nuget
+      - name: Upload NuGet artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-package
+          path: integrations/aspnet/nuget/artifacts/*.nupkg
+          if-no-files-found: error
 
   visual:
     name: Browser & accessibility
@@ -99,6 +111,7 @@ jobs:
           npm install -g npm@^11.5.1
           npm --version
       - name: Create Release Pull Request or Publish
+        id: changesets
         uses: changesets/action@v1
         with:
           # dist/ está en .gitignore: el script debe compilar antes de publicar
@@ -107,3 +120,31 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_PROVENANCE: "true"
+
+      # Publish NuGet package only when changesets actually published (not on
+      # the version-bump PR). Uses NUGET_API_KEY secret; configure Trusted
+      # Publishing on nuget.org when available. Fails clearly if the secret
+      # is missing rather than silently skipping.
+      - name: Setup .NET for NuGet publish
+        if: steps.changesets.outputs.published == 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build NuGet package for publish
+        if: steps.changesets.outputs.published == 'true'
+        run: pnpm pack:nuget
+
+      - name: Publish to nuget.org
+        if: steps.changesets.outputs.published == 'true'
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error::NUGET_API_KEY secret is not set. Add it in GitHub Settings → Secrets → Actions before merging a release."
+            exit 1
+          fi
+          dotnet nuget push "integrations/aspnet/nuget/artifacts/*.nupkg" \
+            --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}

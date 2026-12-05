@@ -68,3 +68,40 @@ While `.changeset/pre.json` exists, releases are prereleases on the `next` dist-
 A published version can never be republished: if a publish fails halfway, bump to the next `next.N`.
 
 To leave pre-mode and promote a stable version, run `pnpm changeset pre exit`, commit, and follow the same PR cycle; verify installation from npm before moving `latest`.
+
+## NuGet package (StrataDesignSystem.Web)
+
+The `StrataDesignSystem.Web` NuGet package is built from `integrations/aspnet/nuget/` via `pnpm pack:nuget`. Its version is taken from `manifest.json strataVersion`, which mirrors the public npm package group — single source of truth.
+
+### Manual prerequisites (one-time, done by the repo owner)
+
+1. **Reserve the package ID on nuget.org.** Create a free account at <https://www.nuget.org> and push the first version manually (`dotnet nuget push … --api-key <key> --source https://api.nuget.org/v3/index.json`) to claim `StrataDesignSystem.Web`. A package must exist before Trusted Publishing can be configured.
+
+2. **Create an API key.** On nuget.org → Account → API Keys → Create:
+   - Name: `strata-ci`
+   - Glob pattern: `StrataDesignSystem.Web`
+   - Scopes: Push, Push new packages
+   - Expiry: 1 year (renew annually)
+
+3. **Add the GitHub secret.** Repository Settings → Secrets and variables → Actions → New repository secret:
+   - Name: `NUGET_API_KEY`
+   - Value: the API key from step 2.
+
+4. _(Optional)_ Configure [nuget.org Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/publish-a-package#trusted-publisher) once it becomes generally available, to remove the long-lived API key.
+
+### CI flow (automated)
+
+- Every push/PR: `verify` job builds the .nupkg and uploads it as a GitHub Actions artifact (`nuget-package`).
+- On `main` only, after `changesets/action` publishes to npm (`steps.changesets.outputs.published == 'true'`): the Release job runs `pnpm pack:nuget` again and pushes to nuget.org with `--skip-duplicate`.
+- If `NUGET_API_KEY` is not set the step fails with a clear error rather than silently skipping.
+
+### Local pack
+
+```bash
+pnpm pack:nuget
+# Output: integrations/aspnet/nuget/artifacts/StrataDesignSystem.Web.<version>.nupkg
+```
+
+### Keeping npm and NuGet in sync
+
+Both are released in the same CI run triggered by merging the Version Packages PR. The NuGet version equals `strataVersion` in `manifest.json`, which is the `@strata-design-system/components` version. They will always match.
