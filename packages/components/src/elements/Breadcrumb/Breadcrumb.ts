@@ -67,8 +67,7 @@ export class StrataBreadcrumb extends StrataElement {
     const items = Array.from(list.querySelectorAll("li"));
     const last = items[items.length - 1];
     if (!last) return;
-    const target =
-      last.querySelector("a, span") ?? (last as HTMLElement);
+    const target = last.querySelector("a, span") ?? (last as HTMLElement);
     if (!target.hasAttribute("aria-current")) {
       target.setAttribute("aria-current", "page");
     }
