@@ -1,5 +1,11 @@
 # @strata-design-system/prose
 
+## 0.2.0-next.4
+
+### Patch Changes
+
+- @strata-design-system/tokens@0.2.0-next.4
+
 ## 0.2.0-next.3
 
 ### Minor Changes

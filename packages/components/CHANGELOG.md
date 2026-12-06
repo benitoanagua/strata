@@ -1,5 +1,14 @@
 # @strata-design-system/components
 
+## 0.2.0-next.4
+
+### Patch Changes
+
+- 189bca3: `strata-app-shell`: el skip link pasa dentro del landmark `banner` (header)
+  para que axe `region` no lo reporte como contenido fuera de landmarks.
+  - @strata-design-system/tokens@0.2.0-next.4
+  - @strata-design-system/core@0.2.0-next.4
+
 ## 0.2.0-next.3
 
 ### Minor Changes
