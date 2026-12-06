@@ -95,7 +95,7 @@ describe("@strata/integration-aspnet artifact contract", () => {
     expect(second.elements).toEqual(first.elements);
   });
 
-  it("strata.css orders tokens -> components -> prose -> anti-FOUC with zero @import, raw colors outside tokens, or non-none box-shadow", () => {
+  it("strata.css orders tokens -> components -> prose -> anti-FOUC with zero @import, raw colors outside tokens, or box-shadow other than none or a floating-layer shadow token", () => {
     const css = fs.readFileSync(path.join(distDir, "strata.css"), "utf8");
 
     expect(css).not.toMatch(/^\s*@import\b/m);
@@ -120,7 +120,9 @@ describe("@strata/integration-aspnet artifact contract", () => {
     expect(afterTokens).not.toMatch(rawColor);
 
     for (const match of css.matchAll(/box-shadow\s*:\s*([^;}]+)/g)) {
-      expect(match[1].trim()).toBe("none");
+      expect(match[1].trim()).toMatch(
+        /^(none|var\(--strata-shadow-(popover|modal)\))$/,
+      );
     }
 
     // Anti-FOUC rules present

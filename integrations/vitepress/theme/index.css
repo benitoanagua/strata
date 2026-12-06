@@ -23,7 +23,7 @@
 }
 
 .vp-doc a {
-  color: var(--strata-color-accent-link, var(--strata-color-ink));
+  color: var(--strata-color-accent-link, var(--strata-color-text-primary));
 }
 
 code,
