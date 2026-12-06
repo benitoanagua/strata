@@ -15,6 +15,7 @@
   },
   "changesets": [
     "app-shell-skip-landmark",
+    "editorial-refinement",
     "form-associated-controls",
     "initial-public-release",
     "limpieza-engines-prose",

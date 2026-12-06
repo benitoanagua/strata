@@ -1,5 +1,23 @@
 # @strata-design-system/prose
 
+## 0.2.0-next.5
+
+### Minor Changes
+
+- e5ca09c: Editorial refinement (see `docs/adr/0001-editorial-refinement.md`):
+
+  - Warm ink-on-paper neutrals and an enabled accent ink (links, focus, selection).
+  - Radius scale `0 / 2 / 4 / 8 / 12 px`, growing with physical size.
+  - Paper shadows (`--strata-shadow-popover|modal`) for floating layers only; resting elevation stays 0.
+  - Display type tier (`--strata-type-display-large|medium`) for article titles.
+  - Motion tokens (`--strata-ease-*`) and `prefers-reduced-motion` collapse of `--strata-motion-*`.
+  - `STRATA_SCALE_LAW` radii updated; new `STRATA_FLOATING_LAYERS` export.
+
+### Patch Changes
+
+- Updated dependencies [e5ca09c]
+  - @strata-design-system/tokens@0.2.0-next.5
+
 ## 0.2.0-next.4
 
 ### Patch Changes
