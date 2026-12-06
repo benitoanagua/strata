@@ -72,16 +72,16 @@ test.describe("dark mode", () => {
         light[key],
       );
     }
-    // Semantic dark surfaces: sidebar #1B1B1B, page #111111.
-    expect(dark.sidebar).toBe("rgb(27, 27, 27)");
-    expect(dark.body).toBe("rgb(17, 17, 17)");
+    // Semantic dark surfaces: sidebar #1D1B16, page #15130F.
+    expect(dark.sidebar).toBe("rgb(29, 27, 22)");
+    expect(dark.body).toBe("rgb(21, 19, 15)");
     // No chrome surface may stay light in dark mode.
     for (const [key, value] of Object.entries(dark)) {
       expect(value, `${key} must not remain a light surface`).not.toBe(
         "rgb(255, 255, 255)",
       );
-      expect(value, `${key} must not remain a light gray`).not.toBe(
-        "rgb(247, 247, 247)",
+      expect(value, `${key} must not remain a light surface`).not.toBe(
+        "rgb(250, 248, 243)",
       );
     }
   });
@@ -93,10 +93,10 @@ test.describe("dark mode", () => {
       { theme: "dark", surface: "dark" },
       { theme: "light", surface: "light" },
     ] as const;
-    // .canvas uses surface-raised: #F7F7F7 light, #1B1B1B dark.
+    // .canvas uses surface-raised: #F3F0E8 light, #1D1B16 dark.
     const expectedCanvasBg: Record<string, string> = {
-      light: "rgb(247, 247, 247)",
-      dark: "rgb(27, 27, 27)",
+      light: "rgb(243, 240, 232)",
+      dark: "rgb(29, 27, 22)",
     };
     await page.goto("/#/button");
     for (const combo of combos) {
@@ -115,7 +115,7 @@ test.describe("dark mode", () => {
       // Chrome stays on the app theme regardless of the canvas surface.
       const sidebarBg = await bg(page, ".sidebar");
       expect(
-        sidebarBg === "rgb(27, 27, 27)",
+        sidebarBg === "rgb(29, 27, 22)",
         `sidebar should be dark only when theme=dark (${combo.theme}/${combo.surface})`,
       ).toBe(combo.theme === "dark");
     }
@@ -177,7 +177,7 @@ test.describe("dark mode", () => {
     await page.locator(".nav-toggle").click();
     await expect(page.locator(".app-shell")).toHaveClass(/sidebar-open/);
     await expect(page.locator(".sidebar-scrim")).toBeVisible();
-    expect(await bg(page, ".sidebar")).toBe("rgb(27, 27, 27)");
+    expect(await bg(page, ".sidebar")).toBe("rgb(29, 27, 22)");
     await page
       .locator(".sidebar-scrim")
       .click({ position: { x: 370, y: 400 } });
@@ -219,8 +219,8 @@ test.describe("system theme", () => {
     // System mode removes the explicit attribute and lets the media query
     // drive the tokens.
     await expect(page.locator("html")).not.toHaveAttribute("data-theme");
-    expect(await bg(page, ".sidebar")).toBe("rgb(27, 27, 27)");
-    expect(await bg(page, "body")).toBe("rgb(17, 17, 17)");
+    expect(await bg(page, ".sidebar")).toBe("rgb(29, 27, 22)");
+    expect(await bg(page, "body")).toBe("rgb(21, 19, 15)");
   });
 });
 
@@ -234,7 +234,7 @@ test.describe("system theme (light preference)", () => {
     await seedPrefs(page, { theme: "system", surface: "auto" });
     await page.goto("/#/button");
     await expect(page.locator("html")).not.toHaveAttribute("data-theme");
-    expect(await bg(page, ".sidebar")).toBe("rgb(247, 247, 247)");
-    expect(await bg(page, "body")).toBe("rgb(255, 255, 255)");
+    expect(await bg(page, ".sidebar")).toBe("rgb(238, 234, 224)");
+    expect(await bg(page, "body")).toBe("rgb(250, 248, 243)");
   });
 });

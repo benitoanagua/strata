@@ -88,9 +88,13 @@ test("mobile drawer closes via scrim and via component selection", async ({
   await page.goto("/#/button");
   const toggle = page.getByRole("button", { name: "Toggle navigation" });
 
-  // Scrim click closes.
+  // Scrim click closes. Click the visible strip right of the drawer: the
+  // scrim's center sits under the sidebar (z-index), and the Playground edge
+  // handle covers the middle of the right edge, so aim low on the strip.
   await toggle.click();
-  await page.getByRole("button", { name: "Close navigation" }).click();
+  await page
+    .getByRole("button", { name: "Close navigation" })
+    .click({ position: { x: 380, y: 700 } });
   await expect(page.locator(".sidebar-scrim")).toHaveCount(0);
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
