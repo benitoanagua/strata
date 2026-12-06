@@ -56,10 +56,9 @@ export class StrataAppShell extends StrataElement {
       }
       @media (min-width: 900px) {
         .strata-shell {
-          grid-template-columns: var(
-              --strata-layout-sidebar-width,
-              16rem
-            ) minmax(0, 1fr);
+          grid-template-columns:
+            var(--strata-layout-sidebar-width, 16rem)
+            minmax(0, 1fr);
           grid-template-areas:
             "header header"
             "sidebar main";
@@ -90,7 +89,11 @@ export class StrataAppShell extends StrataElement {
           position: fixed;
           inset: 0;
           z-index: 80;
-          background: rgb(0 0 0 / 0.4);
+          background: color-mix(
+            in srgb,
+            var(--strata-color-black) 24%,
+            transparent
+          );
         }
       }
       .strata-shell__backdrop {

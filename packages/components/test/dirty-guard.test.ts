@@ -20,7 +20,9 @@ describe("strata-dirty-guard", () => {
     const input = form.querySelector("input")!;
     input.dispatchEvent(new Event("input", { bubbles: true }));
     expect(form.getAttribute("data-dirty")).toBe("1");
-    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    form.dispatchEvent(
+      new Event("submit", { bubbles: true, cancelable: true }),
+    );
     await Promise.resolve();
     expect(form.getAttribute("data-dirty")).toBeNull();
   });
@@ -28,7 +30,9 @@ describe("strata-dirty-guard", () => {
   it("ignores forms without the opt-in attribute", () => {
     document.body.innerHTML = `<form><input name="q" /></form>`;
     const form = document.querySelector("form")!;
-    form.querySelector("input")!.dispatchEvent(new Event("input", { bubbles: true }));
+    form
+      .querySelector("input")!
+      .dispatchEvent(new Event("input", { bubbles: true }));
     expect(form.getAttribute("data-dirty")).toBeNull();
   });
 

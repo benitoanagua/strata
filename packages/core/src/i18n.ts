@@ -187,7 +187,6 @@ const es: StrataI18nDictionary = {
   "nav.open": "Abrir navegación",
   "nav.article": "Navegación del artículo",
   "nav.pagination": "Paginación",
-  "layout.skipToContent": "Skip to content",
   "layout.skipToContent": "Saltar al contenido",
   "layout.contents": "Contenido",
   "layout.related": "Relacionados",
