@@ -50,8 +50,9 @@ export class StrataSwitch extends LitElement {
         border-radius: var(--strata-radius-medium);
         background: var(--strata-color-text-primary);
         transition:
-          transform 0.18s ease,
-          background-color 0.18s ease;
+          transform var(--strata-motion-normal) var(--strata-ease-standard),
+          background-color var(--strata-motion-normal)
+            var(--strata-ease-standard);
       }
       button[aria-checked="true"] {
         background: var(--strata-color-action-primary);

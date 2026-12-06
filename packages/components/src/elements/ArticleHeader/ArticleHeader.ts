@@ -21,8 +21,16 @@ export class StrataArticleHeader extends StrataElement {
       }
       h1 {
         margin: 0;
-        font: var(--strata-type-headline-large) var(--strata-font-serif);
-        letter-spacing: var(--strata-type-headline-large-tracking);
+        font: var(--strata-type-display-large) var(--strata-font-serif);
+        letter-spacing: var(--strata-type-display-large-tracking);
+        font-optical-sizing: auto;
+        text-wrap: balance;
+      }
+      @media (max-width: 640px) {
+        h1 {
+          font: var(--strata-type-display-medium) var(--strata-font-serif);
+          letter-spacing: var(--strata-type-display-medium-tracking);
+        }
       }
       .deck {
         margin: 0;

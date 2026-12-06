@@ -225,11 +225,13 @@ export const strataComponentStyles = css`
     padding: 12px;
     border-radius: var(--strata-component-radius);
     background: var(--strata-color-surface-raised);
+    box-shadow: var(--strata-shadow-popover);
   }
   .strata-drawer,
   .strata-bottom-sheet {
     background: var(--strata-color-surface-raised);
     padding: 16px;
+    box-shadow: var(--strata-shadow-modal);
   }
   .strata-drawer {
     position: fixed;

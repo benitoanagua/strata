@@ -3,7 +3,8 @@
   inset: 0;
   z-index: 50;
   background: color-mix(in srgb, var(--strata-color-black) 42%, transparent);
-  animation: strata-modal-overlay-in 180ms ease-out;
+  animation: strata-modal-overlay-in var(--strata-motion-normal)
+    var(--strata-ease-standard);
 }
 
 .strata-modal-container {
@@ -28,8 +29,10 @@
   color: var(--strata-color-text-primary);
   background: var(--strata-color-surface-page);
   border: 1px solid var(--strata-color-border-strong);
-  border-radius: 0;
-  animation: strata-modal-enter 180ms ease-out;
+  border-radius: var(--strata-radius-large);
+  box-shadow: var(--strata-shadow-modal);
+  animation: strata-modal-enter var(--strata-motion-normal)
+    var(--strata-ease-enter);
 }
 
 .strata-modal--small {
@@ -84,10 +87,10 @@
 }
 
 .strata-modal--closing {
-  animation: strata-modal-exit 160ms ease-in forwards;
+  animation: strata-modal-exit 160ms var(--strata-ease-exit) forwards;
 }
 .strata-modal-overlay--closing {
-  animation: strata-modal-overlay-out 160ms ease-in forwards;
+  animation: strata-modal-overlay-out 160ms var(--strata-ease-exit) forwards;
 }
 
 @keyframes strata-modal-overlay-in {

@@ -16,11 +16,11 @@
   background-color: var(--strata-color-surface-subtle);
 
   transition:
-    color 160ms ease,
-    background-color 160ms ease,
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 160ms ease;
+    color var(--strata-motion-normal) var(--strata-ease-standard),
+    background-color var(--strata-motion-normal) var(--strata-ease-standard),
+    border-color var(--strata-motion-normal) var(--strata-ease-standard),
+    box-shadow var(--strata-motion-normal) var(--strata-ease-standard),
+    transform var(--strata-motion-normal) var(--strata-ease-standard);
 }
 
 .strata-theme-toggle:hover {
@@ -49,7 +49,7 @@
   height: 1.5rem;
   font-size: 1.5rem;
   color: currentColor;
-  transition: transform 180ms ease;
+  transition: transform var(--strata-motion-normal) var(--strata-ease-standard);
 }
 
 .strata-theme-toggle:hover .strata-theme-toggle-icon {

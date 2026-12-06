@@ -5,17 +5,30 @@ const t = JSON.parse(
 const order = ["micro", "small", "medium", "large", "hero"];
 for (const size of order) {
   const g = t.scale[size];
-  if (g.radius < 0 || g.radius > 2)
-    throw new Error(`STRATA Scale Law: ${size} radius must stay within 0-2px`);
+  if (g.radius < 0 || g.radius > 12)
+    throw new Error(`STRATA Scale Law: ${size} radius must stay within 0-12px`);
   if (![0, 0.5, 1].includes(g.border))
     throw new Error(
       `STRATA Scale Law: ${size} border must be a 0, 0.5 or 1px filete`,
     );
   if (g.elevation !== 0)
     throw new Error(
-      `STRATA Scale Law: elevation is abolished; use filetes and space (${size})`,
+      `STRATA Scale Law: resting elevation is 0; only floating layers use tokens.shadow (${size})`,
     );
 }
+if (t.scale.micro.radius !== 0)
+  throw new Error("STRATA Scale Law: micro radius must be 0");
+const layers = ["popover", "modal"];
+for (const theme of ["light", "dark"]) {
+  const got = Object.keys(t.shadow?.[theme] ?? {}).sort();
+  if (got.join() !== [...layers].sort().join())
+    throw new Error(
+      `STRATA Elevation Law: shadow.${theme} must define exactly ${layers.join(", ")}`,
+    );
+}
+for (const name of ["standard", "enter", "exit"])
+  if (!/^cubic-bezier\(/.test(t.ease?.[name] ?? ""))
+    throw new Error(`STRATA Motion Law: missing ease.${name}`);
 for (let i = 1; i < order.length; i++) {
   const a = t.scale[order[i - 1]],
     b = t.scale[order[i]];
@@ -51,6 +64,18 @@ const surfaces = [
   "surfaceSelected",
 ];
 const statuses = ["statusError", "statusWarning", "statusSuccess"];
+// Monotone Law: neutrals are one warm family (ink on paper). Chroma must stay
+// small so the ramp reads as paper/ink and never as a hue.
+const chroma = (hex) => {
+  const c = hex.replace("#", "");
+  const ch = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16));
+  return Math.max(...ch) - Math.min(...ch);
+};
+for (const [key, value] of Object.entries(t.monochrome))
+  if (chroma(value) > 24)
+    throw new Error(
+      `STRATA Monotone Law: monochrome.${key} (${value}) is too saturated for a paper/ink neutral`,
+    );
 
 for (const theme of ["light", "dark"]) {
   const s = t.semantic[theme];

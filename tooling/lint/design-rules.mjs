@@ -9,7 +9,7 @@ const roots = [
 ];
 const violations = [];
 
-// Radius law: scale tokens only (max 2px). Literal radii are allowed solely
+// Radius law: scale tokens only (0-12px, growing with physical size). Literal radii are allowed solely
 // on the circular-element allowlist documented in docs/DESIGN-LAWS.md.
 const allowedRadiusValue =
   /var\(--strata-radius-[\w-]+\)|var\(--strata-component-radius\)|inherit|^0(?:px)?$/;
@@ -27,8 +27,18 @@ const allowedRadiusSelectors = [
   { files: ["Switch.ts"], selectors: ["__thumb"] },
 ];
 
-// Elevation is abolished: box-shadow may only ever be `none`.
+// Elevation law: resting components never cast a shadow. Only floating layers
+// (popover, modal, drawer, snackbar) may use the shadow tokens, and only
+// through var(--strata-shadow-*): no literal shadows anywhere.
 const allowedShadow = /^none$/;
+const shadowToken = /^var\(--strata-shadow-(popover|modal)\)$/;
+const floatingLayerFiles = [
+  "Popover.ts",
+  "Modal.css",
+  "Drawer.css",
+  "Alert.ts",
+  "StrataBase.ts",
+];
 
 const allowedBorderWidth =
   /var\(--strata-border-(micro|small|medium|large|hero)\)|0|thin|medium|thick/;
@@ -78,14 +88,23 @@ function checkFile(file) {
         `${file}:${n} removed spectrum/status token; use semantic or status-* tokens`,
       );
     const shadow = line.match(/box-shadow\s*:\s*([^;]+)/);
-    if (shadow && !allowedShadow.test(shadow[1].trim()))
-      violations.push(
-        `${file}:${n} box-shadow is abolished (only "none" allowed)`,
-      );
+    if (shadow) {
+      const value = shadow[1].trim();
+      const base = path.basename(file);
+      if (shadowToken.test(value)) {
+        if (!floatingLayerFiles.includes(base))
+          violations.push(
+            `${file}:${n} only floating layers (${floatingLayerFiles.join(", ")}) may cast a shadow`,
+          );
+      } else if (!allowedShadow.test(value))
+        violations.push(
+          `${file}:${n} box-shadow must be "none" or var(--strata-shadow-popover|modal) on a floating layer`,
+        );
+    }
     const radius = line.match(/border-radius\s*:\s*([^;]+)/);
     if (radius && !radiusAllowed(file, blockText, radius[1]))
       violations.push(
-        `${file}:${n} border-radius exceeds the 2px scale law; circular shapes need an explicit allowlist entry`,
+        `${file}:${n} border-radius must use a scale token; circular shapes need an explicit allowlist entry`,
       );
     const border = line.match(
       /(?:^|[;{])border(?:-(?:width|top|right|bottom|left))?\s*:\s*([^;]+)/,

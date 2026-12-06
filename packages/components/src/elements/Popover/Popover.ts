@@ -28,9 +28,23 @@ export class StrataPopover extends StrataElement {
         border: 1px solid var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-medium);
         background: var(--strata-color-surface-raised);
+        box-shadow: var(--strata-shadow-popover);
+        animation: strata-popover-in var(--strata-motion-normal)
+          var(--strata-ease-enter);
       }
       .strata-popover[hidden] {
         display: none;
+      }
+      @keyframes strata-popover-in {
+        from {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .strata-popover {
+          animation: none;
+        }
       }
       .strata-popover__header {
         display: flex;

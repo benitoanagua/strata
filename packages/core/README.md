@@ -5,7 +5,7 @@ Shared STRATA design-system primitives: type contracts, the Scale Law geometry t
 ## Contents
 
 - `StrataSize`, `StrataEmphasis`, `StrataSurface`, `StrataState` — the semantic type vocabulary used across tokens and components.
-- `STRATA_SCALE_LAW` / `strataGeometry(size)` — physical scale contract (`micro → small → medium → large → hero`) controlling radius, border width and elevation. Elevation is always `0`: hierarchy comes from filetes and whitespace, never shadows.
+- `STRATA_SCALE_LAW` / `strataGeometry(size)` — physical scale contract (`micro → small → medium → large → hero`) controlling radius, border width and elevation. Resting elevation is always `0`: hierarchy comes from filetes and whitespace. Only floating layers (`STRATA_FLOATING_LAYERS`) cast shadows, via `--strata-shadow-*` tokens.
 - `assertStrataScaleLaw()` — runtime assertion that the scale table stays internally consistent.
 - `setStrataTheme(theme)` / `getStrataTheme()` — light/dark helpers that read and write `data-theme` on `<html>`.
 

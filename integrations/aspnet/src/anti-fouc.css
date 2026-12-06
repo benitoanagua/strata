@@ -1,6 +1,6 @@
 /* Anti-FOUC rules for undefined STRATA custom elements (:not(:defined)).
  * Keeps progressive-enhancement content visible without jarring layout shifts,
- * using STRATA tokens only (no raw colors, no box-shadow, 0-2px radii). */
+ * using STRATA tokens only (no raw colors, no box-shadow, scale-token radii). */
 
 strata-accordion:not(:defined),
 strata-alert:not(:defined),

@@ -18,7 +18,7 @@ export class StrataProgress extends LitElement {
     .strata-progress__bar {
       height: 100%;
       background: var(--strata-color-action-primary);
-      transition: width var(--strata-motion-normal) ease;
+      transition: width var(--strata-motion-normal) var(--strata-ease-standard);
     }
     @media (prefers-reduced-motion: reduce) {
       .strata-progress__bar {
