@@ -27,6 +27,8 @@ for (const [key, value] of Object.entries(tokens.spacing))
   vars.push(`--strata-space-${key}: ${value}px;`);
 for (const [key, value] of Object.entries(tokens.motion))
   vars.push(`--strata-motion-${key}: ${value}ms;`);
+for (const [key, value] of Object.entries(tokens.ease ?? {}))
+  vars.push(`--strata-ease-${kebab(key)}: ${value};`);
 for (const [key, value] of Object.entries(tokens.typography ?? {})) {
   const name = kebab(key);
   vars.push(
@@ -45,13 +47,20 @@ const themeVars = (theme) => {
   const semantic = { ...tokens.semantic[theme] };
   if (tokens.strictMonochrome)
     Object.assign(semantic, tokens.monochromeStatus?.[theme] ?? {});
+  // Floating layers only (popover, modal). Resting elements keep
+  // --strata-elevation-* = none: the scale never lifts a component.
+  const shadow = Object.entries(tokens.shadow?.[theme] ?? {})
+    .map(([key, value]) => `--strata-shadow-${kebab(key)}: ${value};`)
+    .join("");
   const syntax = Object.entries(tokens.syntax?.[theme] ?? {})
     .map(([key, value]) => `--strata-color-syntax-${kebab(key)}: ${value};`)
     .join("");
   return (
     Object.entries(semantic)
       .map(([key, value]) => `--strata-color-${kebab(key)}: ${value};`)
-      .join("") + syntax
+      .join("") +
+    syntax +
+    shadow
   );
 };
 
@@ -117,6 +126,14 @@ const css = `:root {
 
 :root[data-tag-hues="mono"] {
   ${tagHueMono}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    ${Object.keys(tokens.motion)
+      .map((key) => `--strata-motion-${key}: 0ms;`)
+      .join("\n    ")}
+  }
 }
 `;
 

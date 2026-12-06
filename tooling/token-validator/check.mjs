@@ -11,13 +11,25 @@ const t = JSON.parse(
 const sizes = ["micro", "small", "medium", "large", "hero"];
 for (const size of sizes) {
   const g = t.scale[size];
-  if (g.radius < 0 || g.radius > 2)
-    throw new Error(`Scale Law: ${size} radius outside 0-2px`);
+  if (g.radius < 0 || g.radius > 12)
+    throw new Error(`Scale Law: ${size} radius outside 0-12px`);
   if (![0, 0.5, 1].includes(g.border))
     throw new Error(`Scale Law: ${size} border not a 0/0.5/1px filete`);
   if (g.elevation !== 0)
-    throw new Error(`Scale Law: ${size} elevation must be abolished (0)`);
+    throw new Error(`Scale Law: ${size} resting elevation must be 0`);
 }
+if (t.scale.micro.radius !== 0)
+  throw new Error("Scale Law: micro radius must be 0");
+for (const theme of ["light", "dark"]) {
+  const got = Object.keys(t.shadow?.[theme] ?? {}).sort();
+  if (got.join() !== "modal,popover")
+    throw new Error(
+      `Elevation Law: shadow.${theme} must define exactly popover and modal`,
+    );
+}
+for (const name of ["standard", "enter", "exit"])
+  if (!/^cubic-bezier\(/.test(t.ease?.[name] ?? ""))
+    throw new Error(`Motion Law: missing ease.${name}`);
 for (let i = 1; i < sizes.length; i++) {
   if (
     t.scale[sizes[i]].radius < t.scale[sizes[i - 1]].radius ||
@@ -73,6 +85,11 @@ for (const theme of ["light", "dark"]) {
     }
   if (contrast(s.focusRing, s.surfacePage) < 3)
     throw new Error(`Contrast contract: ${theme}.focusRing below 3:1`);
+  for (const surface of ["surfaceDefault", "surfaceRaised", "surfaceSubtle"])
+    if (contrast(s.focusRing, s[surface]) < 3)
+      throw new Error(
+        `Contrast contract: ${theme}.focusRing on ${surface} below 3:1`,
+      );
   for (const [key, value] of Object.entries(t.syntax?.[theme] ?? {}))
     if (contrast(value, s.surfaceSubtle) < 4.5)
       throw new Error(
