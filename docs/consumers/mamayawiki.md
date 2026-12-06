@@ -75,34 +75,34 @@ Este registro verifica cada solicitud contra el código actual de STRATA
 
 ## Estado final — rama `feat/mamayawiki-feedback` (Release A)
 
-| ID | Estado | Resolución |
-| --- | --- | --- |
-| STR-REQ-01 | Resuelta | `strata-app-shell` (landmarks, skip link, drawer <900 px, `collapsible`) — `ef66ee5` |
-| STR-REQ-02 | Resuelta | `strata-page-header` (`level`→hN real, slots breadcrumb/meta/actions) — `ef66ee5` |
-| STR-REQ-03 | Resuelta | `strata-filter-bar mode="form"`: `<form method="get">` light DOM, sin JS — `ef66ee5` |
-| STR-REQ-04 | Parcial | `strata-list-item` con slots leading/default/trailing/meta + `highlight`; `<form>` por ítem vía slot (sin test E2E) |
-| STR-REQ-05 | Aplazada | Release B (WP7): `strata-timeline`/`strata-diff` |
-| STR-REQ-06 | Aplazada | Release B (WP7): `strata-copy-field` |
-| STR-REQ-07 | Resuelta | `strata-auth-card` — `ef66ee5` |
-| STR-REQ-08 | Parcial | Ídem REQ-04 |
-| STR-REQ-09 | Resuelta | i18n `en`/`es` + `registerStrataI18n` + guarda anti-literales — `19dbd94` |
-| STR-REQ-10 | Resuelta | `highlight` en `strata-list-item`/`strata-entry` con `<mark>` seguro — `f82eeae` |
-| STR-REQ-11 | Aplazada | Release B (WP7): paginación cursor |
-| STR-REQ-12 | Resuelta | `strata-dirty-guard` + `data-strata-dirty-guard` — `5dabc60` |
-| STR-REQ-13 | Aplazada | Release B (WP8): TagHelpers Razor |
-| STR-REQ-14 | Documentada | Fuentes autoalojadas evaluadas y **rechazadas** (ley de diseño); decisión en `integrations/aspnet/README.md` |
-| STR-REQ-15 | Resuelta | Todos los `style=` eliminados (styleMap/CSSOM); README CSP actualizado — `d95228a` |
-| STR-REQ-16 | Resuelta | Breadcrumb light DOM `<ol>` + `aria-current` — `f82eeae` |
-| STR-REQ-17 | Resuelta | `strata-section-header` h2–h6 + `count` sin chevrón + `bare` — `f82eeae` |
-| STR-REQ-18 | Resuelta | `div role="listitem"` válido — `f82eeae` |
-| STR-REQ-19 | Resuelta | `connect-src` **no** es necesario: `@import` se rige por `style-src`/`font-src`; documentado |
-| VIS-01 | Resuelta | `strata-app-shell` drawer móvil |
-| VIS-02 | Resuelta | `count` insignia sin chevrón |
-| VIS-03 | Resuelta | `strata-search-field density="compact"` + ellipsis |
-| VIS-04 | Resuelta | `--strata-space-*` entre campos en form-row/fieldset (+3 unit tests spacing) |
-| VIS-05 | Resuelta | `mode="form"` de filter-bar |
-| VIS-06 | Resuelta | `align="start"` + `variant="inline"` — `b2c96a9` |
-| VIS-07 | Resuelta | `appearance:none` + `carbon:chevron-down` — `0dbd770` |
+| ID         | Estado      | Resolución                                                                                                          |
+| ---------- | ----------- | ------------------------------------------------------------------------------------------------------------------- |
+| STR-REQ-01 | Resuelta    | `strata-app-shell` (landmarks, skip link, drawer <900 px, `collapsible`) — `ef66ee5`                                |
+| STR-REQ-02 | Resuelta    | `strata-page-header` (`level`→hN real, slots breadcrumb/meta/actions) — `ef66ee5`                                   |
+| STR-REQ-03 | Resuelta    | `strata-filter-bar mode="form"`: `<form method="get">` light DOM, sin JS — `ef66ee5`                                |
+| STR-REQ-04 | Parcial     | `strata-list-item` con slots leading/default/trailing/meta + `highlight`; `<form>` por ítem vía slot (sin test E2E) |
+| STR-REQ-05 | Aplazada    | Release B (WP7): `strata-timeline`/`strata-diff`                                                                    |
+| STR-REQ-06 | Aplazada    | Release B (WP7): `strata-copy-field`                                                                                |
+| STR-REQ-07 | Resuelta    | `strata-auth-card` — `ef66ee5`                                                                                      |
+| STR-REQ-08 | Parcial     | Ídem REQ-04                                                                                                         |
+| STR-REQ-09 | Resuelta    | i18n `en`/`es` + `registerStrataI18n` + guarda anti-literales — `19dbd94`                                           |
+| STR-REQ-10 | Resuelta    | `highlight` en `strata-list-item`/`strata-entry` con `<mark>` seguro — `f82eeae`                                    |
+| STR-REQ-11 | Aplazada    | Release B (WP7): paginación cursor                                                                                  |
+| STR-REQ-12 | Resuelta    | `strata-dirty-guard` + `data-strata-dirty-guard` — `5dabc60`                                                        |
+| STR-REQ-13 | Aplazada    | Release B (WP8): TagHelpers Razor                                                                                   |
+| STR-REQ-14 | Documentada | Fuentes autoalojadas evaluadas y **rechazadas** (ley de diseño); decisión en `integrations/aspnet/README.md`        |
+| STR-REQ-15 | Resuelta    | Todos los `style=` eliminados (styleMap/CSSOM); README CSP actualizado — `d95228a`                                  |
+| STR-REQ-16 | Resuelta    | Breadcrumb light DOM `<ol>` + `aria-current` — `f82eeae`                                                            |
+| STR-REQ-17 | Resuelta    | `strata-section-header` h2–h6 + `count` sin chevrón + `bare` — `f82eeae`                                            |
+| STR-REQ-18 | Resuelta    | `div role="listitem"` válido — `f82eeae`                                                                            |
+| STR-REQ-19 | Resuelta    | `connect-src` **no** es necesario: `@import` se rige por `style-src`/`font-src`; documentado                        |
+| VIS-01     | Resuelta    | `strata-app-shell` drawer móvil                                                                                     |
+| VIS-02     | Resuelta    | `count` insignia sin chevrón                                                                                        |
+| VIS-03     | Resuelta    | `strata-search-field density="compact"` + ellipsis                                                                  |
+| VIS-04     | Resuelta    | `--strata-space-*` entre campos en form-row/fieldset (+3 unit tests spacing)                                        |
+| VIS-05     | Resuelta    | `mode="form"` de filter-bar                                                                                         |
+| VIS-06     | Resuelta    | `align="start"` + `variant="inline"` — `b2c96a9`                                                                    |
+| VIS-07     | Resuelta    | `appearance:none` + `carbon:chevron-down` — `0dbd770`                                                               |
 
 ### Release B (WP7–WP9) — plan detallado
 

@@ -2181,7 +2181,8 @@ export const catalog: readonly CatalogEntry[] = [
       text("title", "Title", "Iniciar sesión"),
       text("description", "Description", "Accede a tu espacio de trabajo."),
     ],
-    slotHtml: '<strata-button variant="filled" label="Continuar" aria-label="Continuar"></strata-button>',
+    slotHtml:
+      '<strata-button variant="filled" label="Continuar" aria-label="Continuar"></strata-button>',
     slots: [{ name: "default", description: "Primary action buttons." }],
     a11y: "Real h1; reading-width column; content readable without JS.",
   },
