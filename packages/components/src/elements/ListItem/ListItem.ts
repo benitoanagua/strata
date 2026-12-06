@@ -11,7 +11,7 @@ export class StrataListItem extends StrataElement {
         display: block;
         min-width: 0;
       }
-      article {
+      div[role="listitem"] {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
@@ -64,7 +64,7 @@ export class StrataListItem extends StrataElement {
         flex-shrink: 0;
       }
       @container (max-width: 28rem) {
-        article {
+        div[role="listitem"] {
           gap: var(--strata-space-2);
         }
       }
@@ -74,17 +74,30 @@ export class StrataListItem extends StrataElement {
   @property({ type: String }) description = "";
   @property({ type: String }) href = "";
   @property({ type: String }) meta = "";
+  /** Optional search term wrapped in <mark> inside title/description (text only). */
+  @property({ type: String }) highlight = "";
+  private mark(text: string): unknown {
+    const term = this.highlight.trim();
+    if (!term || !text) return text;
+    const i = text.toLowerCase().indexOf(term.toLowerCase());
+    if (i < 0) return text;
+    return [
+      text.slice(0, i),
+      html`<mark>${text.slice(i, i + term.length)}</mark>`,
+      text.slice(i + term.length),
+    ];
+  }
   render() {
     const body = html`<span class="content">
-      ${this.title ? html`<strong>${this.title}</strong>` : nothing}
-      ${this.description ? html`<span class="description">${this.description}</span>` : nothing}
+      ${this.title ? html`<strong>${this.mark(this.title)}</strong>` : nothing}
+      ${this.description ? html`<span class="description">${this.mark(this.description)}</span>` : nothing}
       ${this.meta ? html`<span class="meta">${this.meta}</span>` : nothing}
       <slot></slot>
     </span>`;
-    return html`<article role="listitem">
+    return html`<div role="listitem">
       <span class="leading"><slot name="leading"></slot></span>
       ${this.href ? html`<a href=${this.href}>${body}</a>` : body}
       <span class="trailing"><slot name="trailing"></slot></span>
-    </article>`;
+    </div>`;
   }
 }

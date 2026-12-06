@@ -63,13 +63,17 @@ export class StrataList extends StrataElement {
     "comfortable" | "compact" = "comfortable";
   @property({ type: Number }) columns = 1;
   @property({ type: String }) label = "";
-  render() {
+  protected override updated() {
     const columns = Math.min(4, Math.max(1, Math.floor(this.columns) || 1));
+    this.renderRoot
+      .querySelector<HTMLElement>(".strata-list")
+      ?.style.setProperty("--_cols", String(columns));
+  }
+  render() {
     return html`<div
       class="strata-list"
       role="list"
       aria-label=${this.label || this.t("control.list")}
-      style=${`--_cols:${columns}`}
     >
       <slot></slot>
     </div>`;
