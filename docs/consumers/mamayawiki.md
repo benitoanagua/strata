@@ -131,8 +131,10 @@ Este registro verifica cada solicitud contra el código actual de STRATA
    (app-shell grid, page-header, filter-bar form, search-field compact,
    empty-state align, form spacing, select chevron, list-item role) → revisar
    línea a línea contra el CSS nuevo; estimación ~60-70 % eliminable.
-2. `Ui/ModelStateErrors.cs` + `app.js` dirty-check → sustituir por
-   `data-strata-dirty-guard` en los `<form>`.
+2. `app.js` dirty-check → sustituir por `data-strata-dirty-guard` en los
+   `<form>` (`Ui/ModelStateErrors.cs` **se conserva**: mapea `ModelState` a los
+   atributos `error`/`error-message` y su sustituto son los TagHelpers de
+   STR-REQ-13, previstos para Release B).
 3. Breadcrumb por JSON → `<ol><li><a>` light DOM.
 4. `section-header` con contador en `subheading` → atributo `count`.
 5. `strata-search-field` placeholder → `density="compact"`.
