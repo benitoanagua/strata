@@ -1,5 +1,6 @@
 import { LitElement, css } from "lit";
 import { property } from "lit/decorators.js";
+import { strataLangFor, strataT } from "../i18n.js";
 
 export const strataComponentStyles = css`
   :host {
@@ -153,6 +154,13 @@ export const strataComponentStyles = css`
     border-radius: var(--strata-radius-small);
     background: var(--strata-color-surface-default);
   }
+  .strata-field[data-density="compact"] {
+    min-height: 36px;
+    padding: 5px 10px;
+  }
+  .strata-field[data-density="compact"] input {
+    font: var(--strata-type-label-medium) var(--strata-font-sans);
+  }
   :host([disabled]) .strata-field,
   :host(:disabled) .strata-field {
     opacity: 0.45;
@@ -161,6 +169,11 @@ export const strataComponentStyles = css`
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
+  }
+  /* VIS-04: breathing room between stacked fields (labels, hints, errors). */
+  .strata-field-stack,
+  form .strata-field-wrapper + .strata-field-wrapper {
+    margin-top: var(--strata-space-3);
   }
   .strata-field-error {
     display: flex;
@@ -350,4 +363,14 @@ export abstract class StrataElement extends LitElement {
   @property({ type: String, reflect: true }) size:
     "micro" | "small" | "medium" | "large" | "hero" = "medium";
   @property({ type: String }) tone = "neutral";
+
+  /** Effective STRATA language for this element (nearest `lang`, else `en`). */
+  get strataLang(): string {
+    return strataLangFor(this);
+  }
+
+  /** Translate an internal UI string; explicit props always win over this. */
+  protected t(key: string, vars?: Record<string, string | number>): string {
+    return strataT(key, this.strataLang, vars);
+  }
 }

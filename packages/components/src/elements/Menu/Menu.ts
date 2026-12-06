@@ -24,11 +24,11 @@ export class StrataMenu extends StrataElement {
     `,
   ];
   @property({ type: Boolean, reflect: true }) open = true;
-  @property() label = "Sidebar navigation";
+  @property() label = "";
   render() {
     return html`<nav
       class="strata-menu"
-      aria-label=${this.label}
+      aria-label=${this.label || this.t("control.menuSidebar")}
       ?hidden=${!this.open}
     >
       <slot></slot>

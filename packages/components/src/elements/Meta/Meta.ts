@@ -46,12 +46,12 @@ export class StrataMeta extends StrataElement {
       }
     `,
   ];
-  @property({ type: String }) label = "Metadata";
+  @property({ type: String }) label = "";
   @property() items: string | unknown[] = "";
 
   render() {
     const items = parseItems(this.items);
-    return html`<ul aria-label=${this.label}>
+    return html`<ul aria-label=${this.label || this.t("common.metadata")}>
       ${items.map((item) => html`<li>${item.label}</li>`)}
       <slot></slot>
     </ul>`;

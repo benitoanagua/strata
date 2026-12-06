@@ -87,7 +87,10 @@ export class StrataArticleHeader extends StrataElement {
       <h1>${this.heading}</h1>
       ${this.deck ? html`<p class="deck">${this.deck}</p>` : ""}
       <div class="bar">
-        <strata-meta label="Article details" .items=${metaItems}></strata-meta>
+        <strata-meta
+          label=${this.t("control.articleDetails")}
+          .items=${metaItems}
+        ></strata-meta>
         <slot name="share"></slot>
       </div>
       ${

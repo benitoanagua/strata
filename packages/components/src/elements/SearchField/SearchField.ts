@@ -17,8 +17,8 @@ export class StrataSearchField extends StrataElement {
   private readonly formCtrl = new StrataFormController(this);
 
   @property({ type: String }) value = "";
-  @property({ type: String }) label = "Search";
-  @property({ type: String }) placeholder = "Search";
+  @property({ type: String }) label = "";
+  @property({ type: String }) placeholder = "";
   @property({ type: String, reflect: true }) name = "";
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) required = false;
@@ -27,6 +27,8 @@ export class StrataSearchField extends StrataElement {
   @property({ type: Number }) maxlength = -1;
   @property({ type: Boolean, reflect: true }) error = false;
   @property({ type: String, attribute: "error-message" }) errorMessage = "";
+  @property({ type: String, reflect: true }) density: "default" | "compact" =
+    "default";
 
   @query("input") private inputEl?: HTMLInputElement;
 
@@ -110,7 +112,7 @@ export class StrataSearchField extends StrataElement {
       minlength: this.minlength,
       maxlength: this.maxlength,
       type: "search",
-      input: this.inputEl,
+      lang: this.strataLang,
     });
     this.formCtrl.syncValidity(disabled, result, this.inputEl);
   }
@@ -143,14 +145,15 @@ export class StrataSearchField extends StrataElement {
     return html`<div class="strata-field-wrapper">
       <label
         class="strata-field strata-search-field"
+        data-density=${this.density}
         data-invalid=${isInvalid ? "true" : nothing}
         ><iconify-icon icon="carbon:search" aria-hidden="true"></iconify-icon
         ><input
           type="search"
           name=${this.name || nothing}
           .value=${this.value}
-          placeholder=${this.placeholder}
-          aria-label=${this.label || this.placeholder}
+          placeholder=${this.placeholder || this.t("field.search")}
+          aria-label=${this.label || this.placeholder || this.t("field.search")}
           ?disabled=${this.isDisabled}
           ?required=${this.required}
           pattern=${this.pattern || nothing}

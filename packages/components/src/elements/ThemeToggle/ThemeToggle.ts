@@ -4,6 +4,7 @@ import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./ThemeToggle.css?inline";
 import { getStrataTheme, setStrataTheme } from "@strata-design-system/core";
 import type { ThemeMode } from "../../types/events.js";
+import { strataTranslate } from "../../i18n.js";
 
 @customElement("strata-theme-toggle")
 export class StrataThemeToggle extends LitElement {
@@ -42,8 +43,8 @@ export class StrataThemeToggle extends LitElement {
 
   private getThemeLabel() {
     return this.currentTheme === "light"
-      ? "Switch to dark mode"
-      : "Switch to light mode";
+      ? strataTranslate(this, "theme.toDark")
+      : strataTranslate(this, "theme.toLight");
   }
 
   render() {

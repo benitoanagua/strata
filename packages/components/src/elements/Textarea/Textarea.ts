@@ -204,6 +204,7 @@ export class StrataTextarea extends StrataElement {
       maxlength: this.maxlength,
       type: "text",
       input: this.textareaEl as unknown as HTMLInputElement | null,
+      lang: this.strataLang,
     });
     this.formCtrl.syncValidity(
       disabled || this.readonly,

@@ -63,9 +63,8 @@ export class StrataNav extends StrataElement {
       }
     `,
   ];
-  @property({ type: String }) label = "Primary navigation";
-  @property({ type: String, attribute: "menu-label" }) menuLabel =
-    "Open navigation";
+  @property({ type: String }) label = "";
+  @property({ type: String, attribute: "menu-label" }) menuLabel = "";
   @state() private expanded = false;
   private toggleMenu = () => {
     this.expanded = !this.expanded;
@@ -116,7 +115,7 @@ export class StrataNav extends StrataElement {
       <button
         class="strata-nav__toggle"
         type="button"
-        aria-label=${this.menuLabel}
+        aria-label=${this.menuLabel || this.t("nav.open")}
         aria-expanded=${this.expanded}
         @click=${this.toggleMenu}
       >
@@ -126,7 +125,7 @@ export class StrataNav extends StrataElement {
         ></iconify-icon>
       </button>
       <nav
-        aria-label=${this.label}
+        aria-label=${this.label || this.t("nav.primary")}
         class="strata-nav__items"
         ?data-expanded=${this.expanded}
         @click=${this.closeAfterNavigation}

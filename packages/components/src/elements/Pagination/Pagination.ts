@@ -1,5 +1,6 @@
 import { LitElement, html, css } from "lit";
 import { customElement, property } from "lit/decorators.js";
+import { strataTranslate } from "../../i18n.js";
 
 @customElement("strata-pagination")
 export class StrataPagination extends LitElement {
@@ -30,7 +31,7 @@ export class StrataPagination extends LitElement {
   `;
   @property({ type: Number }) page = 1;
   @property({ type: Number }) pages = 1;
-  @property({ type: String }) label = "Pagination";
+  @property({ type: String }) label = "";
 
   private selectPage(page: number) {
     if (page === this.page || page < 1 || page > this.pages) return;
@@ -45,7 +46,9 @@ export class StrataPagination extends LitElement {
   }
 
   render() {
-    return html`<nav aria-label=${this.label}>
+    return html`<nav
+      aria-label=${this.label || strataTranslate(this, "nav.pagination")}
+    >
       ${Array.from({ length: Math.min(this.pages, 7) }, (_, i) => i + 1).map(
         (n) =>
           html`<button

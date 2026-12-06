@@ -2122,6 +2122,70 @@ export const catalog: readonly CatalogEntry[] = [
     notes:
       "Controlled component: persistence and theme resolution stay in the consumer. Used by this catalog itself (key: strata-catalog-viewer).",
   },
+  // ── Layout ─────────────────────────────────────────────────────────────
+  {
+    id: "app-shell",
+    name: "AppShell",
+    category: "Navigation",
+    tagName: "strata-app-shell",
+    description:
+      "Application shell: banner header, collapsible sidebar and main content; SSR-readable single column.",
+    maturity: "beta",
+    controls: [
+      select("collapsible", "Collapsible", "auto", ["auto", "never"]),
+      text("label", "Nav label"),
+    ],
+    slotHtml:
+      '<header slot="header"><strata-page-header heading="Panel" subheading="Vista general"></strata-page-header></header>' +
+      '<nav slot="sidebar"><strata-menu><strata-menu-item href="#">Inicio</strata-menu-item><strata-menu-item href="#">Ajustes</strata-menu-item></strata-menu></nav>' +
+      "<strata-prose><p>Contenido principal de la aplicación.</p></strata-prose>",
+    slots: [
+      { name: "header", description: "Banner / top bar." },
+      { name: "sidebar", description: "Navigation sidebar." },
+      { name: "default", description: "Main content." },
+    ],
+    a11y: "banner/navigation/main landmarks, skip link, Escape closes the mobile drawer, aria-expanded on the toggle.",
+  },
+  {
+    id: "page-header",
+    name: "PageHeader",
+    category: "Navigation",
+    tagName: "strata-page-header",
+    description:
+      "Page title with optional breadcrumb, subheading, meta and actions slots; real h1 by default.",
+    maturity: "beta",
+    controls: [
+      text("heading", "Heading", "Biblioteca"),
+      text("subheading", "Subheading", "Explora el catálogo"),
+      num("level", "Heading level", 1),
+    ],
+    slotHtml:
+      '<strata-breadcrumb slot="breadcrumb" items="Inicio|/wiki"></strata-breadcrumb>' +
+      '<strata-button slot="actions" variant="filled" label="Nuevo" aria-label="Nuevo"></strata-button>',
+    slots: [
+      { name: "breadcrumb", description: "Optional breadcrumb trail." },
+      { name: "meta", description: "Metadata line under the title." },
+      { name: "actions", description: "Primary actions, right-aligned." },
+    ],
+    a11y: "Renders a real h1–h6 chosen by level; breadcrumb/actions are slots so SSR markup is preserved.",
+  },
+  {
+    id: "auth-card",
+    name: "AuthCard",
+    category: "Surfaces",
+    tagName: "strata-auth-card",
+    description:
+      "Centered sign-in/access card with a real h1, description and actions slot.",
+    maturity: "beta",
+    controls: [
+      text("title", "Title", "Iniciar sesión"),
+      text("description", "Description", "Accede a tu espacio de trabajo."),
+    ],
+    slotHtml:
+      '<strata-button variant="filled" label="Continuar" aria-label="Continuar"></strata-button>',
+    slots: [{ name: "default", description: "Primary action buttons." }],
+    a11y: "Real h1; reading-width column; content readable without JS.",
+  },
 ];
 
 export const categories: readonly Category[] = CATEGORIES;

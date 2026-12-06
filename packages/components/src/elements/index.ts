@@ -1,10 +1,16 @@
 import "iconify-icon";
 import { registerStrataIcons } from "../iconify.js";
+import "./AppShell/AppShell.js";
+import "./PageHeader/PageHeader.js";
+import "./AuthCard/AuthCard.js";
 
 registerStrataIcons();
 
 export { addCollection, addIcon, registerStrataIcons } from "../iconify.js";
 
+export { StrataAppShell } from "./AppShell/AppShell.js";
+export { StrataPageHeader } from "./PageHeader/PageHeader.js";
+export { StrataAuthCard } from "./AuthCard/AuthCard.js";
 export { StrataAccordion } from "./Accordion/Accordion.js";
 export { StrataAccordionItem } from "./Accordion/AccordionItem.js";
 export { StrataButton } from "./Button/Button.js";
@@ -144,6 +150,9 @@ declare global {
     "strata-ranked-list": import("./RankedList/RankedList.js").StrataRankedList;
     "strata-gallery": import("./Gallery/Gallery.js").StrataGallery;
     "strata-page-layout": import("./PageLayout/PageLayout.js").StrataPageLayout;
+    "strata-app-shell": import("./AppShell/AppShell.js").StrataAppShell;
+    "strata-page-header": import("./PageHeader/PageHeader.js").StrataPageHeader;
+    "strata-auth-card": import("./AuthCard/AuthCard.js").StrataAuthCard;
     "strata-accordion": import("./Accordion/Accordion.js").StrataAccordion;
     "strata-accordion-item": import("./Accordion/AccordionItem.js").StrataAccordionItem;
     "strata-button": import("./Button/Button.js").StrataButton;

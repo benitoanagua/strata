@@ -12,17 +12,17 @@ TextField · Textarea · SearchField · NumberField · DateField · Select · Ch
 
 ## Navigation
 
-NavItem · Tabs · Breadcrumb · Menu · MenuItem · Tree · Sticky
+NavItem · Tabs · Breadcrumb · Menu · MenuItem · Tree · Sticky · AppShell · PageHeader
 
 (`strata-tab` and `strata-tab-panel` are composition children of Tabs.)
 
 ## Feedback
 
-Alert · Badge · EmptyState · Progress · Skeleton · Spinner · Tooltip
+Alert · Badge · EmptyState (align/inline) · Progress · Skeleton · Spinner · Tooltip
 
 ## Surfaces
 
-Surface · Card · Dialog · Modal · Drawer · BottomSheet · Popover · Overlay · ThemeToggle
+Surface · Card · Dialog · Modal · Drawer · BottomSheet · Popover · Overlay · ThemeToggle · AuthCard
 
 ## Data & Content
 

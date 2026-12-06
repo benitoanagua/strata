@@ -182,9 +182,9 @@ export class StrataToc extends StrataElement {
       }
     `,
   ];
-  @property({ type: String }) label = "Contents";
+  @property({ type: String }) label = "";
   /** Visible title; empty hides it (the nav keeps `label` as its name). */
-  @property({ type: String }) heading = "Contents";
+  @property({ type: String }) heading = "";
   /** CSS selector of the article whose headings build the TOC. */
   @property({ type: String }) target = "";
   /** Heading levels to include, e.g. `2-4`. */
@@ -197,8 +197,9 @@ export class StrataToc extends StrataElement {
   @property({ type: Number }) offset = 96;
   @property({ type: String, reflect: true }) variant: "list" | "rail" = "list";
   @property({ type: Boolean, reflect: true }) sticky = false;
-  @property({ type: String, attribute: "expand-label" }) expandLabel =
-    "Toggle subsections";
+  @property({ type: String, attribute: "expand-label" }) expandLabel = this.t(
+    "control.toggleSubsections",
+  );
   @state() private list: HeadingInfo[] = [];
   @state() private current = "";
   @state() private open = new Set<string>();
@@ -363,14 +364,11 @@ export class StrataToc extends StrataElement {
   }
 
   private rail() {
-    const min = Math.min(...this.list.map((h) => h.level));
     return html`<ol class="rail">
       ${this.list.map((h) => {
-        const w = Math.max(30, 100 - (h.level - min) * 25);
         return html`<li>
           <a
             href=${safeHref(`#${h.id}`)}
-            style=${`--_w:${w}%`}
             title=${h.text}
             aria-label=${h.text}
             aria-current=${this.current === h.id ? "location" : nothing}
@@ -381,13 +379,31 @@ export class StrataToc extends StrataElement {
     </ol>`;
   }
 
-  render() {
-    if (!this.list.length) return html`<nav aria-label=${this.label}></nav>`;
+  protected override updated() {
+    if (!this.list.length) return;
     const min = Math.min(...this.list.map((h) => h.level));
-    return html`<nav aria-label=${this.label}>
+    this.renderRoot
+      .querySelectorAll<HTMLElement>(".rail a, nav a")
+      .forEach((a, i) => {
+        const h = this.list[i];
+        if (h)
+          a.style.setProperty(
+            "--_w",
+            `${Math.max(30, 100 - (h.level - min) * 25)}%`,
+          );
+      });
+  }
+
+  render() {
+    if (!this.list.length)
+      return html`<nav
+        aria-label=${this.label || this.t("control.toc")}
+      ></nav>`;
+    const min = Math.min(...this.list.map((h) => h.level));
+    return html`<nav aria-label=${this.label || this.t("control.toc")}>
       ${
         this.heading && this.variant !== "rail"
-          ? html`<p class="title">${this.heading}</p>`
+          ? html`<p class="title">${this.heading || this.t("control.toc")}</p>`
           : nothing
       }
       ${

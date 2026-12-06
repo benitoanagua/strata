@@ -3,6 +3,7 @@ import { customElement, property, query, state } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Slideshow.css?inline";
 import type { SlideshowChangeSource } from "../../types/slideshow.js";
+import { strataTranslate } from "../../i18n.js";
 
 const INTERACTIVE_SELECTOR = [
   "a[href]",
@@ -51,7 +52,7 @@ export class StrataSlideshow extends LitElement {
   @property({ type: Boolean, attribute: "show-arrows" }) showArrows = true;
   @property({ type: String }) navigation: "dots" | "counter" | "none" = "dots";
   @property({ type: Boolean }) loop = true;
-  @property({ type: String }) label = "Featured stories";
+  @property({ type: String }) label = "";
 
   @state() private index = 0;
   @state() private count = 0;
@@ -95,6 +96,13 @@ export class StrataSlideshow extends LitElement {
   }
 
   protected updated(changed: Map<string, unknown>) {
+    const section = this.renderRoot.querySelector<HTMLElement>("section");
+    if (section) {
+      const valid = /^\s*\d+(?:\.\d+)?\s*(?:\/\s*\d+(?:\.\d+)?\s*)?$/.test(
+        this.ratio,
+      );
+      section.style.setProperty("--ratio", valid ? this.ratio : "16 / 9");
+    }
     if (changed.has("autoPlay")) {
       this.autoplayPaused = false;
       this.syncAutoplay();
@@ -369,7 +377,11 @@ export class StrataSlideshow extends LitElement {
       </output>`;
     }
 
-    return html`<div class="dots" role="group" aria-label="Choose slide">
+    return html`<div
+      class="dots"
+      role="group"
+      aria-label=${strataTranslate(this, "media.chooseSlide")}
+    >
       ${Array.from(
         { length: this.count },
         (_, position) => html`
@@ -377,7 +389,7 @@ export class StrataSlideshow extends LitElement {
             type="button"
             class="dot"
             ?data-active=${position === this.index}
-            aria-label=${"Go to slide " + (position + 1)}
+            aria-label=${strataTranslate(this, "media.goToSlide", { index: position + 1 })}
             aria-current=${position === this.index ? "true" : "false"}
             tabindex=${position === this.index ? 0 : -1}
             @click=${() => this.goTo(position, "dot")}
@@ -388,11 +400,6 @@ export class StrataSlideshow extends LitElement {
   }
 
   render() {
-    const ratio = /^\s*\d+(?:\.\d+)?\s*(?:\/\s*\d+(?:\.\d+)?\s*)?$/.test(
-      this.ratio,
-    )
-      ? this.ratio
-      : "16 / 9";
     const hasNavigation = this.navigation !== "none" && this.count > 1;
     const hasAutoplayControl = this.autoPlay && this.count > 1;
 
@@ -400,10 +407,9 @@ export class StrataSlideshow extends LitElement {
       class="slideshow slideshow--${this.animation}"
       role="region"
       aria-roledescription="slideshow"
-      aria-label=${this.label}
+      aria-label=${this.label || strataTranslate(this, "media.featuredStories")}
       aria-live=${this.autoPlay && !this.autoplayPaused ? "off" : "polite"}
       tabindex="0"
-      style=${"--ratio: " + ratio}
     >
       <div
         class="frame"
@@ -419,7 +425,7 @@ export class StrataSlideshow extends LitElement {
                 <button
                   type="button"
                   class="arrow previous"
-                  aria-label="Previous slide"
+                  aria-label=${strataTranslate(this, "media.previousSlide")}
                   ?disabled=${!this.loop && this.index === 0}
                   @click=${this.previous}
                 >
@@ -428,7 +434,7 @@ export class StrataSlideshow extends LitElement {
                 <button
                   type="button"
                   class="arrow next"
-                  aria-label="Next slide"
+                  aria-label=${strataTranslate(this, "media.nextSlide")}
                   ?disabled=${!this.loop && this.index === this.count - 1}
                   @click=${this.next}
                 >
@@ -452,10 +458,10 @@ export class StrataSlideshow extends LitElement {
                         <button
                           type="button"
                           class="autoplay-toggle"
-                          aria-label=${this.autoplayPaused ? "Resume slideshow" : "Pause slideshow"}
+                          aria-label=${this.autoplayPaused ? strataTranslate(this, "media.resumeSlideshow") : strataTranslate(this, "media.pauseSlideshow")}
                           @click=${this.toggleAutoplay}
                         >
-                          ${this.autoplayPaused ? "Play" : "Pause"}
+                          ${this.autoplayPaused ? strataTranslate(this, "common.play") : strataTranslate(this, "common.pause")}
                         </button>
                       `
                     : ""

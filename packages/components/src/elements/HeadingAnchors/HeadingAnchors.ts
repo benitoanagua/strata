@@ -16,7 +16,7 @@ import {
 export class StrataHeadingAnchors extends StrataElement {
   @property({ type: String }) target = "";
   @property({ type: String }) levels = "2-4";
-  @property({ type: String }) label = "Link to this section";
+  @property({ type: String }) label = "";
   private made: HTMLAnchorElement[] = [];
 
   connectedCallback() {
@@ -48,7 +48,10 @@ export class StrataHeadingAnchors extends StrataElement {
       a.className = "strata-anchor";
       a.href = `#${h.id}`;
       a.textContent = "#";
-      a.setAttribute("aria-label", `${this.label}: ${h.text}`);
+      a.setAttribute(
+        "aria-label",
+        `${this.label || this.t("control.linkToSection")}: ${h.text}`,
+      );
       a.style.cssText =
         "display:inline-flex;margin-inline-start:0.45em;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono);text-decoration:none;vertical-align:middle;";
       h.el.append(a);

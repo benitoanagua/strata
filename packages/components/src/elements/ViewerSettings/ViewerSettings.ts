@@ -2,6 +2,7 @@ import { LitElement, html, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./ViewerSettings.css?inline";
+import { strataTranslate } from "../../i18n.js";
 import type {
   ViewerMotionPreference,
   ViewerSettingsValue,
@@ -35,7 +36,7 @@ export class StrataViewerSettings extends LitElement {
   @property({ type: String, reflect: true })
   motion: ViewerMotionPreference = "system";
   /** Accessible name of the toggle button and the settings group. */
-  @property({ type: String }) label = "Viewer settings";
+  @property({ type: String }) label = "";
   /** Whether the settings panel is open. */
   @property({ type: Boolean, reflect: true }) open = false;
 
@@ -132,28 +133,29 @@ export class StrataViewerSettings extends LitElement {
             icon="carbon:settings"
             aria-hidden="true"
           ></iconify-icon>
-          <span>${this.label}</span>
+          <span
+            >${this.label || strataTranslate(this, "control.viewerSettings")}</span
+          >
         </button>
         <div
           class="vs-panel"
           id=${this.panelId}
           role="group"
-          aria-label=${this.label}
+          aria-label=${this.label || strataTranslate(this, "control.viewerSettings")}
           ?hidden=${!this.open}
         >
-          ${this.setting("theme", "Theme", ["system", "light", "dark"])}
-          ${this.setting("surface", "Surface", [
-            "auto",
-            "light",
-            "dark",
-            "grid",
-          ])}
-          ${this.setting("viewport", "Viewport", [
-            "desktop",
-            "tablet",
-            "mobile",
-          ])}
-          ${this.setting("motion", "Motion", ["system", "reduced"])}
+          ${this.setting("theme", strataTranslate(this, "control.settingTheme"), ["system", "light", "dark"])}
+          ${this.setting(
+            "surface",
+            strataTranslate(this, "control.settingSurface"),
+            ["auto", "light", "dark", "grid"],
+          )}
+          ${this.setting(
+            "viewport",
+            strataTranslate(this, "control.settingViewport"),
+            ["desktop", "tablet", "mobile"],
+          )}
+          ${this.setting("motion", strataTranslate(this, "control.settingMotion"), ["system", "reduced"])}
         </div>
       </div>
     `;

@@ -85,7 +85,7 @@ export class StrataTicker extends StrataElement {
       }
     `,
   ];
-  @property({ type: String }) label = "Latest";
+  @property({ type: String }) label = "";
   /** `[{"label","href"}]` JSON, or pipe-separated plain headlines. */
   @property() items: string | unknown[] = "";
   /** Auto-advance every N ms. 0 disables it. */
@@ -134,15 +134,15 @@ export class StrataTicker extends StrataElement {
   render() {
     const items = parseItems(this.items);
     return html`<div class="bar">
-      <span class="label">${this.label}</span>
+      <span class="label">${this.label || this.t("media.latest")}</span>
       <button
         type="button"
-        aria-label="Previous"
+        aria-label=${this.t("common.previous")}
         @click=${() => this.advance(-1)}
       >
         <iconify-icon icon="carbon:chevron-left"></iconify-icon>
       </button>
-      <ul aria-label=${this.label} tabindex="0">
+      <ul aria-label=${this.label || this.t("media.latest")} tabindex="0">
         ${items.map((item) => {
           const href = safeHref(item.href);
           return html`<li>
@@ -151,7 +151,11 @@ export class StrataTicker extends StrataElement {
         })}
         <slot></slot>
       </ul>
-      <button type="button" aria-label="Next" @click=${() => this.advance(1)}>
+      <button
+        type="button"
+        aria-label=${this.t("common.next")}
+        @click=${() => this.advance(1)}
+      >
         <iconify-icon icon="carbon:chevron-right"></iconify-icon>
       </button>
     </div>`;

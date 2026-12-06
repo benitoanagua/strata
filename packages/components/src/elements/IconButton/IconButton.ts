@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
+import { strataTranslate } from "../../i18n.js";
 
 @customElement("strata-icon-button")
 export class StrataIconButton extends LitElement {
@@ -66,7 +67,7 @@ export class StrataIconButton extends LitElement {
     return html`<button
       type="button"
       ?disabled=${this.disabled}
-      aria-label=${this.label || "Action"}
+      aria-label=${this.label || strataTranslate(this, "common.action")}
       aria-pressed=${this.pressed === undefined ? nothing : String(this.pressed)}
       aria-expanded=${this.expanded === undefined ? nothing : String(this.expanded)}
     >

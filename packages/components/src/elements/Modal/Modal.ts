@@ -3,6 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Modal.css?inline";
 import type { ModalSize } from "../../types/modal.js";
+import { strataTranslate } from "../../i18n.js";
 
 @customElement("strata-modal")
 export class StrataModal extends LitElement {
@@ -234,13 +235,13 @@ export class StrataModal extends LitElement {
           role="dialog"
           aria-modal="true"
           aria-labelledby=${this.title ? this.titleId : undefined}
-          aria-label=${this.title ? undefined : "Modal"}
+          aria-label=${this.title ? undefined : strataTranslate(this, "control.modal")}
           @click="${(e: Event) => e.stopPropagation()}"
           @strata-close="${this.closeModal}"
           @keydown="${this.handleModalKeydown}"
           tabindex="-1"
         >
-          ${this.showClose ? html`<strata-close-button label="Close modal" @strata-close=${this.closeModal}></strata-close-button>` : ""}
+          ${this.showClose ? html`<strata-close-button label=${strataTranslate(this, "overlay.closeModal")} @strata-close=${this.closeModal}></strata-close-button>` : ""}
 
           <!-- Header -->
           ${

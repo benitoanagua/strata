@@ -74,7 +74,7 @@ export class StrataSortable extends StrataElement {
     `,
   ];
 
-  @property({ type: String }) label = "Reorder items";
+  @property({ type: String }) label = "";
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: String, reflect: true }) group = "";
   @property({ type: String, attribute: "handle" }) handle = "";
@@ -544,12 +544,20 @@ export class StrataSortable extends StrataElement {
     if (this.cleanupTimer) window.clearTimeout(this.cleanupTimer);
   }
 
+  protected override updated() {
+    this.renderRoot
+      .querySelector<HTMLElement>(".list")
+      ?.style.setProperty(
+        "--_sortable-duration",
+        `${Math.max(0, this.duration)}ms`,
+      );
+  }
+
   render() {
     return html`<div
       class="list"
       role="list"
-      aria-label=${this.label}
-      style=${`--_sortable-duration:${Math.max(0, this.duration)}ms`}
+      aria-label=${this.label || this.t("control.reorderItems")}
       @pointerdown=${this.onPointerDown}
       @pointerover=${this.onPointerOver}
       @pointerout=${this.onPointerOut}

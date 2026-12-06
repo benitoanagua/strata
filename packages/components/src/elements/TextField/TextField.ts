@@ -165,6 +165,7 @@ export class StrataTextField extends StrataElement {
       maxlength: this.maxlength,
       type: this.type,
       input: this.inputEl,
+      lang: this.strataLang,
     });
     this.formCtrl.syncValidity(disabled || this.readonly, result, this.inputEl);
   }

@@ -11,7 +11,7 @@ export class StrataStepper extends StrataElement {
   render() {
     return html`<div class="strata-stepper">
       <button
-        aria-label="Decrease"
+        aria-label=${this.t("common.decrease")}
         @click=${() => {
           if (!this.disabled) this.value = Math.max(this.min, this.value - 1);
         }}
@@ -20,7 +20,7 @@ export class StrataStepper extends StrataElement {
         <iconify-icon icon="carbon:subtract"></iconify-icon></button
       ><output class="strata-stepper__value">${this.value}</output
       ><button
-        aria-label="Increase"
+        aria-label=${this.t("common.increase")}
         @click=${() => {
           if (!this.disabled) this.value = Math.min(this.max, this.value + 1);
         }}

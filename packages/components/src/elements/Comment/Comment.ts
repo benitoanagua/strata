@@ -95,7 +95,7 @@ export class StrataComment extends StrataElement {
   /** Optional role badge ("Autor", "Moderador"). Mapped from `role-label`,
    *  never `role`, which is the global ARIA attribute. */
   @property({ type: String, attribute: "role-label" }) role = "";
-  @property({ type: String, attribute: "reply-label" }) replyLabel = "Reply";
+  @property({ type: String, attribute: "reply-label" }) replyLabel = "";
   @property({ type: Boolean }) replyable = true;
   @state() private hasReplies = false;
 
@@ -121,7 +121,7 @@ export class StrataComment extends StrataElement {
   render() {
     const permalink = safeHref(this.href);
     return html`<article
-      aria-label=${this.author ? `Comment by ${this.author}` : "Comment"}
+      aria-label=${this.author ? this.t("editorial.commentBy", { author: this.author }) : this.t("editorial.comment")}
     >
       <strata-avatar
         .label=${this.author}
@@ -158,7 +158,7 @@ export class StrataComment extends StrataElement {
           this.replyable
             ? html`<div class="actions">
                 <button type="button" @click=${this.reply}>
-                  ${this.replyLabel}
+                  ${this.replyLabel || this.t("editorial.reply")}
                 </button>
               </div>`
             : ""

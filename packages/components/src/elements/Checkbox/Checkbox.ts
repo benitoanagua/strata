@@ -1,6 +1,7 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, query } from "lit/decorators.js";
 import { emitValueEvent } from "../../events.js";
+import { strataTranslate } from "../../i18n.js";
 import {
   StrataFormController,
   createUniqueId,
@@ -139,7 +140,7 @@ export class StrataCheckbox extends LitElement {
       missing
         ? {
             flags: { valueMissing: true },
-            message: "Please check this box if you want to proceed.",
+            message: strataTranslate(this, "validation.checkBox"),
           }
         : { flags: {}, message: "" },
       this.inputEl,

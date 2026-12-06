@@ -1,6 +1,7 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, query } from "lit/decorators.js";
 import { emitValueEvent } from "../../events.js";
+import { strataTranslate } from "../../i18n.js";
 import {
   StrataFormController,
   createUniqueId,
@@ -165,7 +166,7 @@ export class StrataSwitch extends LitElement {
       missing
         ? {
             flags: { valueMissing: true },
-            message: "Please turn on this switch to proceed.",
+            message: strataTranslate(this, "validation.switchOn"),
           }
         : { flags: {}, message: "" },
       this.buttonEl,
@@ -192,7 +193,7 @@ export class StrataSwitch extends LitElement {
         type="button"
         role="switch"
         aria-checked=${this.checked}
-        aria-label=${this.label || "Toggle"}
+        aria-label=${this.label || strataTranslate(this, "common.toggle")}
         aria-invalid=${isInvalid ? "true" : "false"}
         aria-describedby=${displayError ? this.errorId : nothing}
         ?disabled=${this.isDisabled}

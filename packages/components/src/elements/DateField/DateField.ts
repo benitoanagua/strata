@@ -17,7 +17,7 @@ export class StrataDateField extends StrataElement {
   private readonly formCtrl = new StrataFormController(this);
 
   @property({ type: String }) value = "";
-  @property({ type: String }) label = "Date";
+  @property({ type: String }) label = "";
   @property({ type: String, reflect: true }) name = "";
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) required = false;
@@ -106,6 +106,7 @@ export class StrataDateField extends StrataElement {
       required: this.required,
       min: this.min,
       max: this.max,
+      lang: this.strataLang,
     });
     this.formCtrl.syncValidity(disabled, result, this.inputEl);
   }
@@ -139,7 +140,7 @@ export class StrataDateField extends StrataElement {
       <label
         class="strata-field strata-date-field"
         data-invalid=${isInvalid ? "true" : nothing}
-        ><span>${this.label}</span
+        ><span>${this.label || this.t("field.date")}</span
         ><input
           type="date"
           name=${this.name || nothing}
