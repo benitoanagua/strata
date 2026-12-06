@@ -54,11 +54,23 @@ export class StrataSelect extends StrataElement {
         gap: 6px;
         font: var(--strata-type-label-medium) var(--strata-font-sans);
       }
+      .strata-select-wrapper {
+        position: relative;
+      }
+      .strata-select-wrapper iconify-icon {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--strata-color-text-secondary);
+        pointer-events: none;
+      }
       select {
         width: 100%;
         min-width: 0;
         min-height: 44px;
         padding: 9px 36px 9px 12px;
+        appearance: none;
         border: var(--strata-border-small) solid
           var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-small);
@@ -301,6 +313,10 @@ export class StrataSelect extends StrataElement {
         >
           ${this.normalizedOptions().map(renderOption)}
         </select>
+        <iconify-icon
+          icon="carbon:chevron-down"
+          aria-hidden="true"
+        ></iconify-icon>
       </label>
       ${displayError ? renderErrorAlert(this.errorId, displayError) : nothing}
     </div>`;
