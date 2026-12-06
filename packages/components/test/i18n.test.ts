@@ -11,9 +11,11 @@ afterEach(() => {
   document.documentElement.removeAttribute("lang");
 });
 
+type Mounted = HTMLElement & { updateComplete: Promise<boolean> };
+
 async function mount(markup: string) {
   document.body.innerHTML = markup;
-  const el = document.body.firstElementChild as HTMLElement;
+  const el = document.body.firstElementChild as Mounted;
   await el.updateComplete;
   return el;
 }
@@ -60,7 +62,7 @@ describe("component i18n", () => {
     document.documentElement.setAttribute("lang", "es");
     const el = (await mount(
       `<strata-breadcrumb items="Inicio|/wiki"></strata-breadcrumb>`,
-    )) as HTMLElement;
+    )) as Mounted;
     expect(
       el.shadowRoot?.querySelector("nav")?.getAttribute("aria-label"),
     ).toBe("Ruta de navegación");
@@ -70,7 +72,7 @@ describe("component i18n", () => {
     document.documentElement.setAttribute("lang", "es");
     const el = (await mount(
       `<strata-breadcrumb label="Miguitas" items="Inicio"></strata-breadcrumb>`,
-    )) as HTMLElement;
+    )) as Mounted;
     expect(
       el.shadowRoot?.querySelector("nav")?.getAttribute("aria-label"),
     ).toBe("Miguitas");
@@ -80,7 +82,7 @@ describe("component i18n", () => {
     document.documentElement.setAttribute("lang", "es");
     const el = (await mount(
       `<strata-theme-toggle></strata-theme-toggle>`,
-    )) as HTMLElement;
+    )) as Mounted;
     const btn = el.shadowRoot?.querySelector("button");
     expect(btn?.getAttribute("aria-label")).toMatch(/modo (oscuro|claro)/);
   });
@@ -89,7 +91,7 @@ describe("component i18n", () => {
     document.documentElement.setAttribute("lang", "es");
     const el = (await mount(
       `<strata-text-field label="Correo" type="email" required value="no-es-mail"></strata-text-field>`,
-    )) as HTMLElement & {
+    )) as Mounted & {
       reportValidity(): boolean;
       validationMessage: string;
     };
