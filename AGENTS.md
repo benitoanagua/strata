@@ -14,11 +14,13 @@ Rules for agents working in this repository.
 
 ## Design laws
 
-- Grayscale-first; the single accent is optional and disabled by default.
+- Monotone-first (warm ink on paper); the single accent — the second ink — is for links, focus and selection only.
 - The rainbow exists only as taxonomy hues (`--strata-tag-*`) for tags/categories; a hue is always paired with its text label.
 - Statuses are never color alone (icon, weight, underline or text required).
-- No raw colors outside `packages/tokens`; no `box-shadow` except `none`;
-  radii stay within the 0–2 px scale except the explicit lint allowlist.
+- No raw colors outside `packages/tokens`; no `box-shadow` except `none`, or
+  `--strata-shadow-popover|modal` on the floating-layer allowlist; radii come
+  from the 0–12 px scale tokens except the explicit lint allowlist.
+- Motion uses `--strata-motion-*` and `--strata-ease-*`; display type is for editorial titles only.
 - Fonts come only from Google Fonts/CDN — never font files or `@fontsource`.
 
 ## Verification

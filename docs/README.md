@@ -25,6 +25,7 @@ migration notes, audit snapshots and temporary implementation reports.
 - [Component sizing contract](COMPONENT-SIZING-CONTRACT.md) — width, height and overflow
 - [Component checklist](COMPONENT-CHECKLIST.md) — requirements for Stable maturity
 - [Foundations](foundations/) — color, scale, typography and iconography
+- [ADR 0001 — editorial refinement](adr/0001-editorial-refinement.md) — warm ink/paper, accent ink, radius scale, floating-layer shadows, motion
 
 ## Engineering
 

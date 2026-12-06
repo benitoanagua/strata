@@ -50,13 +50,13 @@ Monochrome establishes structure; semantic color communicates intent.
 
 ## 3. Variant contract
 
-| variant    | Role                                             | Surface                                                                                                                                          |
-| ---------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `filled`   | High-emphasis solid action                       | `--btn-fill` solid + `--btn-on-fill` ink                                                                                                         |
-| `outlined` | Bordered action, transparent background          | `--btn-line` filete + `--btn-accent` ink                                                                                                         |
-| `text`     | Lightweight action, no permanent surface         | transparent, `--btn-accent` ink, hover tint                                                                                                      |
-| `elevated` | Neutral contained surface (raised step + filete) | `surface-raised` + `border-subtle` filete. **Name is legacy**: STRATA abolishes shadows; this variant is a surface treatment, not CSS elevation. |
-| `tonal`    | Chromatic container at moderate intensity        | `--btn-accent` @ ~18% tint + accent ink                                                                                                          |
+| variant    | Role                                             | Surface                                                                                                                                                       |
+| ---------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filled`   | High-emphasis solid action                       | `--btn-fill` solid + `--btn-on-fill` ink                                                                                                                      |
+| `outlined` | Bordered action, transparent background          | `--btn-line` filete + `--btn-accent` ink                                                                                                                      |
+| `text`     | Lightweight action, no permanent surface         | transparent, `--btn-accent` ink, hover tint                                                                                                                   |
+| `elevated` | Neutral contained surface (raised step + filete) | `surface-raised` + `border-subtle` filete. **Name is legacy**: resting components never cast shadows; this variant is a surface treatment, not CSS elevation. |
+| `tonal`    | Chromatic container at moderate intensity        | `--btn-accent` @ ~18% tint + accent ink                                                                                                                       |
 
 Rules:
 
@@ -142,4 +142,4 @@ Contracts become tests wherever the infrastructure exists:
 - Visual: Playwright baselines; intentional changes update only the
   affected local baselines, never to hide regressions.
 - Tokens: `pnpm audit` enforces `--strata-*` usage; no raw colors, no
-  `box-shadow` except `none`, radii within the 0–2 px scale.
+  `box-shadow` except `none` (floating layers may use `--strata-shadow-popover|modal`), radii from the 0–12 px scale tokens.

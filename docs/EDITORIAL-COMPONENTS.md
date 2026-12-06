@@ -1,6 +1,6 @@
 # Editorial components (news + wiki)
 
-Ported from the Vue 3 / Tailwind _UI Components Library_ (a Spanish-language news kit) into Lit elements that follow STRATA's laws: tokens only, 0–2 px radii, filetes instead of shadows, Carbon icons, serif for reading, sans for chrome, mono for tags and numbers.
+Ported from the Vue 3 / Tailwind _UI Components Library_ (a Spanish-language news kit) into Lit elements that follow STRATA's laws: tokens only, 0–12 px scale radii, filetes instead of resting shadows, Carbon icons, serif for reading, sans for chrome, mono for tags and numbers.
 
 | STRATA element                                                           | Origin (library)                | Wiki use                                               |
 | ------------------------------------------------------------------------ | ------------------------------- | ------------------------------------------------------ |

@@ -25,7 +25,7 @@ apps/catalog
 
 ## Packages
 
-- `@strata-design-system/tokens`: primitive and semantic design tokens, CSS output, typography and a grayscale-first color contract with optional accent.
+- `@strata-design-system/tokens`: primitive and semantic design tokens, CSS output, typography and a monotone-first (warm ink on paper) color contract with a single accent ink.
 - `@strata-design-system/core`: shared type contracts, theme utilities and the Scale Law.
 - `@strata-design-system/components`: publishable Lit Web Components and their public TypeScript contracts.
 - `@strata-design-system/prose`: platform-agnostic reading layer (serif body, editorial measure, filetes) exported as `prose.css`. Any site can consume it on top of `@strata-design-system/tokens`.

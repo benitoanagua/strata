@@ -3,8 +3,8 @@
 `integrations/mediawiki` is a reading-first MediaWiki skin (MediaWiki **1.39+**)
 built on the STRATA design tokens. It targets long-form reading — the same
 LaTeX-editorial discipline as the rest of the system: serif body, sans chrome,
-mono metadata, filetes instead of shadows, grayscale-first with an optional
-disabled accent.
+mono metadata, filetes instead of resting shadows, monotone-first with a
+single accent ink.
 
 The skin is distributed as `dist/Strata/` — the folder name **must** match
 the skin name (`Strata`), because `skin.json` registers it as
@@ -82,10 +82,10 @@ the skin name (`Strata`), because `skin.json` registers it as
   the variables in `resources/skin.css` (or ship a `common.css` user style).
 - The reading styles live in `@strata-design-system/prose`; skin-specific tweaks go in
   `resources/skin.css`, not in `prose.css`.
-- To enable the single optional accent for links/focus, set
-  `accent.enabled: true` in `@strata-design-system/tokens` before building — the skin's
-  link color already reads `--strata-color-accent-link` with a monochrome
-  fallback.
+- The single accent ink is enabled by default in `@strata-design-system/tokens`;
+  set `accent.enabled: false` before building to fall back to monochrome links —
+  the skin's link color already reads `--strata-color-accent-link` with a
+  monochrome fallback.
 - Fonts come from Google Fonts via the `skins.strata.fonts` JS module
   (see Install §4). If
   your wiki must be fully self-hosted, replace those links with `@font-face`

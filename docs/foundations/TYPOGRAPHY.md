@@ -47,3 +47,12 @@ screen. `reading-small` (13/20) covers captions and notes;
 - `font-family` may only reference `--strata-font-serif`, `--strata-font-sans`
   or `--strata-font-mono` — enforced by `packages/components/test/fonts.test.ts`.
 - Mono is not decorative: it marks tags, identifiers, counts and aligned data.
+
+## Display tier (editorial moments only)
+
+`display-large` (34/38 px) and `display-medium` (28/32 px, used on narrow
+viewports) exist solely for article titles and landing headlines. They are set
+in Source Serif 4 with `font-optical-sizing: auto` (the `opsz` axis) and
+`text-wrap: balance`, and are never used for interface chrome, where headings
+stay ≤ 24 px. Deck lines pair with them in italic; kickers and metadata stay in
+Source Sans 3 or Source Code Pro.

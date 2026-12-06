@@ -14,7 +14,7 @@ Every public component must define:
 
 ## Mandatory structural rule
 
-`micro → small → medium → large → hero` must be monotonic for radius and border capacity. Elevation is abolished (`--strata-elevation-*` always resolves to `none`); separation comes from hairlines, whitespace and tonal surfaces — never `box-shadow`.
+`micro → small → medium → large → hero` must be monotonic for radius and border capacity. Resting elevation is 0 (`--strata-elevation-*` always resolves to `none`); separation comes from hairlines, whitespace and tonal surfaces — never a resting `box-shadow`. Floating layers alone may use `--strata-shadow-popover|modal`.
 
 A component may choose `border: 0` for a particular variant, but it may not use a structural treatment heavier than its declared size.
 

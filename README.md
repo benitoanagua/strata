@@ -4,10 +4,10 @@ STRATA is a contemporary editorial design system for mobile-first interfaces. It
 
 ## Core laws
 
-- **Monochrome establishes structure.**
-- **Color is an exception, never a system — but it is obligatory when its absence reduces clarity.** (One scoped exception: taxonomy hues tell tags and categories apart; see `docs/DESIGN-LAWS.md` §4.) STRATA is grayscale-first (the ink ramp of the editorial CVs); a single accent is optional and disabled by default, and only three desaturated status colors exist, always paired with a non-color cue. Semantic color must be used for destructive, success and warning actions — including solid surfaces when emphasis warrants it; component-level rules live in `docs/COMPONENT-UX-CONTRACT.md`.
+- **One tonal family — ink on paper — establishes structure.**
+- **Color is an exception, never a system — but it is obligatory when its absence reduces clarity.** (One scoped exception: taxonomy hues tell tags and categories apart; see `docs/DESIGN-LAWS.md` §4.) STRATA is monotone-first (the warm ink ramp of the editorial CVs); a single accent — the second ink — marks links, focus and selection, and only three desaturated status colors exist, always paired with a non-color cue. Semantic color must be used for destructive, success and warning actions — including solid surfaces when emphasis warrants it; component-level rules live in `docs/COMPONENT-UX-CONTRACT.md`.
 - **Typography leads hierarchy.** Source Serif 4 is the reading (body) family, Source Sans 3 is the interface family (dashboards, menus), and Source Code Pro is reserved for tags, data and numeric alignment. Fonts load from Google Fonts, never from the repository (`@strata-design-system/tokens/fonts.css`).
-- **Physical scale determines structural weight.** `micro → small → medium → large → hero` controls radius and border monotonically; elevation is abolished — separation comes from hairlines, whitespace and tonal surfaces.
+- **Physical scale determines structural weight.** `micro → small → medium → large → hero` controls radius (0–12 px) and border monotonically; resting elevation is 0 — separation comes from hairlines, whitespace and tonal surfaces, and only floating layers cast a paper shadow.
 - **Semantic importance never overrides physical scale.**
 - **Carbon Icons via Iconify is the only icon collection.** Use `iconify-icon` with `carbon:*` names.
 

@@ -139,3 +139,31 @@ Este registro verifica cada solicitud contra el código actual de STRATA
 4. `section-header` con contador en `subheading` → atributo `count`.
 5. `strata-search-field` placeholder → `density="compact"`.
 6. Textos en inglés hardcodeados → `lang="es"` en `<html>` (o `es` por elemento).
+
+### Refinamiento editorial (`0.2.0-next.5`): qué cambia para MamayaWiki
+
+Ver `docs/adr/0001-editorial-refinement.md`. MamayaWiki solo consume tokens
+(`strata-gaps.css` no define colores, radios ni sombras propios), así que **no
+requiere cambios de código**: el nuevo aspecto llega al subir la versión del
+paquete. Lo que cambia visualmente:
+
+- Superficies y texto pasan a papel/tinta cálidos; el acento (azul tinta) queda
+  **activado**: enlaces, anillo de foco y selección de texto.
+- Radios `0 / 2 / 4 / 8 / 12 px` en lugar de 0–2 px: botones y campos a 4 px,
+  modales y tarjetas a 8 px. `.code-list code` sigue en `small` (2 px).
+- Popover, modal, drawer y snackbar proyectan una sombra de papel; el resto
+  sigue plano. `strata-gaps.css` **no** debe añadir sombras: la política
+  `StrataGapsCss_SoloUsaTokensStrataYNoRedefineTokens` sigue vigente.
+- Los títulos de `strata-article-header` usan el nivel `display` (34 px). Las
+  vistas de gestión (`.auth-panel h1`, page-header) conservan `headline-*`.
+
+Al subir en MamayaWiki:
+
+1. `Directory.Packages.props` → nueva versión de `StrataDesignSystem.Web` y el
+   mismo número en `StrataDesignPolicyTests.PaqueteStrata_VaVersionadoSoloEnDirectoryPackagesProps`.
+2. Regenerar las capturas de `docs/migration/strata-0.2.0-next.3/` y revisar a
+   mano contraste de `app-header` (superficie raised) y estados de
+   `data-strata-dirty-guard`.
+3. Actualizar `docs/design/design-guide.md` (§ acento, radios y elevación) y
+   `docs/design/strata-adoption.md` (leyes 1–3): «acento desactivado», «radios
+   0–2 px» y «elevación abolida» dejan de ser ciertos.
