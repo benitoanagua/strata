@@ -22,11 +22,11 @@ export class StrataBreadcrumb extends StrataElement {
   ];
   /** Pipe-separated labels or a JSON array of `{ label, href }`. */
   @property() items: string | unknown[] = "";
-  @property({ type: String }) label = "Breadcrumb";
+  @property({ type: String }) label = "";
   render() {
     const items = parseItems(this.items);
     const last = items.length - 1;
-    return html`<nav aria-label=${this.label}>
+    return html`<nav aria-label=${this.label || this.t("nav.breadcrumb")}>
       <ol>
         ${items.map(
           (item, i) =>

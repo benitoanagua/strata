@@ -56,7 +56,7 @@ export class StrataRankedList extends StrataElement {
       }
     `,
   ];
-  @property({ type: String }) label = "Ranking";
+  @property({ type: String }) label = "";
   @property() items: string | unknown[] = "";
   @property({ type: String, reflect: true }) variant: "ordered" | "none" =
     "ordered";
@@ -80,10 +80,10 @@ export class StrataRankedList extends StrataElement {
       </li>`;
     });
     return ordered
-      ? html`<ol aria-label=${this.label}>
+      ? html`<ol aria-label=${this.label || this.t("editorial.ranking")}>
           ${rows}
         </ol>`
-      : html`<ul aria-label=${this.label}>
+      : html`<ul aria-label=${this.label || this.t("editorial.ranking")}>
           ${rows}
         </ul>`;
   }

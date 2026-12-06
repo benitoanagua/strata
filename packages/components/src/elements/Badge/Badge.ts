@@ -129,7 +129,7 @@ export class StrataBadge extends StrataElement {
       this.removable
         ? html`<button
             type="button"
-            aria-label="Remove"
+            aria-label=${this.t("common.remove")}
             @click=${() => this.dispatchEvent(new CustomEvent("remove", { bubbles: true, composed: true }))}
           >
             <iconify-icon icon="carbon:close" aria-hidden="true"></iconify-icon>

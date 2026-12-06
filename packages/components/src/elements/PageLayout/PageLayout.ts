@@ -75,11 +75,19 @@ export class StrataPageLayout extends StrataElement {
       ?data-start=${this.hasStart}
       ?data-end=${this.hasEnd}
     >
-      <aside class="start" ?data-filled=${this.hasStart} aria-label="Contents">
+      <aside
+        class="start"
+        ?data-filled=${this.hasStart}
+        aria-label=${this.t("layout.contents")}
+      >
         <slot name="aside-start" @slotchange=${this.track("hasStart")}></slot>
       </aside>
       <div class="main"><slot></slot></div>
-      <aside class="end" ?data-filled=${this.hasEnd} aria-label="Related">
+      <aside
+        class="end"
+        ?data-filled=${this.hasEnd}
+        aria-label=${this.t("layout.related")}
+      >
         <slot name="aside-end" @slotchange=${this.track("hasEnd")}></slot>
       </aside>
     </div>`;

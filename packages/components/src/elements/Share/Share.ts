@@ -105,7 +105,7 @@ export class StrataShare extends StrataElement {
       }
     `,
   ];
-  @property({ type: String }) label = "Share";
+  @property({ type: String }) label = "";
   /** Pipe-separated: `x|facebook|linkedin|whatsapp|telegram|email|copy`. */
   @property({ type: String }) networks = "x|facebook|linkedin|email|copy";
   @property({ type: String }) url = "";
@@ -120,9 +120,9 @@ export class StrataShare extends StrataElement {
   private async copy() {
     try {
       await navigator.clipboard?.writeText(this.target());
-      this.notice = "Link copied";
+      this.notice = this.t("common.linkCopied");
     } catch {
-      this.notice = "Could not copy link";
+      this.notice = this.t("common.copyFailed");
     }
     emitValueEvent(this, "strata-change", {
       network: "copy",
@@ -136,7 +136,7 @@ export class StrataShare extends StrataElement {
       .split("|")
       .map((n) => n.trim().toLowerCase())
       .filter((n) => n in NETWORKS);
-    return html`<ul aria-label=${this.label}>
+    return html`<ul aria-label=${this.label || this.t("common.share")}>
         ${keys.map((key) => {
           const net = NETWORKS[key];
           const icon = html`<iconify-icon
@@ -150,7 +150,7 @@ export class StrataShare extends StrataElement {
                     href=${net.build(this.target(), this.text)}
                     target=${key === "email" ? "_self" : "_blank"}
                     rel="noopener noreferrer"
-                    aria-label=${key === "email" ? "Share by email" : `Share on ${net.label}`}
+                    aria-label=${key === "email" ? this.t("common.shareByEmail") : this.t("common.shareOn", { network: net.label })}
                     >${icon}</a
                   >`
                 : html`<button

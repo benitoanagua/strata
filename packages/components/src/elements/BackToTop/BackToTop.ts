@@ -55,7 +55,7 @@ export class StrataBackToTop extends StrataElement {
       }
     `,
   ];
-  @property({ type: String }) label = "Back to top";
+  @property({ type: String }) label = "";
   @property({ type: Number }) threshold = 400;
   @property({ type: String, reflect: true }) variant: "floating" | "inline" =
     "floating";
@@ -99,12 +99,12 @@ export class StrataBackToTop extends StrataElement {
     const visible = this.variant === "inline" || this.scrolled;
     return html`<button
       type="button"
-      aria-label=${this.label}
+      aria-label=${this.label || this.t("layout.backToTop")}
       ?hidden=${!visible}
       @click=${this.go}
     >
       <iconify-icon icon="carbon:arrow-up" aria-hidden="true"></iconify-icon>
-      ${this.showLabel ? html`<span>${this.label}</span>` : nothing}
+      ${this.showLabel ? html`<span>${this.label || this.t("layout.backToTop")}</span>` : nothing}
     </button>`;
   }
 }

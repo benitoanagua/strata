@@ -117,14 +117,18 @@ export class StrataEntry extends StrataElement {
         ${
           metaItems.length
             ? html`<strata-meta
-                label="Details"
+                label=${this.t("common.details")}
                 .items=${metaItems}
               ></strata-meta>`
             : ""
         }
         ${
           tagItems.length
-            ? html`<div class="tags" role="group" aria-label="Tags">
+            ? html`<div
+                class="tags"
+                role="group"
+                aria-label=${this.t("control.entryTags")}
+              >
                 ${tagItems.map((item) => html`<strata-badge label=${item.label} hue="auto" href=${item.href || ""}></strata-badge>`)}
               </div>`
             : ""

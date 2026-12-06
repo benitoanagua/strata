@@ -207,7 +207,7 @@ export class StrataRadio extends StrataElement {
       missing
         ? {
             flags: { valueMissing: true },
-            message: "Please select one of these options.",
+            message: this.t("validation.selectOneOption"),
           }
         : { flags: {}, message: "" },
       this.inputEl,

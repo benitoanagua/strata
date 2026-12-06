@@ -61,7 +61,7 @@ export class StrataMessageBar extends StrataElement {
         ${
           this.dismissible
             ? html`<strata-close-button
-                label="Dismiss message"
+                label=${this.t("overlay.dismissMessage")}
                 @strata-close=${this.close}
               ></strata-close-button>`
             : ""

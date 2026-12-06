@@ -205,7 +205,7 @@ export class StrataSelect extends StrataElement {
       missing
         ? {
             flags: { valueMissing: true },
-            message: "Please select an item in the list.",
+            message: this.t("validation.selectItem"),
           }
         : { flags: {}, message: "" },
       this.selectEl,

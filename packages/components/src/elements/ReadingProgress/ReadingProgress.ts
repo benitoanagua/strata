@@ -32,7 +32,7 @@ export class StrataReadingProgress extends StrataElement {
     `,
   ];
   @property({ type: String }) target = "";
-  @property({ type: String }) label = "Reading progress";
+  @property({ type: String }) label = "";
   @property({ type: String, reflect: true }) placement: "fixed" | "inline" =
     "fixed";
   @state() private progress = 0;
@@ -66,7 +66,7 @@ export class StrataReadingProgress extends StrataElement {
     return html`<div
       class="track"
       role="progressbar"
-      aria-label=${this.label}
+      aria-label=${this.label || this.t("control.readingProgress")}
       aria-valuemin="0"
       aria-valuemax="100"
       aria-valuenow=${Math.round(this.progress * 100)}

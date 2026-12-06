@@ -2,6 +2,7 @@ import { LitElement, html, unsafeCSS } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Carousel.css?inline";
+import { strataTranslate } from "../../i18n.js";
 import type {
   CarouselChangeSource,
   CarouselGap,
@@ -20,7 +21,7 @@ export class StrataCarousel extends LitElement {
   @property({ type: String }) navigation: "counter" | "dots" | "none" =
     "counter";
   @property({ type: Boolean }) loop = false;
-  @property({ type: String }) label = "Featured content";
+  @property({ type: String }) label = "";
 
   @state() private index = 0;
   @state() private count = 0;
@@ -300,7 +301,7 @@ export class StrataCarousel extends LitElement {
       return html`<div
         class="dots"
         role="group"
-        aria-label="Choose content group"
+        aria-label=${strataTranslate(this, "media.chooseGroup")}
       >
         ${Array.from(
           { length: this.maxIndex + 1 },
@@ -309,7 +310,7 @@ export class StrataCarousel extends LitElement {
               type="button"
               class="strata-carousel__dot"
               ?data-active=${position === this.index}
-              aria-label=${"Go to group " + (position + 1)}
+              aria-label=${strataTranslate(this, "media.goToGroup", { index: position + 1 })}
               aria-current=${position === this.index ? "true" : "false"}
               tabindex=${position === this.index ? 0 : -1}
               @click=${() => this.change(position, "dot")}
@@ -333,7 +334,7 @@ export class StrataCarousel extends LitElement {
       class="carousel"
       role="region"
       aria-roledescription="carousel"
-      aria-label=${this.label}
+      aria-label=${this.label || strataTranslate(this, "media.featuredContent")}
       style=${
         "--desktop:" +
         this.normalizeItems(this.desktop) +
@@ -351,7 +352,7 @@ export class StrataCarousel extends LitElement {
       <div
         class="viewport"
         tabindex="0"
-        aria-label="Carousel items"
+        aria-label=${strataTranslate(this, "media.carouselItems")}
         @scroll=${this.onScroll}
       >
         <slot @slotchange=${this.refresh}></slot>
@@ -366,7 +367,7 @@ export class StrataCarousel extends LitElement {
                       <button
                         type="button"
                         class="strata-carousel__arrow"
-                        aria-label="Previous items"
+                        aria-label=${strataTranslate(this, "media.previousItems")}
                         ?disabled=${!this.loop && this.index === 0}
                         @click=${this.previous}
                       >
@@ -375,7 +376,7 @@ export class StrataCarousel extends LitElement {
                       <button
                         type="button"
                         class="strata-carousel__arrow"
-                        aria-label="Next items"
+                        aria-label=${strataTranslate(this, "media.nextItems")}
                         ?disabled=${!this.loop && this.index === this.maxIndex}
                         @click=${this.next}
                       >

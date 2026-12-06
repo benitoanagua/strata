@@ -168,7 +168,7 @@ export class StrataRadioGroup extends StrataElement {
       missing
         ? {
             flags: { valueMissing: true },
-            message: "Please select an option.",
+            message: this.t("validation.selectOption"),
           }
         : { flags: {}, message: "" },
       this.fieldsetEl,

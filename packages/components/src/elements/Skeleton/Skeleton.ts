@@ -1,5 +1,6 @@
 import { LitElement, html, css } from "lit";
 import { customElement, property } from "lit/decorators.js";
+import { strataTranslate } from "../../i18n.js";
 
 @customElement("strata-skeleton")
 export class StrataSkeleton extends LitElement {
@@ -55,7 +56,11 @@ export class StrataSkeleton extends LitElement {
           ? "skeleton skeleton--circle"
           : "skeleton";
     return html`
-      <div role="status" aria-label="Loading" style="width:${this.width};">
+      <div
+        role="status"
+        aria-label=${strataTranslate(this, "common.loading")}
+        style="width:${this.width};"
+      >
         ${Array.from(
           { length: count },
           (_, index) => html`

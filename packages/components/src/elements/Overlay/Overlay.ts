@@ -6,6 +6,7 @@ import type { OverlayAlign, OverlayPosition } from "../../types/overlay.js";
 import type { CardHeading, CardAspectRatio } from "../../types/card.js";
 import { TitleRendererMixin } from "../../mixins/TitleRenderer.js";
 import { safeHref } from "../../utils/items.js";
+import { strataTranslate } from "../../i18n.js";
 
 const BaseClass = TitleRendererMixin(LitElement);
 
@@ -90,7 +91,7 @@ export class StrataOverlay extends BaseClass {
               ? html`
                   <ul
                     class="strata-overlay__meta"
-                    aria-label="Article metadata"
+                    aria-label=${strataTranslate(this, "control.articleMetadata")}
                   >
                     ${this.author_name ? html`<li class="strata-overlay__meta-item">${this.author_name}</li>` : ""}
                     ${this.published_at ? html`<li class="strata-overlay__meta-item">${this.published_at}</li>` : ""}

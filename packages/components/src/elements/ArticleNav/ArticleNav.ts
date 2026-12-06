@@ -61,18 +61,18 @@ export class StrataArticleNav extends StrataElement {
       }
     `,
   ];
-  @property({ type: String }) label = "Article navigation";
+  @property({ type: String }) label = "";
   @property({ type: String }) prev = "";
   @property({ type: String, attribute: "prev-href" }) prevHref = "";
-  @property({ type: String, attribute: "prev-label" }) prevLabel = "Previous";
+  @property({ type: String, attribute: "prev-label" }) prevLabel = "";
   @property({ type: String }) next = "";
   @property({ type: String, attribute: "next-href" }) nextHref = "";
-  @property({ type: String, attribute: "next-label" }) nextLabel = "Next";
+  @property({ type: String, attribute: "next-label" }) nextLabel = "";
 
   render() {
     const prev = safeHref(this.prevHref);
     const next = safeHref(this.nextHref);
-    return html`<nav aria-label=${this.label}>
+    return html`<nav aria-label=${this.label || this.t("nav.article")}>
       ${
         this.prev && prev
           ? html`<a class="prev" href=${prev} rel="prev">
@@ -81,7 +81,7 @@ export class StrataArticleNav extends StrataElement {
                   icon="carbon:arrow-left"
                   aria-hidden="true"
                 ></iconify-icon
-                >${this.prevLabel}</span
+                >${this.prevLabel || this.t("common.previous")}</span
               >
               <span class="title">${this.prev}</span>
             </a>`
@@ -91,7 +91,7 @@ export class StrataArticleNav extends StrataElement {
         this.next && next
           ? html`<a class="next" href=${next} rel="next">
               <span class="dir"
-                >${this.nextLabel}<iconify-icon
+                >${this.nextLabel || this.t("common.next")}<iconify-icon
                   icon="carbon:arrow-right"
                   aria-hidden="true"
                 ></iconify-icon

@@ -3,6 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Tree.css?inline";
 import type { StrataTreeNode } from "../../types/tree.js";
+import { strataTranslate } from "../../i18n.js";
 
 const jsonConverter = {
   fromAttribute: (value: string | null): unknown => {
@@ -32,7 +33,7 @@ export class StrataTree extends LitElement {
   static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
 
   /** Accessible name for the tree. */
-  @property({ type: String }) label = "Tree";
+  @property({ type: String }) label = "";
   /** Tree data: `StrataTreeNode[]` or a JSON string (attribute or property). */
   @property({ attribute: "nodes", converter: jsonConverter })
   nodes: StrataTreeNode[] | string = [];
@@ -52,7 +53,7 @@ export class StrataTree extends LitElement {
   expandMode: "multiple" | "single" = "multiple";
   /** Message rendered when `nodes` is empty. */
   @property({ attribute: "empty-label", type: String })
-  emptyLabel = "No items";
+  emptyLabel = "";
 
   @state() private expandedIds = new Set<string>();
   @state() private selectedIdSet = new Set<string>();
@@ -500,13 +501,15 @@ export class StrataTree extends LitElement {
 
   render() {
     if (!this.nodeList().length) {
-      return html`<p class="strata-tree__empty">${this.emptyLabel}</p>`;
+      return html`<p class="strata-tree__empty">
+        ${this.emptyLabel || strataTranslate(this, "control.emptyTree")}
+      </p>`;
     }
     return html`
       <ul
         class="strata-tree"
         role="tree"
-        aria-label=${this.label}
+        aria-label=${this.label || strataTranslate(this, "control.tree")}
         aria-multiselectable=${this.multiple ? "true" : nothing}
         @keydown=${this.onKeydown}
       >

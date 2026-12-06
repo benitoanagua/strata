@@ -66,11 +66,13 @@ export class StrataAuthorBox extends StrataElement {
   /** Pipe-separated role line: `Editora|Desde 2021|128 artículos`. */
   @property({ type: String }) meta = "";
   @property({ type: String }) href = "";
-  @property({ type: String }) eyebrow = "Autor";
+  @property({ type: String }) eyebrow = "";
 
   render() {
     const href = safeHref(this.href);
-    return html`<article aria-label=${`${this.eyebrow}: ${this.name}`}>
+    return html`<article
+      aria-label=${`${this.eyebrow || this.t("editorial.authorBoxEyebrow")}: ${this.name}`}
+    >
       <strata-avatar
         .label=${this.name}
         .src=${this.avatar}
@@ -81,7 +83,10 @@ export class StrataAuthorBox extends StrataElement {
       </h3>
       ${
         this.meta
-          ? html`<strata-meta label="Perfil" .items=${this.meta}></strata-meta>`
+          ? html`<strata-meta
+              label=${this.t("editorial.authorBoxMeta")}
+              .items=${this.meta}
+            ></strata-meta>`
           : ""
       }
       <div>

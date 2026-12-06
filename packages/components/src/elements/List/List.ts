@@ -62,13 +62,13 @@ export class StrataList extends StrataElement {
   @property({ type: String, reflect: true }) density:
     "comfortable" | "compact" = "comfortable";
   @property({ type: Number }) columns = 1;
-  @property({ type: String }) label = "List";
+  @property({ type: String }) label = "";
   render() {
     const columns = Math.min(4, Math.max(1, Math.floor(this.columns) || 1));
     return html`<div
       class="strata-list"
       role="list"
-      aria-label=${this.label}
+      aria-label=${this.label || this.t("control.list")}
       style=${`--_cols:${columns}`}
     >
       <slot></slot>

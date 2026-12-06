@@ -23,12 +23,17 @@ export class StrataCommentThread extends StrataElement {
       }
     `,
   ];
-  @property({ type: String }) heading = "Comments";
+  @property({ type: String }) heading = "";
   @property({ type: Number }) count = 0;
 
   render() {
-    return html`<section aria-label=${this.heading}>
-      <strata-section-header heading=${this.heading} size="small">
+    return html`<section
+      aria-label=${this.heading || this.t("editorial.comments")}
+    >
+      <strata-section-header
+        heading=${this.heading || this.t("editorial.comments")}
+        size="small"
+      >
         ${this.count > 0 ? html`<span class="count">${this.count}</span>` : ""}
       </strata-section-header>
       <div class="list"><slot></slot></div>

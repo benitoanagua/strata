@@ -1,5 +1,6 @@
 import { LitElement, html, css } from "lit";
 import { customElement, property } from "lit/decorators.js";
+import { strataTranslate } from "../../i18n.js";
 @customElement("strata-progress")
 export class StrataProgress extends LitElement {
   static styles = css`
@@ -24,12 +25,12 @@ export class StrataProgress extends LitElement {
     }
   `;
   @property({ type: Number }) value = 0;
-  @property() label = "Progress";
+  @property() label = "";
   render() {
     return html`<div
       class="strata-progress__track"
       role="progressbar"
-      aria-label="${this.label}"
+      aria-label="${this.label || strataTranslate(this, "control.progress")}"
       aria-valuemin="0"
       aria-valuemax="100"
       aria-valuenow="${Math.max(0, Math.min(100, this.value))}"

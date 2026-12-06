@@ -69,7 +69,7 @@ export class StrataReferences extends StrataElement {
       }
     `,
   ];
-  @property({ type: String }) heading = "References";
+  @property({ type: String }) heading = "";
   @property() items: string | unknown[] = "";
   @state() private slotted: Entry[] = [];
   @state() private hit = "";
@@ -180,7 +180,9 @@ export class StrataReferences extends StrataElement {
       ${cites.map((c, i) => {
         const letter = String.fromCharCode(97 + (i % 26));
         const label =
-          cites.length > 1 ? `Back to citation ${letter}` : "Back to text";
+          cites.length > 1
+            ? this.t("editorial.backToCitation", { letter })
+            : this.t("editorial.backToText");
         return html`<a
             href=${`#${c.id}`}
             aria-label=${label}
@@ -193,9 +195,11 @@ export class StrataReferences extends StrataElement {
 
   render() {
     const entries = this.entries();
-    return html`<section aria-label=${this.heading}>
+    return html`<section
+      aria-label=${this.heading || this.t("editorial.references")}
+    >
       <strata-section-header
-        heading=${this.heading}
+        heading=${this.heading || this.t("editorial.references")}
         size="small"
       ></strata-section-header>
       <ol>

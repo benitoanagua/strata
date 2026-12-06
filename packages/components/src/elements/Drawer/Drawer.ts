@@ -11,7 +11,7 @@ export class StrataDrawer extends StrataElement {
   static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
 
   @property({ type: Boolean, reflect: true }) open = false;
-  @property({ type: String }) title = "Drawer";
+  @property({ type: String }) title = "";
   @property({ type: String, reflect: true }) position: DrawerPosition = "right";
   @property({ type: Boolean, reflect: true }) overlay = true;
   @property({ type: Boolean, attribute: "close-on-overlay" }) closeOnOverlay =
@@ -151,9 +151,11 @@ export class StrataDrawer extends StrataElement {
         tabindex="-1"
       >
         <header class="strata-drawer__header">
-          <h2 id=${this.titleId} class="strata-drawer__title">${this.title}</h2>
+          <h2 id=${this.titleId} class="strata-drawer__title">
+            ${this.title || this.t("control.drawer")}
+          </h2>
           <strata-close-button
-            label="Close drawer"
+            label=${this.t("overlay.closeDrawer")}
             @strata-close=${this.closeDrawer}
           ></strata-close-button>
         </header>

@@ -45,7 +45,7 @@ export class StrataCloseButton extends StrataElement {
       }
     `,
   ];
-  @property({ type: String }) label = "Close";
+  @property({ type: String }) label = "";
   focus() {
     this.renderRoot.querySelector<HTMLButtonElement>("button")?.focus();
   }
@@ -58,7 +58,7 @@ export class StrataCloseButton extends StrataElement {
   render() {
     return html`<button
       type="button"
-      aria-label=${this.label}
+      aria-label=${this.label || this.t("common.close")}
       @click=${this.emitClose}
     >
       <iconify-icon icon="carbon:close" aria-hidden="true"></iconify-icon>

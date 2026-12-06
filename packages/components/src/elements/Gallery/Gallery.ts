@@ -326,7 +326,7 @@ export class StrataGallery extends StrataElement {
   @property({ type: Number }) columns = 3;
   @property({ type: String }) layout: GalleryLayout = "masonry";
   @property({ type: Boolean }) lightbox = true;
-  @property({ type: String }) label = "Gallery";
+  @property({ type: String }) label = "";
   @property({ type: Boolean, attribute: "show-counter" }) showCounter = true;
   @property({ type: String }) animation: LightboxAnimation = "slide";
   @property({ type: String }) navigation: GalleryNavigation = "none";
@@ -538,7 +538,7 @@ export class StrataGallery extends StrataElement {
         controls
         autoplay
         playsinline
-        aria-label=${media.getAttribute("aria-label") || "Gallery video"}
+        aria-label=${media.getAttribute("aria-label") || this.t("media.galleryVideo")}
       ></video>`;
     }
     return html`<img src=${media.currentSrc || media.src} alt=${media.alt} />`;
@@ -564,7 +564,7 @@ export class StrataGallery extends StrataElement {
         class="grid grid--${layout}"
         style=${`--_cols:${columns}`}
         role="group"
-        aria-label=${this.label}
+        aria-label=${this.label || this.t("control.gallery")}
         @click=${this.open}
         @keydown=${this.onItemKeydown}
       >
@@ -573,7 +573,7 @@ export class StrataGallery extends StrataElement {
       ${
         this.lightbox
           ? html` <dialog
-              aria-label=${this.label}
+              aria-label=${this.label || this.t("control.gallery")}
               @close=${this.resetLightboxState}
               @keydown=${this.onKey}
             >
@@ -582,7 +582,7 @@ export class StrataGallery extends StrataElement {
                 <button
                   class="close"
                   type="button"
-                  aria-label="Close gallery"
+                  aria-label=${this.t("overlay.closeGallery")}
                   @click=${this.close}
                 >
                   <iconify-icon icon="carbon:close"></iconify-icon>
@@ -603,7 +603,7 @@ export class StrataGallery extends StrataElement {
               >
                 <button
                   type="button"
-                  aria-label="Previous media"
+                  aria-label=${this.t("media.previousMedia")}
                   @click=${() => this.step(-1)}
                 >
                   <iconify-icon icon="carbon:chevron-left"></iconify-icon>
@@ -611,7 +611,7 @@ export class StrataGallery extends StrataElement {
                 ${this.renderMedia(media)}
                 <button
                   type="button"
-                  aria-label="Next media"
+                  aria-label=${this.t("media.nextMedia")}
                   @click=${() => this.step(1)}
                 >
                   <iconify-icon icon="carbon:chevron-right"></iconify-icon>
@@ -622,7 +622,7 @@ export class StrataGallery extends StrataElement {
                 this.navigation !== "none"
                   ? html` <nav
                       class="navigation ${this.navigation}"
-                      aria-label="Gallery navigation"
+                      aria-label=${this.t("media.galleryNavigation")}
                     >
                       ${items.map((item, itemIndex) => {
                         const itemMedia = this.media(item);

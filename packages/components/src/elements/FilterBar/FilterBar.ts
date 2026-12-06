@@ -109,12 +109,12 @@ export class StrataFilterBar extends StrataElement {
       }
     `,
   ];
-  @property({ type: String }) label = "Filter";
+  @property({ type: String }) label = "";
   @property() items: string | unknown[] = "";
   @property({ type: String }) value = "";
   @property({ type: String, reflect: true }) view: "list" | "grid" = "list";
   @property({ type: String }) sort: "asc" | "desc" = "desc";
-  @property({ type: String, attribute: "all-label" }) allLabel = "All";
+  @property({ type: String, attribute: "all-label" }) allLabel = "";
   @property({ type: Boolean }) hues = true;
   @property({ type: Boolean, attribute: "hide-tools" }) hideTools = false;
   @property({ type: Boolean }) searchable = false;
@@ -122,7 +122,7 @@ export class StrataFilterBar extends StrataElement {
   @property() facets: string | StrataFilterFacet[] = "";
   @property() filterValues: string | Record<string, string> = {};
   @property({ type: String, attribute: "search-placeholder" })
-  searchPlaceholder = "Search";
+  searchPlaceholder = "";
   @state() private facetState: Record<string, string> = {};
 
   private get parsedFacets(): StrataFilterFacet[] {
@@ -181,18 +181,22 @@ export class StrataFilterBar extends StrataElement {
     const items = parseItems(this.items);
     const facets = this.parsedFacets;
     return html`
-      <div class="filters" role="group" aria-label=${this.label}>
+      <div
+        class="filters"
+        role="group"
+        aria-label=${this.label || this.t("control.filter")}
+      >
         <ul>
-          ${this.chip(this.allLabel, "")}${items.map((item) => this.chip(item.label, item.label))}
+          ${this.chip(this.allLabel || this.t("control.all"), "")}${items.map((item) => this.chip(item.label, item.label))}
         </ul>
       </div>
-      ${this.searchable ? html`<input class="search" type="search" aria-label=${this.searchPlaceholder} placeholder=${this.searchPlaceholder} .value=${this.search} @input=${(e: Event) => this.set({ search: (e.target as HTMLInputElement).value })} />` : nothing}
+      ${this.searchable ? html`<input class="search" type="search" aria-label=${this.searchPlaceholder || this.t("field.search")} placeholder=${this.searchPlaceholder || this.t("field.search")} .value=${this.search} @input=${(e: Event) => this.set({ search: (e.target as HTMLInputElement).value })} />` : nothing}
       ${
         facets.length
           ? html`<div
               class="facets"
               role="group"
-              aria-label="Additional filters"
+              aria-label=${this.t("control.additionalFilters")}
             >
               ${facets.map(
                 (facet) =>
@@ -203,7 +207,9 @@ export class StrataFilterBar extends StrataElement {
                       .value=${this.selectedFacets[facet.name] || ""}
                       @change=${(e: Event) => this.onFacetChange(facet.name, e)}
                     >
-                      <option value="">All ${facet.label}</option>
+                      <option value="">
+                        ${this.t("control.allOption", { label: facet.label })}
+                      </option>
                       ${facet.options.map((option) => html`<option value=${option}>${option}</option>`)}
                     </select></label
                   >`,
@@ -214,11 +220,15 @@ export class StrataFilterBar extends StrataElement {
       ${
         this.hideTools
           ? nothing
-          : html`<div class="tools" role="group" aria-label="View and order">
+          : html`<div
+              class="tools"
+              role="group"
+              aria-label=${this.t("control.viewAndOrder")}
+            >
               <button
                 type="button"
                 class="tool"
-                aria-label="List view"
+                aria-label=${this.t("control.listView")}
                 aria-pressed=${String(this.view === "list")}
                 @click=${() => this.set({ view: "list" })}
               >
@@ -227,7 +237,7 @@ export class StrataFilterBar extends StrataElement {
               <button
                 type="button"
                 class="tool"
-                aria-label="Grid view"
+                aria-label=${this.t("control.gridView")}
                 aria-pressed=${String(this.view === "grid")}
                 @click=${() => this.set({ view: "grid" })}
               >
@@ -236,7 +246,7 @@ export class StrataFilterBar extends StrataElement {
               <button
                 type="button"
                 class="tool"
-                aria-label="Sort ascending"
+                aria-label=${this.t("control.sortAscending")}
                 aria-pressed=${String(this.sort === "asc")}
                 @click=${() => this.set({ sort: "asc" })}
               >
@@ -245,7 +255,7 @@ export class StrataFilterBar extends StrataElement {
               <button
                 type="button"
                 class="tool"
-                aria-label="Sort descending"
+                aria-label=${this.t("control.sortDescending")}
                 aria-pressed=${String(this.sort === "desc")}
                 @click=${() => this.set({ sort: "desc" })}
               >

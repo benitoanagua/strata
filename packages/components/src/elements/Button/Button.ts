@@ -11,6 +11,7 @@ import type {
 } from "../../types/button.js";
 import { safeHref } from "../../utils/items.js";
 import { attachFormInternals } from "../../utils/formAssociated.js";
+import { strataTranslate } from "../../i18n.js";
 
 @customElement("strata-button")
 export class StrataButton extends LitElement {
@@ -147,7 +148,7 @@ export class StrataButton extends LitElement {
     if (!this.confirmEnabled) return nothing;
     return html`<strata-modal
       ?open=${this.confirmOpen}
-      title=${this.confirmTitle || "Confirm"}
+      title=${this.confirmTitle || strataTranslate(this, "common.confirm")}
       @modal-close=${() => (this.confirmOpen = false)}
     >
       ${this.confirmMessage ? html`<p>${this.confirmMessage}</p>` : nothing}
@@ -155,13 +156,13 @@ export class StrataButton extends LitElement {
         slot="actions"
         variant="filled"
         color="error"
-        label=${this.confirmLabel || "Confirm"}
+        label=${this.confirmLabel || strataTranslate(this, "common.confirm")}
         @click=${this.handleConfirm}
       ></strata-button>
       <strata-button
         slot="actions"
         variant="text"
-        label="Cancel"
+        label=${strataTranslate(this, "common.cancel")}
         @click=${this.handleConfirmCancel}
       ></strata-button>
     </strata-modal>`;

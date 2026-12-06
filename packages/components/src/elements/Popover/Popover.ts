@@ -64,10 +64,9 @@ export class StrataPopover extends StrataElement {
 
   @property({ type: Boolean, reflect: true }) open = false;
   private hoverCloseTimer: ReturnType<typeof setTimeout> | undefined;
-  @property({ type: String }) label = "Popover";
+  @property({ type: String }) label = "";
   @property({ type: String }) trigger: "click" | "hover" = "click";
-  @property({ type: String, attribute: "trigger-label" }) triggerLabel =
-    "Open popover";
+  @property({ type: String, attribute: "trigger-label" }) triggerLabel = "";
   @property({ type: Boolean, attribute: "close-on-outside" }) closeOnOutside =
     true;
 
@@ -129,13 +128,13 @@ export class StrataPopover extends StrataElement {
           aria-haspopup="dialog"
           aria-expanded=${this.open}
         >
-          ${this.triggerLabel}
+          ${this.triggerLabel || this.t("control.openPopover")}
         </button>
       </slot>
       <div
         class="strata-popover"
         role="dialog"
-        aria-label=${this.label}
+        aria-label=${this.label || this.t("control.popover")}
         @click=${(event: Event) => event.stopPropagation()}
         @strata-close=${() => (this.open = false)}
         @mouseenter=${this.openOnHover}
@@ -145,8 +144,10 @@ export class StrataPopover extends StrataElement {
         ?hidden=${!this.open}
       >
         <header class="strata-popover__header">
-          <strong>${this.label}</strong
-          ><strata-close-button label="Close popover"></strata-close-button>
+          <strong>${this.label || this.t("control.popover")}</strong
+          ><strata-close-button
+            label=${this.t("overlay.closePopover")}
+          ></strata-close-button>
         </header>
         <div class="strata-popover__body"><slot></slot></div>
       </div>

@@ -23,7 +23,7 @@ export class StrataNumberField extends StrataElement {
   @property({ type: String, reflect: true }) name = "";
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) required = false;
-  @property({ type: String }) label = "Number";
+  @property({ type: String }) label = "";
   @property({ type: Boolean, reflect: true }) error = false;
   @property({ type: String, attribute: "error-message" }) errorMessage = "";
 
@@ -126,6 +126,7 @@ export class StrataNumberField extends StrataElement {
       min: this.min,
       max: this.max,
       step: this.step,
+      lang: this.strataLang,
     });
     this.formCtrl.syncValidity(disabled, result, this.inputEl);
   }
@@ -163,7 +164,7 @@ export class StrataNumberField extends StrataElement {
       <label
         class="strata-field strata-number-field"
         data-invalid=${isInvalid ? "true" : nothing}
-        ><span>${this.label}</span
+        ><span>${this.label || this.t("field.number")}</span
         ><input
           class="strata-number-field__input"
           type="number"

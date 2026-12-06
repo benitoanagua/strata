@@ -1,4 +1,13 @@
 import { css, html } from "lit";
+import { strataLangFor, strataT } from "../i18n.js";
+
+function tr(
+  lang: string | undefined,
+  key: string,
+  vars?: Record<string, string | number>,
+): string {
+  return strataT(key, lang, vars);
+}
 
 export interface ValidityFlags {
   valueMissing?: boolean;
@@ -105,6 +114,7 @@ export function validateTextConstraints(opts: {
   maxlength?: number;
   type?: string;
   input?: HTMLInputElement | null;
+  lang?: string;
 }): ValidityResult {
   const {
     value,
@@ -114,12 +124,13 @@ export function validateTextConstraints(opts: {
     maxlength = -1,
     type = "text",
     input,
+    lang,
   } = opts;
 
   if (required && value.length === 0) {
     return {
       flags: { valueMissing: true },
-      message: "Please fill out this field.",
+      message: tr(lang, "validation.valueMissing"),
     };
   }
 
@@ -133,31 +144,31 @@ export function validateTextConstraints(opts: {
         flags: { typeMismatch: true },
         message:
           type === "email"
-            ? "Please enter an email address."
+            ? tr(lang, "validation.typeMismatchEmail")
             : type === "url"
-              ? "Please enter a URL."
-              : "Please enter a valid value.",
+              ? tr(lang, "validation.typeMismatchUrl")
+              : tr(lang, "validation.typeMismatch"),
       };
     }
 
     if (minlength > 0 && value.length < minlength) {
       return {
         flags: { tooShort: true },
-        message: `Please lengthen this text to ${minlength} characters or more.`,
+        message: tr(lang, "validation.tooShort", { minlength }),
       };
     }
 
     if (maxlength >= 0 && value.length > maxlength) {
       return {
         flags: { tooLong: true },
-        message: `Please shorten this text to no more than ${maxlength} characters.`,
+        message: tr(lang, "validation.tooLong", { maxlength }),
       };
     }
 
     if (pattern && !matchesPattern(value, pattern)) {
       return {
         flags: { patternMismatch: true },
-        message: "Please match the requested format.",
+        message: tr(lang, "validation.patternMismatch"),
       };
     }
   }
@@ -205,6 +216,7 @@ export function validateNumberConstraints(opts: {
   min?: number;
   max?: number;
   step?: number;
+  lang?: string;
 }): ValidityResult {
   const {
     value,
@@ -213,19 +225,20 @@ export function validateNumberConstraints(opts: {
     min = -Infinity,
     max = Infinity,
     step = 1,
+    lang,
   } = opts;
 
   if (required && (empty || Number.isNaN(value))) {
     return {
       flags: { valueMissing: true },
-      message: "Please fill out this field.",
+      message: tr(lang, "validation.valueMissing"),
     };
   }
 
   if (!empty && Number.isNaN(value)) {
     return {
       flags: { badInput: true },
-      message: "Please enter a number.",
+      message: tr(lang, "validation.numberInvalid"),
     };
   }
 
@@ -233,13 +246,13 @@ export function validateNumberConstraints(opts: {
     if (Number.isFinite(min) && value < min) {
       return {
         flags: { rangeUnderflow: true },
-        message: `Value must be greater than or equal to ${min}.`,
+        message: tr(lang, "validation.rangeUnderflow", { min }),
       };
     }
     if (Number.isFinite(max) && value > max) {
       return {
         flags: { rangeOverflow: true },
-        message: `Value must be less than or equal to ${max}.`,
+        message: tr(lang, "validation.rangeOverflow", { max }),
       };
     }
     if (Number.isFinite(step) && step > 0) {
@@ -260,7 +273,7 @@ export function validateNumberConstraints(opts: {
       if (scaledStep > 0 && Math.abs(scaledDelta % scaledStep) > 1e-6) {
         return {
           flags: { stepMismatch: true },
-          message: "Please enter a valid value.",
+          message: tr(lang, "validation.typeMismatch"),
         };
       }
     }
@@ -274,13 +287,14 @@ export function validateDateConstraints(opts: {
   required?: boolean;
   min?: string;
   max?: string;
+  lang?: string;
 }): ValidityResult {
-  const { value, required = false, min = "", max = "" } = opts;
+  const { value, required = false, min = "", max = "", lang } = opts;
 
   if (required && !value) {
     return {
       flags: { valueMissing: true },
-      message: "Please fill out this field.",
+      message: tr(lang, "validation.valueMissing"),
     };
   }
 
@@ -288,13 +302,13 @@ export function validateDateConstraints(opts: {
     if (min && value < min) {
       return {
         flags: { rangeUnderflow: true },
-        message: `Value must be ${min} or later.`,
+        message: tr(lang, "validation.dateUnderflow", { min }),
       };
     }
     if (max && value > max) {
       return {
         flags: { rangeOverflow: true },
-        message: `Value must be ${max} or earlier.`,
+        message: tr(lang, "validation.dateOverflow", { max }),
       };
     }
   }
@@ -421,7 +435,8 @@ export class StrataFormController {
     }
 
     if (hasInvalidFlags(flags)) {
-      const msg = message || "Invalid value.";
+      const msg =
+        message || tr(strataLangFor(this.host), "validation.invalidValue");
       this.fallbackFlags = flags;
       this.fallbackMessage = msg;
       if (typeof this.internals?.setValidity === "function") {

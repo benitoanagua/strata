@@ -64,3 +64,4 @@ export function assertStrataScaleLaw(): void {
 }
 
 export * from "./theme.js";
+export * from "./i18n.js";

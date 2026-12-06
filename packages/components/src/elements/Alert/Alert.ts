@@ -210,7 +210,7 @@ export class StrataAlert extends StrataElement {
           ? html`<button
               class="strata-alert__close"
               type="button"
-              aria-label="Dismiss alert"
+              aria-label=${this.t("overlay.dismissAlert")}
               @click=${() => this.dismiss("manual")}
             >
               <iconify-icon

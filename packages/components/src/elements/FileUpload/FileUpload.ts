@@ -44,7 +44,7 @@ export class StrataFileUpload extends StrataElement {
 
   @property({ type: String }) accept = "";
   @property({ type: Boolean }) multiple = false;
-  @property({ type: String }) label = "Choose file";
+  @property({ type: String }) label = "";
   @property({ type: String, reflect: true }) name = "";
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) required = false;
@@ -165,7 +165,7 @@ export class StrataFileUpload extends StrataElement {
       missing
         ? {
             flags: { valueMissing: true },
-            message: "Please select a file.",
+            message: this.t("validation.selectFile"),
           }
         : { flags: {}, message: "" },
       this.input,
@@ -231,7 +231,7 @@ export class StrataFileUpload extends StrataElement {
         @dragover=${this.handleDragOver}
         @dragleave=${this.handleDragLeave}
         ><iconify-icon icon="carbon:upload" aria-hidden="true"></iconify-icon
-        ><span><slot>${this.label}</slot></span
+        ><span><slot>${this.label || this.t("field.chooseFile")}</slot></span
         ><input
           type="file"
           name=${this.name || nothing}
@@ -248,7 +248,7 @@ export class StrataFileUpload extends StrataElement {
         this.fileNames.length
           ? html`<ul
               class="strata-file-upload__files"
-              aria-label="Selected files"
+              aria-label=${this.t("field.selectedFiles")}
             >
               ${this.fileNames.map((name) => html`<li>${name}</li>`)}
             </ul>`

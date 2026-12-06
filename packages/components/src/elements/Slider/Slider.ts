@@ -108,6 +108,7 @@ export class StrataSlider extends StrataElement {
       min: this.min,
       max: this.max,
       step: this.step,
+      lang: this.strataLang,
     });
     this.formCtrl.syncValidity(disabled, result, this.inputEl);
   }
@@ -135,7 +136,7 @@ export class StrataSlider extends StrataElement {
 
     return html`<div class="strata-field-wrapper">
       <input
-        aria-label=${this.label || "Slider"}
+        aria-label=${this.label || this.t("field.slider")}
         type="range"
         name=${this.name || nothing}
         .value=${String(this.value)}

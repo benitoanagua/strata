@@ -1,5 +1,6 @@
 import { LitElement, css } from "lit";
 import { property } from "lit/decorators.js";
+import { strataLangFor, strataT } from "../i18n.js";
 
 export const strataComponentStyles = css`
   :host {
@@ -350,4 +351,14 @@ export abstract class StrataElement extends LitElement {
   @property({ type: String, reflect: true }) size:
     "micro" | "small" | "medium" | "large" | "hero" = "medium";
   @property({ type: String }) tone = "neutral";
+
+  /** Effective STRATA language for this element (nearest `lang`, else `en`). */
+  get strataLang(): string {
+    return strataLangFor(this);
+  }
+
+  /** Translate an internal UI string; explicit props always win over this. */
+  protected t(key: string, vars?: Record<string, string | number>): string {
+    return strataT(key, this.strataLang, vars);
+  }
 }

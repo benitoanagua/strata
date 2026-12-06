@@ -182,9 +182,9 @@ export class StrataToc extends StrataElement {
       }
     `,
   ];
-  @property({ type: String }) label = "Contents";
+  @property({ type: String }) label = "";
   /** Visible title; empty hides it (the nav keeps `label` as its name). */
-  @property({ type: String }) heading = "Contents";
+  @property({ type: String }) heading = "";
   /** CSS selector of the article whose headings build the TOC. */
   @property({ type: String }) target = "";
   /** Heading levels to include, e.g. `2-4`. */
@@ -197,8 +197,9 @@ export class StrataToc extends StrataElement {
   @property({ type: Number }) offset = 96;
   @property({ type: String, reflect: true }) variant: "list" | "rail" = "list";
   @property({ type: Boolean, reflect: true }) sticky = false;
-  @property({ type: String, attribute: "expand-label" }) expandLabel =
-    "Toggle subsections";
+  @property({ type: String, attribute: "expand-label" }) expandLabel = this.t(
+    "control.toggleSubsections",
+  );
   @state() private list: HeadingInfo[] = [];
   @state() private current = "";
   @state() private open = new Set<string>();
@@ -382,12 +383,15 @@ export class StrataToc extends StrataElement {
   }
 
   render() {
-    if (!this.list.length) return html`<nav aria-label=${this.label}></nav>`;
+    if (!this.list.length)
+      return html`<nav
+        aria-label=${this.label || this.t("control.toc")}
+      ></nav>`;
     const min = Math.min(...this.list.map((h) => h.level));
-    return html`<nav aria-label=${this.label}>
+    return html`<nav aria-label=${this.label || this.t("control.toc")}>
       ${
         this.heading && this.variant !== "rail"
-          ? html`<p class="title">${this.heading}</p>`
+          ? html`<p class="title">${this.heading || this.t("control.toc")}</p>`
           : nothing
       }
       ${
