@@ -68,6 +68,7 @@ Este registro verifica cada solicitud contra el código actual de STRATA
 
 ## Registro de actualización
 
-| Fecha      | Cambio                                                                   |
-| ---------- | ------------------------------------------------------------------------ |
-| 2026-12-06 | Emisión inicial del registro con verificación contra `main` (`729d756`). |
+| Fecha      | Cambio                                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------------------------- |
+| 2026-12-06 | Emisión inicial del registro con verificación contra `main` (`729d756`).                                        |
+| 2026-12-06 | Actualización: WP0–WP1 completos; WP2 parcial (REQ-16/17/18, VIS-02/07, List sin `style=`). WP3–WP9 pendientes. |
