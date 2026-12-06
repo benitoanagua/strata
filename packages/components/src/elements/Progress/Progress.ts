@@ -1,4 +1,6 @@
 import { LitElement, html, css } from "lit";
+import { styleMap } from "lit/directives/style-map.js";
+
 import { customElement, property } from "lit/decorators.js";
 import { strataTranslate } from "../../i18n.js";
 @customElement("strata-progress")
@@ -37,7 +39,7 @@ export class StrataProgress extends LitElement {
     >
       <div
         class="strata-progress__bar"
-        style="width:${Math.max(0, Math.min(100, this.value))}%"
+        style=${styleMap({ width: `${Math.max(0, Math.min(100, this.value))}%` })}
       ></div>
     </div>`;
   }

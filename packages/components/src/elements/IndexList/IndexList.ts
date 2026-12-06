@@ -74,9 +74,15 @@ export class StrataIndexList extends StrataElement {
       : [];
   }
 
-  render() {
+  protected override updated() {
     const cols = Math.min(4, Math.max(1, Number(this.columns) || 1));
-    return html`<div class="groups" style=${`--_cols:${cols}`}>
+    this.renderRoot
+      .querySelector<HTMLElement>(".groups")
+      ?.style.setProperty("--_cols", String(cols));
+  }
+
+  render() {
+    return html`<div class="groups">
       ${this.parse().map(
         (group) =>
           html`<section>

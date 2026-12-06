@@ -468,6 +468,12 @@ export class StrataGallery extends StrataElement {
       this.layoutObserver = new ResizeObserver(() => this.syncMasonrySpans());
       this.layoutObserver.observe(this);
     }
+    this.renderRoot
+      .querySelector<HTMLElement>(".grid")
+      ?.style.setProperty(
+        "--_cols",
+        String(Math.min(4, Math.max(1, Number(this.columns) || 1))),
+      );
     if (changed.has("layout") || changed.has("columns")) this.syncMediaStyles();
     if (
       changed.has("index") ||
@@ -555,14 +561,12 @@ export class StrataGallery extends StrataElement {
     const animation = ["slide", "fade", "scale"].includes(this.animation)
       ? this.animation
       : "slide";
-    const columns = Math.min(6, Math.max(1, Number(this.columns) || 3));
     const layout = ["masonry", "mosaic", "uniform"].includes(this.layout)
       ? this.layout
       : "masonry";
     return html`
       <div
         class="grid grid--${layout}"
-        style=${`--_cols:${columns}`}
         role="group"
         aria-label=${this.label || this.t("control.gallery")}
         @click=${this.open}

@@ -1,4 +1,6 @@
 import { css, html } from "lit";
+import { styleMap } from "lit/directives/style-map.js";
+
 import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { onScrollFrame, resolveTarget } from "../../utils/headings.js";
@@ -71,7 +73,10 @@ export class StrataReadingProgress extends StrataElement {
       aria-valuemax="100"
       aria-valuenow=${Math.round(this.progress * 100)}
     >
-      <div class="bar" style=${`transform:scaleX(${this.progress})`}></div>
+      <div
+        class="bar"
+        style=${styleMap({ transform: `scaleX(${this.progress})` })}
+      ></div>
     </div>`;
   }
 }

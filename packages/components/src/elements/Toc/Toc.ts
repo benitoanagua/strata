@@ -364,14 +364,11 @@ export class StrataToc extends StrataElement {
   }
 
   private rail() {
-    const min = Math.min(...this.list.map((h) => h.level));
     return html`<ol class="rail">
       ${this.list.map((h) => {
-        const w = Math.max(30, 100 - (h.level - min) * 25);
         return html`<li>
           <a
             href=${safeHref(`#${h.id}`)}
-            style=${`--_w:${w}%`}
             title=${h.text}
             aria-label=${h.text}
             aria-current=${this.current === h.id ? "location" : nothing}
@@ -380,6 +377,21 @@ export class StrataToc extends StrataElement {
         </li>`;
       })}
     </ol>`;
+  }
+
+  protected override updated() {
+    if (!this.list.length) return;
+    const min = Math.min(...this.list.map((h) => h.level));
+    this.renderRoot
+      .querySelectorAll<HTMLElement>(".rail a, nav a")
+      .forEach((a, i) => {
+        const h = this.list[i];
+        if (h)
+          a.style.setProperty(
+            "--_w",
+            `${Math.max(30, 100 - (h.level - min) * 25)}%`,
+          );
+      });
   }
 
   render() {

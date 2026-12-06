@@ -141,6 +141,15 @@ export class StrataCarousel extends LitElement {
       "--mobile-basis",
       this.getBasis(this.mobile),
     );
+    this.carousel.style.setProperty(
+      "--desktop",
+      String(this.normalizeItems(this.desktop)),
+    );
+    this.carousel.style.setProperty(
+      "--mobile",
+      String(this.normalizeItems(this.mobile)),
+    );
+    this.carousel.style.setProperty("--gap", `${this.gapPixels}px`);
 
     this.scrollToIndex(this.index, false);
     this.syncAutoplay();
@@ -335,19 +344,6 @@ export class StrataCarousel extends LitElement {
       role="region"
       aria-roledescription="carousel"
       aria-label=${this.label || strataTranslate(this, "media.featuredContent")}
-      style=${
-        "--desktop:" +
-        this.normalizeItems(this.desktop) +
-        ";--mobile:" +
-        this.normalizeItems(this.mobile) +
-        ";--gap:" +
-        this.gapPixels +
-        "px" +
-        ";--desktop-basis:" +
-        this.getBasis(this.desktop) +
-        ";--mobile-basis:" +
-        this.getBasis(this.mobile)
-      }
     >
       <div
         class="viewport"

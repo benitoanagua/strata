@@ -544,12 +544,20 @@ export class StrataSortable extends StrataElement {
     if (this.cleanupTimer) window.clearTimeout(this.cleanupTimer);
   }
 
+  protected override updated() {
+    this.renderRoot
+      .querySelector<HTMLElement>(".list")
+      ?.style.setProperty(
+        "--_sortable-duration",
+        `${Math.max(0, this.duration)}ms`,
+      );
+  }
+
   render() {
     return html`<div
       class="list"
       role="list"
       aria-label=${this.label || this.t("control.reorderItems")}
-      style=${`--_sortable-duration:${Math.max(0, this.duration)}ms`}
       @pointerdown=${this.onPointerDown}
       @pointerover=${this.onPointerOver}
       @pointerout=${this.onPointerOut}

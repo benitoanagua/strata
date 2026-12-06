@@ -96,6 +96,13 @@ export class StrataSlideshow extends LitElement {
   }
 
   protected updated(changed: Map<string, unknown>) {
+    const section = this.renderRoot.querySelector<HTMLElement>("section");
+    if (section) {
+      const valid = /^\s*\d+(?:\.\d+)?\s*(?:\/\s*\d+(?:\.\d+)?\s*)?$/.test(
+        this.ratio,
+      );
+      section.style.setProperty("--ratio", valid ? this.ratio : "16 / 9");
+    }
     if (changed.has("autoPlay")) {
       this.autoplayPaused = false;
       this.syncAutoplay();
@@ -393,11 +400,6 @@ export class StrataSlideshow extends LitElement {
   }
 
   render() {
-    const ratio = /^\s*\d+(?:\.\d+)?\s*(?:\/\s*\d+(?:\.\d+)?\s*)?$/.test(
-      this.ratio,
-    )
-      ? this.ratio
-      : "16 / 9";
     const hasNavigation = this.navigation !== "none" && this.count > 1;
     const hasAutoplayControl = this.autoPlay && this.count > 1;
 
@@ -408,7 +410,6 @@ export class StrataSlideshow extends LitElement {
       aria-label=${this.label || strataTranslate(this, "media.featuredStories")}
       aria-live=${this.autoPlay && !this.autoplayPaused ? "off" : "polite"}
       tabindex="0"
-      style=${"--ratio: " + ratio}
     >
       <div
         class="frame"
