@@ -44,10 +44,10 @@ strata-button[full-width] {
   cursor: pointer;
   text-decoration: none;
   transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    transform 0.18s ease;
+    background-color var(--strata-motion-normal) var(--strata-ease-standard),
+    border-color var(--strata-motion-normal) var(--strata-ease-standard),
+    color var(--strata-motion-normal) var(--strata-ease-standard),
+    transform var(--strata-motion-fast) var(--strata-ease-standard);
 }
 
 .strata-button--color-primary {
@@ -145,7 +145,7 @@ strata-button[full-width] {
 }
 
 .strata-button:active {
-  transform: translateY(1px);
+  transform: translateY(0.5px);
 }
 
 .strata-button:focus-visible {

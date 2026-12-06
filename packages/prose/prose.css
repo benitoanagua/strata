@@ -29,8 +29,10 @@
 .strata-prose h5,
 .strata-prose h6 {
   font-family: var(--strata-font-serif);
+  font-optical-sizing: auto;
   font-weight: 600;
   line-height: 1.25;
+  text-wrap: balance;
   color: var(--strata-color-text-primary);
   margin: 1.8em 0 0.6em;
 }
@@ -153,11 +155,26 @@
 .strata-prose a {
   color: var(--strata-color-accent-link, var(--strata-color-text-primary));
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition:
+    text-decoration-thickness var(--strata-motion-normal)
+      var(--strata-ease-standard),
+    text-underline-offset var(--strata-motion-normal)
+      var(--strata-ease-standard);
 }
 
 .strata-prose a:hover {
   text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.strata-prose ::selection {
+  background: color-mix(
+    in srgb,
+    var(--strata-color-accent-link, var(--strata-color-text-primary)) 22%,
+    transparent
+  );
 }
 
 .strata-prose a:focus-visible {

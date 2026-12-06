@@ -139,8 +139,8 @@ export class StrataGallery extends StrataElement {
         object-fit: contain;
         margin: auto;
         transition:
-          opacity 0.22s ease,
-          transform 0.22s ease;
+          opacity var(--strata-motion-slow) var(--strata-ease-standard),
+          transform var(--strata-motion-slow) var(--strata-ease-standard);
       }
       .stage > img {
         flex: 0 1 auto;

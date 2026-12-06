@@ -34,8 +34,8 @@
 }
 .sticky--animated {
   transition:
-    transform 0.22s ease,
-    visibility 0.22s ease;
+    transform var(--strata-motion-slow) var(--strata-ease-standard),
+    visibility var(--strata-motion-slow) var(--strata-ease-standard);
 }
 :host([hidden]) {
   display: none;

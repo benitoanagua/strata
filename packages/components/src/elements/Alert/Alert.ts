@@ -70,6 +70,8 @@ export class StrataAlert extends StrataElement {
         align-items: center;
         padding: 12px 16px;
         background: var(--strata-color-surface-raised);
+        border-radius: var(--strata-radius-medium);
+        box-shadow: var(--strata-shadow-popover);
         pointer-events: auto;
       }
       .strata-alert__icon {

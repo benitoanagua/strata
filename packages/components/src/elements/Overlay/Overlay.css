@@ -198,7 +198,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .strata-overlay__title-link {
-    transition: text-decoration-color var(--strata-motion-fast) ease;
+    transition: text-decoration-color var(--strata-motion-fast)
+      var(--strata-ease-standard);
   }
 }
 

@@ -92,8 +92,8 @@
   font-size: 1.15rem;
   cursor: pointer;
   transition:
-    background-color var(--strata-motion-fast) ease,
-    border-color var(--strata-motion-fast) ease;
+    background-color var(--strata-motion-fast) var(--strata-ease-standard),
+    border-color var(--strata-motion-fast) var(--strata-ease-standard);
 }
 
 .arrows button:hover:not(:disabled) {
