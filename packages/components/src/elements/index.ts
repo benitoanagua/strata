@@ -1,5 +1,8 @@
 import "iconify-icon";
 import { registerStrataIcons } from "../iconify.js";
+import "./AppShell/AppShell.js";
+import "./PageHeader/PageHeader.js";
+import "./AuthCard/AuthCard.js";
 
 registerStrataIcons();
 
@@ -144,6 +147,9 @@ declare global {
     "strata-ranked-list": import("./RankedList/RankedList.js").StrataRankedList;
     "strata-gallery": import("./Gallery/Gallery.js").StrataGallery;
     "strata-page-layout": import("./PageLayout/PageLayout.js").StrataPageLayout;
+    "strata-app-shell": import("./AppShell/AppShell.js").StrataAppShell;
+    "strata-page-header": import("./PageHeader/PageHeader.js").StrataPageHeader;
+    "strata-auth-card": import("./AuthCard/AuthCard.js").StrataAuthCard;
     "strata-accordion": import("./Accordion/Accordion.js").StrataAccordion;
     "strata-accordion-item": import("./Accordion/AccordionItem.js").StrataAccordionItem;
     "strata-button": import("./Button/Button.js").StrataButton;

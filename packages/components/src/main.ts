@@ -5,4 +5,7 @@ import "./dirty-guard.js";
 import "./elements/index.js";
 
 export * from "./elements/index.js";
-export { installStrataDirtyGuard, strataDirtyGuardMessage } from "./dirty-guard.js";
+export {
+  installStrataDirtyGuard,
+  strataDirtyGuardMessage,
+} from "./dirty-guard.js";

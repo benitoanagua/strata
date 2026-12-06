@@ -27,6 +27,8 @@ export class StrataSearchField extends StrataElement {
   @property({ type: Number }) maxlength = -1;
   @property({ type: Boolean, reflect: true }) error = false;
   @property({ type: String, attribute: "error-message" }) errorMessage = "";
+  @property({ type: String, reflect: true }) density: "default" | "compact" =
+    "default";
 
   @query("input") private inputEl?: HTMLInputElement;
 
@@ -143,6 +145,7 @@ export class StrataSearchField extends StrataElement {
     return html`<div class="strata-field-wrapper">
       <label
         class="strata-field strata-search-field"
+        data-density=${this.density}
         data-invalid=${isInvalid ? "true" : nothing}
         ><iconify-icon icon="carbon:search" aria-hidden="true"></iconify-icon
         ><input

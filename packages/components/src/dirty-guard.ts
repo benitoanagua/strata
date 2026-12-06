@@ -51,8 +51,7 @@ function onBeforeUnload(event: BeforeUnloadEvent) {
 
 function onInputOrChange(event: Event) {
   const target = event.target as HTMLElement | null;
-  const form =
-    target instanceof Element ? target.closest("form") : null;
+  const form = target instanceof Element ? target.closest("form") : null;
   if (form instanceof HTMLFormElement && isGuarded(form)) markDirty(form);
 }
 

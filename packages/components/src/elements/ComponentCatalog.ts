@@ -71,6 +71,9 @@ export const STRATA_COMPONENT_CATALOG = [
   "sortable",
 
   "page-layout",
+  "app-shell",
+  "page-header",
+  "auth-card",
   "toc",
   "reading-time",
   "reading-progress",

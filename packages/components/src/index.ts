@@ -13,4 +13,7 @@ export * from "./types/tree.js";
 export * from "./types/viewer-settings.js";
 export * from "./elements/index.js";
 
-export { installStrataDirtyGuard, strataDirtyGuardMessage } from "./dirty-guard.js";
+export {
+  installStrataDirtyGuard,
+  strataDirtyGuardMessage,
+} from "./dirty-guard.js";

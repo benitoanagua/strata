@@ -107,6 +107,43 @@ export class StrataFilterBar extends StrataElement {
         color: var(--strata-color-text-primary);
         font: var(--strata-type-label-medium) var(--strata-font-sans);
       }
+      /* mode="form": declarative GET bar — the light-DOM form is laid out as
+         a single aligned row on desktop and stacks on narrow screens. */
+      :host([mode="form"]) {
+        display: block;
+      }
+      :host([mode="form"]) .strata-filter-bar--form {
+        display: contents;
+      }
+      ::slotted(form[method="get" i]) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: var(--strata-space-2) var(--strata-space-3);
+      }
+      ::slotted(fieldset) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: var(--strata-space-2) var(--strata-space-3);
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      ::slotted(legend) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+      @media (max-width: 640px) {
+        ::slotted(form[method="get" i]),
+        ::slotted(fieldset) {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
     `,
   ];
   @property({ type: String }) label = "";
@@ -117,6 +154,14 @@ export class StrataFilterBar extends StrataElement {
   @property({ type: String, attribute: "all-label" }) allLabel = "";
   @property({ type: Boolean }) hues = true;
   @property({ type: Boolean, attribute: "hide-tools" }) hideTools = false;
+  /**
+   * `form` renders a declarative GET filter bar: the light-DOM `<form
+   * method="get">` is the source of truth and works without JS; STRATA
+   * controls are slotted as children. `controls` (default) is the JS-driven
+   * chip/facet UI.
+   */
+  @property({ type: String, reflect: true }) mode: "controls" | "form" =
+    "controls";
   @property({ type: Boolean }) searchable = false;
   @property({ type: String }) search = "";
   @property() facets: string | StrataFilterFacet[] = "";
@@ -178,6 +223,9 @@ export class StrataFilterBar extends StrataElement {
     this.set({ filters: { ...this.selectedFacets, [name]: value } });
   }
   render() {
+    if (this.mode === "form") {
+      return html`<div class="strata-filter-bar--form"><slot></slot></div>`;
+    }
     const items = parseItems(this.items);
     const facets = this.parsedFacets;
     return html`
