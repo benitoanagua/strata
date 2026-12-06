@@ -2,7 +2,7 @@ import { html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
-export type StrataEmptyStateVariant = "default" | "compact";
+export type StrataEmptyStateVariant = "default" | "compact" | "inline";
 
 /**
  * Empty state: optional Carbon icon, title (prop or `title` slot),
@@ -55,6 +55,21 @@ export class StrataEmptyState extends StrataElement {
       }
       :host([variant="compact"]) .strata-empty-state__description {
         font: var(--strata-type-label-medium) var(--strata-font-sans);
+      }
+      :host([align="start"]) .strata-empty-state {
+        justify-items: start;
+        text-align: start;
+      }
+      :host([variant="inline"]) .strata-empty-state {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: var(--strata-space-3);
+        padding: var(--strata-space-2) 0;
+        text-align: start;
+      }
+      :host([variant="inline"]) .strata-empty-state__icon iconify-icon {
+        font-size: 24px;
       }
       .strata-empty-state__actions {
         display: flex;
