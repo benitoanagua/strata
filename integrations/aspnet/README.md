@@ -99,14 +99,18 @@ Load `strata-fonts.css` and `strata.css` in `<head>`, and load `strata.js` as a 
 default-src 'self';
 script-src 'self';
 style-src 'self' https://fonts.googleapis.com;
-style-src-attr 'unsafe-inline';
 font-src 'self' https://fonts.gstatic.com;
 img-src 'self' data:;
 ```
 
 - **No `'unsafe-inline'` in `script-src` and no `'unsafe-eval'`** are ever required.
 - `https://fonts.googleapis.com` (`style-src`) and `https://fonts.gstatic.com` (`font-src`) match `manifest.json` `fonts.hosts` (`@import` in `strata-fonts.css` loads Google Fonts).
-- `style-src-attr 'unsafe-inline'` is recommended only if you use components that bind dynamic CSS custom properties/widths via `style="..."` attributes (`strata-progress`, `strata-reading-progress`, `strata-skeleton`, `strata-list`, `strata-gallery`, `strata-carousel`, `strata-slideshow`, `strata-toc`, `strata-sortable`). If your CSP omits `style-src-attr` completely, avoid those dynamic-inline-style props or allow `style-src-attr 'unsafe-inline'` (note `style-src` for `<style>`/`<link>` remains strictly `'self' https://fonts.googleapis.com`).
+- **`style-src-attr 'unsafe-inline'` is NOT required.** Since `0.2.0-next.3` no STRATA component sets the `style` attribute from its template: dynamic values go through `styleMap` or `element.style.setProperty` (CSSOM), which CSP does not block. A strict policy without `style-src-attr` works for every component.
+- **No `connect-src` is needed for fonts.** `strata-fonts.css` loads Google Fonts via `@import`, which is governed by `style-src` (stylesheet) and `font-src` (font files) — never `connect-src`. `manifest.json` `fonts.hosts` lists exactly these two hosts.
+
+### Self-hosted fonts (decision)
+
+STRATA's design law keeps font files out of the repo, and `strata-fonts.css` intentionally loads them from Google Fonts. Self-hosting was evaluated for `0.2.0-next.3` and **rejected for now**: it would require shipping `.woff2` binaries inside the NuGet package (a law change plus a new pack step downloading `@fontsource/*` with checksum verification). If adopted later it will arrive as an opt-in `fonts="self"` adapter mode; until then the CSP above is the supported configuration.
 
 ## Light and dark theme contract
 
