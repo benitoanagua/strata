@@ -72,3 +72,68 @@ Este registro verifica cada solicitud contra el código actual de STRATA
 | ---------- | --------------------------------------------------------------------------------------------------------------- |
 | 2026-12-06 | Emisión inicial del registro con verificación contra `main` (`729d756`).                                        |
 | 2026-12-06 | Actualización: WP0–WP1 completos; WP2 parcial (REQ-16/17/18, VIS-02/07, List sin `style=`). WP3–WP9 pendientes. |
+
+## Estado final — rama `feat/mamayawiki-feedback` (Release A)
+
+| ID | Estado | Resolución |
+| --- | --- | --- |
+| STR-REQ-01 | Resuelta | `strata-app-shell` (landmarks, skip link, drawer <900 px, `collapsible`) — `ef66ee5` |
+| STR-REQ-02 | Resuelta | `strata-page-header` (`level`→hN real, slots breadcrumb/meta/actions) — `ef66ee5` |
+| STR-REQ-03 | Resuelta | `strata-filter-bar mode="form"`: `<form method="get">` light DOM, sin JS — `ef66ee5` |
+| STR-REQ-04 | Parcial | `strata-list-item` con slots leading/default/trailing/meta + `highlight`; `<form>` por ítem vía slot (sin test E2E) |
+| STR-REQ-05 | Aplazada | Release B (WP7): `strata-timeline`/`strata-diff` |
+| STR-REQ-06 | Aplazada | Release B (WP7): `strata-copy-field` |
+| STR-REQ-07 | Resuelta | `strata-auth-card` — `ef66ee5` |
+| STR-REQ-08 | Parcial | Ídem REQ-04 |
+| STR-REQ-09 | Resuelta | i18n `en`/`es` + `registerStrataI18n` + guarda anti-literales — `19dbd94` |
+| STR-REQ-10 | Resuelta | `highlight` en `strata-list-item`/`strata-entry` con `<mark>` seguro — `f82eeae` |
+| STR-REQ-11 | Aplazada | Release B (WP7): paginación cursor |
+| STR-REQ-12 | Resuelta | `strata-dirty-guard` + `data-strata-dirty-guard` — `5dabc60` |
+| STR-REQ-13 | Aplazada | Release B (WP8): TagHelpers Razor |
+| STR-REQ-14 | Documentada | Fuentes autoalojadas evaluadas y **rechazadas** (ley de diseño); decisión en `integrations/aspnet/README.md` |
+| STR-REQ-15 | Resuelta | Todos los `style=` eliminados (styleMap/CSSOM); README CSP actualizado — `d95228a` |
+| STR-REQ-16 | Resuelta | Breadcrumb light DOM `<ol>` + `aria-current` — `f82eeae` |
+| STR-REQ-17 | Resuelta | `strata-section-header` h2–h6 + `count` sin chevrón + `bare` — `f82eeae` |
+| STR-REQ-18 | Resuelta | `div role="listitem"` válido — `f82eeae` |
+| STR-REQ-19 | Resuelta | `connect-src` **no** es necesario: `@import` se rige por `style-src`/`font-src`; documentado |
+| VIS-01 | Resuelta | `strata-app-shell` drawer móvil |
+| VIS-02 | Resuelta | `count` insignia sin chevrón |
+| VIS-03 | Resuelta | `strata-search-field density="compact"` + ellipsis |
+| VIS-04 | Resuelta | `--strata-space-*` entre campos en form-row/fieldset (+3 unit tests spacing) |
+| VIS-05 | Resuelta | `mode="form"` de filter-bar |
+| VIS-06 | Resuelta | `align="start"` + `variant="inline"` — `b2c96a9` |
+| VIS-07 | Resuelta | `appearance:none` + `carbon:chevron-down` — `0dbd770` |
+
+### Release B (WP7–WP9) — plan detallado
+
+- **WP7**: `strata-timeline` (`<ol>` light DOM, fecha/autor/versión, i18n),
+  `strata-diff` (unified/side-by-side, marcas texto + roles, escape seguro,
+  límite de tamaño), `strata-copy-field` (valor mono, `navigator.clipboard`
+  con fallback, `aria-live`), `strata-pagination mode="cursor"` (prev/next por
+  URL + `range` textual). Catálogo, anti-fouc, tests, visual, docs.
+- **WP8**: TagHelpers Razor — paquete NuGet nuevo
+  `StrataDesignSystem.Web.TagHelpers` (multi-target net8.0;net10.0) con
+  TagHelpers para text-field/textarea/select(`asp-items`)/checkbox/button:
+  `name`, `value`, `label` (DisplayName), `required` → atributos de validación,
+  `error`/`error-message` desde ModelState (omitir atributo si no hay error —
+  Lit trata la presencia como verdadero), `aria-describedby`. Tests con
+  harness de TagHelpers + vista de ejemplo en `integrations/aspnet/sample`.
+  Versión sincronizada con el paquete web; ambos .nupkg por Trusted Publishing
+  (OIDC) con `--skip-duplicate`. **Acción previa en nuget.org**: ampliar la
+  política de Trusted Publishing de `StrataDesignSystem.Web` a
+  `StrataDesignSystem.*` antes de publicar el segundo paquete.
+- **WP9**: verificación completa (check/a11y/visual/verify:packages/
+  pack:nuget), changeset, simulación Version PR en /tmp, informe de tamaños.
+
+### Qué borrar en MamayaWiki al subir a `0.2.0-next.3`
+
+1. `wwwroot/css/strata-gaps.css`: los bloques de layout/formularios absorbidos
+   (app-shell grid, page-header, filter-bar form, search-field compact,
+   empty-state align, form spacing, select chevron, list-item role) → revisar
+   línea a línea contra el CSS nuevo; estimación ~60-70 % eliminable.
+2. `Ui/ModelStateErrors.cs` + `app.js` dirty-check → sustituir por
+   `data-strata-dirty-guard` en los `<form>`.
+3. Breadcrumb por JSON → `<ol><li><a>` light DOM.
+4. `section-header` con contador en `subheading` → atributo `count`.
+5. `strata-search-field` placeholder → `density="compact"`.
+6. Textos en inglés hardcodeados → `lang="es"` en `<html>` (o `es` por elemento).

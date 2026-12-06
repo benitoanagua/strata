@@ -2161,7 +2161,7 @@ export const catalog: readonly CatalogEntry[] = [
     ],
     slotHtml:
       '<strata-breadcrumb slot="breadcrumb" items="Inicio|/wiki"></strata-breadcrumb>' +
-      '<strata-button slot="actions" variant="filled">Nuevo</strata-button>',
+      '<strata-button slot="actions" variant="filled" label="Nuevo" aria-label="Nuevo"></strata-button>',
     slots: [
       { name: "breadcrumb", description: "Optional breadcrumb trail." },
       { name: "meta", description: "Metadata line under the title." },
@@ -2181,7 +2181,7 @@ export const catalog: readonly CatalogEntry[] = [
       text("title", "Title", "Iniciar sesión"),
       text("description", "Description", "Accede a tu espacio de trabajo."),
     ],
-    slotHtml: '<strata-button variant="filled">Continuar</strata-button>',
+    slotHtml: '<strata-button variant="filled" label="Continuar" aria-label="Continuar"></strata-button>',
     slots: [{ name: "default", description: "Primary action buttons." }],
     a11y: "Real h1; reading-width column; content readable without JS.",
   },
