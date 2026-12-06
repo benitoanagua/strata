@@ -52,6 +52,7 @@ const en: StrataI18nDictionary = {
   "overlay.closeGallery": "Close gallery",
   "overlay.closeModal": "Close modal",
   "overlay.closePopover": "Close popover",
+  "guard.unsavedChanges": "You have unsaved changes.",
   // Form fields
   "field.search": "Search",
   "field.date": "Date",
@@ -194,6 +195,7 @@ const es: StrataI18nDictionary = {
   "overlay.closeGallery": "Cerrar galería",
   "overlay.closeModal": "Cerrar diálogo",
   "overlay.closePopover": "Cerrar ventana emergente",
+  "guard.unsavedChanges": "Tienes cambios sin guardar.",
   "field.search": "Buscar",
   "field.date": "Fecha",
   "field.number": "Número",
