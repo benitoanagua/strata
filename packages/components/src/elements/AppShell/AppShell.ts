@@ -157,10 +157,12 @@ export class StrataAppShell extends StrataElement {
   render() {
     const collapsible = this.collapsible === "auto";
     return html`<div class="strata-shell" ?sidebar-open=${this.sidebarOpen}>
-      <a class="strata-shell__skip" href="#strata-shell-main"
-        >${this.t("layout.skipToContent")}</a
-      >
-      <header class="strata-shell__header"><slot name="header"></slot></header>
+      <header class="strata-shell__header">
+        <a class="strata-shell__skip" href="#strata-shell-main"
+          >${this.t("layout.skipToContent")}</a
+        >
+        <slot name="header"></slot>
+      </header>
       ${
         collapsible
           ? html`<button
