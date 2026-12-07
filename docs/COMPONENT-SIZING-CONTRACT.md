@@ -13,7 +13,7 @@ by the public implementation and verified by its contract and browser tests.
   (e.g. `strata-button`) or manage their own `static styles` must declare
   it explicitly — the host page's global reset cannot be assumed.
 - Declared `width`/`height`/`min-height` always include padding and
-  borders. A `min-height: 44px` control is 44px tall, not 44px + padding.
+  borders. A `min-height: 40px` control is 40px tall, not 40px + padding.
 
 ## 2. Width
 
@@ -52,7 +52,7 @@ the radius stays `--strata-radius-medium` in every size (see DESIGN-LAWS,
 law 1).
 
 Single-line **form fields** additionally keep the `.strata-field` metric
-(`min-height: 44px` including padding) as their default medium control box
+(`min-height: 40px` including padding) as their default medium control box
 so text fields, selects, search fields, number fields and date fields line
 up with medium buttons. Label-above and label-inside are both valid
 anatomies; the _control box_ is identical.
@@ -79,5 +79,5 @@ multi-line inputs, icon-only targets) recorded in the component contract tests a
 
 - Unit tests assert API/reflection; real geometry is verified in the
   catalog Playwright suite (`catalog.spec.ts`): panel overflow, demo
-  stage fit and the shared 44px field height are covered there.
+  stage fit and the shared control height (40px) are covered there.
 - The catalog suite asserts rendered sizes per component; there are no pixel baselines.

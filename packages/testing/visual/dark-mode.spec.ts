@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { stubRemoteFonts } from "./font-stub";
+import { selectCustomOption } from "./select-helper";
 
 /**
  * Dark-mode coverage: the app chrome follows `data-theme` on <html>, the
@@ -142,7 +143,7 @@ test.describe("dark mode", () => {
     await page.locator("strata-viewer-settings .vs-toggle").click();
     const panel = page.locator(".vs-panel");
     await expect(panel).toBeVisible();
-    await panel.getByLabel("Theme").selectOption("light");
+    await selectCustomOption(page, panel.locator("strata-select").nth(0), "light");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     // Switching the app theme must not touch the global theme key.
     const globalKey = await page.evaluate(() =>
@@ -155,7 +156,8 @@ test.describe("dark mode", () => {
     // No seeded prefs: exercise the real default -> UI change -> reload path.
     await page.goto("/#/button");
     await page.locator("strata-viewer-settings .vs-toggle").click();
-    await page.locator(".vs-panel").getByLabel("Theme").selectOption("dark");
+    const panel = page.locator(".vs-panel");
+    await selectCustomOption(page, panel.locator("strata-select").nth(0), "dark");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

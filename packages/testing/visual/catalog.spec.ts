@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { stubRemoteFonts } from "./font-stub";
 import { catalog } from "../../../apps/catalog/src/lib/componentRegistry.ts";
+import { selectCustomOption } from "./select-helper";
 
 test.beforeEach(async ({ page }) => {
   await stubRemoteFonts(page);
@@ -400,13 +401,17 @@ test("viewer settings control theme, surface and viewport", async ({
   await page.goto("/#/button");
   await page.locator("strata-viewer-settings .vs-toggle").click();
   const panel = page.locator(".vs-panel");
-  await panel.getByLabel("Theme").selectOption("dark");
+  await selectCustomOption(
+    page,
+    panel.locator("strata-select").nth(0),
+    "dark",
+  );
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await panel.getByLabel("Surface").selectOption("light");
+  await selectCustomOption(page, panel.locator("strata-select").nth(1), "light");
   await expect(page.locator(".canvas")).toHaveAttribute("data-theme", "light");
-  await panel.getByLabel("Surface").selectOption("grid");
+  await selectCustomOption(page, panel.locator("strata-select").nth(1), "grid");
   await expect(page.locator(".canvas")).toHaveClass(/canvas-grid/);
-  await panel.getByLabel("Viewport").selectOption("mobile");
+  await selectCustomOption(page, panel.locator("strata-select").nth(2), "mobile");
   await expect(page.locator(".preview-viewport")).toHaveClass(
     /viewport-mobile/,
   );
@@ -450,20 +455,26 @@ test("quick view preset updates the shared live preview", async ({ page }) => {
 });
 
 test("single-line form controls share one control height", async ({ page }) => {
-  const measure = async (hash: string, selector: string) => {
+  const measure = async (
+    hash: string,
+    selector: string,
+    innerSelector = "input, select, .strata-field",
+  ) => {
     await page.goto(hash);
     return page
       .locator(selector)
       .first()
-      .evaluate((host) => {
-        const inner = host.shadowRoot?.querySelector(
-          "input, select, .strata-field",
-        );
+      .evaluate((host, sel) => {
+        const inner = host.shadowRoot?.querySelector(sel);
         return inner ? inner.getBoundingClientRect().height : 0;
-      });
+      }, innerSelector);
   };
   const textField = await measure("/#/text-field", "strata-text-field");
-  const select = await measure("/#/select", "strata-select");
+  const select = await measure(
+    "/#/select",
+    "strata-select",
+    ".strata-select__trigger",
+  );
   const searchField = await measure("/#/search-field", "strata-search-field");
   // Todos los controles de una línea comparten la misma altura de control
   // (--strata-control-height-medium = 40px).

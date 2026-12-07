@@ -157,6 +157,53 @@ paquete. Lo que cambia visualmente:
 - Los títulos de `strata-article-header` usan el nivel `display` (34 px). Las
   vistas de gestión (`.auth-panel h1`, page-header) conservan `headline-*`.
 
+### Refinamiento editorial — iteración 1 (`feat/editorial-polish`): cambios que afectan a MamayaWiki
+
+Esta iteración (rama `feat/editorial-polish`, sin publicar) aplica 12 ajustes de
+pulido. Los que afectan al consumidor MamayaWiki:
+
+| Ajuste | Componente | Cambio relevante para MamayaWiki |
+|--------|------------|----------------------------------|
+| 1 | `strata-search-field` | Botón de limpiar con `carbon:close` (`iconify-icon`), `aria-label` traducida, foco y target táctil de 32 px; tinta secundaria → primaria al hover (nunca acento). |
+| 2 | Todos los controles | Radio unificado a `--strata-radius-medium` (4 px) en todos los tamaños; grosor/color de borde idénticos entre variantes y entre Button e IconButton. Los `.strata-gaps.css` de MamayaWiki que redefinieran radios de campos deben retirarse. |
+| 3 | `strata-date-field` | Componente propio con calendario flotante (no recortado), mes/año con `carbon:chevron-left|right`, semana desde lunes, nombres de mes/día según `lang`, hoy/seleccionado distinguibles sin solo color, `min`/`max`, Borrar/Hoy traducidos, entrada manual formato local, validación `valueMissing`/`rangeUnderflow`/`rangeOverflow`/`badInput` traducida, teclado WAI-ARIA completo, valor ISO `YYYY-MM-DD` vía `ElementInternals`. Sustituye al `<input type="date">` nativo. |
+| 4 | `strata-select` | Componente propio con listbox (`role=listbox`) flotante no recortado, `carbon:chevron-down`, opción activa/seleccionada distinguibles sin solo color, `options` + `<option>/<optgroup>` en slot, opción deshabilitada, placeholder, typeahead, teclado completo, cierre por clic fuera, `valueMissing` traducido, valor vía `ElementInternals`. SSR legible y valor correcto en POST del adaptador ASP.NET. Sustituye al `<select>` nativo. Los TagHelpers de `asp-for` sobre select siguen emitiendo el valor correcto (ver `integrations/aspnet`). |
+| 5 | `strata-file-upload` + i18n | Todos los mensajes visibles/de error en español resueltos por `lang`; prueba de paridad `en`/`es` que falla si falta una clave en `es` (corregida en todos los componentes). |
+| 6 | `strata-app-shell` | Cabecera/sidebar/main con padding/gaps de tokens, colapso consistente, respuesta al ancho del **contenedor** (container queries) para quick views estrechas, altura sin huecos, skip link dentro del `banner`. |
+| 7 | `strata-page-header` | Breadcrumb arriba (`strata-breadcrumb` + `<ol>` light DOM), `h1` real headline/serif (sin display), subtítulo debajo, metadatos en fila, acciones al final centradas al título. Slots `breadcrumb`/`meta`/`actions` preservados; MamayaWiki no se degrada. |
+| 8 | `strata-alert` | Tonos error/warning/success más presentes (fondo tintado, filete grueso saturado, icono en color de estado, texto en tinta AA). `closable`: mensaje ocupa el espacio flexible, cierre ancho fijo. Story `mode snackbar` visible en el catálogo. |
+| 9 | `strata-progress` / `strata-skeleton` | Ancho intrínseco mínimo para que los previews no se encojan a 0; siguen aceptando `width: 100%` en layouts. |
+| 10 | `strata-popover` | Un disparador, panel portaled a `document.body` (`position: fixed`, sin recorte), cierre clic fuera/Escape, foco al disparador, sin errores ni duplicación. |
+| 11 | Controles | Tokens de altura `--strata-control-height-small|medium|large` (32/40/48 px) en Button, IconButton, CloseButton, TextField, NumberField, Select, DateField, SearchField, FileUpload, ThemeToggle, Tab. Todos los controles de un mismo tamaño miden igual. |
+| 12 | `strata-auth-card` | Superficie con contraste claro vs fondo, padding y ancho de lectura, filete visible, sin sombra en reposo; ejemplo realista en el catálogo (marca, h1, descripción, correo/contraseña, enlace de ayuda, acciones primaria/secundaria, error opcional). |
+
+**Tamaño del paquete ASP.NET** (`integrations/aspnet` build, frente a `0.2.0-next.5`):
+- `strata.css`: 76 067 B → 76 605 B (+538 B).
+- `strata.js`: 568 402 B → 603 468 B (+35 066 B).
+
+El aumento de `strata.js` es el código propio de DateField y Select (calendario,
+listbox, posicionamiento flotante, teclado WAI-ARIA, diccionario i18n); el de
+`strata.css` es menor (radios, alturas, colores de Alert). Ambos son razonables
+para dos componentes de formulario nuevos con accesibilidad completa. No hay
+`@import`, ningún color crudo fuera de tokens y `box-shadow` solo `none` o
+`--strata-shadow-popover|modal` (lint `design-rules` y validador de tokens en
+verde).
+
+**No hay cambios rotundos de API:** `name`, `value`, `min`, `max`, `label`,
+`error`, `disabled`, `options`, `strata-input`/`strata-change` y
+`ElementInternals` se mantienen. Los TagHelpers de ASP.NET siguen enviando el
+valor correcto en POST (ver prueba de integración en `integrations/aspnet`).
+
+- Superficies y texto pasan a papel/tinta cálidos; el acento (azul tinta) queda
+  **activado**: enlaces, anillo de foco y selección de texto.
+- Radios `0 / 2 / 4 / 8 / 12 px` en lugar de 0–2 px: botones y campos a 4 px,
+  modales y tarjetas a 8 px. `.code-list code` sigue en `small` (2 px).
+- Popover, modal, drawer y snackbar proyectan una sombra de papel; el resto
+  sigue plano. `strata-gaps.css` **no** debe añadir sombras: la política
+  `StrataGapsCss_SoloUsaTokensStrataYNoRedefineTokens` sigue vigente.
+- Los títulos de `strata-article-header` usan el nivel `display` (34 px). Las
+  vistas de gestión (`.auth-panel h1`, page-header) conservan `headline-*`.
+
 Al subir en MamayaWiki:
 
 1. `Directory.Packages.props` → nueva versión de `StrataDesignSystem.Web` y el

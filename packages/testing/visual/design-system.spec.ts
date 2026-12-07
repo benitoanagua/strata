@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { stubRemoteFonts } from "./font-stub";
+import { selectCustomOption } from "./select-helper";
 
 test.beforeEach(async ({ page }) => {
   await stubRemoteFonts(page);
@@ -50,9 +51,9 @@ test.describe("STRATA component contracts in the catalog", () => {
     await page.goto("/");
     await page.locator("strata-viewer-settings .vs-toggle").click();
     const panel = page.locator(".vs-panel");
-    await panel.getByLabel("Surface").selectOption("dark");
+    await selectCustomOption(page, panel.locator("strata-select").nth(1), "dark");
     await expect(page.locator(".canvas")).toHaveAttribute("data-theme", "dark");
-    await panel.getByLabel("Viewport").selectOption("mobile");
+    await selectCustomOption(page, panel.locator("strata-select").nth(2), "mobile");
     await expect(page.locator(".preview-viewport")).toHaveClass(
       /viewport-mobile/,
     );

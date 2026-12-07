@@ -21,9 +21,11 @@ const jsonConverter = {
     if (!value) return [];
     try {
       const parsed: unknown = JSON.parse(value);
-      return Array.isArray(parsed) ? parsed : [];
+      return Array.isArray(parsed) ? parsed : [value];
     } catch {
-      return [];
+      // Una lista con pipe/nuevas líneas no es JSON válido; la dejamos como
+      // cadena para que normalizedOptions la parta en opciones.
+      return value;
     }
   },
   toAttribute(value: unknown): string {
@@ -52,6 +54,12 @@ export class StrataSelect extends StrataElement {
       }
       label {
         font: var(--strata-type-label-medium) var(--strata-font-sans);
+      }
+      .strata-select__field-label {
+        font: var(--strata-type-label-medium) var(--strata-font-sans);
+        color: var(--strata-color-text-secondary);
+        display: block;
+        margin-bottom: var(--strata-space-1);
       }
       .strata-select {
         position: relative;
@@ -607,8 +615,17 @@ export class StrataSelect extends StrataElement {
     );
     const isInvalid = this.error || Boolean(displayError);
 
+    const triggerText =
+      this.value ? this.selectedLabel : this.placeholder || this.t("control.select");
+
     return html`<div class="strata-select-wrapper">
-      <label class="strata-select" data-invalid=${isInvalid ? "true" : nothing}>
+      <div
+        class="strata-select"
+        data-invalid=${isInvalid ? "true" : nothing}
+      >
+        ${this.label
+          ? html`<span class="strata-select__field-label">${this.label}</span>`
+          : nothing}
         <button
           type="button"
           class="strata-select__trigger"
@@ -617,8 +634,8 @@ export class StrataSelect extends StrataElement {
           aria-haspopup="listbox"
           aria-expanded=${this.open ? "true" : "false"}
           aria-controls=${this.open ? this.listboxId : nothing}
-          aria-label=${this.label || this.placeholder || this.t("control.select")}
-          title=${this.label || this.placeholder || ""}
+          aria-label=${triggerText}
+          title=${triggerText}
           ?disabled=${this.isDisabled}
           @click=${this.handleTriggerClick}
           @keydown=${this.handleTriggerKeydown}
@@ -626,7 +643,7 @@ export class StrataSelect extends StrataElement {
           <span
             class="strata-select__value ${!this.value ? "strata-select__placeholder" : nothing}"
           >
-            ${this.value ? this.selectedLabel : this.placeholder || this.t("control.select")}
+            ${triggerText}
           </span>
           <iconify-icon
             class="strata-select__chevron"
@@ -634,7 +651,7 @@ export class StrataSelect extends StrataElement {
             aria-hidden="true"
           ></iconify-icon>
         </button>
-      </label>
+      </div>
       ${displayError ? renderErrorAlert(this.errorId, displayError) : nothing}
     </div>`;
   }

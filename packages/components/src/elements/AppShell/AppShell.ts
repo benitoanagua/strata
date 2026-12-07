@@ -46,7 +46,6 @@ export class StrataAppShell extends StrataElement {
         grid-area: main;
         min-width: 0;
         padding: var(--strata-space-3);
-        overflow: auto;
       }
       /* Skip link dentro del landmark banner (cabecera), nunca se retira. */
       .strata-shell__skip {
