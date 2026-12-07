@@ -63,5 +63,11 @@ export function positionPanel({
     left = viewportWidth - panelRect.width - GUTTER;
   }
 
+  // El panel vive en document.body (fuera del shadow DOM), por lo que el
+  // posicionamiento y el modo fixed deben aplicarse en línea.
+  panel.style.position = "fixed";
+  panel.style.left = `${left}px`;
+  panel.style.top = `${top}px`;
+
   return { left, top, placement };
 }

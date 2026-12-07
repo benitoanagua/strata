@@ -837,8 +837,6 @@ export class StrataDateField extends StrataElement {
           aria-invalid=${isInvalid ? "true" : "false"}
           aria-describedby=${describedBy || nothing}
           aria-haspopup="dialog"
-          aria-expanded=${this.open ? "true" : "false"}
-          aria-controls=${this.open ? this.popupId : nothing}
           @input=${this.handleInput}
           @change=${this.handleChange}
           @keydown=${this.handleKeyDown}
@@ -848,6 +846,7 @@ export class StrataDateField extends StrataElement {
           class="strata-date-field__calendar"
           aria-label=${this.t("control.openCalendar")}
           title=${this.t("control.openCalendar")}
+          aria-expanded=${this.open ? "true" : "false"}
           ?disabled=${this.isDisabled}
           @click=${this.handleCalendarButton}
         >
