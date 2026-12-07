@@ -60,7 +60,8 @@ export class StrataAlert extends StrataElement {
         gap: 12px;
         padding: 12px 14px;
         border: 1px solid var(--strata-color-border-subtle);
-        border-left: var(--strata-border-large) solid var(--strata-color-text-primary);
+        border-left: var(--strata-border-large) solid
+          var(--strata-color-text-primary);
         border-radius: var(--strata-radius-small);
         background: var(--strata-color-surface-raised);
         color: var(--strata-color-text-primary);

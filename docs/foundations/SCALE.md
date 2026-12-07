@@ -5,13 +5,13 @@ Physical size is the input to structural weight, expressed the LaTeX way:
 
 `micro < small < medium < large < hero`
 
-| Scale  | Radius | Border | Typical use                                     |
-| ------ | ------ | ------ | ----------------------------------------------- |
-| micro  | 0      | 0      | filetes, tables, prose blocks, full-bleed bands |
-| small  | 2 px   | 0.5 px | tags, chips                                     |
-| medium | 4 px   | 1 px   | buttons, inputs, popovers, **all control sizes**|
-| large  | 8 px   | 1 px   | cards, modals, bottom sheets                    |
-| hero   | 12 px  | 1 px   | featured media and landing panels               |
+| Scale  | Radius | Border | Typical use                                      |
+| ------ | ------ | ------ | ------------------------------------------------ |
+| micro  | 0      | 0      | filetes, tables, prose blocks, full-bleed bands  |
+| small  | 2 px   | 0.5 px | tags, chips                                      |
+| medium | 4 px   | 1 px   | buttons, inputs, popovers, **all control sizes** |
+| large  | 8 px   | 1 px   | cards, modals, bottom sheets                     |
+| hero   | 12 px  | 1 px   | featured media and landing panels                |
 
 - **Radius** stays within **0–12 px** and is non-decreasing across the scale.
   It is affordance: touchable or openable things soften, editorial structure

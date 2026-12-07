@@ -31,7 +31,12 @@ const jsonConverter = {
   },
 };
 
-type FlatOption = { value: string; label: string; disabled?: boolean; group?: string };
+type FlatOption = {
+  value: string;
+  label: string;
+  disabled?: boolean;
+  group?: string;
+};
 
 @customElement("strata-select")
 export class StrataSelect extends StrataElement {
@@ -287,27 +292,28 @@ export class StrataSelect extends StrataElement {
   }
 
   private syncSlottedOptions() {
-    this.slotOptions = Array.from(this.querySelectorAll("option, optgroup"))
-      .flatMap((node) => {
-        if (node.tagName === "OPTGROUP") {
-          const group = node as HTMLOptGroupElement;
-          const label = group.getAttribute("label") || "";
-          return Array.from(group.querySelectorAll("option")).map(
-            (option) => ({
-              value: option.value,
-              label: option.textContent?.trim() || option.value,
-              disabled: option.disabled || group.disabled,
-              group: label,
-            }),
-          );
-        }
-        const option = node as HTMLOptionElement;
-        return [{
+    this.slotOptions = Array.from(
+      this.querySelectorAll("option, optgroup"),
+    ).flatMap((node) => {
+      if (node.tagName === "OPTGROUP") {
+        const group = node as HTMLOptGroupElement;
+        const label = group.getAttribute("label") || "";
+        return Array.from(group.querySelectorAll("option")).map((option) => ({
+          value: option.value,
+          label: option.textContent?.trim() || option.value,
+          disabled: option.disabled || group.disabled,
+          group: label,
+        }));
+      }
+      const option = node as HTMLOptionElement;
+      return [
+        {
           value: option.value,
           label: option.textContent?.trim() || option.value,
           disabled: option.disabled,
-        }];
-      });
+        },
+      ];
+    });
     this.syncFormState();
     this.requestUpdate();
   }
@@ -322,24 +328,26 @@ export class StrataSelect extends StrataElement {
             .filter(Boolean)
             .map((item) => ({ value: item, label: item }))
         : Array.isArray(items)
-          ? items.map((item) => {
-              if (typeof item === "string") {
-                return { value: item, label: item };
-              }
-              if (
-                item &&
-                typeof item === "object" &&
-                typeof (item as StrataSelectOption).value === "string"
-              ) {
-                const option = item as StrataSelectOption;
-                return {
-                  value: option.value,
-                  label: option.label ?? option.value,
-                  disabled: option.disabled,
-                };
-              }
-              return null;
-            }).filter(Boolean) as FlatOption[]
+          ? (items
+              .map((item) => {
+                if (typeof item === "string") {
+                  return { value: item, label: item };
+                }
+                if (
+                  item &&
+                  typeof item === "object" &&
+                  typeof (item as StrataSelectOption).value === "string"
+                ) {
+                  const option = item as StrataSelectOption;
+                  return {
+                    value: option.value,
+                    label: option.label ?? option.value,
+                    disabled: option.disabled,
+                  };
+                }
+                return null;
+              })
+              .filter(Boolean) as FlatOption[])
           : [];
     return fromProp.length ? fromProp : this.slotOptions;
   }
@@ -428,10 +436,7 @@ export class StrataSelect extends StrataElement {
     switch (event.key) {
       case "ArrowDown":
         event.preventDefault();
-        this.activeIndex = Math.min(
-          this.activeIndex + 1,
-          enabled.length - 1,
-        );
+        this.activeIndex = Math.min(this.activeIndex + 1, enabled.length - 1);
         break;
       case "ArrowUp":
         event.preventDefault();
@@ -513,13 +518,15 @@ export class StrataSelect extends StrataElement {
     >
       ${opt.group ? html`<span class="strata-listbox__group-label">${opt.group}</span>` : nothing}
       <span class="strata-listbox__label">${opt.label}</span>
-      ${opt.value === this.value
-        ? html`<iconify-icon
-            icon="carbon:checkmark"
-            aria-hidden="true"
-            class="strata-listbox__check"
-          ></iconify-icon>`
-        : nothing}
+      ${
+        opt.value === this.value
+          ? html`<iconify-icon
+              icon="carbon:checkmark"
+              aria-hidden="true"
+              class="strata-listbox__check"
+            ></iconify-icon>`
+          : nothing
+      }
     </button>`;
   }
 
@@ -549,8 +556,14 @@ export class StrataSelect extends StrataElement {
     render(this.renderListbox(), panel);
 
     this.positionListbox(panel, anchor);
-    window.addEventListener("resize", () => this.positionListbox(panel, anchor));
-    window.addEventListener("scroll", () => this.positionListbox(panel, anchor), true);
+    window.addEventListener("resize", () =>
+      this.positionListbox(panel, anchor),
+    );
+    window.addEventListener(
+      "scroll",
+      () => this.positionListbox(panel, anchor),
+      true,
+    );
   }
 
   private removeListbox() {
@@ -610,7 +623,9 @@ export class StrataSelect extends StrataElement {
           @click=${this.handleTriggerClick}
           @keydown=${this.handleTriggerKeydown}
         >
-          <span class="strata-select__value ${!this.value ? "strata-select__placeholder" : nothing}">
+          <span
+            class="strata-select__value ${!this.value ? "strata-select__placeholder" : nothing}"
+          >
             ${this.value ? this.selectedLabel : this.placeholder || this.t("control.select")}
           </span>
           <iconify-icon

@@ -24,12 +24,32 @@ type CalendarDay = {
 const DEFAULT_FIRST_DAY = 1;
 
 const MONTHS_EN = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 const MONTHS_ES = [
-  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+  "Enero",
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Septiembre",
+  "Octubre",
+  "Noviembre",
+  "Diciembre",
 ];
 const DAYS_EN = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"];
 const DAYS_ES = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"];
@@ -550,7 +570,11 @@ export class StrataDateField extends StrataElement {
   private buildDays(): CalendarDay[] {
     const months = monthNames(this.resolvedLang);
     const firstDay = ((this.firstDayOfWeek % 7) + 7) % 7;
-    const daysInMonth = new Date(this.viewYear, this.viewMonth + 1, 0).getDate();
+    const daysInMonth = new Date(
+      this.viewYear,
+      this.viewMonth + 1,
+      0,
+    ).getDate();
     const firstWeekday = new Date(this.viewYear, this.viewMonth, 1).getDay();
     const offset = (7 + firstWeekday - firstDay) % 7;
 
@@ -566,7 +590,7 @@ export class StrataDateField extends StrataElement {
       const iso = toISO(date);
       const disabled = Boolean(
         (min && iso < min.toISOString().slice(0, 10)) ||
-          (max && iso > max.toISOString().slice(0, 10)),
+        (max && iso > max.toISOString().slice(0, 10)),
       );
       days.push({
         iso,
@@ -624,7 +648,10 @@ export class StrataDateField extends StrataElement {
             aria-label=${this.t("control.previousMonth")}
             @click=${this.prevMonth}
           >
-            <iconify-icon icon="carbon:chevron--left" aria-hidden="true"></iconify-icon>
+            <iconify-icon
+              icon="carbon:chevron-left"
+              aria-hidden="true"
+            ></iconify-icon>
           </button>
           <strong class="strata-calendar__title">
             ${months[this.viewMonth]} ${this.viewYear}
@@ -634,16 +661,19 @@ export class StrataDateField extends StrataElement {
             aria-label=${this.t("control.nextMonth")}
             @click=${this.nextMonth}
           >
-            <iconify-icon icon="carbon:chevron--right" aria-hidden="true"></iconify-icon>
+            <iconify-icon
+              icon="carbon:chevron-right"
+              aria-hidden="true"
+            ></iconify-icon>
           </button>
         </div>
         <div class="strata-calendar__grid">
           ${days.map(
-            (d) =>
-              html`<div class="strata-calendar__weekday">${d}</div>`,
+            (d) => html`<div class="strata-calendar__weekday">${d}</div>`,
           )}
           ${gridDays.map(
-            (day) => html`<button
+            (day) =>
+              html`<button
                 class="strata-calendar__day ${
                   day.selected ? "strata-calendar__day--selected" : ""
                 } ${day.today ? "strata-calendar__day--today" : ""}"
@@ -657,16 +687,10 @@ export class StrataDateField extends StrataElement {
           )}
         </div>
         <div class="strata-calendar__footer">
-          <button
-            class="strata-date-field__clear"
-            @click=${this.clearDate}
-          >
+          <button class="strata-date-field__clear" @click=${this.clearDate}>
             ${this.t("common.clear")}
           </button>
-          <button
-            class="strata-date-field__today"
-            @click=${this.pickToday}
-          >
+          <button class="strata-date-field__today" @click=${this.pickToday}>
             ${this.t("control.today")}
           </button>
         </div>`,
@@ -682,9 +706,7 @@ export class StrataDateField extends StrataElement {
       ),
     );
     if (!focusable.length) return;
-    const current = focusable.indexOf(
-      document.activeElement as HTMLElement,
-    );
+    const current = focusable.indexOf(document.activeElement as HTMLElement);
     let next = current;
     switch (event.key) {
       case "ArrowRight":
@@ -766,8 +788,11 @@ export class StrataDateField extends StrataElement {
     const today = this.todayIso;
     const min = this.minDate;
     const max = this.maxDate;
-    if ((min && today < min.toISOString().slice(0, 10)) ||
-        (max && today > max.toISOString().slice(0, 10))) return;
+    if (
+      (min && today < min.toISOString().slice(0, 10)) ||
+      (max && today > max.toISOString().slice(0, 10))
+    )
+      return;
     this.value = today;
     this.syncFormState();
     emitValueEvent(this, "strata-input", this.value);
@@ -826,14 +851,15 @@ export class StrataDateField extends StrataElement {
           ?disabled=${this.isDisabled}
           @click=${this.handleCalendarButton}
         >
-          <iconify-icon icon="carbon:calendar" aria-hidden="true"></iconify-icon>
+          <iconify-icon
+            icon="carbon:calendar"
+            aria-hidden="true"
+          ></iconify-icon>
         </button>
       </label>
       ${
         this.description
-          ? html`<p class="strata-field-description">
-              ${this.description}
-            </p>`
+          ? html`<p class="strata-field-description">${this.description}</p>`
           : nothing
       }
       ${displayError ? renderErrorAlert(this.errorId, displayError) : nothing}

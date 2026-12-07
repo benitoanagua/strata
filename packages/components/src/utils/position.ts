@@ -39,14 +39,12 @@ export function positionPanel({
 
   // Flip when the preferred side does not fit but the opposite does.
   if (placement === "below") {
-    if (belowTop + panelRect.height > viewportHeight &&
-        aboveTop >= GUTTER) {
+    if (belowTop + panelRect.height > viewportHeight && aboveTop >= GUTTER) {
       placement = "above";
       top = aboveTop;
     }
   } else {
-    if (aboveTop < GUTTER &&
-        belowTop + panelRect.height <= viewportHeight) {
+    if (aboveTop < GUTTER && belowTop + panelRect.height <= viewportHeight) {
       placement = "below";
       top = belowTop;
     }

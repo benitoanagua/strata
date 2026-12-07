@@ -210,9 +210,7 @@ describe("strata-popover", () => {
     el.open = true;
     await el.updateComplete;
     await el.updateComplete;
-    const panel = document.body.querySelector<HTMLElement>(
-      ".strata-popover",
-    )!;
+    const panel = document.body.querySelector<HTMLElement>(".strata-popover")!;
     panel.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await el.updateComplete;
     expect(el.open).toBe(true);

@@ -37,11 +37,11 @@ Rules:
 
 All interactive controls share one height token per size:
 
-| Size   | Token                    | Height |
-| ------ | ------------------------ | ------ |
-| small  | `--strata-control-height-small`   | 32px   |
-| medium | `--strata-control-height-medium`  | 40px   |
-| large  | `--strata-control-height-large`   | 48px   |
+| Size   | Token                            | Height |
+| ------ | -------------------------------- | ------ |
+| small  | `--strata-control-height-small`  | 32px   |
+| medium | `--strata-control-height-medium` | 40px   |
+| large  | `--strata-control-height-large`  | 48px   |
 
 This covers `strata-button`, `strata-icon-button`, `strata-close-button`,
 `strata-text-field`, `strata-number-field`, `strata-textarea`,

@@ -38,6 +38,8 @@ const floatingLayerFiles = [
   "Drawer.css",
   "Alert.ts",
   "StrataBase.ts",
+  "DateField.ts",
+  "Select.ts",
 ];
 
 const allowedBorderWidth =

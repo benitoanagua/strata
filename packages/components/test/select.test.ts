@@ -27,9 +27,7 @@ function listbox() {
 }
 
 function optionsInListbox() {
-  return document.body.querySelectorAll<HTMLElement>(
-    ".strata-listbox__option",
-  );
+  return document.body.querySelectorAll<HTMLElement>(".strata-listbox__option");
 }
 
 describe("strata-select custom", () => {
@@ -37,7 +35,9 @@ describe("strata-select custom", () => {
     const el = await mount({ label: "Elige", placeholder: "Elige una opción" });
     expect(trigger(el).getAttribute("aria-label")).toBe("Elige");
     expect(trigger(el).textContent).toContain("Elige una opción");
-    expect(trigger(el).querySelector('iconify-icon[icon="carbon:chevron-down"]')).not.toBeNull();
+    expect(
+      trigger(el).querySelector('iconify-icon[icon="carbon:chevron-down"]'),
+    ).not.toBeNull();
     el.remove();
   });
 
@@ -68,13 +68,17 @@ describe("strata-select custom", () => {
 
   it("supports slotted <option> children", async () => {
     const el = await mount();
-    el.innerHTML = '<option value="a">Opción A</option><option value="b">Opción B</option>';
+    el.innerHTML =
+      '<option value="a">Opción A</option><option value="b">Opción B</option>';
     await el.updateComplete;
     await el.updateComplete;
     trigger(el).click();
     await el.updateComplete;
     const opts = optionsInListbox();
-    expect([...opts].map((o) => o.textContent?.trim())).toEqual(["Opción A", "Opción B"]);
+    expect([...opts].map((o) => o.textContent?.trim())).toEqual([
+      "Opción A",
+      "Opción B",
+    ]);
     el.remove();
   });
 
@@ -85,13 +89,21 @@ describe("strata-select custom", () => {
     await el.updateComplete;
     const opts = optionsInListbox();
     opts[0].focus();
-    const down = new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, composed: true });
+    const down = new KeyboardEvent("keydown", {
+      key: "ArrowDown",
+      bubbles: true,
+      composed: true,
+    });
     opts[0].dispatchEvent(down);
     await el.updateComplete;
     const updatedOpts = optionsInListbox();
     expect(updatedOpts[1].getAttribute("data-active")).toBe("true");
     updatedOpts[1].focus();
-    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, composed: true });
+    const enter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true,
+      composed: true,
+    });
     updatedOpts[1].dispatchEvent(enter);
     await el.updateComplete;
     expect(el.value).toBe("two");
@@ -104,7 +116,11 @@ describe("strata-select custom", () => {
     trigger(el).click();
     await el.updateComplete;
     expect(listbox()).not.toBeNull();
-    const esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true });
+    const esc = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      composed: true,
+    });
     document.dispatchEvent(esc);
     await el.updateComplete;
     expect(listbox()).toBeNull();

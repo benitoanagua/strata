@@ -81,7 +81,11 @@ export class StrataSearchField extends StrataElement {
       }
       .strata-search-field__clear:disabled,
       .strata-search-field__clear[aria-disabled="true"] {
-        color: color-mix(in srgb, var(--strata-color-text-secondary) 50%, transparent);
+        color: color-mix(
+          in srgb,
+          var(--strata-color-text-secondary) 50%,
+          transparent
+        );
         cursor: not-allowed;
       }
       .strata-search-field__clear iconify-icon {
@@ -262,18 +266,23 @@ export class StrataSearchField extends StrataElement {
           @input=${this.handleInput}
           @change=${this.handleChange}
           @keydown=${this.handleKeyDown}
-        /></label>
-      ${this.hasValue && !this.isDisabled
-        ? html`<button
-            type="button"
-            class="strata-search-field__clear"
-            aria-label=${this.clearLabel || this.t("field.clear")}
-            title=${this.clearLabel || this.t("field.clear")}
-            @click=${this.handleClear}
-          >
-            <iconify-icon icon="carbon:close" aria-hidden="true"></iconify-icon>
-          </button>`
-        : nothing}
+      /></label>
+      ${
+        this.hasValue && !this.isDisabled
+          ? html`<button
+              type="button"
+              class="strata-search-field__clear"
+              aria-label=${this.clearLabel || this.t("field.clear")}
+              title=${this.clearLabel || this.t("field.clear")}
+              @click=${this.handleClear}
+            >
+              <iconify-icon
+                icon="carbon:close"
+                aria-hidden="true"
+              ></iconify-icon>
+            </button>`
+          : nothing
+      }
       ${displayError ? renderErrorAlert(this.errorId, displayError) : nothing}
     </div>`;
   }

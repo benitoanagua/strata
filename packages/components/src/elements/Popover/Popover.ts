@@ -92,7 +92,8 @@ export class StrataPopover extends StrataElement {
   private popupAnchor?: HTMLElement;
   private readonly popupId = createUniqueId("strata-popover-panel");
   private readonly boundPositionPanel = () => {
-    if (this.popup && this.popupAnchor) this.positionPanel(this.popup, this.popupAnchor);
+    if (this.popup && this.popupAnchor)
+      this.positionPanel(this.popup, this.popupAnchor);
   };
 
   override connectedCallback() {
@@ -204,7 +205,10 @@ export class StrataPopover extends StrataElement {
       @click=${this.toggle}
     >
       ${this.triggerLabel || this.t("control.openPopover")}
-      <iconify-icon icon="carbon:chevron--down" aria-hidden="true"></iconify-icon>
+      <iconify-icon
+        icon="carbon:chevron-down"
+        aria-hidden="true"
+      ></iconify-icon>
     </button>`;
   }
 }

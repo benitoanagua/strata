@@ -66,9 +66,9 @@ describe("strata-date-field", () => {
     calendarButton(el)!.click();
     await el.updateComplete;
     const panel = popup()!;
-    const today = panel.querySelector(".strata-calendar__day--today") as
-      | HTMLElement
-      | null;
+    const today = panel.querySelector(
+      ".strata-calendar__day--today",
+    ) as HTMLElement | null;
     expect(today).not.toBeNull();
     const iso = today?.getAttribute("data-iso");
     expect(/^\d{4}-\d{2}-\d{2}$/.test(iso ?? "")).toBe(true);
