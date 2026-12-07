@@ -8,14 +8,19 @@ Physical size is the input to structural weight, expressed the LaTeX way:
 | Scale  | Radius | Border | Typical use                                     |
 | ------ | ------ | ------ | ----------------------------------------------- |
 | micro  | 0      | 0      | filetes, tables, prose blocks, full-bleed bands |
-| small  | 2 px   | 0.5 px | tags, chips, compact controls                   |
-| medium | 4 px   | 1 px   | buttons, inputs, popovers                       |
+| small  | 2 px   | 0.5 px | tags, chips                                     |
+| medium | 4 px   | 1 px   | buttons, inputs, popovers, **all control sizes**|
 | large  | 8 px   | 1 px   | cards, modals, bottom sheets                    |
 | hero   | 12 px  | 1 px   | featured media and landing panels               |
 
 - **Radius** stays within **0–12 px** and is non-decreasing across the scale.
   It is affordance: touchable or openable things soften, editorial structure
   stays square. Nested radii follow _inner = outer − padding_.
+- **Interactive controls** (Button, IconButton, CloseButton, TextField,
+  NumberField, Textarea, Select, DateField, SearchField, FileUpload,
+  ThemeToggle, Tab, Switch track) always use `--strata-radius-medium` (4 px)
+  in every size; size only changes height, padding and typography. Containers
+  (Card, Modal, Drawer, media) follow the growing scale.
 - **Borders** are filetes of **0, 0.5 or 1 px** (`--strata-border-*`),
   non-decreasing across the scale.
 - **Resting elevation is 0**: every `--strata-elevation-*` resolves to `none`.

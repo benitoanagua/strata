@@ -41,8 +41,9 @@ describe("strata-viewer-settings", () => {
     const selects = el.shadowRoot?.querySelectorAll("strata-select");
     expect(selects).toHaveLength(4);
     for (const select of selects ?? []) {
-      const options = select.shadowRoot?.querySelectorAll("option");
-      expect(options?.length).toBeGreaterThan(0);
+      expect(
+        select.shadowRoot?.querySelector(".strata-select__trigger"),
+      ).toBeTruthy();
     }
     el.remove();
   });

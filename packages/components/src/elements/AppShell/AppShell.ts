@@ -27,18 +27,28 @@ export class StrataAppShell extends StrataElement {
           "header"
           "sidebar"
           "main";
-        min-height: 100vh;
+        min-height: 100%;
+        gap: 0;
+        /* Responde al ancho del contenedor (quick views estrechas) y no solo
+           al viewport, para que el modo móvil/drawer se active en cualquier
+           contenedor angosto. */
+        container-type: inline-size;
+        container-name: shell;
       }
       .strata-shell__header {
         grid-area: header;
       }
       .strata-shell__sidebar {
         grid-area: sidebar;
+        padding: var(--strata-space-3);
       }
       .strata-shell__main {
         grid-area: main;
         min-width: 0;
+        padding: var(--strata-space-3);
+        overflow: auto;
       }
+      /* Skip link dentro del landmark banner (cabecera), nunca se retira. */
       .strata-shell__skip {
         position: absolute;
         left: -9999px;
@@ -54,7 +64,8 @@ export class StrataAppShell extends StrataElement {
       .strata-shell__skip:focus {
         left: 0;
       }
-      @media (min-width: 900px) {
+      /* Desktop: dos columnas con gutters de token. */
+      @container (min-width: 900px) {
         .strata-shell {
           grid-template-columns:
             var(--strata-layout-sidebar-width, 16rem)
@@ -62,13 +73,15 @@ export class StrataAppShell extends StrataElement {
           grid-template-areas:
             "header header"
             "sidebar main";
+          gap: var(--strata-space-4);
         }
         .strata-shell__sidebar {
           border-inline-end: var(--strata-border-small) solid
             var(--strata-color-border-subtle);
         }
       }
-      @media (max-width: 899px) {
+      /* Móvil/drawer: sidebar oculta hasta que se abre. */
+      @container (max-width: 899px) {
         :host([collapsible="auto"]) .strata-shell__sidebar {
           display: none;
         }
@@ -102,22 +115,22 @@ export class StrataAppShell extends StrataElement {
       .strata-shell__toggle {
         display: none;
       }
-      @media (max-width: 899px) {
+      @container (max-width: 899px) {
         :host([collapsible="auto"]) .strata-shell__toggle {
           display: inline-flex;
           align-items: center;
           gap: var(--strata-space-2);
-          min-height: 40px;
+          min-height: var(--strata-control-height-medium);
           padding: 6px 12px;
           border: var(--strata-border-small) solid
             var(--strata-color-border-subtle);
-          border-radius: var(--strata-radius-small);
+          border-radius: var(--strata-radius-medium);
           background: var(--strata-color-surface-page);
           color: var(--strata-color-text-primary);
           cursor: pointer;
         }
       }
-      @media (min-width: 900px) {
+      @container (min-width: 900px) {
         :host([collapsible="auto"]) .strata-shell__toggle {
           display: none;
         }

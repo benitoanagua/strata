@@ -9,13 +9,13 @@ export class StrataIconButton extends LitElement {
       display: inline-block;
     }
     button {
-      width: 48px;
-      height: 48px;
+      width: var(--strata-control-height-medium);
+      height: var(--strata-control-height-medium);
       padding: 0;
       display: grid;
       place-items: center;
       border: 0;
-      border-radius: var(--strata-radius-small);
+      border-radius: var(--strata-radius-medium);
       background: transparent;
       color: inherit;
       cursor: pointer;
@@ -38,16 +38,16 @@ export class StrataIconButton extends LitElement {
       font-size: 20px;
     }
     :host([size="small"]) button {
-      width: 36px;
-      height: 36px;
-      border-radius: var(--strata-radius-small);
+      width: var(--strata-control-height-small);
+      height: var(--strata-control-height-small);
+      border-radius: var(--strata-radius-medium);
     }
     :host([size="small"]) iconify-icon {
       font-size: 16px;
     }
     :host([size="large"]) button {
-      width: 60px;
-      height: 60px;
+      width: var(--strata-control-height-large);
+      height: var(--strata-control-height-large);
       border-radius: var(--strata-radius-medium);
     }
     :host([size="large"]) iconify-icon {

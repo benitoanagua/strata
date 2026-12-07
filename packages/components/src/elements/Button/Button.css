@@ -32,7 +32,7 @@ strata-button[full-width] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: var(--strata-control-height-medium);
   padding: 8px 16px;
   gap: 8px;
   border: 0;
@@ -153,25 +153,29 @@ strata-button[full-width] {
   outline-offset: 2px;
 }
 
+/* Ley 1 (radius): todos los tamaños de un control interactivo comparten el
+   mismo radio (--strata-radius-medium). El tamaño solo cambia altura,
+   padding y tipografía, nunca el radio. El grosor de borde es el mismo
+   filete (--strata-border-medium) en cualquier variante y tamaño. */
 .strata-button--size-small {
-  min-height: 32px;
+  min-height: var(--strata-control-height-small);
   padding: 6px 12px;
-  border-radius: var(--strata-radius-small);
-  border-width: var(--strata-border-small);
+  border-radius: var(--strata-radius-medium);
+  border-width: var(--strata-border-medium);
   font: var(--strata-type-label-medium) var(--strata-font-sans);
 }
 
 .strata-button--size-medium {
-  min-height: 40px;
+  min-height: var(--strata-control-height-medium);
   border-radius: var(--strata-radius-medium);
   border-width: var(--strata-border-medium);
 }
 
 .strata-button--size-large {
-  min-height: 48px;
+  min-height: var(--strata-control-height-large);
   padding: 10px 20px;
-  border-radius: var(--strata-radius-large);
-  border-width: var(--strata-border-large);
+  border-radius: var(--strata-radius-medium);
+  border-width: var(--strata-border-medium);
   font: var(--strata-type-title-medium) var(--strata-font-sans);
 }
 

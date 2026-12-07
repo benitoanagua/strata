@@ -3,9 +3,10 @@ import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
 /**
- * Page header: optional breadcrumb slot, a real `<h1>` (level configurable),
- * optional subheading, `meta` slot and `actions` slot. No hairline rule —
- * pairs with `strata-section-header` for in-page sections (VIS-02).
+ * Page header: breadcrumb row on top, a real `<h1>` title (headline/serif,
+ * never display), optional subheading underneath, `meta` row and `actions`
+ * aligned at the end. Breadcrumbs use `strata-breadcrumb` with an `<ol>` in
+ * light DOM, so the slot keeps working with MamayaWiki's real usage.
  */
 @customElement("strata-page-header")
 export class StrataPageHeader extends StrataElement {
@@ -17,34 +18,34 @@ export class StrataPageHeader extends StrataElement {
       }
       .strata-page-header {
         display: grid;
-        gap: var(--strata-space-2);
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--strata-space-3);
+        align-items: start;
       }
       .strata-page-header__breadcrumb {
+        grid-column: 1 / -1;
         font: var(--strata-type-label-medium) var(--strata-font-mono);
         color: var(--strata-color-text-secondary);
       }
-      .strata-page-header__row {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: var(--strata-space-3);
-        flex-wrap: wrap;
+      .strata-page-header__content {
+        min-width: 0;
       }
       .strata-page-header__heading {
+        grid-row: 1;
         margin: 0;
-        font: var(--strata-type-display-small) var(--strata-font-serif);
+        font: var(--strata-type-headline-medium) var(--strata-font-serif);
         color: var(--strata-color-text-primary);
-      }
-      :host([size="small"]) .strata-page-header__heading,
-      :host([size="micro"]) .strata-page-header__heading {
-        font: var(--strata-type-headline-small) var(--strata-font-serif);
+        line-height: 1.25;
       }
       .strata-page-header__sub {
+        grid-row: 2;
         margin: 0;
         font: var(--strata-type-body-medium) var(--strata-font-serif);
         color: var(--strata-color-text-secondary);
       }
       .strata-page-header__meta {
+        grid-row: 3;
+        margin: 0;
         font: var(--strata-type-label-medium) var(--strata-font-sans);
         color: var(--strata-color-text-secondary);
       }
@@ -53,10 +54,21 @@ export class StrataPageHeader extends StrataElement {
         align-items: center;
         gap: var(--strata-space-2);
         flex-wrap: wrap;
+        justify-self: end;
+        align-self: center;
       }
       @media (max-width: 640px) {
-        .strata-page-header__row {
-          flex-direction: column;
+        .strata-page-header {
+          grid-template-columns: 1fr;
+        }
+        .strata-page-header__actions {
+          justify-self: start;
+          margin-top: var(--strata-space-2);
+        }
+        .strata-page-header__heading,
+        .strata-page-header__sub,
+        .strata-page-header__meta {
+          grid-row: auto;
         }
       }
     `,
@@ -71,7 +83,6 @@ export class StrataPageHeader extends StrataElement {
     const level = Math.min(6, Math.max(1, Number(this.level) || 1));
     const tags = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
     const tag = tags[level - 1];
-    // lit-html requires static tag names; pick via a lookup of templates.
     const headingEl =
       level === 1
         ? html`<h1 class="strata-page-header__heading">${this.heading}</h1>`
@@ -95,19 +106,17 @@ export class StrataPageHeader extends StrataElement {
       <div class="strata-page-header__breadcrumb">
         <slot name="breadcrumb"></slot>
       </div>
-      <div class="strata-page-header__row">
-        <div>
-          ${headingEl}
-          ${
-            this.subheading
-              ? html`<p class="strata-page-header__sub">${this.subheading}</p>`
-              : nothing
-          }
-          <div class="strata-page-header__meta"><slot name="meta"></slot></div>
-        </div>
-        <div class="strata-page-header__actions">
-          <slot name="actions"></slot>
-        </div>
+      <div class="strata-page-header__content">
+        ${headingEl}
+        ${
+          this.subheading
+            ? html`<p class="strata-page-header__sub">${this.subheading}</p>`
+            : nothing
+        }
+        <div class="strata-page-header__meta"><slot name="meta"></slot></div>
+      </div>
+      <div class="strata-page-header__actions">
+        <slot name="actions"></slot>
       </div>
     </div>`;
   }

@@ -15,10 +15,6 @@ async function mount(props: Record<string, unknown> = {}) {
   return el;
 }
 
-function inner(el: HTMLElement) {
-  return el.shadowRoot!.querySelector(".strata-search-field")!;
-}
-
 function clearButton(el: HTMLElement) {
   return el.shadowRoot!.querySelector<HTMLButtonElement>(
     ".strata-search-field__clear",

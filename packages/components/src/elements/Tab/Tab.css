@@ -19,7 +19,7 @@
   min-height: 40px;
   padding: 8px 12px;
   border: 0;
-  border-radius: var(--strata-radius-small);
+  border-radius: var(--strata-radius-medium);
   background: transparent;
   color: var(--strata-color-text-secondary);
   font: var(--strata-type-label-large) var(--strata-font-sans);

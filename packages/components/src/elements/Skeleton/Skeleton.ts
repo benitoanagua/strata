@@ -10,6 +10,9 @@ export class StrataSkeleton extends LitElement {
     :host {
       display: block;
       width: 100%;
+      /* Ancho intrínseco mínimo para que no se encoja a 0 dentro de un
+         contenedor flex centrado; aún honra width: 100% en layouts. */
+      min-width: var(--strata-space-10);
     }
 
     .skeleton {

@@ -60,7 +60,7 @@ export class StrataAlert extends StrataElement {
         gap: 12px;
         padding: 12px 14px;
         border: 1px solid var(--strata-color-border-subtle);
-        border-left: var(--strata-border-large) solid currentColor;
+        border-left: var(--strata-border-large) solid var(--strata-color-text-primary);
         border-radius: var(--strata-radius-small);
         background: var(--strata-color-surface-raised);
         color: var(--strata-color-text-primary);
@@ -78,37 +78,53 @@ export class StrataAlert extends StrataElement {
         flex: 0 0 auto;
         font-size: 18px;
         line-height: 1.45;
+        color: var(--strata-color-text-primary);
       }
+      /* El mensaje ocupa el espacio flexible; el cierre tiene ancho fijo
+         para que el texto no se parta letra a letra. */
       .strata-alert__content {
         min-width: 0;
         flex: 1;
       }
       .strata-alert__message {
+        min-width: 0;
         overflow-wrap: anywhere;
       }
       .strata-alert--error {
-        color: var(--strata-color-status-error);
+        color: var(--strata-color-text-primary);
+        border-left-color: var(--strata-color-status-error);
         background: color-mix(
           in srgb,
-          var(--strata-color-status-error) 8%,
+          var(--strata-color-status-error) 12%,
           var(--strata-color-surface-raised)
         );
+      }
+      .strata-alert--error .strata-alert__icon {
+        color: var(--strata-color-status-error);
       }
       .strata-alert--warning {
-        color: var(--strata-color-status-warning);
+        color: var(--strata-color-text-primary);
+        border-left-color: var(--strata-color-status-warning);
         background: color-mix(
           in srgb,
-          var(--strata-color-status-warning) 9%,
+          var(--strata-color-status-warning) 12%,
           var(--strata-color-surface-raised)
         );
       }
+      .strata-alert--warning .strata-alert__icon {
+        color: var(--strata-color-status-warning);
+      }
       .strata-alert--success {
-        color: var(--strata-color-status-success);
+        color: var(--strata-color-text-primary);
+        border-left-color: var(--strata-color-status-success);
         background: color-mix(
           in srgb,
-          var(--strata-color-status-success) 9%,
+          var(--strata-color-status-success) 12%,
           var(--strata-color-surface-raised)
         );
+      }
+      .strata-alert--success .strata-alert__icon {
+        color: var(--strata-color-status-success);
       }
       .strata-alert--info {
         color: var(--strata-color-text-primary);

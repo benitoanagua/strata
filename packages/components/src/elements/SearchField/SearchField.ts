@@ -18,7 +18,7 @@ export class StrataSearchField extends StrataElement {
     strataComponentStyles,
     css`
       .strata-search-field {
-        min-height: 44px;
+        min-height: var(--strata-control-height-medium);
         display: flex;
         align-items: center;
         gap: 8px;

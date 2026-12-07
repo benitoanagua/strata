@@ -145,13 +145,13 @@ export const strataComponentStyles = css`
     accent-color: var(--strata-color-action-primary);
   }
   .strata-field {
-    min-height: 44px;
+    min-height: var(--strata-control-height-medium);
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 8px 10px;
-    border: 1px solid var(--strata-color-border-subtle);
-    border-radius: var(--strata-radius-small);
+    border: var(--strata-border-medium) solid var(--strata-color-border-subtle);
+    border-radius: var(--strata-radius-medium);
     background: var(--strata-color-surface-default);
   }
   .strata-field[data-density="compact"] {
@@ -320,7 +320,8 @@ export const strataComponentStyles = css`
   }
   .strata-file-upload {
     min-height: 100px;
-    border: 1px dashed var(--strata-color-border-subtle);
+    border: var(--strata-border-medium) dashed var(--strata-color-border-subtle);
+    border-radius: var(--strata-radius-medium);
     padding: 16px;
     justify-content: center;
     cursor: pointer;

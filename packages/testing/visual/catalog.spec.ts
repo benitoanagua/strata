@@ -465,9 +465,10 @@ test("single-line form controls share one control height", async ({ page }) => {
   const textField = await measure("/#/text-field", "strata-text-field");
   const select = await measure("/#/select", "strata-select");
   const searchField = await measure("/#/search-field", "strata-search-field");
-  // All single-line field controls render the same 44px control box.
+  // Todos los controles de una línea comparten la misma altura de control
+  // (--strata-control-height-medium = 40px).
   for (const h of [textField, select, searchField]) {
-    expect(Math.round(h)).toBe(44);
+    expect(Math.round(h)).toBe(40);
   }
 });
 

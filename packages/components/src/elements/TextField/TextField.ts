@@ -28,11 +28,11 @@ export class StrataTextField extends StrataElement {
       input {
         width: 100%;
         min-width: 0;
-        min-height: 44px;
+        min-height: var(--strata-control-height-medium);
         padding: 9px 12px;
-        border: var(--strata-border-small) solid
+        border: var(--strata-border-medium) solid
           var(--strata-color-border-subtle);
-        border-radius: var(--strata-radius-small);
+        border-radius: var(--strata-radius-medium);
         background: var(--strata-color-surface-page);
         color: var(--strata-color-text-primary);
         font: var(--strata-type-body-medium) var(--strata-font-sans);

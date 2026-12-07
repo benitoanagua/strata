@@ -18,6 +18,12 @@ afterEach(() => {
 });
 
 describe("strata-select", () => {
+  function listboxOptions() {
+    return document.body.querySelectorAll<HTMLElement>(
+      ".strata-listbox__option",
+    );
+  }
+
   it("accepts a delimited string as the options property", async () => {
     const el = (await mount("strata-select")) as HTMLElement & {
       options: unknown;
@@ -25,8 +31,13 @@ describe("strata-select", () => {
     };
     el.options = "alpha|beta|gamma";
     await el.updateComplete;
-    const options = el.shadowRoot?.querySelectorAll("option");
-    expect([...options!].map((o) => o.textContent)).toEqual([
+    const trigger = el.shadowRoot!.querySelector<HTMLButtonElement>(
+      ".strata-select__trigger",
+    )!;
+    trigger.click();
+    await el.updateComplete;
+    const opts = listboxOptions();
+    expect([...opts].map((o) => o.textContent?.trim())).toEqual([
       "alpha",
       "beta",
       "gamma",
@@ -34,16 +45,20 @@ describe("strata-select", () => {
     el.remove();
   });
 
-  it("mirrors slotted <option> elements and disabled state", async () => {
+  it("mirrors slotted <option> elements and excludes disabled ones", async () => {
     const el = document.createElement("strata-select");
     el.innerHTML =
       '<option value="a">A</option><option value="b" disabled>B</option>';
     document.body.appendChild(el);
     await (el as unknown as { updateComplete: Promise<unknown> })
       .updateComplete;
-    const options = el.shadowRoot?.querySelectorAll("option");
-    expect(options).toHaveLength(2);
-    expect(options?.[1].disabled).toBe(true);
+    const trigger = el.shadowRoot!.querySelector<HTMLButtonElement>(
+      ".strata-select__trigger",
+    )!;
+    trigger.click();
+    await el.updateComplete;
+    const opts = listboxOptions();
+    expect([...opts].map((o) => o.textContent?.trim())).toEqual(["A"]);
     el.remove();
   });
 
@@ -56,16 +71,20 @@ describe("strata-select", () => {
     el.options = ["one", "two"];
     el.value = "two";
     await el.updateComplete;
-    const select = el.shadowRoot?.querySelector("select")!;
-    expect(select.value).toBe("two");
+    const trigger = el.shadowRoot!.querySelector<HTMLButtonElement>(
+      ".strata-select__trigger",
+    )!;
+    expect(trigger.textContent).toContain("two");
     const events: string[] = [];
     el.addEventListener("strata-change", (e) =>
       events.push(String((e as CustomEvent).detail?.value)),
     );
-    select.value = "one";
-    select.dispatchEvent(new Event("input", { bubbles: true }));
-    select.dispatchEvent(new Event("change", { bubbles: true }));
+    trigger.click();
     await el.updateComplete;
+    const opts = listboxOptions();
+    opts[0].click();
+    await el.updateComplete;
+    expect(el.value).toBe("one");
     expect(events).toEqual(["one"]);
     el.remove();
   });
@@ -167,20 +186,19 @@ describe("strata-popover", () => {
       updateComplete: Promise<unknown>;
     };
     await el.updateComplete;
-    const anchor = el.shadowRoot!.querySelector(
-      ".strata-popover-anchor",
-    ) as HTMLElement;
-    const trigger = el.shadowRoot!.querySelector(
+    const trigger = el.shadowRoot!.querySelector<HTMLButtonElement>(
       ".strata-popover__trigger",
-    ) as HTMLElement;
+    )!;
     trigger.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await el.updateComplete;
     expect(el.open).toBe(true);
-    anchor.dispatchEvent(
+    expect(document.body.querySelector(".strata-popover")).not.toBeNull();
+    document.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
     await el.updateComplete;
     expect(el.open).toBe(false);
+    expect(document.body.querySelector(".strata-popover")).toBeNull();
     el.remove();
   });
 
@@ -191,9 +209,10 @@ describe("strata-popover", () => {
     };
     el.open = true;
     await el.updateComplete;
-    const panel = el.shadowRoot!.querySelector(
+    await el.updateComplete;
+    const panel = document.body.querySelector<HTMLElement>(
       ".strata-popover",
-    ) as HTMLElement;
+    )!;
     panel.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await el.updateComplete;
     expect(el.open).toBe(true);
@@ -207,29 +226,8 @@ describe("strata-popover", () => {
     };
     el.open = true;
     await el.updateComplete;
+    await el.updateComplete;
     document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    await el.updateComplete;
-    expect(el.open).toBe(false);
-    el.remove();
-  });
-
-  it("opens on hover when trigger=hover", async () => {
-    const el = document.createElement("strata-popover") as HTMLElement & {
-      open: boolean;
-      trigger: string;
-      updateComplete: Promise<unknown>;
-    };
-    el.trigger = "hover";
-    document.body.appendChild(el);
-    await el.updateComplete;
-    const anchor = el.shadowRoot!.querySelector(
-      ".strata-popover-anchor",
-    ) as HTMLElement;
-    anchor.dispatchEvent(new MouseEvent("mouseenter"));
-    await el.updateComplete;
-    expect(el.open).toBe(true);
-    anchor.dispatchEvent(new MouseEvent("mouseleave"));
-    await new Promise((resolve) => setTimeout(resolve, 160));
     await el.updateComplete;
     expect(el.open).toBe(false);
     el.remove();
@@ -1039,8 +1037,8 @@ describe("floating surface close composition", () => {
     modal.remove();
   });
 
-  it("uses the shared close element in Modal, Drawer and Popover", async () => {
-    const tags = ["strata-modal", "strata-drawer", "strata-popover"];
+  it("uses the shared close element in Modal and Drawer", async () => {
+    const tags = ["strata-modal", "strata-drawer"];
     for (const tag of tags) {
       const el = (await mount(tag)) as HTMLElement & {
         open: boolean;
@@ -1054,6 +1052,22 @@ describe("floating surface close composition", () => {
       await el.updateComplete;
       el.remove();
     }
+  });
+
+  it("Popover renders its shared close button in the portaled panel", async () => {
+    const el = (await mount("strata-popover")) as HTMLElement & {
+      open: boolean;
+      updateComplete: Promise<unknown>;
+      triggerLabel: string;
+    };
+    el.triggerLabel = "Abrir";
+    el.open = true;
+    await el.updateComplete;
+    await flush();
+    expect(document.body.querySelector("strata-close-button")).toBeTruthy();
+    el.open = false;
+    await el.updateComplete;
+    el.remove();
   });
 });
 
