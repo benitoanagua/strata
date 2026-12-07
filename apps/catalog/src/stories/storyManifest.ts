@@ -17,7 +17,9 @@ const story = (
   title: string,
   group: StoryGroup,
   args: Record<string, ControlValue>,
-): CatalogStory => ({ id, title, group, args });
+  slotHtml?: string,
+  slotContent?: string,
+): CatalogStory => ({ id, title, group, args, slotHtml, slotContent });
 
 /**
  * Curated stories document useful combinations that cannot be inferred from a
@@ -77,15 +79,12 @@ const curated: Record<string, CatalogStory[]> = {
         description:
           "Accede a tu espacio de trabajo para gestionar artículos y borradores.",
       },
-      {
-        slotHtml:
-          '<div style="display:flex;align-items:center;gap:10px"><strata-logo size="large"></strata-logo><span style="font:var(--strata-type-headline-small) var(--strata-font-serif);font-weight:700">MamayaWiki</span></div>' +
-          '<strata-text-field name="email" label="Correo electrónico" type="email" placeholder="nombre@dominio.com" style="display:block"></strata-text-field>' +
-          '<strata-text-field name="password" label="Contraseña" type="password" placeholder="••••••••" style="display:block"></strata-text-field>' +
-          '<p style="margin:0 0 12px;font:var(--strata-type-label-small) var(--strata-font-sans);color:var(--strata-color-text-secondary)"><a href="#" style="color:var(--strata-color-accent-link);text-decoration:none">¿Olvidaste tu contraseña?</a></p>' +
-          '<strata-button variant="filled" label="Ingresar"></strata-button>' +
-          '<strata-button variant="text" label="Crear cuenta"></strata-button>',
-      },
+      '<div style="display:flex;align-items:center;gap:10px"><strata-logo size="large"></strata-logo><span style="font:var(--strata-type-headline-small) var(--strata-font-serif);font-weight:700">MamayaWiki</span></div>' +
+        '<strata-text-field name="email" label="Correo electrónico" type="email" placeholder="nombre@dominio.com" style="display:block"></strata-text-field>' +
+        '<strata-text-field name="password" label="Contraseña" type="password" placeholder="••••••••" style="display:block"></strata-text-field>' +
+        '<p style="margin:0 0 12px;font:var(--strata-type-label-small) var(--strata-font-sans);color:var(--strata-color-text-secondary)"><a href="#" style="color:var(--strata-color-accent-link);text-decoration:none">¿Olvidaste tu contraseña?</a></p>' +
+        '<strata-button variant="filled" label="Ingresar"></strata-button>' +
+        '<strata-button variant="text" label="Crear cuenta"></strata-button>',
     ),
     story(
       "con-error",
@@ -95,14 +94,11 @@ const curated: Record<string, CatalogStory[]> = {
         title: "Iniciar sesión",
         description: "Correo o contraseña incorrectos.",
       },
-      {
-        slotHtml:
-          '<div style="display:flex;align-items:center;gap:10px"><strata-logo size="large"></strata-logo><span style="font:var(--strata-type-headline-small) var(--strata-font-serif);font-weight:700">MamayaWiki</span></div>' +
-          '<strata-text-field name="email" label="Correo electrónico" type="email" style="display:block"></strata-text-field>' +
-          '<strata-text-field name="password" label="Contraseña" type="password" style="display:block"></strata-text-field>' +
-          '<strata-button variant="filled" label="Ingresar"></strata-button>' +
-          '<strata-alert tone="error" message="Credenciales inválidas. Inténtalo de nuevo." closable style="margin-top:12px"></strata-alert>',
-      },
+      '<div style="display:flex;align-items:center;gap:10px"><strata-logo size="large"></strata-logo><span style="font:var(--strata-type-headline-small) var(--strata-font-serif);font-weight:700">MamayaWiki</span></div>' +
+        '<strata-text-field name="email" label="Correo electrónico" type="email" style="display:block"></strata-text-field>' +
+        '<strata-text-field name="password" label="Contraseña" type="password" style="display:block"></strata-text-field>' +
+        '<strata-button variant="filled" label="Ingresar"></strata-button>' +
+        '<strata-alert tone="error" message="Credenciales inválidas. Inténtalo de nuevo." closable style="margin-top:12px"></strata-alert>',
     ),
   ],
   overlay: [],
