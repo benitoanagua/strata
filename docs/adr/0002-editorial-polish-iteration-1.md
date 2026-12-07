@@ -90,22 +90,23 @@ por `overflow: hidden` de contenedores, navegación limitada).
 
 **Corrección:** `strata-date-field` reescrito como componente propio:
 campo de texto con formato local (`dd/mm/aaaa` en `es`, `mm/dd/aaaa` en `en`)
-+ botón de calendario (`carbon:calendar`); panel de calendario portaled a
-`document.body` con `position: fixed` (no se recorta por `overflow: hidden`),
-inversión arriba/abajo y ajuste al viewport (`packages/components/src/utils/position.ts`);
-navegación de mes/año con `carbon:chevron-left|right`; semana que empieza en
-lunes (`firstDayOfWeek` configurable, default 1); nombres de mes y día según
-`lang` (default documento, `es` completo); hoy (subrayado + negrita) y
-seleccionado (fondo de acento, tinta de superficie) distinguibles sin solo
-color; `min`/`max` y días fuera de rango deshabilitados; botones "Borrar"/"Hoy"
-traducidos (`common.clear`, `control.today`); entrada manual con formato local
-y validación (`valueMissing`, `rangeUnderflow`, `rangeOverflow`, `badInput`)
-con mensajes traducidos; estados `disabled`, `readonly`, `required`, `error`,
-`description`; patrón diálogo/grid de WAI-ARIA APG; teclado completo (flechas,
-Home/End, PageUp/PageDown, Shift+PageUp/PageDown para año, Enter/Espacio,
-Escape devuelve el foco al campo). Valor de formulario ISO `YYYY-MM-DD` vía
-`ElementInternals`. Se mantienen `name`, `value`, `min`, `max`, `label`,
-`error`, `disabled` y los eventos `strata-input`/`strata-change`.
+
+- botón de calendario (`carbon:calendar`); panel de calendario portaled a
+  `document.body` con `position: fixed` (no se recorta por `overflow: hidden`),
+  inversión arriba/abajo y ajuste al viewport (`packages/components/src/utils/position.ts`);
+  navegación de mes/año con `carbon:chevron-left|right`; semana que empieza en
+  lunes (`firstDayOfWeek` configurable, default 1); nombres de mes y día según
+  `lang` (default documento, `es` completo); hoy (subrayado + negrita) y
+  seleccionado (fondo de acento, tinta de superficie) distinguibles sin solo
+  color; `min`/`max` y días fuera de rango deshabilitados; botones "Borrar"/"Hoy"
+  traducidos (`common.clear`, `control.today`); entrada manual con formato local
+  y validación (`valueMissing`, `rangeUnderflow`, `rangeOverflow`, `badInput`)
+  con mensajes traducidos; estados `disabled`, `readonly`, `required`, `error`,
+  `description`; patrón diálogo/grid de WAI-ARIA APG; teclado completo (flechas,
+  Home/End, PageUp/PageDown, Shift+PageUp/PageDown para año, Enter/Espacio,
+  Escape devuelve el foco al campo). Valor de formulario ISO `YYYY-MM-DD` vía
+  `ElementInternals`. Se mantienen `name`, `value`, `min`, `max`, `label`,
+  `error`, `disabled` y los eventos `strata-input`/`strata-change`.
 
 **Decisión:** panel portaled a `document.body` en lugar de anidar el popup en
 el shadow del componente, porque los estilos del componente no alcanzan un
@@ -323,14 +324,14 @@ reposo = 0).
 
 ## Decisiones transversales
 
-| Decisión | Opción elegida | Por qué es la más convencional | Alternativas descartadas |
-|----------|---------------|--------------------------------|--------------------------|
-| Radio único para controles | `--strata-radius-medium` (4 px) en todos los tamaños | Coherencia de familia visual y cumplimiento de la Ley 1 (radio es affordance, no decoración) | Radio creciente por tamaño en controles |
-| Tokens de altura | `--strata-control-height-*` = 32/40/48 px | Unifica ThemeToggle, input y botón; valores del contrato de tamaños | Mantener 44 px solo para campos (inconsistente con botones) |
-| SSR de Select/DateField | Componente propio + light DOM slotted / valor ISO en atributo | Sin dependencias, valor de formulario vía `ElementInternals`, POST correcto en ASP.NET | Mantener `<select>/<input type="date">` nativos (causa del defecto) |
-| Capa flotante | Panel portaled a `document.body` + `position: fixed` en línea | No se recorta por `overflow: hidden`, funciona en cualquier contenedor | Popup anidado en shadow DOM (recortado) |
-| Colores de Alert | Texto en tinta, icono/filete/fondo en color de estado | Contraste AA garantizado; color nunca es la única señal | Texto en color de estado (pérdida de contraste) |
-| Anchos intrínsecos Progress/Skeleton | `min-width: var(--strata-space-10)` | Evita colapso a 0 en flex centrado sin romper `width: 100%` | `width` fija (rompe layouts) |
+| Decisión                             | Opción elegida                                                | Por qué es la más convencional                                                               | Alternativas descartadas                                            |
+| ------------------------------------ | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Radio único para controles           | `--strata-radius-medium` (4 px) en todos los tamaños          | Coherencia de familia visual y cumplimiento de la Ley 1 (radio es affordance, no decoración) | Radio creciente por tamaño en controles                             |
+| Tokens de altura                     | `--strata-control-height-*` = 32/40/48 px                     | Unifica ThemeToggle, input y botón; valores del contrato de tamaños                          | Mantener 44 px solo para campos (inconsistente con botones)         |
+| SSR de Select/DateField              | Componente propio + light DOM slotted / valor ISO en atributo | Sin dependencias, valor de formulario vía `ElementInternals`, POST correcto en ASP.NET       | Mantener `<select>/<input type="date">` nativos (causa del defecto) |
+| Capa flotante                        | Panel portaled a `document.body` + `position: fixed` en línea | No se recorta por `overflow: hidden`, funciona en cualquier contenedor                       | Popup anidado en shadow DOM (recortado)                             |
+| Colores de Alert                     | Texto en tinta, icono/filete/fondo en color de estado         | Contraste AA garantizado; color nunca es la única señal                                      | Texto en color de estado (pérdida de contraste)                     |
+| Anchos intrínsecos Progress/Skeleton | `min-width: var(--strata-space-10)`                           | Evita colapso a 0 en flex centrado sin romper `width: 100%`                                  | `width` fija (rompe layouts)                                        |
 
 ## Evidencia de verificación
 
@@ -386,7 +387,7 @@ Como `main` nunca se fusiona, basta con no hacer merge de `feat/editorial-polish
 - `docs/foundations/SCALE.md`: tabla de radios y nota de controles.
 - `docs/COMPONENT-SIZING-CONTRACT.md`: §3 alturas de control y tokens.
 - `docs/consumers/mamayawiki.md`: sección de cambios que afectan a MamayaWiki
-  + tamaño del bundle ASP.NET.
+  - tamaño del bundle ASP.NET.
 - `.changeset/`: un changeset por ajuste relevante (12 files).
 
 ## Apéndice: commit de referencia

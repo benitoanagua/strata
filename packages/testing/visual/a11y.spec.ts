@@ -38,10 +38,13 @@ async function assertOpenPopupAccessible(
   openSelector: string,
   openPopupSelector: string,
 ) {
-  await page.evaluate(({ t }) => {
-    const el = document.createElement(t);
-    document.body.appendChild(el);
-  }, { t: tag });
+  await page.evaluate(
+    ({ t }) => {
+      const el = document.createElement(t);
+      document.body.appendChild(el);
+    },
+    { t: tag },
+  );
   // Espera a que Lit renderice el shadow DOM antes de interactuar.
   await page.waitForFunction((t) => {
     const el = document.querySelector(t);
@@ -69,9 +72,7 @@ async function assertOpenPopupAccessible(
     );
   }
   const results = await new AxeBuilder({ page }).analyze();
-  const critical = results.violations.filter(
-    (v) => v.impact === "critical",
-  );
+  const critical = results.violations.filter((v) => v.impact === "critical");
   expect(
     critical,
     critical.map((v) => `${v.id}: ${v.help}`).join("\n"),
@@ -102,8 +103,8 @@ test("select listbox abierto no tiene violaciones críticas de axe", async ({
     el.options = ["a", "b", "c"];
     document.body.appendChild(el);
   });
-  await page.waitForFunction(
-    () => Boolean(document.querySelector("strata-select")?.shadowRoot),
+  await page.waitForFunction(() =>
+    Boolean(document.querySelector("strata-select")?.shadowRoot),
   );
   await page.evaluate(() => {
     const el = document.querySelector("strata-select")!;
@@ -116,9 +117,7 @@ test("select listbox abierto no tiene violaciones críticas de axe", async ({
   await expect(page.locator(".strata-listbox")).toBeVisible();
   const results = await new AxeBuilder({ page }).analyze();
   const critical = results.violations.filter((v) => v.impact === "critical");
-  expect(
-    critical.map((v) => `${v.id}: ${v.help}`).join("\n"),
-  ).toHaveLength(0);
+  expect(critical.map((v) => `${v.id}: ${v.help}`).join("\n")).toHaveLength(0);
   await page.evaluate(() => {
     document.querySelector("strata-select")!.remove();
   });

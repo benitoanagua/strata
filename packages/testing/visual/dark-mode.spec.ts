@@ -143,7 +143,11 @@ test.describe("dark mode", () => {
     await page.locator("strata-viewer-settings .vs-toggle").click();
     const panel = page.locator(".vs-panel");
     await expect(panel).toBeVisible();
-    await selectCustomOption(page, panel.locator("strata-select").nth(0), "light");
+    await selectCustomOption(
+      page,
+      panel.locator("strata-select").nth(0),
+      "light",
+    );
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     // Switching the app theme must not touch the global theme key.
     const globalKey = await page.evaluate(() =>
@@ -157,7 +161,11 @@ test.describe("dark mode", () => {
     await page.goto("/#/button");
     await page.locator("strata-viewer-settings .vs-toggle").click();
     const panel = page.locator(".vs-panel");
-    await selectCustomOption(page, panel.locator("strata-select").nth(0), "dark");
+    await selectCustomOption(
+      page,
+      panel.locator("strata-select").nth(0),
+      "dark",
+    );
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

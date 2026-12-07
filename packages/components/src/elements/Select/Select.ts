@@ -615,17 +615,19 @@ export class StrataSelect extends StrataElement {
     );
     const isInvalid = this.error || Boolean(displayError);
 
-    const triggerText =
-      this.value ? this.selectedLabel : this.placeholder || this.t("control.select");
+    const triggerText = this.value
+      ? this.selectedLabel
+      : this.placeholder || this.t("control.select");
 
     return html`<div class="strata-select-wrapper">
-      <div
-        class="strata-select"
-        data-invalid=${isInvalid ? "true" : nothing}
-      >
-        ${this.label
-          ? html`<span class="strata-select__field-label">${this.label}</span>`
-          : nothing}
+      <div class="strata-select" data-invalid=${isInvalid ? "true" : nothing}>
+        ${
+          this.label
+            ? html`<span class="strata-select__field-label"
+                >${this.label}</span
+              >`
+            : nothing
+        }
         <button
           type="button"
           class="strata-select__trigger"

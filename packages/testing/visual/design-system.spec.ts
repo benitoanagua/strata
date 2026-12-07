@@ -51,9 +51,17 @@ test.describe("STRATA component contracts in the catalog", () => {
     await page.goto("/");
     await page.locator("strata-viewer-settings .vs-toggle").click();
     const panel = page.locator(".vs-panel");
-    await selectCustomOption(page, panel.locator("strata-select").nth(1), "dark");
+    await selectCustomOption(
+      page,
+      panel.locator("strata-select").nth(1),
+      "dark",
+    );
     await expect(page.locator(".canvas")).toHaveAttribute("data-theme", "dark");
-    await selectCustomOption(page, panel.locator("strata-select").nth(2), "mobile");
+    await selectCustomOption(
+      page,
+      panel.locator("strata-select").nth(2),
+      "mobile",
+    );
     await expect(page.locator(".preview-viewport")).toHaveClass(
       /viewport-mobile/,
     );

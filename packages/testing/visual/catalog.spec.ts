@@ -401,17 +401,21 @@ test("viewer settings control theme, surface and viewport", async ({
   await page.goto("/#/button");
   await page.locator("strata-viewer-settings .vs-toggle").click();
   const panel = page.locator(".vs-panel");
+  await selectCustomOption(page, panel.locator("strata-select").nth(0), "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await selectCustomOption(
     page,
-    panel.locator("strata-select").nth(0),
-    "dark",
+    panel.locator("strata-select").nth(1),
+    "light",
   );
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await selectCustomOption(page, panel.locator("strata-select").nth(1), "light");
   await expect(page.locator(".canvas")).toHaveAttribute("data-theme", "light");
   await selectCustomOption(page, panel.locator("strata-select").nth(1), "grid");
   await expect(page.locator(".canvas")).toHaveClass(/canvas-grid/);
-  await selectCustomOption(page, panel.locator("strata-select").nth(2), "mobile");
+  await selectCustomOption(
+    page,
+    panel.locator("strata-select").nth(2),
+    "mobile",
+  );
   await expect(page.locator(".preview-viewport")).toHaveClass(
     /viewport-mobile/,
   );
