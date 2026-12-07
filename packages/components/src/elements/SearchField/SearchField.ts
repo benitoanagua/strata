@@ -1,6 +1,6 @@
-import { html, nothing } from "lit";
-import { customElement, property, query } from "lit/decorators.js";
-import { StrataElement } from "../StrataBase.js";
+import { html, nothing, css } from "lit";
+import { customElement, property, query, state } from "lit/decorators.js";
+import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { emitValueEvent } from "../../events.js";
 import {
   StrataFormController,
@@ -13,6 +13,89 @@ import {
 @customElement("strata-search-field")
 export class StrataSearchField extends StrataElement {
   static formAssociated = true;
+
+  static styles = [
+    strataComponentStyles,
+    css`
+      .strata-search-field {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border: var(--strata-border-small) solid
+          var(--strata-color-border-subtle);
+        border-radius: var(--strata-radius-medium);
+        background: var(--strata-color-surface-default);
+        font: var(--strata-type-body-medium) var(--strata-font-sans);
+      }
+      .strata-search-field input {
+        border: 0;
+        outline: 0;
+        min-width: 0;
+        flex: 1;
+        background: transparent;
+        color: inherit;
+      }
+      .strata-search-field input::placeholder {
+        color: var(--strata-color-text-secondary);
+      }
+      .strata-search-field:focus-within {
+        border-color: var(--strata-color-focus-ring);
+        outline: 2px solid
+          color-mix(in srgb, var(--strata-color-focus-ring) 25%, transparent);
+        outline-offset: 1px;
+      }
+      .strata-search-field[data-invalid="true"] {
+        border-color: var(--strata-color-status-error);
+      }
+      .strata-search-field[data-invalid="true"] input {
+        border-color: var(--strata-color-status-error);
+      }
+      .strata-search-field[data-density="compact"] {
+        min-height: 36px;
+        padding: 5px 10px;
+      }
+      .strata-search-field__clear {
+        display: inline-grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--strata-radius-medium);
+        background: transparent;
+        color: var(--strata-color-text-secondary);
+        cursor: pointer;
+        flex: 0 0 auto;
+      }
+      .strata-search-field__clear:hover {
+        background: var(--strata-color-surface-hover);
+        color: var(--strata-color-text-primary);
+      }
+      .strata-search-field__clear:focus-visible {
+        outline: 2px solid var(--strata-color-focus-ring);
+        outline-offset: 2px;
+      }
+      .strata-search-field__clear:disabled,
+      .strata-search-field__clear[aria-disabled="true"] {
+        color: color-mix(in srgb, var(--strata-color-text-secondary) 50%, transparent);
+        cursor: not-allowed;
+      }
+      .strata-search-field__clear iconify-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .strata-search-field__clear {
+          transition: none;
+        }
+      }
+    `,
+  ];
 
   private readonly formCtrl = new StrataFormController(this);
 
@@ -27,10 +110,13 @@ export class StrataSearchField extends StrataElement {
   @property({ type: Number }) maxlength = -1;
   @property({ type: Boolean, reflect: true }) error = false;
   @property({ type: String, attribute: "error-message" }) errorMessage = "";
+  @property({ type: String, attribute: "clear-label" }) clearLabel = "";
   @property({ type: String, reflect: true }) density: "default" | "compact" =
     "default";
 
   @query("input") private inputEl?: HTMLInputElement;
+
+  @state() private hasValue = false;
 
   private readonly errorId = createUniqueId("strata-sf-error");
 
@@ -105,6 +191,7 @@ export class StrataSearchField extends StrataElement {
   private syncFormState() {
     const disabled = this.isDisabled;
     this.formCtrl.setValue(disabled ? null : this.value);
+    this.hasValue = this.value.length > 0;
     const result = validateTextConstraints({
       value: this.value,
       required: this.required,
@@ -135,6 +222,17 @@ export class StrataSearchField extends StrataElement {
     if (!this.isDisabled) submitFormOnEnter(event, this.form);
   }
 
+  private handleClear = (event: MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.isDisabled) return;
+    this.value = "";
+    this.syncFormState();
+    emitValueEvent(this, "strata-input", this.value);
+    emitValueEvent(this, "strata-change", this.value);
+    this.inputEl?.focus();
+  };
+
   render() {
     const displayError = this.formCtrl.activeErrorMessage(
       this.error,
@@ -164,7 +262,18 @@ export class StrataSearchField extends StrataElement {
           @input=${this.handleInput}
           @change=${this.handleChange}
           @keydown=${this.handleKeyDown}
-      /></label>
+        /></label>
+      ${this.hasValue && !this.isDisabled
+        ? html`<button
+            type="button"
+            class="strata-search-field__clear"
+            aria-label=${this.clearLabel || this.t("field.clear")}
+            title=${this.clearLabel || this.t("field.clear")}
+            @click=${this.handleClear}
+          >
+            <iconify-icon icon="carbon:close" aria-hidden="true"></iconify-icon>
+          </button>`
+        : nothing}
       ${displayError ? renderErrorAlert(this.errorId, displayError) : nothing}
     </div>`;
   }

@@ -61,6 +61,7 @@ const en: StrataI18nDictionary = {
   "field.slider": "Slider",
   "field.chooseFile": "Choose file",
   "field.selectedFiles": "Selected files",
+  "field.clear": "Clear",
   // Controls / widgets
   "control.list": "List",
   "control.tree": "Tree",
@@ -204,6 +205,7 @@ const es: StrataI18nDictionary = {
   "field.slider": "Deslizador",
   "field.chooseFile": "Elegir archivo",
   "field.selectedFiles": "Archivos seleccionados",
+  "field.clear": "Limpiar",
   "control.list": "Lista",
   "control.tree": "Árbol",
   "control.gallery": "Galería",
