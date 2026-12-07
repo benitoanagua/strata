@@ -33,7 +33,10 @@ function optionsInListbox() {
 describe("strata-select custom", () => {
   it("renders a trigger with the placeholder translated", async () => {
     const el = await mount({ label: "Elige", placeholder: "Elige una opción" });
-    expect(trigger(el).getAttribute("aria-label")).toBe("Elige");
+    // El nombre accesible del disparador debe coincidir con su texto visible
+    // (texto del placeholder cuando no hay valor), para cumplir
+    // axe button-name; la etiqueta visible queda en el field-label aparte.
+    expect(trigger(el).getAttribute("aria-label")).toBe("Elige una opción");
     expect(trigger(el).textContent).toContain("Elige una opción");
     expect(
       trigger(el).querySelector('iconify-icon[icon="carbon:chevron-down"]'),
