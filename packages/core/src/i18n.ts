@@ -57,6 +57,7 @@ const en: StrataI18nDictionary = {
   // Form fields
   "field.search": "Search",
   "field.date": "Date",
+  "field.datePlaceholder": "yyyy-mm-dd",
   "field.number": "Number",
   "field.slider": "Slider",
   "field.chooseFile": "Choose file",
@@ -79,6 +80,12 @@ const en: StrataI18nDictionary = {
   "control.sortDescending": "Sort descending",
   "control.popover": "Popover",
   "control.openPopover": "Open popover",
+  "control.openCalendar": "Open calendar",
+  "control.previousMonth": "Previous month",
+  "control.nextMonth": "Next month",
+  "control.today": "Today",
+  "control.datePicker": "Date picker",
+  "control.select": "Select",
   "control.drawer": "Drawer",
   "control.modal": "Modal",
   "control.menuSidebar": "Sidebar navigation",
@@ -201,6 +208,7 @@ const es: StrataI18nDictionary = {
   "guard.unsavedChanges": "Tienes cambios sin guardar.",
   "field.search": "Buscar",
   "field.date": "Fecha",
+  "field.datePlaceholder": "dd/mm/aaaa",
   "field.number": "Número",
   "field.slider": "Deslizador",
   "field.chooseFile": "Elegir archivo",
@@ -222,6 +230,12 @@ const es: StrataI18nDictionary = {
   "control.sortDescending": "Orden descendente",
   "control.popover": "Ventana emergente",
   "control.openPopover": "Abrir ventana emergente",
+  "control.openCalendar": "Abrir calendario",
+  "control.previousMonth": "Mes anterior",
+  "control.nextMonth": "Mes siguiente",
+  "control.today": "Hoy",
+  "control.datePicker": "Seleccionador de fecha",
+  "control.select": "Seleccionar",
   "control.drawer": "Panel",
   "control.modal": "Diálogo",
   "control.menuSidebar": "Navegación lateral",
@@ -299,6 +313,7 @@ const es: StrataI18nDictionary = {
   "validation.invalidValue": "Valor no válido.",
 };
 
+export { en, es };
 const dictionaries: Record<string, StrataI18nDictionary> = { en, es };
 
 /**
