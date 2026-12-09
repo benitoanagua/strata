@@ -14,7 +14,7 @@ The recursive Git tree contained 105 TypeScript files under `packages/components
 | `.strata-avatar` | AuthorBox, Avatar, Comment | Keep shared for now; inspect whether the three implementations should consume a dedicated avatar primitive/style module. |
 | `.strata-menu` | Menu, MenuItem | Keep shared; menu surface and item anatomy are a legitimate cross-component pattern. |
 | `.strata-nav` | Nav, NavItem | Keep shared; navigation container and item are separate levels of the same pattern. |
-| `.strata-field` / `.strata-field-wrapper` | Checkbox, DateField, Fieldset, FileUpload, NumberField, Radio, SearchField, Slider | Keep shared pending a dedicated form-style module; the family has multiple real consumers. |
+| `.strata-field` / `.strata-field-wrapper` | Checkbox, DateField, Fieldset, FileUpload, NumberField, Radio, SearchField, Slider | Centralized in `utils/formAssociated.ts` as `strataFieldLayoutStyles` and `strataFieldErrorStyles`; composed into `strataComponentStyles`. |
 | `.strata-drawer` | Drawer | Specific to the drawer implementation; candidate for a local overlay stylesheet, but do not move without checking related CSS and tests. |
 | `.strata-list` / `.strata-list-item` | List, ListItem | Keep shared; these classes represent the public list composition pattern. |
 | `.strata-spinner` | Spinner | Extracted to Spinner-local styles; animation keyframes now live with the component. |
@@ -34,4 +34,4 @@ The remaining selectors in the base stylesheet (including title, control-group, 
 
 ## Outcome
 
-This pass produced a usage inventory and extracted four single-consumer style families—Spinner, Stepper, NumberField input, and Tooltip—from the global shared stylesheet into their owning components. Each component explicitly retains `strataComponentStyles`, so host reset, typography, and size tokens remain inherited. Confirmed shared families remain in the base. Drawer and unconfirmed families remain candidates for a later, test-backed pass. The source was changed conservatively; tests and browser visual regression checks have not yet been run.
+This pass produced a usage inventory and extracted four single-consumer style families—Spinner, Stepper, NumberField input, and Tooltip—from the global shared stylesheet into their owning components. Each component explicitly retains `strataComponentStyles`, so host reset, typography, and size tokens remain inherited. Confirmed shared families remain in the base. Drawer and unconfirmed families remain candidates for a later, test-backed pass. The form family was consolidated without changing public component contracts: field layout and validation styles now have one shared definition, and Checkbox/Radio share `strataChoiceControlStyles`. Their selection, validation and form-associated behavior remain component-owned. A focused unit test covers the style composition. Browser visual regression checks and the full test suite have not yet been run.
