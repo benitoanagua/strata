@@ -35,7 +35,7 @@ export function restoreActiveElement(element: HTMLElement | null): void {
 }
 
 const FOCUSABLE_SELECTOR =
-  "a[href], area[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, object, embed, [contenteditable=\"true\"], [tabindex]:not([tabindex=\"-1\"])";
+  "strata-close-button, a[href], area[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, object, embed, [contenteditable=\"true\"], [tabindex]:not([tabindex=\"-1\"])";
 
 /** Return visible, enabled focus targets within an overlay. */
 export function getFocusableElements(container: HTMLElement): HTMLElement[] {
