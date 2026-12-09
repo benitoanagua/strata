@@ -1,0 +1,37 @@
+# StrataBase selector inventory
+
+Branch audited: `improvements`  
+Revision audited: `2a77b92e65ea7405a41d3088d2bb140ed9712b03`
+
+## Scope and method
+
+The recursive Git tree contained 105 TypeScript files under `packages/components/src/elements/`. The audit inspected `StrataBase.ts` and searched the component TypeScript sources for each legacy class selector. The scan is a static text inventory, not a proof of runtime reachability: dynamically assembled class names, external stylesheets, slots, and conditional templates can affect usage. GitHub code search returned no matches for the two test queries, so its empty result was not treated as evidence.
+
+## Consumer inventory
+
+| Selector family | Confirmed TypeScript consumers | Decision |
+| --- | --- | --- |
+| `.strata-avatar` | AuthorBox, Avatar, Comment | Keep shared for now; inspect whether the three implementations should consume a dedicated avatar primitive/style module. |
+| `.strata-menu` | Menu, MenuItem | Keep shared; menu surface and item anatomy are a legitimate cross-component pattern. |
+| `.strata-nav` | Nav, NavItem | Keep shared; navigation container and item are separate levels of the same pattern. |
+| `.strata-field` / `.strata-field-wrapper` | Checkbox, DateField, Fieldset, FileUpload, NumberField, Radio, SearchField, Slider | Keep shared pending a dedicated form-style module; the family has multiple real consumers. |
+| `.strata-drawer` | Drawer | Specific to the drawer implementation; candidate for a local overlay stylesheet, but do not move without checking related CSS and tests. |
+| `.strata-list` / `.strata-list-item` | List, ListItem | Keep shared; these classes represent the public list composition pattern. |
+| `.strata-spinner` | Spinner | Candidate for local component styles; verify animation and any class composition before moving. |
+| `.strata-stepper` / `.strata-stepper__value` | Stepper | Candidate for local component styles. |
+| `.strata-number-field__input` | NumberField | Candidate for local NumberField styles. |
+| `.strata-tooltip` | Tooltip | Candidate for local Tooltip styles. |
+
+The remaining selectors in the base stylesheet (including title, control-group, popover, bottom-sheet, tag, file-upload, and field-stack variants) did not produce a confirmed literal class-name match in the inspected TypeScript sources. Treat them as **unconfirmed**, not automatically dead: class construction and stylesheets outside the scanned TS files can evade this method.
+
+## Safe refactor order
+
+1. Keep host reset, box sizing, inherited control typography, and size-token variables in `strataComponentStyles`.
+2. Before moving a candidate, inspect its complete component implementation and adjacent CSS, then add a focused regression test.
+3. Extract one family at a time to a private style module (not a public custom element). Prefer the existing form/overlay/list ownership boundary.
+4. Search all component sources and catalog examples after each move; check both literal and dynamically composed class names.
+5. Run component typecheck/tests and catalog checks before considering the extraction complete.
+
+## Outcome
+
+This pass produced a usage inventory and did not delete selectors. Confirmed shared families remain shared. Single-consumer and unconfirmed families are candidates for a subsequent, test-backed extraction; removing them solely because a text search found few matches would be unsafe.
