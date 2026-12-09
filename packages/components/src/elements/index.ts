@@ -9,6 +9,9 @@ import "./Diff/Diff.js";
 import "./Provenance/Provenance.js";
 import "./ReviewChecklist/ReviewChecklist.js";
 import "./CursorPagination/CursorPagination.js";
+import "./Annotation/Annotation.js";
+import "./UploadQueue/UploadQueue.js";
+import "./RelationshipGraph/RelationshipGraph.js";
 
 registerStrataIcons();
 
@@ -71,6 +74,9 @@ export { StrataFormRow } from "./FormRow/FormRow.js";
 export { StrataFormActions } from "./FormActions/FormActions.js";
 export { StrataPagination } from "./Pagination/Pagination.js";
 export { StrataCursorPagination } from "./CursorPagination/CursorPagination.js";
+export { StrataAnnotation } from "./Annotation/Annotation.js";
+export { StrataUploadQueue, type StrataUploadItem, type StrataUploadStatus } from "./UploadQueue/UploadQueue.js";
+export { StrataRelationshipGraph, type StrataRelationshipNode, type StrataRelationshipEdge } from "./RelationshipGraph/RelationshipGraph.js";
 
 export { StrataAvatar } from "./Avatar/Avatar.js";
 export { StrataBreadcrumb } from "./Breadcrumb/Breadcrumb.js";
@@ -219,6 +225,9 @@ declare global {
     "strata-form-actions": import("./FormActions/FormActions.js").StrataFormActions;
     "strata-pagination": import("./Pagination/Pagination.js").StrataPagination;
     "strata-cursor-pagination": import("./CursorPagination/CursorPagination.js").StrataCursorPagination;
+    "strata-annotation": import("./Annotation/Annotation.js").StrataAnnotation;
+    "strata-upload-queue": import("./UploadQueue/UploadQueue.js").StrataUploadQueue;
+    "strata-relationship-graph": import("./RelationshipGraph/RelationshipGraph.js").StrataRelationshipGraph;
     "strata-avatar": import("./Avatar/Avatar.js").StrataAvatar;
     "strata-breadcrumb": import("./Breadcrumb/Breadcrumb.js").StrataBreadcrumb;
     "strata-menu": import("./Menu/Menu.js").StrataMenu;
