@@ -17,10 +17,10 @@ The recursive Git tree contained 105 TypeScript files under `packages/components
 | `.strata-field` / `.strata-field-wrapper` | Checkbox, DateField, Fieldset, FileUpload, NumberField, Radio, SearchField, Slider | Keep shared pending a dedicated form-style module; the family has multiple real consumers. |
 | `.strata-drawer` | Drawer | Specific to the drawer implementation; candidate for a local overlay stylesheet, but do not move without checking related CSS and tests. |
 | `.strata-list` / `.strata-list-item` | List, ListItem | Keep shared; these classes represent the public list composition pattern. |
-| `.strata-spinner` | Spinner | Candidate for local component styles; verify animation and any class composition before moving. |
-| `.strata-stepper` / `.strata-stepper__value` | Stepper | Candidate for local component styles. |
-| `.strata-number-field__input` | NumberField | Candidate for local NumberField styles. |
-| `.strata-tooltip` | Tooltip | Candidate for local Tooltip styles. |
+| `.strata-spinner` | Spinner | Extracted to Spinner-local styles; animation keyframes now live with the component. |
+| `.strata-stepper` / `.strata-stepper__value` | Stepper | Extracted to Stepper-local styles; button reset is scoped to the stepper. |
+| `.strata-number-field__input` | NumberField | Extracted to NumberField-local styles. |
+| `.strata-tooltip` | Tooltip | Extracted to Tooltip-local styles. |
 
 The remaining selectors in the base stylesheet (including title, control-group, popover, bottom-sheet, tag, file-upload, and field-stack variants) did not produce a confirmed literal class-name match in the inspected TypeScript sources. Treat them as **unconfirmed**, not automatically dead: class construction and stylesheets outside the scanned TS files can evade this method.
 
@@ -34,4 +34,4 @@ The remaining selectors in the base stylesheet (including title, control-group, 
 
 ## Outcome
 
-This pass produced a usage inventory and did not delete selectors. Confirmed shared families remain shared. Single-consumer and unconfirmed families are candidates for a subsequent, test-backed extraction; removing them solely because a text search found few matches would be unsafe.
+This pass produced a usage inventory and extracted four single-consumer style families—Spinner, Stepper, NumberField input, and Tooltip—from the global shared stylesheet into their owning components. Each component explicitly retains `strataComponentStyles`, so host reset, typography, and size tokens remain inherited. Confirmed shared families remain in the base. Drawer and unconfirmed families remain candidates for a later, test-backed pass. The source was changed conservatively; tests and browser visual regression checks have not yet been run.
