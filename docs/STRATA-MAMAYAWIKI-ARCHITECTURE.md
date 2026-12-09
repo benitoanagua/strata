@@ -83,6 +83,10 @@ El controlador entrega DTOs ya autorizados. La vista conserva HTML SSR y el mód
 <strata-timeline id="article-history" label="Historial del artículo"></strata-timeline>
 <strata-review-checklist id="review-checks" label="Lista de revisión"></strata-review-checklist>
 <strata-copy-field label="SHA-256" value="@Model.Sha256"></strata-copy-field>
+<strata-cursor-pagination label="Resultados" range="21–40">
+  <a rel="prev" href="@Model.PreviousUrl">Anterior</a>
+  <a rel="next" href="@Model.NextUrl">Siguiente</a>
+</strata-cursor-pagination>
 ```
 
 ```js
@@ -117,7 +121,7 @@ El host conserva los parámetros de filtro en las URLs que entrega. El component
 
 ## Gates de verificación
 
-Antes de marcar Release A como estable:
+Antes de marcar Release A y B como estables:
 
 1. `pnpm --filter @strata-design-system/components typecheck`
 2. `pnpm --filter @strata-design-system/components test`
