@@ -91,6 +91,9 @@ export const STRATA_COMPONENT_CATALOG = [
   "provenance",
   "review-checklist",
   "cursor-pagination",
+  "annotation",
+  "upload-queue",
+  "relationship-graph",
 ] as const;
 
 export type StrataComponentName = (typeof STRATA_COMPONENT_CATALOG)[number];
