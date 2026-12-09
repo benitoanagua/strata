@@ -2299,6 +2299,24 @@ export const catalog: readonly CatalogEntry[] = [
     notes: "Does not approve, publish or mutate review state.",
   },
 
+  {
+    id: "cursor-pagination",
+    name: "CursorPagination",
+    category: "Navigation",
+    tagName: "strata-cursor-pagination",
+    description: "Server-driven previous/next navigation using opaque cursor URLs; no total page count is assumed.",
+    maturity: "beta",
+    controls: [
+      text("label", "Navigation label", "Pagination"),
+      text("range", "Visible range", "21–40"),
+      text("previousHref", "Previous URL", "/search?q=wiki&cursor=before"),
+      text("nextHref", "Next URL", "/search?q=wiki&cursor=after"),
+      text("previousLabel", "Previous label", "Anterior"),
+      text("nextLabel", "Next label", "Siguiente"),
+    ],
+    a11y: "Native GET links with rel=prev/next, visible focus and a labelled navigation landmark.",
+    notes: "The host owns opaque cursors, authorization and preservation of active filters. Unsafe URL schemes are rejected.",
+  },
 ];
 
 export const categories: readonly Category[] = CATEGORIES;
