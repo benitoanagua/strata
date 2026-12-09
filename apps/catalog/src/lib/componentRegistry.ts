@@ -1200,7 +1200,8 @@ export const catalog: readonly CatalogEntry[] = [
       list(
         "rows",
         "Rows",
-        articles.map((article) => `${article.title}|${article.category}|${article.wordCount}`).join("\n"),
+        articles.map((article) => `${article.title}|${article.category}|${article.wordCount}`).join("
+"),
       ),
     ],
     a11y: 'Renders a native <table>; mark numeric columns with {"numeric":true} for mono/tabular figures.',
@@ -2391,7 +2392,8 @@ export const catalog: readonly CatalogEntry[] = [
     a11y: "Semantic article with readable event description and machine identifiers.",
     notes: "Audit data is immutable and server-authoritative; never pass records the current viewer is not authorized to inspect."
   },
-  {\n    id: "cursor-pagination",
+  {
+    id: "cursor-pagination",
     name: "CursorPagination",
     category: "Navigation",
     tagName: "strata-cursor-pagination",
