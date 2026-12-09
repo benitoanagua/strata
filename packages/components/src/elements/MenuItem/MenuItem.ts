@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { focusRingStyles } from "../../utils/interaction-styles.js";
 
 @customElement("strata-menu-item")
 export class StrataMenuItem extends StrataElement {
@@ -31,9 +32,8 @@ export class StrataMenuItem extends StrataElement {
       .item:hover {
         background: var(--strata-color-surface-hover);
       }
-      .item:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: -2px;
+      .item {
+        ${focusRingStyles}
       }
       .item:disabled,
       .item[aria-disabled="true"] {
