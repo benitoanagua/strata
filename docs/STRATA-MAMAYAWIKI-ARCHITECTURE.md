@@ -180,7 +180,8 @@ La API pública conserva sus custom elements y contratos actuales. Atomic Design
 - `Modal` y `Drawer` reutilizan `utils/overlay.ts` para bloqueo de scroll con conteo de overlays, captura/restauración de foco y trampa de teclado. Conservan sus eventos, atributos, presentación y diferencias de interacción.
 - `safeHref` y `parseItems` permanecen en `utils/items.ts` como fuentes compartidas para enlaces y colecciones.
 - `FilterBar` y `FacetPanel` continúan separados: la barra puede ofrecer controles combinados y el panel conserva un formulario nativo de facetas. La normalización y los contratos de selección no deben divergir sin una razón explícita.
-- `Button`, `IconButton` y `CloseButton` permanecen como APIs especializadas. Las nuevas variantes deben reutilizar tokens y estilos compartidos; no se deben copiar implementaciones de interacción ni crear un botón genérico con una matriz excesiva de propiedades.
+- `Button`, `IconButton` y `CloseButton` permanecen como APIs especializadas. `utils/interaction-styles.ts` comparte el tratamiento de foco visible entre IconButton, CloseButton, NavItem y MenuItem; no se crea un botón genérico ni se mezclan sus contratos.
+- `IndexList` y `RankedList` reutilizan `listResetStyles` para normalizar listas sin borrar sus diferencias de agrupación y numeración.
 - `Alert`, `MessageBar` y `NotificationItem` tienen ciclos de vida y semánticas diferentes. Los estados visuales deben derivarse de tokens semánticos compartidos y los componentes deben evitar replicar reglas de estado o de traducción.
 - `MenuItem` y `NavItem` conservan semánticas de acción y navegación distintas. Cualquier primitivo interno común debe limitarse a anatomía visual/foco, sin mezclar navegación con ejecución de acciones.
 - `IndexList` y `RankedList` son presentaciones especializadas; deben reutilizar la semántica de lista cuando corresponda, no convertirse en aliases del mismo componente.
