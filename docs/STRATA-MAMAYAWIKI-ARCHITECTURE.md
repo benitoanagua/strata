@@ -190,6 +190,13 @@ Hallazgos verificables en el código inspeccionado:
 
 Inventario estático realizado para los 105 archivos TypeScript de elementos. Se extrajeron de `StrataBase` los estilos de Spinner, Stepper, el input de NumberField y Tooltip hacia sus componentes propietarios; cada uno conserva explícitamente `strataComponentStyles`. Los grupos compartidos de avatar, menú, navegación, campos y listas permanecen en la base. Drawer y las reglas sin consumidor literal confirmado quedan pendientes de inspección adicional. El método y la matriz están en `docs/STRATABASE-SELECTOR-INVENTORY.md`. No se han ejecutado todavía pruebas ni regresión visual.
 
+### Consolidación de avatares
+
+- Los estilos de `.strata-avatar` y su imagen se trasladaron de `StrataBase` al componente propietario `Avatar.ts`.
+- `AuthorBox` y `Comment` mantienen sus contratos y reutilizan `strata-avatar`, sin duplicar presentación, cálculo de iniciales ni fallback.
+- Ambos componentes ahora indican explícitamente `variant="photo"` cuando proporcionan una URL de avatar. Antes pasaban `src` pero el avatar permanecía en su variante predeterminada de iniciales, por lo que la fotografía no se mostraba.
+- Se conserva el fallback a iniciales ante error de carga y el reinicio del estado de error cuando cambia la URL.
+
 ### Consolidación de navegación y menús
 
 - `utils/interaction-styles.ts` expone `navigationItemStyles` como anatomía visual compartida para enlaces/botones de navegación y menú: foco visible, hover, selección, disabled, espaciado y reset base.
