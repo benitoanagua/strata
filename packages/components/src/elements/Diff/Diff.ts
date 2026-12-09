@@ -98,7 +98,7 @@ export class StrataDiff extends StrataElement {
         </div>
         <div class="pane new">
           <h3>${after}</h3>
-          <pre>${this.new}</pre>
+          <pre>${this.newText}</pre>
         </div>
       </section>
     `;
