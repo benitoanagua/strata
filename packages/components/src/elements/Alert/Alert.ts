@@ -1,15 +1,9 @@
 import { html, css } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement } from "../StrataBase.js";
+import { feedbackToneIcons, feedbackToneStyles } from "../../utils/feedback-styles.js";
 
-const ALERT_ICONS = {
-  error: "carbon:error",
-  warning: "carbon:warning-alt",
-  success: "carbon:checkmark",
-  info: "carbon:information",
-} as const;
-
-type AlertTone = keyof typeof ALERT_ICONS;
+type AlertTone = keyof typeof feedbackToneIcons;
 type AlertMode = "inline" | "snackbar";
 type AlertPlacement =
   | "top-start"
@@ -23,6 +17,7 @@ type AlertPlacement =
 @customElement("strata-alert")
 export class StrataAlert extends StrataElement {
   static styles = [
+    feedbackToneStyles,
     css`
       :host {
         display: block;
@@ -86,33 +81,16 @@ export class StrataAlert extends StrataElement {
       .strata-alert__message {
         overflow-wrap: anywhere;
       }
-      .strata-alert--error {
-        color: var(--strata-color-status-error);
-        background: color-mix(
-          in srgb,
-          var(--strata-color-status-error) 8%,
-          var(--strata-color-surface-raised)
-        );
-      }
-      .strata-alert--warning {
-        color: var(--strata-color-status-warning);
-        background: color-mix(
-          in srgb,
-          var(--strata-color-status-warning) 9%,
-          var(--strata-color-surface-raised)
-        );
-      }
-      .strata-alert--success {
-        color: var(--strata-color-status-success);
-        background: color-mix(
-          in srgb,
-          var(--strata-color-status-success) 9%,
-          var(--strata-color-surface-raised)
-        );
-      }
-      .strata-alert--info {
-        color: var(--strata-color-text-primary);
+      .strata-alert.strata-feedback-tone--info {
         background: var(--strata-color-surface-subtle);
+      }
+      .strata-alert[class*="strata-feedback-tone--"]:not(.strata-feedback-tone--info) {
+        color: var(--strata-feedback-accent);
+        background: color-mix(
+          in srgb,
+          var(--strata-feedback-accent) 9%,
+          var(--strata-color-surface-raised)
+        );
       }
       .strata-alert__close {
         display: inline-grid;
@@ -190,9 +168,9 @@ export class StrataAlert extends StrataElement {
   }
 
   render() {
-    const icon = ALERT_ICONS[this.tone] ?? ALERT_ICONS.info;
+    const icon = feedbackToneIcons[this.tone] ?? feedbackToneIcons.info;
     return html`<div
-      class="strata-alert strata-alert--${this.tone} strata-alert--${this.mode}"
+      class="strata-alert strata-feedback-tone--${this.tone} strata-alert--${this.mode}"
       role="status"
       aria-live=${this.tone === "error" ? "assertive" : "polite"}
       aria-atomic="true"
