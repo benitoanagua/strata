@@ -166,7 +166,7 @@ export const strataFieldErrorStyles = css`
   .strata-field[data-invalid="true"],
   .strata-field input[aria-invalid="true"],
   .strata-field select[aria-invalid="true"],
-  [aria-invalid="true"] {
+  .strata-field-wrapper [aria-invalid="true"] {
     border-color: var(--strata-color-status-error);
   }
 `;
