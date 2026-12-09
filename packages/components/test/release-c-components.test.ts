@@ -16,7 +16,7 @@ describe("Release C components", () => {
     document.body.append(el);
     await el.updateComplete;
     expect(el.shadowRoot.querySelector("a")).toBeNull();
-    expect(el.shadowRoot.textContent).toContain("<script>no</script>");
+    expect(el.textContent).toContain("<script>no</script>");
     el.remove();
   });
 
