@@ -6,6 +6,7 @@ import {
   StrataFormController,
   createUniqueId,
   renderErrorAlert,
+  strataChoiceControlStyles,
   strataFieldErrorStyles,
 } from "../../utils/formAssociated.js";
 
@@ -15,31 +16,8 @@ export class StrataCheckbox extends LitElement {
 
   static styles = [
     strataFieldErrorStyles,
-    css`
-      :host {
-        display: inline-block;
-      }
-      label {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font: var(--strata-type-body-medium) var(--strata-font-sans);
-        cursor: pointer;
-      }
-      input {
-        accent-color: var(--strata-color-action-primary);
-        width: 16px;
-        height: 16px;
-      }
-      input:disabled {
-        cursor: not-allowed;
-      }
-      :host([disabled]) label,
-      :host(:disabled) label {
-        opacity: 0.45;
-        cursor: not-allowed;
-      }
-    `,
+    strataChoiceControlStyles,
+    css`:host { display: inline-block; }`,
   ];
 
   private readonly formCtrl = new StrataFormController(this);
