@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
-import { focusRingStyles } from "../../utils/interaction-styles.js";
+import { navigationItemStyles } from "../../utils/interaction-styles.js";
 
 @customElement("strata-nav-item")
 export class StrataNavItem extends LitElement {
@@ -9,33 +9,14 @@ export class StrataNavItem extends LitElement {
       display: block;
       min-width: 0;
     }
+    ${navigationItemStyles}
     .strata-nav-item {
-      box-sizing: border-box;
       display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 40px;
-      padding: 8px 12px;
-      border: 0;
-      border-radius: var(--strata-radius-small);
-      background: transparent;
       color: var(--strata-color-text-secondary);
       font: var(--strata-type-label-large) var(--strata-font-sans);
-      text-align: left;
-      text-decoration: none;
-      cursor: pointer;
     }
     .strata-nav-item:hover {
-      background: var(--strata-color-surface-hover);
       color: var(--strata-color-text-primary);
-    }
-    .strata-nav-item {
-      ${focusRingStyles}
-    }
-    :host([selected]) .strata-nav-item {
-      background: var(--strata-color-surface-selected);
-      color: var(--strata-color-text-primary);
-      font-weight: 700;
     }
     @media (max-width: 640px) {
       :host {
@@ -58,7 +39,7 @@ export class StrataNavItem extends LitElement {
     const content = html`<slot>${this.label}</slot>`;
     return this.href && !this.disabled
       ? html`<a
-          class="strata-nav-item"
+          class="strata-navigation-item strata-nav-item"
           href=${this.href}
           aria-current=${this.selected ? "page" : nothing}
           >${content}</a
