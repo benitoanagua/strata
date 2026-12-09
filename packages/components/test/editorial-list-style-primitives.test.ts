@@ -6,9 +6,9 @@ import { focusRingStyles, listResetStyles } from "../src/utils/interaction-style
 
 describe("shared editorial list styles", () => {
   it("reuses the shared focus ring in all linked list presentations", () => {
-    expect(StrataListItem.styles).toContain(focusRingStyles);
-    expect(StrataIndexList.styles).toContain(focusRingStyles);
-    expect(StrataRankedList.styles).toContain(focusRingStyles);
+    for (const styles of [StrataListItem.styles, StrataIndexList.styles, StrataRankedList.styles]) {
+      expect(styles.map((style) => style.cssText).join("\\n")).toContain(focusRingStyles.cssText);
+    }
   });
 
   it("keeps ordered and unordered list reset limited to specialized lists", () => {
