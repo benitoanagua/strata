@@ -34,7 +34,11 @@ Meta · TagList · SectionHeader · AuthorBox · Share · Comment · CommentThre
 
 ## Review, provenance and audit
 
-CopyField · Timeline · Diff · Provenance · ReviewChecklist
+CopyField · Timeline · Diff · Provenance · ReviewChecklist · RelationshipGraph · UploadQueue
+
+## Editorial annotations
+
+Annotation
 
 ## Article Navigation
 
