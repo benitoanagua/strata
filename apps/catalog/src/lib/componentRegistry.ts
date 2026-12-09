@@ -2240,7 +2240,7 @@ export const catalog: readonly CatalogEntry[] = [
     maturity: "beta",
     controls: [
       text("old", "Before", "Texto anterior"),
-      text("new", "After", "Texto actualizado"),
+      text("newText", "After", "Texto actualizado"),
       select("mode", "Mode", "side-by-side", ["side-by-side", "unified"]),
     ],
     a11y: "Both sides have explicit headings; status is not communicated by color alone.",

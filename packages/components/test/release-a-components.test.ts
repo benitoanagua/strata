@@ -54,7 +54,7 @@ describe("Release A components", () => {
   it("renders diff content as text, never as markup", async () => {
     const el = document.createElement("strata-diff") as any;
     el.old = "<img src=x onerror=alert(1)>";
-    el.new = "Texto nuevo";
+    el.newText = "Texto nuevo";
     document.body.append(el);
     await el.updateComplete;
 

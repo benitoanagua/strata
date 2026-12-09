@@ -65,7 +65,7 @@ export class StrataDiff extends StrataElement {
   ];
 
   @property({ type: String }) old = "";
-  @property({ type: String }) new = "";
+  @property({ type: String, attribute: "new" }) newText = "";
   @property({ type: String }) mode: "side-by-side" | "unified" = "side-by-side";
   @property({ type: String, attribute: "old-label" }) oldLabel = "";
   @property({ type: String, attribute: "new-label" }) newLabel = "";
@@ -82,7 +82,7 @@ export class StrataDiff extends StrataElement {
           aria-label=${this.label || this.t("common.comparison")}
         >
           <p class="removed"><strong>${before}:</strong> ${this.old}</p>
-          <p class="added"><strong>${after}:</strong> ${this.new}</p>
+          <p class="added"><strong>${after}:</strong> ${this.newText}</p>
         </section>
       `;
     }
