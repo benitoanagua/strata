@@ -83,7 +83,7 @@ export class StrataCopyField extends StrataElement {
         }),
       );
     } catch {
-      this.status = this.t("common.copyFailed");
+      this.status = this.t("common.copyValueFailed");
       this.dispatchEvent(
         new CustomEvent("strata-copy-error", {
           bubbles: true,
@@ -96,15 +96,13 @@ export class StrataCopyField extends StrataElement {
   render() {
     return html`
       <div class="field">
-        <div
+        <code
           class="value"
-          role="textbox"
-          aria-readonly="true"
           aria-label=${this.label || this.t("common.value")}
           title=${this.value}
         >
           ${this.value}<slot></slot>
-        </div>
+        </code>
         <button
           type="button"
           ?disabled=${this.disabled || !this.value}
