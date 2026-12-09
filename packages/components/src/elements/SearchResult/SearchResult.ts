@@ -1,6 +1,7 @@
 import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { focusRingStyles } from "../../utils/interaction-styles.js";
 import { safeHref } from "../../utils/items.js";
 
 @customElement("strata-search-result")
@@ -10,7 +11,7 @@ export class StrataSearchResult extends StrataElement {
     h3,p { margin:0; }
     h3 { font:var(--strata-type-title-large) var(--strata-font-serif); }
     a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
-    a:focus-visible { outline:2px solid var(--strata-color-focus-ring); outline-offset:3px; }
+    a { ${focusRingStyles} }
     .category,.meta { color:var(--strata-color-text-secondary); font:var(--strata-type-label-small) var(--strata-font-sans); }
     .excerpt { font:var(--strata-type-reading-small) var(--strata-font-serif); }
     mark { background:var(--strata-color-surface-selected); color:inherit; }
