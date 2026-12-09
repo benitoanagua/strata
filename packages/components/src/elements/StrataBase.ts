@@ -200,27 +200,6 @@ export const strataComponentStyles = css`
     background: transparent;
     color: inherit;
   }
-  .strata-tooltip {
-    position: relative;
-    display: inline-flex;
-  }
-  .strata-tooltip [role="tooltip"] {
-    position: absolute;
-    z-index: 10;
-    bottom: calc(100% + 6px);
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 6px 8px;
-    background: var(--strata-color-black);
-    color: var(--strata-color-white);
-    border-radius: var(--strata-radius-micro);
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .strata-tooltip[data-open="true"] [role="tooltip"] {
-    opacity: 1;
-  }
   .strata-popover {
     padding: 12px;
     border-radius: var(--strata-component-radius);
@@ -309,15 +288,6 @@ export const strataComponentStyles = css`
   .strata-list-item span {
     color: var(--strata-color-text-secondary);
   }
-  .strata-spinner {
-    display: inline-block;
-    width: 20px;
-    height: 20px;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: 50%;
-    animation: strata-spin 0.7s linear infinite;
-  }
   .strata-file-upload {
     min-height: 100px;
     border: 1px dashed var(--strata-color-border-subtle);
@@ -330,33 +300,6 @@ export const strataComponentStyles = css`
     width: 1px;
     height: 1px;
     opacity: 0;
-  }
-  .strata-stepper {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    border: 1px solid var(--strata-color-border-subtle);
-    border-radius: var(--strata-radius-small);
-    padding: 4px;
-  }
-  .strata-stepper button {
-    width: 32px;
-    height: 32px;
-  }
-  .strata-stepper__value {
-    min-width: 2ch;
-    text-align: center;
-    font: var(--strata-type-numeric-small) var(--strata-font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-  .strata-number-field__input {
-    font-family: var(--strata-font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-  @keyframes strata-spin {
-    to {
-      transform: rotate(360deg);
-    }
   }
 `;
 
