@@ -63,6 +63,35 @@ export function attachFormInternals(
   }
 }
 
+/** Shared checkbox/radio choice-control anatomy; behavior remains component-owned. */
+export const strataChoiceControlStyles = css`
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: var(--strata-type-body-medium) var(--strata-font-sans);
+    cursor: pointer;
+  }
+  input {
+    accent-color: var(--strata-color-action-primary);
+    width: 16px;
+    height: 16px;
+    margin: 0;
+  }
+  input:focus-visible {
+    outline: 2px solid var(--strata-color-focus-ring);
+    outline-offset: 2px;
+  }
+  input:disabled {
+    cursor: not-allowed;
+  }
+  :host([disabled]) label,
+  :host(:disabled) label {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+`;
+
 /** Shared anatomy for form controls rendered inside STRATA shadow roots. */
 export const strataFieldLayoutStyles = css`
   label {
