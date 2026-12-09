@@ -12,7 +12,7 @@ describe("shared editorial list styles", () => {
   });
 
   it("keeps ordered and unordered list reset limited to specialized lists", () => {
-    expect(StrataIndexList.styles.cssText).toContain(listResetStyles.cssText);
+    expect(StrataIndexList.styles.map((style) => style.cssText).join("\\n")).toContain(listResetStyles.cssText);
     expect(StrataRankedList.styles.map((style) => style.cssText).join("\\n")).toContain(listResetStyles.cssText);
   });
 
