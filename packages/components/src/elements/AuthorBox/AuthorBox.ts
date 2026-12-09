@@ -77,6 +77,7 @@ export class StrataAuthorBox extends StrataElement {
         .label=${this.name}
         .src=${this.avatar}
         .alt=${this.name}
+        variant="photo"
       ></strata-avatar>
       <h3 class="name">
         ${href ? html`<a href=${href}>${this.name}</a>` : this.name}
