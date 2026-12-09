@@ -1,6 +1,7 @@
 import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { focusRingStyles } from "../../utils/interaction-styles.js";
 import { emitValueEvent } from "../../events.js";
 
 export interface StrataContextOption { label:string; value:string; disabled?:boolean; }
@@ -10,7 +11,7 @@ export class StrataContextSwitcher extends StrataElement {
     :host { display:inline-block; }
     label { display:grid; gap:4px; font:var(--strata-type-label-small) var(--strata-font-sans); color:var(--strata-color-text-secondary); }
     select { min-height:40px; min-width:12rem; max-width:100%; padding:8px 32px 8px 10px; border:1px solid var(--strata-color-border); border-radius:var(--strata-radius-small); background:var(--strata-color-surface-raised); color:var(--strata-color-text-primary); }
-    select:focus-visible { outline:2px solid var(--strata-color-focus-ring); outline-offset:2px; }
+    select { ${focusRingStyles} }
   `];
   @property({type:String}) label="";
   @property({type:String}) value="";
