@@ -156,21 +156,18 @@ strata-button[full-width] {
 .strata-button--size-small {
   min-height: 32px;
   padding: 6px 12px;
-  border-radius: var(--strata-radius-small);
   border-width: var(--strata-border-small);
   font: var(--strata-type-label-medium) var(--strata-font-sans);
 }
 
 .strata-button--size-medium {
   min-height: 40px;
-  border-radius: var(--strata-radius-medium);
   border-width: var(--strata-border-medium);
 }
 
 .strata-button--size-large {
   min-height: 48px;
   padding: 10px 20px;
-  border-radius: var(--strata-radius-large);
   border-width: var(--strata-border-large);
   font: var(--strata-type-title-medium) var(--strata-font-sans);
 }
