@@ -17,7 +17,7 @@ export class StrataContextSwitcher extends StrataElement {
   @property({type:String}) name="context";
   @property({attribute:false}) options:StrataContextOption[]=[];
   private changed(e:Event) { const value=(e.target as HTMLSelectElement).value; this.value=value; emitValueEvent(this,"strata-change",{value}); }
-  render(){return html`<label>${this.label}<select name=${this.name} .value=${this.value} @change=${this.changed}>
+  render(){return html`<label>${this.label || this.t("control.select")}<select name=${this.name} .value=${this.value} @change=${this.changed}>
     ${this.options.map(o=>html`<option value=${o.value} ?disabled=${o.disabled} ?selected=${o.value===this.value}>${o.label}</option>`)}
     <slot></slot></select></label>`;}
 }
