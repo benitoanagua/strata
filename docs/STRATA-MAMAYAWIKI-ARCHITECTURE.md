@@ -175,6 +175,21 @@ La API pública conserva sus custom elements y contratos actuales. Atomic Design
 5. Los helpers compartidos permanecen internos y no crean nuevas etiquetas públicas sin una necesidad de producto.
 6. Los componentes especializados mantienen su contrato público aunque reutilicen internamente un primitivo.
 
+### Auditoría de `StrataBase.ts`
+
+`strataComponentStyles` funciona como una hoja base compartida por componentes Lit que extienden `StrataElement`, pero actualmente mezcla varias capas: reset de host/controles, tokens de tamaño, tipografía, patrones de formularios, navegación, menús, superficies flotantes, listas y patrones de componentes concretos.
+
+Decisión de esta pasada: **no eliminar ni mover selectores de `StrataBase.ts` sin inventario de uso completo**. Los estilos se aplican dentro del árbol de estilos de cada componente Lit, por lo que una clase definida en la hoja base solo afecta al markup de ese árbol; la presencia de una regla no demuestra que sea utilizada por toda la librería. La extracción mecánica podría romper componentes que dependen de clases históricas.
+
+Hallazgos verificables en el código inspeccionado:
+
+- El bloque de host/reset/tokens de tamaño es una fundación transversal y debe permanecer en la base.
+- Las reglas de títulos, avatar, menú, navegación, campos, tooltip, popover, drawer, bottom-sheet, tag, lista, spinner, upload y stepper son patrones de UI concretos; no deberían formar parte de un reset universal sin confirmar consumidores.
+- `component-base.css` contiene además un anillo de foco global para Button y otros controles en light DOM. Las reglas de foco de componentes con Shadow DOM deben mantenerse locales o compartirse mediante primitivas compatibles con Shadow DOM; no se debe asumir que una regla global atraviesa el límite del shadow root.
+- `interaction-styles.ts` centraliza ahora el foco visible para IconButton, CloseButton, NavItem y MenuItem, y el reset de listas para IndexList y RankedList. No se ha cambiado el estilo ni el contrato de Button.
+
+Siguiente paso seguro para `StrataBase`: construir un inventario automatizado de selectores/clases contra los templates Lit de los 105 archivos de elementos, clasificar cada regla como transversal, compartida o específica, y mover únicamente reglas específicas con consumidores y pruebas identificados. Hasta entonces `strataComponentStyles` se conserva como capa de compatibilidad.
+
 ### Refactorización de responsabilidades compartidas
 
 - `Modal` y `Drawer` reutilizan `utils/overlay.ts` para bloqueo de scroll con conteo de overlays, captura/restauración de foco y trampa de teclado. Conservan sus eventos, atributos, presentación y diferencias de interacción.
