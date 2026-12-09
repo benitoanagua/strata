@@ -258,8 +258,7 @@ export const strataComponentStyles = css`
   .strata-bottom-sheet header button iconify-icon {
     font-size: 16px;
   }
-  .strata-tag button,
-  .strata-stepper button {
+  .strata-tag button {
     border: 0;
     background: transparent;
     color: inherit;
