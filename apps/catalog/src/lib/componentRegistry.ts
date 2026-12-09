@@ -2349,6 +2349,48 @@ export const catalog: readonly CatalogEntry[] = [
     a11y: "Semantic list of labelled relationships; links are server-supplied and unsafe URL schemes are rejected.",
     notes: "The host supplies only authorized nodes and edges. This is a navigable relationship list, not an interactive force-directed graph.",
   },
+
+  {
+    id: "facet-panel", name: "FacetPanel", category: "Data & Content", tagName: "strata-facet-panel",
+    description: "Server-backed filter facets with native GET form submission and selected values.",
+    maturity: "beta",
+    controls: [text("label","Label","Filtrar resultados"),list("facets","Facets (JSON)",'[{"name":"type","label":"Tipo","options":[{"label":"Artículo","value":"article","count":12},{"label":"Fuente","value":"source","count":4}]}]'),list("selected","Selected (JSON)",'{"type":["article"]}'),text("submitLabel","Submit label","Aplicar filtros")],
+    a11y: "Native fieldsets, legends and checkboxes; works as a regular form without JavaScript.",
+    notes: "Facet options and counts must be authorization-filtered by the host. GET/POST and action are host-owned."
+  },
+  {
+    id: "search-result", name: "SearchResult", category: "Data & Content", tagName: "strata-search-result",
+    description: "A focused search hit with safe title link, excerpt, metadata and plain-text highlighting.",
+    maturity: "beta",
+    controls: [text("title","Title","Procedimiento de revisión"),text("href","URL","/wiki/revision"),text("excerpt","Excerpt","La revisión editorial verifica la procedencia."),text("highlight","Highlight","procedencia"),text("category","Category","Artículo"),text("metadata","Metadata","Actualizado · 9 dic 2026")],
+    a11y: "Semantic article and heading; matched text is marked without parsing user HTML.",
+    notes: "The server owns result ranking, snippets and authorization."
+  },
+  {
+    id: "context-switcher", name: "ContextSwitcher", category: "Navigation", tagName: "strata-context-switcher",
+    description: "Native select for switching the active organization, workspace or case context.",
+    maturity: "beta",
+    controls: [text("label","Label","Espacio de trabajo"),text("value","Value","wiki"),text("name","Name","context"),list("options","Options (JSON)",'[{"label":"Wiki","value":"wiki"},{"label":"Investigaciones","value":"research"}]')],
+    events: [{name:"strata-change",detail:"{ value }",description:"Emitted when the selected context changes."}],
+    a11y: "Native labelled select, keyboard accessible and usable without JavaScript.",
+    notes: "Selection emits an event; the host must validate membership and perform navigation or context changes."
+  },
+  {
+    id: "notification-item", name: "NotificationItem", category: "Feedback", tagName: "strata-notification-item",
+    description: "Read-only notification row with read state, severity, timestamp and optional destination.",
+    maturity: "beta",
+    controls: [text("title","Title","Una propuesta requiere revisión"),text("message","Message","Hay una nueva propuesta en tu espacio."),text("date","Date","Hace 5 minutos"),select("level","Level","info",["info","success","warning","error"]),bool("read","Read")],
+    a11y: "Semantic article with explicit title, message and time; unread state has a non-color marker.",
+    notes: "Read/unread state and permissions are supplied by the host; this component does not mark notifications read or dismiss them."
+  },
+  {
+    id: "audit-event", name: "AuditEvent", category: "Data & Content", tagName: "strata-audit-event",
+    description: "Immutable audit record with actor, action, target, timestamp and correlation identifiers.",
+    maturity: "beta",
+    controls: [text("actor","Actor","Ana Pérez"),text("action","Action","Actualizó"),text("target","Target","Artículo 42"),text("date","Date","9 dic 2026, 14:32"),text("details","Details","Se modificó la clasificación."),text("eventId","Event ID","evt_123"),text("correlationId","Correlation ID","corr_456")],
+    a11y: "Semantic article with readable event description and machine identifiers.",
+    notes: "Audit data is immutable and server-authoritative; never pass records the current viewer is not authorized to inspect."
+  },
   {\n    id: "cursor-pagination",
     name: "CursorPagination",
     category: "Navigation",
