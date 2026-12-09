@@ -1,6 +1,6 @@
-import { html, nothing } from "lit";
+import { html, css, nothing } from "lit";
 import { customElement, property, query } from "lit/decorators.js";
-import { StrataElement } from "../StrataBase.js";
+import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { emitValueEvent } from "../../events.js";
 import {
   StrataFormController,
@@ -13,6 +13,51 @@ import {
 @customElement("strata-search-field")
 export class StrataSearchField extends StrataElement {
   static formAssociated = true;
+
+  static styles = [
+    strataComponentStyles,
+    css`
+      /* The browser-native search cancel/decoration is suppressed; clearing
+         is owned entirely by the STRATA clear button below. */
+      .strata-search-field input[type="search"]::-webkit-search-cancel-button,
+      .strata-search-field input[type="search"]::-webkit-search-decoration,
+      .strata-search-field input[type="search"]::-webkit-search-results-button,
+      .strata-search-field
+        input[type="search"]::-webkit-search-results-decoration {
+        -webkit-appearance: none;
+        appearance: none;
+      }
+      .strata-search-field {
+        cursor: text;
+      }
+      /* 24px fits inside the field's inner height at both densities
+         (default: 44px - 16px padding - 2px border = 26px; compact: 24px)
+         without growing the control. */
+      .strata-search-field__clear {
+        display: inline-grid;
+        place-items: center;
+        flex: 0 0 auto;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--strata-radius-small);
+        background: transparent;
+        color: var(--strata-color-text-secondary);
+      }
+      .strata-search-field__clear:hover {
+        background: var(--strata-color-surface-hover);
+        color: var(--strata-color-text-primary);
+      }
+      .strata-search-field__clear:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .strata-search-field__clear iconify-icon {
+        font-size: 16px;
+      }
+    `,
+  ];
 
   private readonly formCtrl = new StrataFormController(this);
 
@@ -135,6 +180,23 @@ export class StrataSearchField extends StrataElement {
     if (!this.isDisabled) submitFormOnEnter(event, this.form);
   }
 
+  private handleFieldClick(event: MouseEvent) {
+    // Preserve the old wrapping-label affordance: clicking the field box
+    // focuses the input, unless the click landed on the clear button.
+    if ((event.target as HTMLElement).closest("button")) return;
+    this.inputEl?.focus();
+  }
+
+  private handleClear() {
+    if (this.isDisabled || !this.value) return;
+    this.value = "";
+    if (this.inputEl) this.inputEl.value = "";
+    this.syncFormState();
+    emitValueEvent(this, "strata-input", this.value);
+    emitValueEvent(this, "strata-change", this.value);
+    this.inputEl?.focus();
+  }
+
   render() {
     const displayError = this.formCtrl.activeErrorMessage(
       this.error,
@@ -143,12 +205,14 @@ export class StrataSearchField extends StrataElement {
     const isInvalid = this.error || Boolean(displayError);
 
     return html`<div class="strata-field-wrapper">
-      <label
+      <div
         class="strata-field strata-search-field"
         data-density=${this.density}
         data-invalid=${isInvalid ? "true" : nothing}
-        ><iconify-icon icon="carbon:search" aria-hidden="true"></iconify-icon
-        ><input
+        @click=${this.handleFieldClick}
+      >
+        <iconify-icon icon="carbon:search" aria-hidden="true"></iconify-icon>
+        <input
           type="search"
           name=${this.name || nothing}
           .value=${this.value}
@@ -164,7 +228,24 @@ export class StrataSearchField extends StrataElement {
           @input=${this.handleInput}
           @change=${this.handleChange}
           @keydown=${this.handleKeyDown}
-      /></label>
+        />
+        ${
+          this.value
+            ? html`<button
+                type="button"
+                class="strata-search-field__clear"
+                aria-label=${this.t("field.clearSearch")}
+                ?disabled=${this.isDisabled}
+                @click=${this.handleClear}
+              >
+                <iconify-icon
+                  icon="carbon:close"
+                  aria-hidden="true"
+                ></iconify-icon>
+              </button>`
+            : nothing
+        }
+      </div>
       ${displayError ? renderErrorAlert(this.errorId, displayError) : nothing}
     </div>`;
   }

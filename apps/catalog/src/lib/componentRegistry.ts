@@ -345,7 +345,7 @@ export const catalog: readonly CatalogEntry[] = [
       text("errorMessage", "Error message", "Please fill out this field."),
     ],
     events: VALUE_EVENTS,
-    a11y: "Form-associated (`formAssociated = true`). Wrapping label names the input; decorative search icon is aria-hidden; validation errors render with role=alert.",
+    a11y: "Form-associated (`formAssociated = true`). The input is named by aria-label (label/placeholder/`field.search` fallback); the decorative search icon and the clear button's icon are aria-hidden, and the clear button carries a localized aria-label (`field.clearSearch`). Validation errors render with role=alert.",
   },
   {
     id: "number-field",
@@ -375,7 +375,8 @@ export const catalog: readonly CatalogEntry[] = [
     name: "DateField",
     category: "Forms",
     tagName: "strata-date-field",
-    description: "A form-associated native date input with min/max validation.",
+    description:
+      "A form-associated date field with a custom calendar popover, min/max constraints and localized month/weekday names.",
     maturity: "beta",
     controls: [
       text("label", "Label", "Date"),
@@ -389,7 +390,7 @@ export const catalog: readonly CatalogEntry[] = [
       text("errorMessage", "Error message", "Please choose a valid date."),
     ],
     events: VALUE_EVENTS,
-    a11y: "Form-associated (`formAssociated = true`). Supports native date constraints and accessible error reporting via role=alert.",
+    a11y: "Form-associated (`formAssociated = true`). The trigger is a button with aria-haspopup=dialog; the calendar is a keyboard-navigable grid (arrows, PageUp/PageDown, Home/End, Enter, Escape) with localized aria-labels. Supports min/max and accessible error reporting via role=alert.",
   },
   {
     id: "select",
@@ -413,7 +414,7 @@ export const catalog: readonly CatalogEntry[] = [
       '<option value="a">Option A</option><option value="b">Option B</option><option value="c">Option C</option>',
     slots: [{ name: "default", description: "<option> elements." }],
     events: VALUE_EVENTS,
-    a11y: "Form-associated (`formAssociated = true`). Wrapping label names the native <select>; validation errors use aria-invalid, aria-describedby and role=alert.",
+    a11y: "Form-associated (`formAssociated = true`). The trigger is a combobox button (aria-expanded, aria-activedescendant) controlling a listbox of options; arrows/Home/End/Enter/Space/Escape are supported and disabled options are skipped. Validation errors use aria-invalid, aria-describedby and role=alert.",
     notes:
       "`options` accepts an array of strings or { value, label, disabled } objects (JSON attribute or property); pipe/newline text works too. Slotted <option> children are mirrored when `options` is empty.",
   },

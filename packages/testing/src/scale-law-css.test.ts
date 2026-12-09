@@ -39,6 +39,8 @@ describe("STRATA component geometry follows the Scale Law", () => {
       "Drawer/Drawer.css",
       "Alert/Alert.ts",
       "StrataBase.ts",
+      "Select/Select.ts",
+      "DateField/DateField.ts",
     ];
     const floating = new Set(layers);
     const elements = path.join(root, "packages/components/src/elements");

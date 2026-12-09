@@ -25,8 +25,8 @@ describe("strata-select", () => {
     };
     el.options = "alpha|beta|gamma";
     await el.updateComplete;
-    const options = el.shadowRoot?.querySelectorAll("option");
-    expect([...options!].map((o) => o.textContent)).toEqual([
+    const options = el.shadowRoot?.querySelectorAll('[role="option"]');
+    expect([...options!].map((o) => o.textContent?.trim())).toEqual([
       "alpha",
       "beta",
       "gamma",
@@ -41,9 +41,9 @@ describe("strata-select", () => {
     document.body.appendChild(el);
     await (el as unknown as { updateComplete: Promise<unknown> })
       .updateComplete;
-    const options = el.shadowRoot?.querySelectorAll("option");
+    const options = el.shadowRoot?.querySelectorAll('[role="option"]');
     expect(options).toHaveLength(2);
-    expect(options?.[1].disabled).toBe(true);
+    expect(options?.[1].getAttribute("aria-disabled")).toBe("true");
     el.remove();
   });
 
@@ -56,16 +56,24 @@ describe("strata-select", () => {
     el.options = ["one", "two"];
     el.value = "two";
     await el.updateComplete;
-    const select = el.shadowRoot?.querySelector("select")!;
-    expect(select.value).toBe("two");
+    const trigger = el.shadowRoot?.querySelector(
+      ".strata-select__trigger",
+    ) as HTMLButtonElement;
+    expect(
+      el.shadowRoot
+        ?.querySelector(".strata-select__value")
+        ?.textContent?.trim(),
+    ).toBe("two");
     const events: string[] = [];
     el.addEventListener("strata-change", (e) =>
       events.push(String((e as CustomEvent).detail?.value)),
     );
-    select.value = "one";
-    select.dispatchEvent(new Event("input", { bubbles: true }));
-    select.dispatchEvent(new Event("change", { bubbles: true }));
+    trigger.click();
     await el.updateComplete;
+    const options = el.shadowRoot?.querySelectorAll('[role="option"]');
+    (options?.[0] as HTMLElement).click();
+    await el.updateComplete;
+    expect(el.value).toBe("one");
     expect(events).toEqual(["one"]);
     el.remove();
   });
