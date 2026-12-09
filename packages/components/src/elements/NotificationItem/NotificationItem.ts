@@ -9,6 +9,9 @@ export class StrataNotificationItem extends StrataElement {
     article { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; padding:12px; border-bottom:1px solid var(--strata-color-border-subtle); }
     .marker { width:9px; height:9px; margin-top:7px; border-radius:50%; background:var(--strata-color-status-info); }
     article[data-read="true"] .marker { background:var(--strata-color-border); }
+    article[data-level="success"] .marker { background:var(--strata-color-status-success); }
+    article[data-level="warning"] .marker { background:var(--strata-color-status-warning); }
+    article[data-level="error"] .marker { background:var(--strata-color-status-error); }
     .body { min-width:0; display:grid; gap:4px; }
     .state { color:var(--strata-color-text-secondary); font:var(--strata-type-label-small) var(--strata-font-sans); }
     h3,p,time { margin:0; }
@@ -24,6 +27,8 @@ export class StrataNotificationItem extends StrataElement {
   @property({type:String}) href="";
   @property({type:String}) level:"info"|"success"|"warning"|"error"="info";
   @property({type:Boolean,reflect:true}) read=false;
+  @property({type:String,attribute:"read-label"}) readLabel="Read";
+  @property({type:String,attribute:"unread-label"}) unreadLabel="Unread";
   render(){const href=safeHref(this.href);return html`<article data-read=${String(this.read)} data-level=${this.level} aria-label=${this.title}>
     <span class="marker" aria-hidden="true"></span><div class="body"><span class="state">${this.read ? this.readLabel : this.unreadLabel}</span><h3>${href?html`<a href=${href}>${this.title}</a>`:this.title}</h3>
     ${this.message?html`<p>${this.message}</p>`:""}${this.date?html`<time datetime=${this.dateTime||""}>${this.date}</time>`:""}<slot></slot></div></article>`;}
