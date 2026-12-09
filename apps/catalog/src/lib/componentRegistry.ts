@@ -2159,6 +2159,7 @@ export const catalog: readonly CatalogEntry[] = [
       text("heading", "Heading", "Biblioteca"),
       text("subheading", "Subheading", "Explora el catálogo"),
       num("level", "Heading level", 1),
+      select("size", "Hierarchy", "large", ["large", "small", "micro"]),
     ],
     slotHtml:
       '<strata-breadcrumb slot="breadcrumb" items="Inicio|/wiki"></strata-breadcrumb>' +

@@ -5,6 +5,7 @@ import Social from "./scenarios/Social.svelte";
 import DataScenario from "./scenarios/Data.svelte";
 import FormsScenario from "./scenarios/Forms.svelte";
 import SortableKanban from "./scenarios/SortableKanban.svelte";
+import Workspace from "./scenarios/Workspace.svelte";
 
 export interface ScenarioDef {
   id: string;
@@ -15,31 +16,33 @@ export interface ScenarioDef {
 
 export const scenarios: readonly ScenarioDef[] = [
   {
+    id: "workspace",
+    name: "Espacio de conocimiento",
+    description: "Shell de aplicación con navegación, búsqueda, actividad editorial y cola de revisión.",
+    component: Workspace,
+  },
+  {
     id: "editorial-article",
     name: "Artículo editorial",
-    description:
-      "Portada de revista: cabecera, meta, tags, cuerpo, galería, autor y navegación.",
+    description: "Portada de revista: cabecera, meta, tags, cuerpo, galería, autor y navegación.",
     component: EditorialArticle,
   },
   {
     id: "wiki-article",
     name: "Artículo wiki",
-    description:
-      "Página de conocimiento: TOC con scroll-spy, citas, referencias, progreso y anchors.",
+    description: "Página de conocimiento: TOC con scroll-spy, citas, referencias, progreso y anchors.",
     component: WikiArticle,
   },
   {
     id: "social",
     name: "Interacción social",
-    description:
-      "Autor, compartir y hilo de comentarios con respuestas anidadas.",
+    description: "Autor, compartir y hilo de comentarios con respuestas anidadas.",
     component: Social,
   },
   {
     id: "data",
     name: "Componentes de datos",
-    description:
-      "Tabla, paginación, filtros, índice, ranking y grille con datos coherentes.",
+    description: "Tabla, paginación, filtros, índice, ranking y grille con datos coherentes.",
     component: DataScenario,
   },
   {
@@ -51,8 +54,7 @@ export const scenarios: readonly ScenarioDef[] = [
   {
     id: "sortable-kanban",
     name: "Flujo Kanban",
-    description:
-      "Listas conectadas con arrastre entre columnas, asas dedicadas y eventos en vivo.",
+    description: "Listas conectadas con arrastre entre columnas, asas dedicadas y eventos en vivo.",
     component: SortableKanban,
   },
 ];

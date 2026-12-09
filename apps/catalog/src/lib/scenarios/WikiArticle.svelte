@@ -1,59 +1,76 @@
 <script lang="ts">
-  // Scenario B — knowledge-base article with navigation chrome.
-  const hatnoteItems =
-    '[{"label":"Pilcomayo (desambiguación)","href":"#"},{"label":"Cuenca del Plata","href":"#"}]';
-  const references =
-    '[{"id":"r1","label":"Servicio Geográfico Militar. Atlas de Bolivia. La Paz, 1987."},{"id":"r2","label":"Bonetto, C. & Waisman, S. (1995). Cuencas sedimentarias del Plata. Buenos Aires: Eudeba."},{"id":"r3","label":"Missions records, Archivo General de la Nación, Buenos Aires."}]';
+  import { articles, sources, editorialItems } from "../fixtures";
+  const article = articles[0];
+  const editorial = editorialItems[0];
+  const articleSources = sources.slice(0, 3);
+  const hatnoteItems = JSON.stringify([
+    { label: "Historial de revisiones", href: "#" },
+    { label: "Documentación relacionada", href: "#" },
+  ]);
+  const references = JSON.stringify(articleSources.map((source, index) => ({
+    id: `r${index + 1}`,
+    label: `${source.title}. ${source.reference}. Estado: ${source.status}.`,
+  })));
 </script>
 
 <div class="scenario scenario-wiki">
-  <strata-hatnote lead="Para otros usos, véase" items={hatnoteItems}></strata-hatnote>
+  <strata-page-header heading={article.title} subheading={article.summary} size="large">
+    <strata-meta slot="meta" items={`${article.category}|${editorial.author.name}|${article.updatedAt}|${article.readingMinutes} min de lectura`}></strata-meta>
+  </strata-page-header>
 
-  <header class="wiki-head">
-    <h1 class="wiki-title">Río Pilcomayo</h1>
-    <strata-meta items="Última edición: 20 nov 2026|Ver historial"></strata-meta>
-    <strata-reading-time target="#wiki-body" label="min de lectura" show-words></strata-reading-time>
-  </header>
-
+  <strata-hatnote lead="En esta página" items={hatnoteItems}></strata-hatnote>
   <strata-reading-progress target="#wiki-body" placement="inline" label="Progreso de lectura"></strata-reading-progress>
 
-  <div class="wiki-body" id="wiki-body">
-    <strata-prose>
-      <p>El <strong>río Pilcomayo</strong> es un curso de agua de la cuenca del Plata que nace en la cordillera de Los Andes, en el departamento boliviano de Tarija, y desemboca en el Paraguay tras recorrer unos 1.590 kilómetros.<sup><strata-cite ref="r1"></strata-cite></sup> Es conocido por sus dos brazos: el Pilcomayo norte, que forma frontera entre Paraguay y Argentina, y el Pilcomayo sur, que riega el Chaco.</p>
+  <strata-page-layout sticky>
+    <strata-toc slot="aside-start" target="#wiki-body" variant="rail" levels="2-3" heading="Contenido" numbered></strata-toc>
 
-      <h2>Curso y cuenca</h2>
-      <p>El Pilcomayo desciende desde los 4.000 metros de la Puna hasta las llanuras chaqueñas. Su régimen es tropical con lluvias concentradas en verano, lo que produce crecidas abruptas y una llanura de inundación extensa.<sup><strata-cite ref="r2"></strata-cite></sup></p>
-      <p>La cuenca abarca partes de Bolivia, Argentina, Paraguay y Brasil, con una superficie aproximada de 270.000 km². Es una de las pocas cuencas del mundo donde conviven cuatro países con marcos jurídicos distintos para el uso del agua.</p>
+    <div class="wiki-body" id="wiki-body">
+      <strata-reading-time target="#wiki-body" label="min de lectura" show-words></strata-reading-time>
+      <strata-prose>
+        <p><strong>{article.title}</strong>. {article.summary} Este documento reúne el contexto funcional, los pasos de diagnóstico y los criterios de validación para mantener una trazabilidad clara entre procesos y fuentes.</p>
+        {#each article.sections as section, index}
+          <h2 id={section.id}>{section.heading}</h2>
+          {#each section.paragraphs as paragraph}
+            <p>{paragraph}</p>
+          {/each}
+          {#if index === 0}
+            <p>Antes de modificar datos, registra el identificador de la transacción, la organización operativa y el estado del proceso. La evidencia debe permitir reconstruir el origen y el resultado de cada intervención.</p>
+          {/if}
+        {/each}
+        <h2 id="referencias">Referencias</h2>
+        <p>Las fuentes asociadas a esta demostración son sintéticas. Sus estados ilustran la diferencia entre una referencia confirmada, provisional y pendiente de validación.</p>
+        <strata-references heading="Fuentes documentales" items={references}></strata-references>
+        <strata-article-nav prev="Interfaces de inventario" prev-href="#" next="Auditoría de procesos concurrentes" next-href="#"></strata-article-nav>
+      </strata-prose>
+    </div>
 
-      <h2>Historia</h2>
-      <h3>Los primeros registros</h3>
-      <p>Los misioneros jesuitas documentaron el río en el siglo XVII como frontera natural de las reducciones. Los mapas coloniales lo denominaban «río de los toxos», por las comunidades tonocotés que habitaban sus márgenes.<sup><strata-cite ref="r3"></strata-cite></sup></p>
-      <h3>La guerra del Chaco</h3>
-      <p>Durante la guerra del Chaco (1932–1935), el control del Pilcomayo fue un objetivo estratégico: quien dominaba el río dominaba el abastecimiento de la retaguardia. El conflicto dejó el trazado fronterizo actual entre Paraguay y Argentina.</p>
-
-      <h2>Geografía física</h2>
-      <p>El curso superior es de montaña, con valles angostos y rápidos. A la altura de Formosa el río se divide en dos brazos que delimitan el Gran Pantanal chaqueño. El brazo sur, más caudaloso, alimenta los esteros y bañado del Chaco central.</p>
-      <p>La sedimentación es intensa: el Pilcomayo transporta arenas que colmatan su propio cauce, lo que explica los cambios de trayectoria documentados desde el siglo XIX.</p>
-
-      <h3>Regulación y uso</h3>
-      <p>Existen presas en el curso boliviano (Pilar y San Andrés) y en el argentino (Las Lomitas). El uso consuntivo es principalmente agrícola; la navegación comercial solo es posible en el tramo paraguayo durante la estación de lluvias.</p>
-
-      <h2>Problemas ambientales</h2>
-      <p>La deforestación del Chaco seco y la expansión agrícola del soja han incrementado la sedimentación y reducido los caudales medios. Organizaciones de cuenca binacionales trabajan en un plan maestro que aún no se ha ratificado.</p>
-
-      <strata-references
-        heading="Referencias"
-        items={references}
-      ></strata-references>
-
-      <strata-article-nav prev="Río Paraguay" prev-href="#" next="Gran Chaco" next-href="#"></strata-article-nav>
-    </strata-prose>
-  </div>
-
-  <aside class="wiki-aside">
-    <strata-toc target="#wiki-body" variant="rail" levels="2-3" heading="Contenido" numbered></strata-toc>
-  </aside>
+    <section slot="aside-end" class="wiki-source-rail" aria-label="Fuentes y procedencia">
+      <span class="rail-caption">PROCEDENCIA</span>
+      <h2>Fuentes relacionadas</h2>
+      {#each articleSources as source}
+        <article>
+          <strong>{source.title}</strong>
+          <small>{source.reference}</small>
+          <span class:confirmed={source.status === "Confirmada"}>{source.status}</span>
+        </article>
+      {/each}
+      <p>Contenido ficticio para demostración del catálogo.</p>
+    </section>
+  </strata-page-layout>
 
   <strata-back-to-top variant="floating" label="Volver arriba" target="#wiki-body"></strata-back-to-top>
   <strata-heading-anchors target="#wiki-body" levels="2-4"></strata-heading-anchors>
 </div>
+
+<style>
+  .scenario-wiki { display:grid; gap:1.25rem; }
+  .wiki-body { min-width:0; }
+  .wiki-source-rail { display:grid; gap:.75rem; font-family:var(--strata-font-sans); }
+  .rail-caption { color:var(--strata-color-text-tertiary); font:.65rem var(--strata-font-mono); letter-spacing:.08em; }
+  .wiki-source-rail h2 { margin:0; font:1.1rem var(--strata-font-serif); }
+  .wiki-source-rail article { display:grid; gap:.25rem; padding:.75rem 0; border-bottom:1px solid var(--strata-color-border-subtle); }
+  .wiki-source-rail article strong { font-size:.82rem; line-height:1.4; }
+  .wiki-source-rail small,.wiki-source-rail p { color:var(--strata-color-text-secondary); font-size:.72rem; }
+  .wiki-source-rail article span { width:max-content; padding:.15rem .4rem; border-radius:var(--strata-radius-small); background:var(--strata-color-surface-raised); font-size:.68rem; }
+  .wiki-source-rail article span.confirmed { font-weight:600; }
+</style>
