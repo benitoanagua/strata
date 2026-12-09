@@ -28,14 +28,14 @@ export class StrataUploadQueue extends StrataElement {
   @property({ type: String }) label = "";
   @property({ attribute: false }) items: StrataUploadItem[] = [];
   private statusLabel(status: StrataUploadStatus): string {
-    const labels: Record<StrataUploadStatus, string> = {
-      queued: "En cola", uploading: "Subiendo", processing: "Procesando",
-      quarantined: "En cuarentena", complete: "Completo", failed: "Fallido",
+    const keys: Record<StrataUploadStatus, string> = {
+      queued: "upload.queued", uploading: "upload.uploading", processing: "upload.processing",
+      quarantined: "upload.quarantined", complete: "upload.complete", failed: "upload.failed",
     };
-    return labels[status] || status;
+    return this.t(keys[status]);
   }
   render() {
-    return html`<section aria-label=${this.label || "Cola de archivos"}>
+    return html`<section aria-label=${this.label || this.t("upload.queue")}>
       <slot name="upload"></slot>
       ${this.items.length ? html`<ul>
         ${this.items.map((item) => {
