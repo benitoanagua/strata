@@ -40,3 +40,7 @@ This pass produced a usage inventory and extracted four single-consumer style fa
 ## Search and filter composition
 
 `FilterBar` composes `strata-search-field` for its interactive searchable mode instead of maintaining a second native search-input implementation. The shared field remains responsible for search input, clear behavior, form association, validation, and its `strata-input` / `strata-change` events. `FilterBar` translates `strata-input` into its existing `StrataFilterState` event contract. Its declarative GET `form` mode remains slot-based and unchanged. `FacetPanel` remains a separate multi-select form organism: its `selected` contract is `Record<string, string[]>`, unlike FilterBar's single-value `Record<string, string>` facet map. These APIs are intentionally not merged.
+
+## Shared focus-ring consumers
+
+`SearchResult`, `ContextSwitcher`, `NotificationItem`, and `AuditEvent` now compose `focusRingStyles` from `utils/interaction-styles.ts` for their interactive links/select. This removes repeated focus-outline declarations while preserving each component's markup, semantics, events, and layout. `NotificationItem` continues to compose `feedbackToneStyles`; the shared focus treatment does not replace its feedback-tone behavior.
