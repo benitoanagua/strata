@@ -108,32 +108,6 @@ export const strataComponentStyles = css`
   :host([orientation="vertical"]) .strata-control-group {
     flex-direction: column;
   }
-  .strata-menu {
-    min-width: 180px;
-    padding: 4px;
-    border-radius: var(--strata-component-radius);
-    background: var(--strata-color-surface-raised);
-  }
-  .strata-menu button {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    border-radius: var(--strata-radius-small);
-  }
-  .strata-menu button:hover {
-    background: var(--strata-color-surface-subtle);
-  }
-  .strata-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
   .strata-popover {
     padding: 12px;
     border-radius: var(--strata-component-radius);
