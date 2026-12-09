@@ -59,14 +59,14 @@ export class StrataAppShell extends StrataElement {
       }
       @media (max-width:899px) {
         :host([collapsible="auto"]) .strata-shell__sidebar { display:none; }
-        :host([collapsible="auto"][sidebar-open]) .strata-shell__sidebar {
+        :host([collapsible="auto"]) .strata-shell[sidebar-open] .strata-shell__sidebar {
           display:block; position:fixed; inset:0 auto 0 0; width:min(20rem,85vw);
           z-index:90; background:var(--strata-color-surface-page); overflow:auto;
           padding:var(--strata-space-3);
           box-shadow:var(--strata-shadow-overlay,0 12px 36px rgb(0 0 0 / 12%));
           border-inline-end:var(--strata-border-small) solid var(--strata-color-border-subtle);
         }
-        :host([collapsible="auto"][sidebar-open]) .strata-shell__backdrop {
+        :host([collapsible="auto"]) .strata-shell[sidebar-open] .strata-shell__backdrop {
           display:block; position:fixed; inset:0; z-index:80;
           background:color-mix(in srgb,var(--strata-color-black) 24%,transparent);
         }

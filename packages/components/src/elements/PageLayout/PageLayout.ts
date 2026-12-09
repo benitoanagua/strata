@@ -31,12 +31,14 @@ export class StrataPageLayout extends StrataElement {
           grid-template-columns:minmax(0,1fr) minmax(180px,var(--strata-layout-end,260px));
         }
         .main { order:0; }
+        .layout[data-start][data-end] .main { order:-1; }
       }
       @media(min-width:1200px) {
         .layout[data-start][data-end] {
           grid-template-columns:minmax(160px,var(--strata-layout-start,220px))
             minmax(0,1fr) minmax(180px,var(--strata-layout-end,260px));
         }
+        .layout[data-start][data-end] .main { order:0; }
         :host([sticky]) .start,:host([sticky]) .end {
           position:sticky; top:var(--strata-layout-sticky-offset,16px);
           align-self:start; max-height:calc(100vh - var(--strata-layout-sticky-offset,16px) - 16px);

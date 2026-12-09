@@ -1,3 +1,9 @@
+import { articles, authors, sources, conversations } from "./fixtures";
+
+const demoArticle = articles[0];
+const demoAuthor = authors[0];
+const demoComment = conversations[0];
+
 export type ControlType = "text" | "boolean" | "number" | "select" | "list";
 export type ControlValue = string | number | boolean;
 export type Maturity = "experimental" | "beta" | "stable";
@@ -1190,11 +1196,11 @@ export const catalog: readonly CatalogEntry[] = [
     description: "A semantic table for tabular data.",
     maturity: "beta",
     controls: [
-      list("columns", "Columns", "Región|Zona|Artículos"),
+      list("columns", "Columns", "Artículo|Categoría|Palabras"),
       list(
         "rows",
         "Rows",
-        "Altiplano|Oeste|42\nLitoral|Este|57\nChaco|Norte|33\nValles|Centro|21",
+        articles.map((article) => `${article.title}|${article.category}|${article.wordCount}`).join("\n"),
       ),
     ],
     a11y: 'Renders a native <table>; mark numeric columns with {"numeric":true} for mono/tabular figures.',
@@ -1501,7 +1507,7 @@ export const catalog: readonly CatalogEntry[] = [
       list(
         "items",
         "Items (JSON or pipe)",
-        "21 nov 2026|Ciencia|Ana Ríos|4 min",
+        `${demoArticle.updatedAt}|${demoArticle.category}|${demoAuthor.name}|${demoArticle.readingMinutes} min`,
       ),
       text("label", "Label", "Article metadata"),
     ],
@@ -1530,16 +1536,16 @@ export const catalog: readonly CatalogEntry[] = [
       "Contributor card: avatar, name, role line, bio and links slot.",
     maturity: "beta",
     controls: [
-      text("name", "Name", "Ana Ríos"),
-      text("avatar", "Avatar label", "AR"),
+      text("name", "Name", demoAuthor.name),
+      text("avatar", "Avatar label", demoAuthor.initials),
       text("eyebrow", "Eyebrow", "Autora"),
-      text("meta", "Meta", "Editora|Desde 2021|128 artículos"),
+      text("meta", "Meta", `Editora|Desde 2021|${demoAuthor.articleCount} artículos`),
       text(
         "description",
         "Description",
-        "Escribe sobre ciencia y cultura en los Andes.",
+        demoAuthor.bio,
       ),
-      text("href", "Href", "/autores/ana-rios"),
+      text("href", "Href", `/autores/${demoAuthor.id}`),
     ],
     slotHtml:
       '<strata-share slot="links" networks="x|linkedin|email" text="Ana Ríos" url="https://example.org"></strata-share>',
@@ -1575,18 +1581,18 @@ export const catalog: readonly CatalogEntry[] = [
       "A comment or talk-page message with role badge, permalink, reply action and nested replies.",
     maturity: "beta",
     controls: [
-      text("author", "Author", "Luis Mamani"),
-      text("avatar", "Avatar", "LM"),
-      text("date", "Date", "21 nov 2026"),
-      text("dateTime", "Datetime", "2026-11-21"),
+      text("author", "Author", demoComment.author.name),
+      text("avatar", "Avatar", demoComment.author.initials),
+      text("date", "Date", demoComment.date),
+      text("dateTime", "Datetime", "2026-12-09T10:00:00.000Z"),
       text("role", "Role", "Moderador"),
       text("href", "Permalink", "#c1"),
       text("replyLabel", "Reply label", "Responder"),
       bool("replyable", "Replyable", true),
     ],
     slotHtml:
-      "<p>Buen resumen. Falta citar la fuente del segundo párrafo.</p>" +
-      '<strata-comment slot="replies" author="Ana Ríos" date="21 nov 2026" role-label="Autor"><p>Gracias, lo corrijo.</p></strata-comment>',
+      `<p>${demoComment.body}</p>` +
+      `<strata-comment slot="replies" author="${authors[0].name}" date="hace 1 h" role-label="Autora"><p>La referencia quedó vinculada a su fuente y a la revisión correspondiente.</p></strata-comment>`,
     slots: [
       { name: "default", description: "Comment body (prose HTML)." },
       { name: "replies", description: "Nested strata-comment children." },
@@ -1610,8 +1616,8 @@ export const catalog: readonly CatalogEntry[] = [
       num("count", "Count", 2),
     ],
     slotHtml:
-      '<strata-comment author="Luis Mamani" date="hoy"><p>Primer comentario.</p></strata-comment>' +
-      '<strata-comment author="Ana Ríos" date="hoy"><p>Segundo comentario.</p></strata-comment>',
+      `<strata-comment author="${conversations[0].author.name}" avatar="${conversations[0].author.initials}" date="${conversations[0].date}"><p>${conversations[0].body}</p></strata-comment>` +
+      `<strata-comment author="${conversations[1].author.name}" avatar="${conversations[1].author.initials}" date="${conversations[1].date}"><p>${conversations[1].body}</p></strata-comment>`,
     slots: [
       { name: "default", description: "strata-comment children." },
       { name: "form", description: "Comment submission form." },
@@ -1626,15 +1632,15 @@ export const catalog: readonly CatalogEntry[] = [
       "Kicker, headline, deck, byline meta, share slot and optional lead figure.",
     maturity: "beta",
     controls: [
-      text("heading", "Heading", "El río que cambió de rumbo"),
+      text("heading", "Heading", demoArticle.title),
       text(
         "deck",
         "Deck",
-        "Una cronología de tres siglos de cartografía fluvial.",
+        demoArticle.summary,
       ),
-      text("category", "Category", "Geografía"),
-      text("author", "Author", "Ana Ríos"),
-      text("date", "Date", "21 nov 2026"),
+      text("category", "Category", demoArticle.category),
+      text("author", "Author", demoAuthor.name),
+      text("date", "Date", demoArticle.updatedAt),
       text("meta", "Meta", ""),
       text("imageAlt", "Image alt", ""),
       text("caption", "Caption", ""),
@@ -1653,16 +1659,16 @@ export const catalog: readonly CatalogEntry[] = [
       "Listing row for articles, search results and recent changes; categories and tags render as Badge.",
     maturity: "beta",
     controls: [
-      text("heading", "Heading", "Crónica de una cuenca"),
+      text("heading", "Heading", demoArticle.title),
       text("href", "Href", "/articulo"),
       text(
         "excerpt",
         "Excerpt",
-        "Cómo se organizó el agua en el valle durante el siglo XIX.",
+        demoArticle.summary,
       ),
-      text("category", "Category", "Historia"),
+      text("category", "Category", demoArticle.category),
       text("author", "Author", "Ana Ríos"),
-      text("date", "Date", "20 nov 2026"),
+      text("date", "Date", demoArticle.updatedAt),
       list("tags", "Tags", "Agua|Valles"),
       select("layout", "Layout", "stacked", ["stacked", "inline"]),
       bool("mediaEnd", "Media end"),
@@ -1911,7 +1917,7 @@ export const catalog: readonly CatalogEntry[] = [
       list(
         "items",
         "Manual items (JSON)",
-        '[{"label":"Introducción","level":2},{"label":"Historia","level":2},{"label":"Orígenes","level":3}]',
+        JSON.stringify(demoArticle.sections.map((section) => ({ label: section.heading, level: 2 }))),
       ),
     ],
     a11y: "nav landmark; current section marked with aria-current=location.",
@@ -1995,7 +2001,7 @@ export const catalog: readonly CatalogEntry[] = [
       list(
         "items",
         "Items (JSON)",
-        '[{"id":"r1","label":"Ríos, A. (2021). Cartografía andina. La Paz: Editorial Andes."},{"id":"r2","label":"Servicio Geográfico Militar. Atlas de Bolivia.","href":"https://example.org/atlas"}]',
+        JSON.stringify(sources.slice(0, 2).map((source, index) => ({ id: `r${index + 1}`, label: `${source.title}. ${source.reference}. ${source.status}.` }))),
       ),
     ],
     slots: [{ name: "default", description: "Fallback manual entries." }],

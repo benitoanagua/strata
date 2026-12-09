@@ -24,7 +24,7 @@ export class StrataPageHeader extends StrataElement {
       }
       .strata-page-header__copy { min-width:0; }
       .strata-page-header__heading {
-        margin:0; font:var(--strata-type-headline-large) var(--strata-font-serif);
+        margin:0; font:var(--strata-type-display-medium) var(--strata-font-serif);
         color:var(--strata-color-text-primary); letter-spacing:-.025em;
         line-height:1.08; text-wrap:balance;
       }
