@@ -70,11 +70,19 @@ export class StrataEntry extends StrataElement {
         flex-wrap: wrap;
         gap: 4px 6px;
       }
+      mark {
+        color: inherit;
+        background: var(--strata-color-surface-selected);
+        border-radius: 2px;
+        padding-inline: 2px;
+      }
     `,
   ];
   @property({ type: String }) heading = "";
   @property({ type: String }) href = "";
   @property({ type: String }) excerpt = "";
+  /** Plain-text term to emphasize in heading and excerpt; never treated as markup. */
+  @property({ type: String }) highlight = "";
   @property({ type: String }) category = "";
   @property({ type: String }) author = "";
   @property({ type: String }) date = "";
@@ -86,6 +94,24 @@ export class StrataEntry extends StrataElement {
     "stacked";
   @property({ type: Boolean, reflect: true, attribute: "media-end" })
   mediaEnd = false;
+
+  private renderHighlighted(value: string) {
+    const term = this.highlight.trim();
+    if (!term) return value;
+    const lower = value.toLocaleLowerCase();
+    const needle = term.toLocaleLowerCase();
+    const parts = [];
+    let cursor = 0;
+    let index = lower.indexOf(needle);
+    while (index !== -1) {
+      if (index > cursor) parts.push(value.slice(cursor, index));
+      parts.push(html`<mark>${value.slice(index, index + term.length)}</mark>`);
+      cursor = index + term.length;
+      index = lower.indexOf(needle, cursor);
+    }
+    if (cursor < value.length) parts.push(value.slice(cursor));
+    return parts.length ? parts : value;
+  }
 
   render() {
     const href = safeHref(this.href);
@@ -111,9 +137,9 @@ export class StrataEntry extends StrataElement {
             : ""
         }
         <h3>
-          ${href ? html`<a href=${href}>${this.heading}</a>` : this.heading}
+          ${href ? html`<a href=${href}>${this.renderHighlighted(this.heading)}</a>` : this.renderHighlighted(this.heading)}
         </h3>
-        ${this.excerpt ? html`<p class="excerpt">${this.excerpt}</p>` : ""}
+        ${this.excerpt ? html`<p class="excerpt">${this.renderHighlighted(this.excerpt)}</p>` : ""}
         ${
           metaItems.length
             ? html`<strata-meta
