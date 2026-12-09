@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { focusRingStyles } from "../../utils/interaction-styles.js";
 
 @customElement("strata-list-item")
 export class StrataListItem extends StrataElement {
@@ -44,9 +45,8 @@ export class StrataListItem extends StrataElement {
         text-decoration: underline;
         text-underline-offset: 3px;
       }
-      a:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 3px;
+      a {
+        ${focusRingStyles}
         border-radius: var(--strata-radius-small);
       }
       .leading,
