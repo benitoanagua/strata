@@ -1,6 +1,7 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { strataTranslate } from "../../i18n.js";
+import { focusRingStyles } from "../../utils/interaction-styles.js";
 
 @customElement("strata-icon-button")
 export class StrataIconButton extends LitElement {
@@ -26,9 +27,8 @@ export class StrataIconButton extends LitElement {
     button[aria-pressed="true"] {
       background: var(--strata-color-surface-selected);
     }
-    button:focus-visible {
-      outline: 2px solid var(--strata-color-focus-ring);
-      outline-offset: 2px;
+    button {
+      ${focusRingStyles}
     }
     button:disabled {
       opacity: 0.45;
