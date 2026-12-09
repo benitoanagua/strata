@@ -1,6 +1,7 @@
 import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { focusRingStyles } from "../../utils/interaction-styles.js";
 import { safeHref } from "../../utils/items.js";
 import { feedbackToneStyles } from "../../utils/feedback-styles.js";
 
@@ -16,7 +17,7 @@ export class StrataNotificationItem extends StrataElement {
     h3 { font:var(--strata-type-title-medium) var(--strata-font-sans); }
     p,time { color:var(--strata-color-text-secondary); font:var(--strata-type-label-medium) var(--strata-font-sans); }
     a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
-    a:focus-visible { outline:2px solid var(--strata-color-focus-ring); outline-offset:2px; }
+    a { ${focusRingStyles} }
   `];
   @property({type:String}) title="";
   @property({type:String}) message="";
