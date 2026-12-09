@@ -17,3 +17,43 @@ export const listResetStyles = css`
     list-style: none;
   }
 `;
+
+
+/**
+ * Shared link/button anatomy for navigation and sidebar-menu items.
+ * Components retain their distinct semantics, routing and keyboard behavior.
+ */
+export const navigationItemStyles = css`
+  .strata-navigation-item {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: var(--strata-radius-small);
+    background: transparent;
+    color: var(--strata-color-text-primary);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .strata-navigation-item:hover {
+    background: var(--strata-color-surface-hover);
+  }
+  .strata-navigation-item:focus-visible {
+    outline: 2px solid var(--strata-color-focus-ring);
+    outline-offset: 2px;
+  }
+  :host([selected]) .strata-navigation-item {
+    background: var(--strata-color-surface-selected);
+    color: var(--strata-color-text-primary);
+    font-weight: 700;
+  }
+  .strata-navigation-item:disabled,
+  .strata-navigation-item[aria-disabled="true"] {
+    color: var(--strata-color-text-disabled);
+    cursor: not-allowed;
+  }
+`;
