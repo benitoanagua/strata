@@ -3,7 +3,7 @@ import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import "../SectionHeader/SectionHeader.js";
 import { parseItems, safeHref } from "../../utils/items.js";
-import { listResetStyles } from "../../utils/interaction-styles.js";
+import { focusRingStyles, listResetStyles } from "../../utils/interaction-styles.js";
 
 export interface StrataIndexGroup {
   heading: string;
@@ -43,9 +43,8 @@ export class StrataIndexList extends StrataElement {
       a:hover {
         text-decoration-color: currentColor;
       }
-      a:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
+      a {
+        ${focusRingStyles}
       }
       @media (max-width: 640px) {
         .groups {
