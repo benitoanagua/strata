@@ -1,0 +1,11 @@
+import {css,html,nothing} from "lit";
+import {customElement,property} from "lit/decorators.js";
+import {StrataElement,strataComponentStyles} from "../StrataBase.js";
+export interface StrataTimelineEvent {id?:string;title:string;date?:string;dateTime?:string;actor?:string;description?:string;status?:string;reason?:string}
+@customElement("strata-timeline")
+export class StrataTimeline extends StrataElement {
+ static styles=[strataComponentStyles,css`ol{display:grid;gap:0;list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;padding:0 0 16px}.marker{width:9px;height:9px;margin:5px 0 0 3px;border-radius:50%;background:var(--strata-color-action-primary);box-shadow:0 0 0 3px var(--strata-color-surface-selected)}.content{min-width:0;padding-bottom:12px;border-bottom:1px solid var(--strata-color-border-subtle)}h3{margin:0;font:var(--strata-type-title-small) var(--strata-font-sans)}.meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;color:var(--strata-color-text-secondary);font:var(--strata-type-label-small) var(--strata-font-mono)}p{margin:6px 0 0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)}.reason{margin-top:5px;font:var(--strata-type-label-small) var(--strata-font-sans)}`];
+ @property({type:String}) label="";
+ @property({attribute:false}) events:StrataTimelineEvent[]=[];
+ render(){return html`<section aria-label=${this.label||this.t("common.history")}>${this.events.length?html`<ol>${this.events.map(e=>html`<li><span class="marker" aria-hidden="true"></span><div class="content"><h3>${e.title}</h3><div class="meta">${e.date?html`<time datetime=${e.dateTime||e.date}>${e.date}</time>`:nothing}${e.actor?html`<span>${e.actor}</span>`:nothing}${e.status?html`<span>${e.status}</span>`:nothing}</div>${e.description?html`<p>${e.description}</p>`:nothing}${e.reason?html`<div class="reason">${this.t("common.reason")}: ${e.reason}</div>`:nothing}</div></li>`)}</ol>`:html`<slot></slot>`}</section>`;}
+}

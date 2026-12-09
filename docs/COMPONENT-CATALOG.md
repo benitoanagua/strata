@@ -32,6 +32,10 @@ DataTable · DescriptionList · Pagination · List · ListItem · Accordion · C
 
 Meta · TagList · SectionHeader · AuthorBox · Share · Comment · CommentThread · ArticleHeader · Entry · Quote · Ticker · FilterBar · IndexList · RankedList · Gallery · PageLayout
 
+## Review, provenance and audit
+
+CopyField · Timeline · Diff · Provenance · ReviewChecklist
+
 ## Article Navigation
 
 Toc · ReadingTime · ReadingProgress · BackToTop · Cite · References · Hatnote · ArticleNav · HeadingAnchors

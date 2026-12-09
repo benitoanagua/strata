@@ -3,6 +3,11 @@ import { registerStrataIcons } from "../iconify.js";
 import "./AppShell/AppShell.js";
 import "./PageHeader/PageHeader.js";
 import "./AuthCard/AuthCard.js";
+import "./CopyField/CopyField.js";
+import "./Timeline/Timeline.js";
+import "./Diff/Diff.js";
+import "./Provenance/Provenance.js";
+import "./ReviewChecklist/ReviewChecklist.js";
 
 registerStrataIcons();
 
@@ -11,6 +16,11 @@ export { addCollection, addIcon, registerStrataIcons } from "../iconify.js";
 export { StrataAppShell } from "./AppShell/AppShell.js";
 export { StrataPageHeader } from "./PageHeader/PageHeader.js";
 export { StrataAuthCard } from "./AuthCard/AuthCard.js";
+export { StrataCopyField } from "./CopyField/CopyField.js";
+export { StrataTimeline, type StrataTimelineEvent } from "./Timeline/Timeline.js";
+export { StrataDiff } from "./Diff/Diff.js";
+export { StrataProvenance, type StrataProvenanceItem } from "./Provenance/Provenance.js";
+export { StrataReviewChecklist, type StrataReviewCheck, type StrataReviewCheckStatus } from "./ReviewChecklist/ReviewChecklist.js";
 export { StrataAccordion } from "./Accordion/Accordion.js";
 export { StrataAccordionItem } from "./Accordion/AccordionItem.js";
 export { StrataButton } from "./Button/Button.js";
@@ -134,6 +144,11 @@ declare global {
     "strata-heading-anchors": import("./HeadingAnchors/HeadingAnchors.js").StrataHeadingAnchors;
     "strata-tree": import("./Tree/Tree.js").StrataTree;
     "strata-viewer-settings": import("./ViewerSettings/ViewerSettings.js").StrataViewerSettings;
+    "strata-copy-field": import("./CopyField/CopyField.js").StrataCopyField;
+    "strata-timeline": import("./Timeline/Timeline.js").StrataTimeline;
+    "strata-diff": import("./Diff/Diff.js").StrataDiff;
+    "strata-provenance": import("./Provenance/Provenance.js").StrataProvenance;
+    "strata-review-checklist": import("./ReviewChecklist/ReviewChecklist.js").StrataReviewChecklist;
     "strata-meta": import("./Meta/Meta.js").StrataMeta;
     "strata-section-header": import("./SectionHeader/SectionHeader.js").StrataSectionHeader;
     "strata-author-box": import("./AuthorBox/AuthorBox.js").StrataAuthorBox;

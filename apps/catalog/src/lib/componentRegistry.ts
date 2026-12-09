@@ -2194,6 +2194,43 @@ export const catalog: readonly CatalogEntry[] = [
     slots: [{ name: "default", description: "Primary action buttons." }],
     a11y: "Real h1; reading-width column; content readable without JS.",
   },
+
+  {
+    id: "copy-field", name: "CopyField", category: "Data & Content", tagName: "strata-copy-field",
+    description: "Read-only identifier or hash with an explicit copy action.", maturity: "beta",
+    controls: [text("label","Label","SHA-256"),text("value","Value","a4c2…"),bool("disabled","Disabled")],
+    events: [{name:"strata-copy",detail:"{ value }",description:"Fired after the full value is copied."},{name:"strata-copy-error",description:"Fired when clipboard access fails."}],
+    a11y: "Copy button has a visible label; result is announced through a polite live region. Clipboard access begins only after user activation.",
+  },
+  {
+    id: "timeline", name: "Timeline", category: "Data & Content", tagName: "strata-timeline",
+    description: "Ordered, read-only history of versions and editorial events.", maturity: "beta",
+    controls: [text("label","Label","Historial")],
+    a11y: "Ordered list with textual event headings, dates and actors. Host supplies canonical order.",
+    notes: "Assign the typed events array as a property; server owns history and authorization.",
+  },
+  {
+    id: "diff", name: "Diff", category: "Data & Content", tagName: "strata-diff",
+    description: "Plain-text comparison in side-by-side or unified layout.", maturity: "beta",
+    controls: [text("old","Before","Texto anterior"),text("new","After","Texto actualizado"),select("mode","Mode","side-by-side",["side-by-side","unified"])],
+    a11y: "Both sides have explicit headings; status is not communicated by color alone.",
+    notes: "Text only; not a semantic block-diff engine and never parses HTML.",
+  },
+  {
+    id: "provenance", name: "Provenance", category: "Data & Content", tagName: "strata-provenance",
+    description: "Read-only source and derivative chain for an asset or knowledge item.", maturity: "beta",
+    controls: [text("label","Label","Procedencia")],
+    a11y: "Ordered list; links are restricted to safe URL protocols.",
+    notes: "Only pass authorized provenance records; assign items as a typed property.",
+  },
+  {
+    id: "review-checklist", name: "ReviewChecklist", category: "Data & Content", tagName: "strata-review-checklist",
+    description: "Displays server-authoritative review criteria and blocking states.", maturity: "beta",
+    controls: [text("label","Label","Lista de revisión")],
+    a11y: "Textual status labels accompany marks; read-only by design.",
+    notes: "Does not approve, publish or mutate review state.",
+  },
+
 ];
 
 export const categories: readonly Category[] = CATEGORIES;

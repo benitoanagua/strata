@@ -11,6 +11,7 @@ migration notes, audit snapshots and temporary implementation reports.
 - [Component catalog](COMPONENT-CATALOG.md) — current component families
 - [Catalog guide](CATALOG-GUIDE.md) — run and use the interactive catalog
 - [Catalog layout contract](CATALOG-LAYOUT-CONTRACT.md) — truthful component previews
+- [MamayaWiki architecture and expansion proposal](STRATA-MAMAYAWIKI-ARCHITECTURE.md) — traceability matrix and Release A
 - [Editorial components](EDITORIAL-COMPONENTS.md) — editorial API mapping
 - [Article navigation](ARTICLE-NAVIGATION.md) — reading and wiki navigation
 - [ASP.NET Core integration](../integrations/aspnet/README.md) — static bundle for Razor/MVC under strict CSP

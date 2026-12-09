@@ -85,6 +85,11 @@ export const STRATA_COMPONENT_CATALOG = [
   "heading-anchors",
   "tree",
   "viewer-settings",
+  "copy-field",
+  "timeline",
+  "diff",
+  "provenance",
+  "review-checklist",
 ] as const;
 
 export type StrataComponentName = (typeof STRATA_COMPONENT_CATALOG)[number];
