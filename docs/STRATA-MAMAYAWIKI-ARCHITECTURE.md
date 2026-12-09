@@ -190,6 +190,14 @@ Hallazgos verificables en el código inspeccionado:
 
 Inventario estático realizado para los 105 archivos TypeScript de elementos. Se extrajeron de `StrataBase` los estilos de Spinner, Stepper, el input de NumberField y Tooltip hacia sus componentes propietarios; cada uno conserva explícitamente `strataComponentStyles`. Los grupos compartidos de avatar, menú, navegación, campos y listas permanecen en la base. Drawer y las reglas sin consumidor literal confirmado quedan pendientes de inspección adicional. El método y la matriz están en `docs/STRATABASE-SELECTOR-INVENTORY.md`. No se han ejecutado todavía pruebas ni regresión visual.
 
+### Consolidación de navegación y menús
+
+- `utils/interaction-styles.ts` expone `navigationItemStyles` como anatomía visual compartida para enlaces/botones de navegación y menú: foco visible, hover, selección, disabled, espaciado y reset base.
+- `NavItem` y `MenuItem` componen el mismo primitivo, pero mantienen clases y variantes propias para tipografía, ancho, alineación e iconos.
+- `Nav` conserva el comportamiento responsive, el toggle móvil y su navegación por teclado. `Menu` conserva su superficie y semántica de navegación lateral.
+- Se retiraron de `StrataBase` las reglas específicas de los contenedores `.strata-nav` y `.strata-menu`; permanecen en los componentes propietarios.
+- No se fusionan los componentes ni sus contratos: navegación mediante enlaces y acciones mediante botones siguen siendo decisiones de cada componente.
+
 ### Consolidación de estilos de formularios
 
 - `utils/formAssociated.ts` es la fuente única de `strataFieldLayoutStyles`, `strataFieldErrorStyles` y `strataChoiceControlStyles`.
