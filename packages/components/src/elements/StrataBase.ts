@@ -1,8 +1,14 @@
 import { LitElement, css } from "lit";
 import { property } from "lit/decorators.js";
 import { strataLangFor, strataT } from "../i18n.js";
+import {
+  strataFieldErrorStyles,
+  strataFieldLayoutStyles,
+} from "../utils/formAssociated.js";
 
 export const strataComponentStyles = css`
+  ${strataFieldLayoutStyles}
+  ${strataFieldErrorStyles}
   :host {
     display: block;
     min-width: 0;
@@ -127,78 +133,6 @@ export const strataComponentStyles = css`
     display: flex;
     flex-direction: column;
     gap: 2px;
-  }
-  label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  fieldset {
-    border: 0;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 8px;
-  }
-  input[type="range"] {
-    width: 100%;
-    accent-color: var(--strata-color-action-primary);
-  }
-  .strata-field {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border: 1px solid var(--strata-color-border-subtle);
-    border-radius: var(--strata-radius-small);
-    background: var(--strata-color-surface-default);
-  }
-  .strata-field[data-density="compact"] {
-    min-height: 36px;
-    padding: 5px 10px;
-  }
-  .strata-field[data-density="compact"] input {
-    font: var(--strata-type-label-medium) var(--strata-font-sans);
-  }
-  :host([disabled]) .strata-field,
-  :host(:disabled) .strata-field {
-    opacity: 0.45;
-  }
-  .strata-field-wrapper {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-  /* VIS-04: breathing room between stacked fields (labels, hints, errors). */
-  .strata-field-stack,
-  form .strata-field-wrapper + .strata-field-wrapper {
-    margin-top: var(--strata-space-3);
-  }
-  .strata-field-error {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0;
-    font: var(--strata-type-label-medium) var(--strata-font-sans);
-    color: var(--strata-color-status-error);
-  }
-  .strata-field-error iconify-icon {
-    font-size: 1em;
-    flex: 0 0 auto;
-  }
-  .strata-field[data-invalid="true"],
-  .strata-field input[aria-invalid="true"],
-  .strata-field select[aria-invalid="true"] {
-    border-color: var(--strata-color-status-error);
-  }
-  .strata-field input {
-    border: 0;
-    outline: 0;
-    min-width: 0;
-    flex: 1;
-    background: transparent;
-    color: inherit;
   }
   .strata-popover {
     padding: 12px;
