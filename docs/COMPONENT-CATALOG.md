@@ -81,4 +81,4 @@ Component responsibility is classified independently from the public tag namespa
 - **Organisms:** FilterBar, FacetPanel, CommentThread, ArticleHeader, DataTable and AppShell.
 - **Templates:** PageLayout and host-composed Razor page structures.
 
-Public elements remain independently usable and backward compatible. Internal primitives are shared implementation details, not additional public tags. Dependencies flow from higher composition levels toward lower levels only.
+Public elements remain independently usable and backward compatible. Internal primitives are shared implementation details, not additional public tags. `utils/interaction-styles.ts` centralizes focus-ring and list-reset styles. Dependencies flow from higher composition levels toward lower levels only.
