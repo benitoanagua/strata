@@ -190,6 +190,14 @@ Hallazgos verificables en el código inspeccionado:
 
 Inventario estático realizado para los 105 archivos TypeScript de elementos. Se extrajeron de `StrataBase` los estilos de Spinner, Stepper, el input de NumberField y Tooltip hacia sus componentes propietarios; cada uno conserva explícitamente `strataComponentStyles`. Los grupos compartidos de avatar, menú, navegación, campos y listas permanecen en la base. Drawer y las reglas sin consumidor literal confirmado quedan pendientes de inspección adicional. El método y la matriz están en `docs/STRATABASE-SELECTOR-INVENTORY.md`. No se han ejecutado todavía pruebas ni regresión visual.
 
+### Consolidación de estilos de formularios
+
+- `utils/formAssociated.ts` es la fuente única de `strataFieldLayoutStyles`, `strataFieldErrorStyles` y `strataChoiceControlStyles`.
+- `StrataBase` compone los estilos de layout/validación compartidos en `strataComponentStyles`; se retiraron las reglas duplicadas de etiqueta, fieldset, range, campo, wrapper, error, estado inválido y espaciado.
+- Checkbox y Radio consumen el mismo primitivo visual de controles de selección. Sus contratos, estado, eventos y lógica de asociación a formularios permanecen separados.
+- DateField, NumberField, SearchField, Slider, FileUpload y Fieldset conservan sus estilos especializados y consumen la base compartida según su implementación actual.
+- La consolidación es de estilos, no de lógica de negocio ni de validación. Se añadió una prueba de composición de los primitivos compartidos.
+
 ### Refactorización de responsabilidades compartidas
 
 - `Modal` y `Drawer` reutilizan `utils/overlay.ts` para bloqueo de scroll con conteo de overlays, captura/restauración de foco y trampa de teclado. Conservan sus eventos, atributos, presentación y diferencias de interacción.
