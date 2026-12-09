@@ -75,21 +75,6 @@ export const strataComponentStyles = css`
   .strata-title--level-6 {
     font: var(--strata-type-title-small) var(--strata-font-serif);
   }
-  .strata-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--strata-radius-small);
-    overflow: hidden;
-    display: grid;
-    place-items: center;
-    background: var(--strata-color-surface-subtle);
-    font-weight: 700;
-  }
-  .strata-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
   nav ol {
     display: flex;
     gap: 8px;
