@@ -1,6 +1,6 @@
 # STRATA × MamayaWiki — arquitectura y propuesta de expansión
 
-- Estado: Release A y Release B implementados en la rama `improvements`
+- Estado: Release A, B y C implementados en la rama `improvements`
 - Consumidor de referencia: MamayaWiki, ASP.NET Core MVC / Razor
 - Integración soportada: `integrations/aspnet` exclusivamente
 
@@ -112,16 +112,20 @@ El código vive en un archivo JS estático, nunca en un bloque inline. Serializa
 
 El host conserva los parámetros de filtro en las URLs que entrega. El componente no calcula ni decodifica cursores, no inventa totales y no sustituye la autorización del servidor. TagHelpers siguen en evaluación como paquete NuGet separado; diff semántico por bloques queda fuera de Release B.
 
-### Release C / validación posterior
+### Release C
 
-- Panel de fuentes/contexto como composición; grafo de relaciones solo con un caso real que justifique navegación y autorización.
-- UploadQueue como composición de FileUpload + estados del host, no motor de almacenamiento/escaneo.
-- ContextSwitcher, NotificationItem y AuditEvent como patrones compuestos hasta que se demuestre un contrato público independiente.
-- TagHelpers Razor permanecen en evaluación; ASP.NET Core sigue siendo la única integración.
+| ID | Entrega | API / contrato | Pruebas | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| C-01 | `strata-annotation` | `label`, `author`, `date`, `date-time`, `status`, `href` y slot | texto no confiable, enlace seguro, metadatos opcionales | Presenta una nota anclada a un fragmento estable; el host conserva IDs, permisos y persistencia. |
+| C-02 | `strata-upload-queue` | `items: {id,name,size,status,progress,message}[]`, slot `upload` | estados, progreso acotado, texto, ausencia de acciones de almacenamiento | Compone `strata-file-upload` y estados autoritativos; no implementa almacenamiento, escaneo, cancelación ni reintentos. |
+| C-03 | `strata-relationship-graph` | `current-id`, `nodes[]`, `relationships[]`, `label` | relaciones incidentes, nodos ausentes, enlaces inseguros | Presenta relaciones autorizadas como lista accesible; el host filtra nodos y aristas antes de asignarlos. No es un grafo force-directed. |
+| C-04 | Exports, tipos, catálogo, i18n y documentación | exports ESM y `HTMLElementTagNameMap` | registro, contratos y catálogo | Los tres elementos aparecen en catálogo y API pública. |
+
+`ReviewChecklist` ya se entregó en Release A y no se duplica. El panel de fuentes/contexto se compone con `Provenance`, `RelationshipGraph` y componentes existentes. ContextSwitcher, NotificationItem y AuditEvent siguen siendo patrones compuestos hasta que exista un contrato independiente. TagHelpers Razor permanecen en evaluación; ASP.NET Core sigue siendo la única integración.
 
 ## Gates de verificación
 
-Antes de marcar Release A y B como estables:
+Antes de marcar Release A, B y C como estables:
 
 1. `pnpm --filter @strata-design-system/components typecheck`
 2. `pnpm --filter @strata-design-system/components test`
