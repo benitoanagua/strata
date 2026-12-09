@@ -42,7 +42,7 @@ export class StrataUploadQueue extends StrataElement {
           const progress = Number.isFinite(item.progress) ? Math.max(0, Math.min(100, Number(item.progress))) : undefined;
           return html`<li>
             <div class="top"><span class="name">${item.name}</span><span>${this.statusLabel(item.status)}</span></div>
-            <div class="meta">${item.size || nothing}<span>${item.message || ""}</span></div>
+            <div class="meta">${item.size || nothing}</div>
             ${progress !== undefined && (item.status === "uploading" || item.status === "processing")
               ? html`<progress max="100" value=${progress} aria-label=${"Progreso de " + item.name}></progress>` : nothing}
             ${item.message ? html`<p class="message">${item.message}</p>` : nothing}
