@@ -188,7 +188,7 @@ Hallazgos verificables en el código inspeccionado:
 - `component-base.css` contiene además un anillo de foco global para Button y otros controles en light DOM. Las reglas de foco de componentes con Shadow DOM deben mantenerse locales o compartirse mediante primitivas compatibles con Shadow DOM; no se debe asumir que una regla global atraviesa el límite del shadow root.
 - `interaction-styles.ts` centraliza ahora el foco visible para IconButton, CloseButton, NavItem y MenuItem, y el reset de listas para IndexList y RankedList. No se ha cambiado el estilo ni el contrato de Button.
 
-Siguiente paso seguro para `StrataBase`: construir un inventario automatizado de selectores/clases contra los templates Lit de los 105 archivos de elementos, clasificar cada regla como transversal, compartida o específica, y mover únicamente reglas específicas con consumidores y pruebas identificados. Hasta entonces `strataComponentStyles` se conserva como capa de compatibilidad.
+Inventario estático realizado para los 105 archivos TypeScript de elementos: los grupos con consumidores confirmados incluyen avatar, menú, navegación, campos, drawer, listas, spinner, stepper, number-field y tooltip. Los grupos con un único consumidor o sin coincidencia literal quedan como candidatos, no como código muerto demostrado. El detalle, método y orden seguro de extracción están en `docs/STRATABASE-SELECTOR-INVENTORY.md`. No se eliminaron selectores en esta pasada; `strataComponentStyles` se conserva como capa de compatibilidad hasta que cada extracción tenga prueba de regresión.
 
 ### Refactorización de responsabilidades compartidas
 
