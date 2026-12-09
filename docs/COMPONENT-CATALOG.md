@@ -26,11 +26,11 @@ Surface · Card · Dialog · Modal · Drawer · BottomSheet · Popover · Overla
 
 ## Data & Content
 
-DataTable · DescriptionList · Pagination · List · ListItem · Accordion · Carousel · Slideshow · Grille · Avatar · Divider · Logo · Prose
+DataTable · DescriptionList · Pagination · CursorPagination · List · ListItem · Accordion · Carousel · Slideshow · Grille · Avatar · Divider · Logo · Prose
 
 ## Editorial
 
-Meta · TagList · SectionHeader · AuthorBox · Share · Comment · CommentThread · ArticleHeader · Entry · Quote · Ticker · FilterBar · IndexList · RankedList · Gallery · PageLayout
+Meta · TagList · SectionHeader · AuthorBox · Share · Comment · CommentThread · ArticleHeader · Entry (highlight) · Quote · Ticker · FilterBar · IndexList · RankedList · Gallery · PageLayout
 
 ## Review, provenance and audit
 
