@@ -94,6 +94,11 @@ export const STRATA_COMPONENT_CATALOG = [
   "annotation",
   "upload-queue",
   "relationship-graph",
+  "facet-panel",
+  "search-result",
+  "context-switcher",
+  "notification-item",
+  "audit-event",
 ] as const;
 
 export type StrataComponentName = (typeof STRATA_COMPONENT_CATALOG)[number];
