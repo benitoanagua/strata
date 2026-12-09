@@ -17,10 +17,20 @@ export { StrataAppShell } from "./AppShell/AppShell.js";
 export { StrataPageHeader } from "./PageHeader/PageHeader.js";
 export { StrataAuthCard } from "./AuthCard/AuthCard.js";
 export { StrataCopyField } from "./CopyField/CopyField.js";
-export { StrataTimeline, type StrataTimelineEvent } from "./Timeline/Timeline.js";
+export {
+  StrataTimeline,
+  type StrataTimelineEvent,
+} from "./Timeline/Timeline.js";
 export { StrataDiff } from "./Diff/Diff.js";
-export { StrataProvenance, type StrataProvenanceItem } from "./Provenance/Provenance.js";
-export { StrataReviewChecklist, type StrataReviewCheck, type StrataReviewCheckStatus } from "./ReviewChecklist/ReviewChecklist.js";
+export {
+  StrataProvenance,
+  type StrataProvenanceItem,
+} from "./Provenance/Provenance.js";
+export {
+  StrataReviewChecklist,
+  type StrataReviewCheck,
+  type StrataReviewCheckStatus,
+} from "./ReviewChecklist/ReviewChecklist.js";
 export { StrataAccordion } from "./Accordion/Accordion.js";
 export { StrataAccordionItem } from "./Accordion/AccordionItem.js";
 export { StrataButton } from "./Button/Button.js";

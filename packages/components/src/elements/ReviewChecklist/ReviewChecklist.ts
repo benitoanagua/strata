@@ -1,13 +1,143 @@
-import {css,html,nothing} from "lit";
-import {customElement,property} from "lit/decorators.js";
-import {StrataElement,strataComponentStyles} from "../StrataBase.js";
-export type StrataReviewCheckStatus="pending"|"passed"|"failed"|"not-applicable";
-export interface StrataReviewCheck {id?:string;label:string;description?:string;status:StrataReviewCheckStatus;blocking?:boolean}
+import { css, html, nothing } from "lit";
+import { customElement, property } from "lit/decorators.js";
+import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+
+export type StrataReviewCheckStatus =
+  | "pending"
+  | "passed"
+  | "failed"
+  | "not-applicable";
+
+export interface StrataReviewCheck {
+  id?: string;
+  label: string;
+  description?: string;
+  status: StrataReviewCheckStatus;
+  blocking?: boolean;
+}
+
+/** Displays server-authoritative review checks; it never changes approval state. */
 @customElement("strata-review-checklist")
 export class StrataReviewChecklist extends StrataElement {
- static styles=[strataComponentStyles,css`ul{display:grid;gap:12px;list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:start}.mark{width:18px;height:18px;display:grid;place-items:center;border:1px solid var(--strata-color-border-strong);border-radius:50%;font:var(--strata-type-label-small) var(--strata-font-mono)}[data-status="passed"] .mark{color:var(--strata-color-status-success);border-color:var(--strata-color-status-success)}[data-status="failed"] .mark{color:var(--strata-color-status-error);border-color:var(--strata-color-status-error)}strong{display:block;font:var(--strata-type-label-medium) var(--strata-font-sans)}p{margin:3px 0 0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)}.status{color:var(--strata-color-text-secondary);font:var(--strata-type-label-small) var(--strata-font-sans)}.blocking{color:var(--strata-color-status-error)}.summary{margin:0 0 12px;font:var(--strata-type-label-medium) var(--strata-font-sans)}`];
- @property({type:String}) label="";
- @property({attribute:false}) items:StrataReviewCheck[]=[];
- private statusLabel(s:StrataReviewCheckStatus){const labels:Record<StrataReviewCheckStatus,string>={pending:this.t("common.pending"),passed:this.t("common.passed"),failed:this.t("common.failed"),"not-applicable":this.t("common.notApplicable")};return labels[s];}
- render(){const blocking=this.items.filter(i=>i.blocking&&i.status!=="passed"&&i.status!=="not-applicable").length;return html`<section aria-label=${this.label||this.t("common.reviewChecklist")}><p class="summary">${this.items.length} · ${blocking?this.t("common.blockingItems",{count:blocking}):this.t("common.noBlockingItems")}</p>${this.items.length?html`<ul>${this.items.map(i=>html`<li data-status=${i.status}><span class="mark" aria-hidden="true">${i.status==="passed"?"✓":i.status==="failed"?"!":"·"}</span><div><strong>${i.label}</strong>${i.description?html`<p>${i.description}</p>`:nothing}</div><span class="status ${i.blocking&&i.status==="failed"?"blocking":""}">${this.statusLabel(i.status)}${i.blocking?" · "+this.t("common.blocking"):""}</span></li>`)}</ul>`:html`<slot></slot>`}</section>`;}
+  static styles = [
+    strataComponentStyles,
+    css`
+      ul {
+        display: grid;
+        gap: 12px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: start;
+      }
+      .mark {
+        width: 18px;
+        height: 18px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--strata-color-border-strong);
+        border-radius: 50%;
+        font: var(--strata-type-label-small) var(--strata-font-mono);
+      }
+      [data-status="passed"] .mark {
+        color: var(--strata-color-status-success);
+        border-color: var(--strata-color-status-success);
+      }
+      [data-status="failed"] .mark {
+        color: var(--strata-color-status-error);
+        border-color: var(--strata-color-status-error);
+      }
+      strong {
+        display: block;
+        font: var(--strata-type-label-medium) var(--strata-font-sans);
+      }
+      p {
+        margin: 3px 0 0;
+        color: var(--strata-color-text-secondary);
+        font: var(--strata-type-reading-small) var(--strata-font-serif);
+      }
+      .status {
+        color: var(--strata-color-text-secondary);
+        font: var(--strata-type-label-small) var(--strata-font-sans);
+      }
+      .blocking {
+        color: var(--strata-color-status-error);
+      }
+      .summary {
+        margin: 0 0 12px;
+        font: var(--strata-type-label-medium) var(--strata-font-sans);
+      }
+    `,
+  ];
+
+  @property({ type: String }) label = "";
+  @property({ attribute: false }) items: StrataReviewCheck[] = [];
+
+  private statusLabel(status: StrataReviewCheckStatus) {
+    const labels: Record<StrataReviewCheckStatus, string> = {
+      pending: this.t("common.pending"),
+      passed: this.t("common.passed"),
+      failed: this.t("common.failed"),
+      "not-applicable": this.t("common.notApplicable"),
+    };
+    return labels[status];
+  }
+
+  render() {
+    const blocking = this.items.filter(
+      (item) =>
+        item.blocking &&
+        item.status !== "passed" &&
+        item.status !== "not-applicable",
+    ).length;
+
+    return html`
+      <section aria-label=${this.label || this.t("common.reviewChecklist")}>
+        <p class="summary">
+          ${this.items.length} ·
+          ${blocking
+            ? this.t("common.blockingItems", { count: blocking })
+            : this.t("common.noBlockingItems")}
+        </p>
+        ${this.items.length
+          ? html`
+              <ul>
+                ${this.items.map(
+                  (item) => html`
+                    <li data-status=${item.status}>
+                      <span class="mark" aria-hidden="true">
+                        ${item.status === "passed"
+                          ? "✓"
+                          : item.status === "failed"
+                            ? "!"
+                            : "·"}
+                      </span>
+                      <div>
+                        <strong>${item.label}</strong>
+                        ${item.description
+                          ? html`<p>${item.description}</p>`
+                          : nothing}
+                      </div>
+                      <span
+                        class="status ${item.blocking && item.status === "failed"
+                          ? "blocking"
+                          : ""}"
+                      >
+                        ${this.statusLabel(item.status)}
+                        ${item.blocking ? " · " + this.t("common.blocking") : ""}
+                      </span>
+                    </li>
+                  `,
+                )}
+              </ul>
+            `
+          : html`<slot></slot>`}
+      </section>
+    `;
+  }
 }
