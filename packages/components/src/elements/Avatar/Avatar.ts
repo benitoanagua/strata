@@ -1,9 +1,29 @@
-import { html } from "lit";
+import { css, html } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement } from "../StrataBase.js";
 
 @customElement("strata-avatar")
 export class StrataAvatar extends StrataElement {
+  static styles = [
+    css`
+      .strata-avatar {
+        box-sizing: border-box;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--strata-radius-small);
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        background: var(--strata-color-surface-subtle);
+        font-weight: 700;
+      }
+      .strata-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    `,
+  ];
   @property({ type: String }) label = "";
   @property({ type: String }) src = "";
   @property({ type: String }) alt = "";
