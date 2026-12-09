@@ -92,6 +92,9 @@ export class StrataAlert extends StrataElement {
           var(--strata-color-surface-raised)
         );
       }
+      :host([mode="snackbar"]) .strata-alert {
+        background: var(--strata-color-surface-raised);
+      }
       .strata-alert__close {
         display: inline-grid;
         place-items: center;
