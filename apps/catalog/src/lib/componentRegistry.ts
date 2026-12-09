@@ -1666,6 +1666,7 @@ export const catalog: readonly CatalogEntry[] = [
         "Excerpt",
         demoArticle.summary,
       ),
+      text("highlight", "Search highlight", "agua"),
       text("category", "Category", demoArticle.category),
       text("author", "Author", "Ana Ríos"),
       text("date", "Date", demoArticle.updatedAt),
