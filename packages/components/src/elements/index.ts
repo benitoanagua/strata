@@ -12,6 +12,11 @@ import "./CursorPagination/CursorPagination.js";
 import "./Annotation/Annotation.js";
 import "./UploadQueue/UploadQueue.js";
 import "./RelationshipGraph/RelationshipGraph.js";
+import "./FacetPanel/FacetPanel.js";
+import "./SearchResult/SearchResult.js";
+import "./ContextSwitcher/ContextSwitcher.js";
+import "./NotificationItem/NotificationItem.js";
+import "./AuditEvent/AuditEvent.js";
 
 registerStrataIcons();
 
@@ -77,6 +82,11 @@ export { StrataCursorPagination } from "./CursorPagination/CursorPagination.js";
 export { StrataAnnotation } from "./Annotation/Annotation.js";
 export { StrataUploadQueue, type StrataUploadItem, type StrataUploadStatus } from "./UploadQueue/UploadQueue.js";
 export { StrataRelationshipGraph, type StrataRelationshipNode, type StrataRelationshipEdge } from "./RelationshipGraph/RelationshipGraph.js";
+export { StrataFacetPanel, type StrataFacet, type StrataFacetOption } from "./FacetPanel/FacetPanel.js";
+export { StrataSearchResult } from "./SearchResult/SearchResult.js";
+export { StrataContextSwitcher, type StrataContextOption } from "./ContextSwitcher/ContextSwitcher.js";
+export { StrataNotificationItem } from "./NotificationItem/NotificationItem.js";
+export { StrataAuditEvent } from "./AuditEvent/AuditEvent.js";
 
 export { StrataAvatar } from "./Avatar/Avatar.js";
 export { StrataBreadcrumb } from "./Breadcrumb/Breadcrumb.js";
@@ -228,6 +238,11 @@ declare global {
     "strata-annotation": import("./Annotation/Annotation.js").StrataAnnotation;
     "strata-upload-queue": import("./UploadQueue/UploadQueue.js").StrataUploadQueue;
     "strata-relationship-graph": import("./RelationshipGraph/RelationshipGraph.js").StrataRelationshipGraph;
+    "strata-facet-panel": import("./FacetPanel/FacetPanel.js").StrataFacetPanel;
+    "strata-search-result": import("./SearchResult/SearchResult.js").StrataSearchResult;
+    "strata-context-switcher": import("./ContextSwitcher/ContextSwitcher.js").StrataContextSwitcher;
+    "strata-notification-item": import("./NotificationItem/NotificationItem.js").StrataNotificationItem;
+    "strata-audit-event": import("./AuditEvent/AuditEvent.js").StrataAuditEvent;
     "strata-avatar": import("./Avatar/Avatar.js").StrataAvatar;
     "strata-breadcrumb": import("./Breadcrumb/Breadcrumb.js").StrataBreadcrumb;
     "strata-menu": import("./Menu/Menu.js").StrataMenu;
