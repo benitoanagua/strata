@@ -153,3 +153,36 @@ Antes de marcar Release A, B y C como estables:
 - No se añaden dependencias de runtime.
 - No se añaden integraciones MediaWiki ni VitePress.
 - La UI no decide autorización, retención, revisión, aprobación, publicación ni borrado.
+
+## Atomic Design y reutilización interna
+
+La API pública conserva sus custom elements y contratos actuales. Atomic Design clasifica responsabilidades; no obliga a fusionar componentes con interacciones distintas ni a publicar cada primitivo interno.
+
+| Nivel | Criterio | Ejemplos STRATA |
+| --- | --- | --- |
+| Foundations | Tokens, traducciones, estilos base, eventos y utilidades sin UI | `tokens`, `i18n`, `StrataBase`, `utils/items`, `utils/overlay` |
+| Atoms | Controles visuales indivisibles y estados básicos | Button, IconButton, CloseButton, Badge, Avatar, Spinner, Progress, Skeleton |
+| Molecules | Controles compuestos pequeños con una tarea concreta | SearchField, FormRow, ListItem, MenuItem, NavItem, NotificationItem, AuditEvent |
+| Organisms | Secciones funcionales compuestas por moléculas y átomos | FilterBar, FacetPanel, CommentThread, ArticleHeader, DataTable, AppShell |
+| Templates | Estructuras de página sin reglas de dominio | PageLayout y composiciones Razor |
+
+### Reglas de dependencia
+
+1. Foundations no importa componentes de UI.
+2. Atoms dependen solo de Foundations y de otros átomos estrictamente necesarios.
+3. Molecules pueden componer átomos; Organisms pueden componer moléculas y átomos.
+4. Templates componen organismos; ningún componente inferior importa un nivel superior.
+5. Los helpers compartidos permanecen internos y no crean nuevas etiquetas públicas sin una necesidad de producto.
+6. Los componentes especializados mantienen su contrato público aunque reutilicen internamente un primitivo.
+
+### Refactorización de responsabilidades compartidas
+
+- `Modal` y `Drawer` reutilizan `utils/overlay.ts` para bloqueo de scroll con conteo de overlays, captura/restauración de foco y trampa de teclado. Conservan sus eventos, atributos, presentación y diferencias de interacción.
+- `safeHref` y `parseItems` permanecen en `utils/items.ts` como fuentes compartidas para enlaces y colecciones.
+- `FilterBar` y `FacetPanel` continúan separados: la barra puede ofrecer controles combinados y el panel conserva un formulario nativo de facetas. La normalización y los contratos de selección no deben divergir sin una razón explícita.
+- `Button`, `IconButton` y `CloseButton` permanecen como APIs especializadas. Las nuevas variantes deben reutilizar tokens y estilos compartidos; no se deben copiar implementaciones de interacción ni crear un botón genérico con una matriz excesiva de propiedades.
+- `Alert`, `MessageBar` y `NotificationItem` tienen ciclos de vida y semánticas diferentes. Los estados visuales deben derivarse de tokens semánticos compartidos y los componentes deben evitar replicar reglas de estado o de traducción.
+- `MenuItem` y `NavItem` conservan semánticas de acción y navegación distintas. Cualquier primitivo interno común debe limitarse a anatomía visual/foco, sin mezclar navegación con ejecución de acciones.
+- `IndexList` y `RankedList` son presentaciones especializadas; deben reutilizar la semántica de lista cuando corresponda, no convertirse en aliases del mismo componente.
+
+La clasificación del catálogo interactivo debe reflejar estos niveles. Los elementos públicos especializados pueden aparecer en más de un escenario de composición, pero cada etiqueta tendrá una sola responsabilidad documentada.
