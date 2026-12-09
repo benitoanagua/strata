@@ -63,6 +63,59 @@ export function attachFormInternals(
   }
 }
 
+/** Shared anatomy for form controls rendered inside STRATA shadow roots. */
+export const strataFieldLayoutStyles = css`
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--strata-color-action-primary);
+  }
+  .strata-field {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--strata-color-border-subtle);
+    border-radius: var(--strata-radius-small);
+    background: var(--strata-color-surface-default);
+  }
+  .strata-field[data-density="compact"] {
+    min-height: 36px;
+    padding: 5px 10px;
+  }
+  .strata-field[data-density="compact"] input {
+    font: var(--strata-type-label-medium) var(--strata-font-sans);
+  }
+  :host([disabled]) .strata-field,
+  :host(:disabled) .strata-field {
+    opacity: 0.45;
+  }
+  .strata-field input {
+    border: 0;
+    outline: 0;
+    min-width: 0;
+    flex: 1;
+    background: transparent;
+    color: inherit;
+  }
+  .strata-field-stack,
+  form .strata-field-wrapper + .strata-field-wrapper {
+    margin-top: var(--strata-space-3);
+  }
+`;
+
 export const strataFieldErrorStyles = css`
   .strata-field-wrapper {
     display: grid;
@@ -82,6 +135,8 @@ export const strataFieldErrorStyles = css`
     flex: 0 0 auto;
   }
   .strata-field[data-invalid="true"],
+  .strata-field input[aria-invalid="true"],
+  .strata-field select[aria-invalid="true"],
   [aria-invalid="true"] {
     border-color: var(--strata-color-status-error);
   }
