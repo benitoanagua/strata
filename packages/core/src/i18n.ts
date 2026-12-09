@@ -175,6 +175,8 @@ const en: StrataI18nDictionary = {
   "upload.failed": "Failed",
   "relationship.graph": "Relationships",
   "facet.apply": "Apply filters",
+  "notification.read": "Read",
+  "notification.unread": "Unread",
 
   // Validation messages (formAssociated)
   "validation.valueMissing": "Please fill out this field.",
@@ -353,6 +355,8 @@ const es: StrataI18nDictionary = {
   "upload.failed": "Fallido",
   "relationship.graph": "Relaciones",
   "facet.apply": "Aplicar filtros",
+  "notification.read": "Leída",
+  "notification.unread": "No leída",
 
   "validation.valueMissing": "Completa este campo.",
   "validation.typeMismatchEmail":
