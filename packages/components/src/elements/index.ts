@@ -8,6 +8,7 @@ import "./Timeline/Timeline.js";
 import "./Diff/Diff.js";
 import "./Provenance/Provenance.js";
 import "./ReviewChecklist/ReviewChecklist.js";
+import "./CursorPagination/CursorPagination.js";
 
 registerStrataIcons();
 
@@ -69,6 +70,7 @@ export { StrataFieldset } from "./Fieldset/Fieldset.js";
 export { StrataFormRow } from "./FormRow/FormRow.js";
 export { StrataFormActions } from "./FormActions/FormActions.js";
 export { StrataPagination } from "./Pagination/Pagination.js";
+export { StrataCursorPagination } from "./CursorPagination/CursorPagination.js";
 
 export { StrataAvatar } from "./Avatar/Avatar.js";
 export { StrataBreadcrumb } from "./Breadcrumb/Breadcrumb.js";
@@ -216,6 +218,7 @@ declare global {
     "strata-form-row": import("./FormRow/FormRow.js").StrataFormRow;
     "strata-form-actions": import("./FormActions/FormActions.js").StrataFormActions;
     "strata-pagination": import("./Pagination/Pagination.js").StrataPagination;
+    "strata-cursor-pagination": import("./CursorPagination/CursorPagination.js").StrataCursorPagination;
     "strata-avatar": import("./Avatar/Avatar.js").StrataAvatar;
     "strata-breadcrumb": import("./Breadcrumb/Breadcrumb.js").StrataBreadcrumb;
     "strata-menu": import("./Menu/Menu.js").StrataMenu;
