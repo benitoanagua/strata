@@ -27,7 +27,7 @@ export class StrataNotificationItem extends StrataElement {
   @property({type:Boolean,reflect:true}) read=false;
   @property({type:String,attribute:"read-label"}) readLabel="";
   @property({type:String,attribute:"unread-label"}) unreadLabel="";
-  render(){const href=safeHref(this.href);return html`<article data-read=${String(this.read)} class="strata-feedback-tone--${this.level}" aria-label=${this.title}>
+  render(){const href=safeHref(this.href);return html`<article data-read=${String(this.read)} data-level=${this.level} class="strata-feedback-tone--${this.level}" aria-label=${this.title}>
     <span class="marker" aria-hidden="true"></span><div class="body"><span class="state">${this.read ? (this.readLabel || this.t("notification.read")) : (this.unreadLabel || this.t("notification.unread"))}</span><h3>${href?html`<a href=${href}>${this.title}</a>`:this.title}</h3>
     ${this.message?html`<p>${this.message}</p>`:""}${this.date?html`<time datetime=${this.dateTime||""}>${this.date}</time>`:""}<slot></slot></div></article>`;}
 }
