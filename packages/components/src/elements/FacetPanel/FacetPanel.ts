@@ -27,13 +27,13 @@ export class StrataFacetPanel extends StrataElement {
   @property({type:String,attribute:"submit-label"}) submitLabel = "";
   render() {
     const action = safeHref(this.action);
-    return html`<form action=${action || ""} method=${this.method} aria-label=${this.label || "Filters"}>
+    return html`<form action=${action || ""} method=${this.method} aria-label=${this.label || this.t("control.filter")}>
       ${this.facets.map(f=>html`<fieldset><legend>${f.label}</legend>
         ${f.options.map(o=>html`<label><input type="checkbox" name=${f.name} value=${o.value} .checked=${(this.selected[f.name]||[]).includes(o.value)} />
           <span>${o.label}</span>${o.count === undefined ? "" : html`<span class="count">${o.count}</span>`}</label>`)}
       </fieldset>`)}
       <slot></slot>
-      ${this.submitLabel ? html`<button type="submit">${this.submitLabel}</button>` : ""}
+      <button type="submit">${this.submitLabel || this.t("facet.apply")}</button>
     </form>`;
   }
 }
