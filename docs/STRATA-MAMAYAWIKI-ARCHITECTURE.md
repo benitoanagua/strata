@@ -1,6 +1,6 @@
 # STRATA × MamayaWiki — arquitectura y propuesta de expansión
 
-- Estado: Release A implementado en la rama `improvements`
+- Estado: Release A y Release B implementados en la rama `improvements`
 - Consumidor de referencia: MamayaWiki, ASP.NET Core MVC / Razor
 - Integración soportada: `integrations/aspnet` exclusivamente
 
@@ -47,8 +47,8 @@ Los elementos se publican desde `@strata-design-system/components` y llegan al c
 | Comparar versiones (W05) | Organismo | `strata-diff` | `old`, `newText` (HTML attribute `new`), `mode="side-by-side\|unified"`, `old-label`, `new-label`, `label` | comparación, modo responsive, contenido HTML como texto | Distingue antes/después con etiquetas y marcas textuales; no ejecuta HTML. Release A es diff de texto, no alineación semántica por bloques. |
 | Procedencia de activos, fuentes y derivados (W13, C06, C09) | Organismo | `strata-provenance` | `label`, `items: {id,title,kind,actor,date,dateTime,relation,status,href}[]` | enlaces seguros, orden, metadatos opcionales | Solo recibe registros autorizados; enlaces http(s), relativos o ancla; no expone recursos no consultables. |
 | Checklist de exactitud, privacidad, procedencia, clasificación y consistencia (W06, W07) | Organismo | `strata-review-checklist` | `label`, `items: {id,label,description,status,blocking}[]`; status: `pending\|passed\|failed\|not-applicable` | estados, blockers, accesibilidad, ausencia de mutación | Muestra estado autoritativo del servidor; señala bloqueos, pero no aprueba, publica ni cambia decisiones. |
-| Resultados de búsqueda con fragmento y término marcado (W14, STR-REQ-10) | Molécula / extensión | `strata-entry` existente | Extensión aditiva `highlight` propuesta para Release B | texto seguro, marcado con `mark`, acentos | Reutilizar Entry; nunca aceptar HTML arbitrario. |
-| Paginación por cursor de API (W12, W14, STR-REQ-11) | Molécula | `strata-cursor-pagination` propuesta para Release B | enlaces SSR `previous` / `next`, `range`; sin total supuesto | URLs GET, filtros preservados, extremos, no-JS | El servidor determina cursores y resultados autorizados; navegación nativa por enlaces. |
+| Resultados de búsqueda con fragmento y término marcado (W14, STR-REQ-10) | Molécula / extensión | `strata-entry` existente | `highlight` (texto plano) | coincidencias múltiples, acentos/case, contenido no confiable | Reutiliza Entry; solo envuelve coincidencias en `<mark>` y nunca acepta HTML arbitrario. |
+| Paginación por cursor de API (W12, W14, STR-REQ-11) | Molécula | `strata-cursor-pagination` | `previous-href`, `next-href`, `range`, etiquetas y `label` | URLs GET seguras, filtros preservados, extremos, no-JS | El servidor determina cursores y resultados autorizados; navegación nativa por enlaces, sin total supuesto. |
 | Cola de adjuntos y cuarentena (C10) | Organismo / composición | `strata-file-upload` existente + composición host | Host gestiona estados y escaneo; no crear motor de carga duplicado | teclado, progreso, cuarentena y cancelación | Ningún archivo aparece disponible antes de la confirmación del servidor/escáner. |
 | Comentarios anclados a bloques (W06) | Molécula / composición | `strata-comment` y `strata-comment-thread` existentes | Slots y eventos existentes; IDs estables son responsabilidad del host | anclaje, estado abierto/resuelto, teclado | Comentarios no alteran contenido versionado; estado y permisos permanecen en servidor. |
 | Colas de aprobación/publicación, workspace de caso, panel de fuentes y shell | Template / composición | `AppShell`, `PageHeader`, `Entry`, `Tabs`, `DataTable`, `FilterBar`, `Drawer`, `DescriptionList` existentes | Composición Razor | escenarios ASP.NET, a11y y SSR | No convertir cada pantalla de producto en un Web Component de dominio. |
@@ -99,10 +99,14 @@ El código vive en un archivo JS estático, nunca en un bloque inline. Serializa
 
 ### Release B
 
-1. `strata-cursor-pagination`: enlaces SSR prev/next y rango; no requiere total.
-2. Extensión segura de `strata-entry` para fragmentos resaltados con texto y `<mark>`.
-3. Evaluar TagHelpers como paquete NuGet separado solo si hay más consumidores; no acoplarlos al paquete de assets.
-4. Diff por bloques cuando el host aporte IDs estables y segmentos explícitos; no prometer alineación semántica con strings.
+| ID | Entrega | Resultado |
+| --- | --- | --- |
+| B-01 | `strata-cursor-pagination` con enlaces GET anterior/siguiente y rango opcional | Implementado |
+| B-02 | `strata-entry[highlight]` para coincidencias textuales seguras | Implementado |
+| B-03 | Exports, tipos globales, catálogo y documentación | Implementado |
+| B-04 | Pruebas contractuales de extremos, URLs inseguras y marcado seguro | Añadidas; ejecución pendiente |
+
+El host conserva los parámetros de filtro en las URLs que entrega. El componente no calcula ni decodifica cursores, no inventa totales y no sustituye la autorización del servidor. TagHelpers siguen en evaluación como paquete NuGet separado; diff semántico por bloques queda fuera de Release B.
 
 ### Release C / validación posterior
 
@@ -126,7 +130,7 @@ Antes de marcar Release A como estable:
 
 ## Decisiones de no-regresión
 
-- No se cambia el comportamiento de `strata-pagination`; cursor pagination será un elemento nuevo.
+- No se cambia el comportamiento de `strata-pagination`; cursor pagination es un elemento nuevo.
 - No se modifica el contrato de `strata-entry` en Release A.
 - No se alteran semántica ni eventos de `strata-comment`.
 - No se añaden dependencias de runtime.
