@@ -20,7 +20,6 @@
 }
 
 .strata-message-bar {
-  --message-accent: var(--strata-color-focus-ring);
   position: relative;
   display: flex;
   align-items: stretch;
@@ -32,7 +31,7 @@
   color: var(--strata-color-text-primary);
   background: color-mix(
     in srgb,
-    var(--message-accent) 10%,
+    var(--strata-feedback-accent) 10%,
     var(--strata-color-surface-raised)
   );
   border-block: var(--strata-border-medium) solid
@@ -49,26 +48,10 @@
   transform: translateY(0);
 }
 
-:host([tone="neutral"]) .strata-message-bar {
-  --message-accent: var(--strata-color-text-primary);
-}
-:host([tone="info"]) .strata-message-bar {
-  --message-accent: var(--strata-tag-blue-ink);
-}
-:host([tone="success"]) .strata-message-bar {
-  --message-accent: var(--strata-tag-green-ink);
-}
-:host([tone="warning"]) .strata-message-bar {
-  --message-accent: var(--strata-tag-yellow-ink);
-}
-:host([tone="error"]) .strata-message-bar {
-  --message-accent: var(--strata-tag-red-ink);
-}
-
 .strata-message-bar__accent {
   flex: 0 0 var(--strata-space-1);
   align-self: stretch;
-  background: var(--message-accent);
+  background: var(--strata-feedback-accent);
 }
 
 .strata-message-bar__content {
