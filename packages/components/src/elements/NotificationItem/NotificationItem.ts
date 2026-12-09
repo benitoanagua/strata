@@ -10,6 +10,7 @@ export class StrataNotificationItem extends StrataElement {
     .marker { width:9px; height:9px; margin-top:7px; border-radius:50%; background:var(--strata-color-status-info); }
     article[data-read="true"] .marker { background:var(--strata-color-border); }
     .body { min-width:0; display:grid; gap:4px; }
+    .state { color:var(--strata-color-text-secondary); font:var(--strata-type-label-small) var(--strata-font-sans); }
     h3,p,time { margin:0; }
     h3 { font:var(--strata-type-title-medium) var(--strata-font-sans); }
     p,time { color:var(--strata-color-text-secondary); font:var(--strata-type-label-medium) var(--strata-font-sans); }
@@ -24,6 +25,6 @@ export class StrataNotificationItem extends StrataElement {
   @property({type:String}) level:"info"|"success"|"warning"|"error"="info";
   @property({type:Boolean,reflect:true}) read=false;
   render(){const href=safeHref(this.href);return html`<article data-read=${String(this.read)} data-level=${this.level} aria-label=${this.title}>
-    <span class="marker" aria-hidden="true"></span><div class="body"><h3>${href?html`<a href=${href}>${this.title}</a>`:this.title}</h3>
+    <span class="marker" aria-hidden="true"></span><div class="body"><span class="state">${this.read ? this.readLabel : this.unreadLabel}</span><h3>${href?html`<a href=${href}>${this.title}</a>`:this.title}</h3>
     ${this.message?html`<p>${this.message}</p>`:""}${this.date?html`<time datetime=${this.dateTime||""}>${this.date}</time>`:""}<slot></slot></div></article>`;}
 }
