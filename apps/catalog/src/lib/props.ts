@@ -23,7 +23,14 @@ const TYPE_MAP: Record<string, ControlType> = {
 };
 
 /** Props that hold structured data (JSON array or pipe-separated list). */
-const LIST_PROPS = new Set(["items", "groups", "columns", "rows", "options", "events"]);
+const LIST_PROPS = new Set([
+  "items",
+  "groups",
+  "columns",
+  "rows",
+  "options",
+  "events",
+]);
 
 const defaultsCache = new Map<string, Record<string, ControlValue>>();
 

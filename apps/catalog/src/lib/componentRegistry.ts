@@ -2218,7 +2218,8 @@ export const catalog: readonly CatalogEntry[] = [
         description: "Fired when clipboard access fails.",
       },
     ],
-    a11y: "Copy button has a visible label; result is announced through a polite live region. Clipboard access begins only after user activation.",
+    a11y:
+      "Copy button has a visible label; result is announced through a polite live region. Clipboard access begins only after user activation.",
   },
   {
     id: "timeline",
@@ -2229,10 +2230,16 @@ export const catalog: readonly CatalogEntry[] = [
     maturity: "beta",
     controls: [
       text("label", "Label", "Historial"),
-      list("events", "Events (JSON)", '[{"title":"Creada","actor":"Ana","date":"2026-12-01"},{"title":"Revisada","actor":"Luis","date":"2026-12-03"}]'),
+      list(
+        "events",
+        "Events (JSON)",
+        '[{"title":"Creada","actor":"Ana","date":"2026-12-01"},{"title":"Revisada","actor":"Luis","date":"2026-12-03"}]',
+      ),
     ],
-    a11y: "Ordered list with textual event headings, dates and actors. Host supplies canonical order.",
-    notes: "Assign the typed events array as a property; server owns history and authorization.",
+    a11y:
+      "Ordered list with textual event headings, dates and actors. Host supplies canonical order.",
+    notes:
+      "Assign the typed events array as a property; server owns history and authorization.",
   },
   {
     id: "diff",
@@ -2246,35 +2253,49 @@ export const catalog: readonly CatalogEntry[] = [
       text("newText", "After", "Texto actualizado"),
       select("mode", "Mode", "side-by-side", ["side-by-side", "unified"]),
     ],
-    a11y: "Both sides have explicit headings; status is not communicated by color alone.",
-    notes: "Text only; not a semantic block-diff engine and never parses HTML.",
+    a11y:
+      "Both sides have explicit headings; status is not communicated by color alone.",
+    notes:
+      "Text only; not a semantic block-diff engine and never parses HTML.",
   },
   {
     id: "provenance",
     name: "Provenance",
     category: "Data & Content",
     tagName: "strata-provenance",
-    description: "Read-only source and derivative chain for an asset or knowledge item.",
+    description:
+      "Read-only source and derivative chain for an asset or knowledge item.",
     maturity: "beta",
     controls: [
       text("label", "Label", "Procedencia"),
-      list("items", "Items (JSON)", '[{"title":"Documento original","kind":"Fuente","relation":"Origen"},{"title":"Resumen validado","kind":"Derivado","relation":"Derivado"}]'),
+      list(
+        "items",
+        "Items (JSON)",
+        '[{"title":"Documento original","kind":"Fuente","relation":"Origen"},{"title":"Resumen validado","kind":"Derivado","relation":"Derivado"}]',
+      ),
     ],
     a11y: "Ordered list; links are restricted to safe URL protocols.",
-    notes: "Only pass authorized provenance records; assign items as a typed property.",
+    notes:
+      "Only pass authorized provenance records; assign items as a typed property.",
   },
   {
     id: "review-checklist",
     name: "ReviewChecklist",
     category: "Data & Content",
     tagName: "strata-review-checklist",
-    description: "Displays server-authoritative review criteria and blocking states.",
+    description:
+      "Displays server-authoritative review criteria and blocking states.",
     maturity: "beta",
     controls: [
       text("label", "Label", "Lista de revisión"),
-      list("items", "Items (JSON)", '[{"label":"Privacidad","status":"passed"},{"label":"Procedencia","status":"pending","blocking":true}]'),
+      list(
+        "items",
+        "Items (JSON)",
+        '[{"label":"Privacidad","status":"passed"},{"label":"Procedencia","status":"pending","blocking":true}]',
+      ),
     ],
-    a11y: "Textual status labels accompany marks; read-only by design.",
+    a11y:
+      "Textual status labels accompany marks; read-only by design.",
     notes: "Does not approve, publish or mutate review state.",
   },
 
