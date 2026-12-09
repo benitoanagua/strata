@@ -70,3 +70,15 @@ Maturity is declared in the interactive catalog registry and is not copied
 into a manually maintained count. Components with complex interaction
 semantics must complete `docs/COMPONENT-CHECKLIST.md` before being marked
 Stable.
+
+## Atomic Design classification
+
+Component responsibility is classified independently from the public tag namespace:
+
+- **Foundations:** design tokens, i18n, shared styles, events and internal utilities.
+- **Atoms:** Button, IconButton, CloseButton, Badge, Avatar, Spinner, Progress and Skeleton.
+- **Molecules:** SearchField, FormRow, ListItem, MenuItem, NavItem, NotificationItem and AuditEvent.
+- **Organisms:** FilterBar, FacetPanel, CommentThread, ArticleHeader, DataTable and AppShell.
+- **Templates:** PageLayout and host-composed Razor page structures.
+
+Public elements remain independently usable and backward compatible. Internal primitives are shared implementation details, not additional public tags. Dependencies flow from higher composition levels toward lower levels only.
