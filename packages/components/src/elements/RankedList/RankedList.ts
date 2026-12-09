@@ -2,7 +2,7 @@ import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { parseItems, safeHref } from "../../utils/items.js";
-import { listResetStyles } from "../../utils/interaction-styles.js";
+import { focusRingStyles, listResetStyles } from "../../utils/interaction-styles.js";
 
 /**
  * Numbered list with large tabular numerals ("Lo más leído", most-viewed or
@@ -46,9 +46,8 @@ export class StrataRankedList extends StrataElement {
         text-decoration: underline;
         text-underline-offset: 3px;
       }
-      a:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
+      a {
+        ${focusRingStyles}
       }
     `,
   ];
