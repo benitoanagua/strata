@@ -30,7 +30,7 @@ export class StrataRelationshipGraph extends StrataElement {
       if (!other) return [];
       return [{ edge, other }];
     });
-    return html`<section aria-label=${this.label || "Relaciones"}>
+    return html`<section aria-label=${this.label || this.t("relationship.graph")}>
       ${rows.length ? html`<ul>${rows.map(({ edge, other }) => {
         const href = safeHref(other.href);
         return html`<li>${href ? html`<a href=${href}>${other.label}</a>` : html`<span>${other.label}</span>`}
