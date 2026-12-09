@@ -20,13 +20,12 @@ packages/core           # @strata-design-system/core — published
 packages/components     # @strata-design-system/components — published
 packages/prose          # @strata-design-system/prose — published reading layer
 packages/testing        # @strata/testing — private
-integrations/mediawiki  # @strata/integration-mediawiki — private
-integrations/vitepress  # @strata/integration-vitepress — private
+integrations/aspnet     # @strata/integration-aspnet — ASP.NET Core MVC / Razor
 tooling                 # lint, token validation and release checks
 docs
 ```
 
-See `docs/ARCHITECTURE.md` for the layout convention: `apps/` are executables, `packages/` are publishable, `integrations/` are platform adapters and `tooling/` holds lint and validators.
+See `docs/ARCHITECTURE.md` for the layout convention: `apps/` are executables, `packages/` are publishable, `integrations/` contains the supported ASP.NET Core adapter, and `tooling/` holds lint and validators.
 
 ## Commands
 
@@ -36,6 +35,7 @@ pnpm catalog        # dev server → http://localhost:5174
 pnpm check
 pnpm test:visual
 pnpm test:a11y
+pnpm pack:nuget
 ```
 
 The Svelte catalog is a private development tool under `apps/catalog`. It renders the canonical component registry with live property controls derived from Lit metadata, copyable snippets and composed editorial scenarios — see `docs/CATALOG-GUIDE.md`. Published Web Components remain in `@strata-design-system/components`.
