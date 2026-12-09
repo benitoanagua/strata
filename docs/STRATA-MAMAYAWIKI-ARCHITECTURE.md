@@ -47,8 +47,12 @@ Los elementos se publican desde `@strata-design-system/components` y llegan al c
 | Comparar versiones (W05) | Organismo | `strata-diff` | `old`, `newText` (HTML attribute `new`), `mode="side-by-side\|unified"`, `old-label`, `new-label`, `label` | comparación, modo responsive, contenido HTML como texto | Distingue antes/después con etiquetas y marcas textuales; no ejecuta HTML. Release A es diff de texto, no alineación semántica por bloques. |
 | Procedencia y relaciones entre activos, fuentes y casos (W13, C06, C09) | Organismo | `strata-provenance`, `strata-relationship-graph` | `items[]`, `nodes[]`, `relationships[]`, `current-id` | enlaces seguros, relaciones incidentes, nodos ausentes | Solo recibe registros autorizados; el host filtra nodos/aristas y no expone recursos no consultables. |
 | Checklist de exactitud, privacidad, procedencia, clasificación y consistencia (W06, W07) | Organismo | `strata-review-checklist` | `label`, `items: {id,label,description,status,blocking}[]`; status: `pending\|passed\|failed\|not-applicable` | estados, blockers, accesibilidad, ausencia de mutación | Muestra estado autoritativo del servidor; señala bloqueos, pero no aprueba, publica ni cambia decisiones. |
-| Resultados de búsqueda con fragmento y término marcado (W14, STR-REQ-10) | Molécula / extensión | `strata-entry` existente | `highlight` (texto plano) | coincidencias múltiples, acentos/case, contenido no confiable | Reutiliza Entry; solo envuelve coincidencias en `<mark>` y nunca acepta HTML arbitrario. |
+| Resultados de búsqueda con fragmento y término marcado (W14, STR-REQ-10) | Molécula | `strata-search-result` + `strata-entry[highlight]` | `title`, `href`, `excerpt`, `highlight`, `category`, `metadata` | coincidencias múltiples, enlaces seguros, contenido no confiable | Presenta resultados dedicados y conserva Entry como opción general; el servidor controla ranking y autorización. |
 | Paginación por cursor de API (W12, W14, STR-REQ-11) | Molécula | `strata-cursor-pagination` | `previous-href`, `next-href`, `range`, etiquetas y `label` | URLs GET seguras, filtros preservados, extremos, no-JS | El servidor determina cursores y resultados autorizados; navegación nativa por enlaces, sin total supuesto. |
+| Filtrado por facetas de búsqueda | Molécula | `strata-facet-panel` | `facets[]`, `selected`, `action`, `method` | fieldsets, selección, action segura, envío sin JS | El host entrega opciones y conteos autorizados; el formulario nativo conserva progressive enhancement. |
+| Cambio de organización, workspace o caso | Molécula | `strata-context-switcher` | `options[]`, `value`, `name`; evento `strata-change` | teclado, cambio de valor, evento | El servidor valida membresía y permisos; el componente no concede acceso ni navega por su cuenta. |
+| Notificaciones de usuario | Molécula | `strata-notification-item` | `title`, `message`, `date`, `level`, `read`, `href` | estado leído, enlaces seguros, no acciones mutantes | Presentación de solo lectura; el host controla lectura, descarte y autorización. |
+| Auditoría inmutable | Molécula | `strata-audit-event` | `actor`, `action`, `target`, `date`, `details`, `event-id`, `correlation-id` | texto no confiable, enlaces seguros, IDs | Presenta eventos autoritativos sin editar ni borrar registros. |
 | Cola de adjuntos y cuarentena (C10) | Organismo / composición | `strata-upload-queue` + `strata-file-upload` | `items[]` de estado host y slot `upload` | estados, progreso, cuarentena, no acciones de storage | Ningún archivo aparece disponible antes de la confirmación del servidor/escáner; el componente no gestiona almacenamiento. |
 | Comentarios y anotaciones ancladas a bloques (W06) | Molécula / composición | `strata-comment`, `strata-comment-thread`, `strata-annotation` | `label`, `author`, `date`, `status`, `href` y slot | anclaje estable, enlaces seguros, teclado | No alteran contenido versionado; IDs, permisos y persistencia permanecen en servidor. |
 | Colas de aprobación/publicación, workspace de caso, panel de fuentes y shell | Template / composición | `AppShell`, `PageHeader`, `Entry`, `Tabs`, `DataTable`, `FilterBar`, `Drawer`, `DescriptionList` existentes | Composición Razor | escenarios ASP.NET, a11y y SSR | No convertir cada pantalla de producto en un Web Component de dominio. |
@@ -105,12 +109,17 @@ El código vive en un archivo JS estático, nunca en un bloque inline. Serializa
 
 | ID | Entrega | Resultado |
 | --- | --- | --- |
-| B-01 | `strata-cursor-pagination` con enlaces GET anterior/siguiente y rango opcional | Implementado |
-| B-02 | `strata-entry[highlight]` para coincidencias textuales seguras | Implementado |
-| B-03 | Exports, tipos globales, catálogo y documentación | Implementado |
-| B-04 | Pruebas contractuales de extremos, URLs inseguras y marcado seguro | Añadidas; ejecución pendiente |
+| B-01 | CursorPagination | Implementado |
+| B-02 | Entry[highlight] | Implementado |
+| B-03 | FacetPanel | Implementado |
+| B-04 | SearchResult | Implementado |
+| B-05 | ContextSwitcher | Implementado |
+| B-06 | NotificationItem | Implementado |
+| B-07 | AuditEvent | Implementado |
+| B-08 | Exports, tipos, catálogo interactivo, i18n y documentación | Implementado |
+| B-09 | Pruebas contractuales | Añadidas; ejecución pendiente |
 
-El host conserva los parámetros de filtro en las URLs que entrega. El componente no calcula ni decodifica cursores, no inventa totales y no sustituye la autorización del servidor. TagHelpers siguen en evaluación como paquete NuGet separado; diff semántico por bloques queda fuera de Release B.
+FacetPanel usa controles HTML nativos y envío GET/POST; SearchResult presenta resultados sin interpretar HTML; ContextSwitcher emite `strata-change`; NotificationItem y AuditEvent son presentacionales e inmutables. El host conserva autorización, membresía, ranking, filtros y persistencia. Entry[highlight] sigue disponible para listados generales.
 
 ### Release C
 
