@@ -1,4 +1,4 @@
-import { html, nothing } from "lit";
+import { css, html, nothing } from "lit";
 import { customElement, property, query } from "lit/decorators.js";
 import { StrataElement } from "../StrataBase.js";
 import { emitValueEvent } from "../../events.js";
@@ -12,6 +12,7 @@ import {
 
 @customElement("strata-number-field")
 export class StrataNumberField extends StrataElement {
+  static styles = [css`\n    .strata-number-field__input { font-family: var(--strata-font-mono); font-variant-numeric: tabular-nums; }\n  `];
   static formAssociated = true;
 
   private readonly formCtrl = new StrataFormController(this);
