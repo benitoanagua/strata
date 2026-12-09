@@ -36,7 +36,11 @@ Meta · TagList · SectionHeader · AuthorBox · Share · Comment · CommentThre
 
 CopyField · Timeline · Diff · Provenance · ReviewChecklist · RelationshipGraph · UploadQueue
 
-## Data, search and audit\n\nFacetPanel · SearchResult · ContextSwitcher · NotificationItem · AuditEvent\n\n## Editorial annotations
+## Data, search and audit
+
+FacetPanel · SearchResult · ContextSwitcher · NotificationItem · AuditEvent
+
+## Editorial annotations
 
 Annotation
 
