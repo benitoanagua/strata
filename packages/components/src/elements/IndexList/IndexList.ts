@@ -3,6 +3,7 @@ import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import "../SectionHeader/SectionHeader.js";
 import { parseItems, safeHref } from "../../utils/items.js";
+import { listResetStyles } from "../../utils/interaction-styles.js";
 
 export interface StrataIndexGroup {
   heading: string;
@@ -27,9 +28,8 @@ export class StrataIndexList extends StrataElement {
         gap: 24px 32px;
       }
       ul {
-        margin: 8px 0 0;
-        padding: 0;
-        list-style: none;
+        ${listResetStyles}
+        margin-top: 8px;
         display: grid;
         gap: 4px;
       }
