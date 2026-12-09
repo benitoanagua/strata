@@ -66,6 +66,7 @@ export class StrataCursorPagination extends StrataElement {
             ? html`<a rel="next" href=${next}>${this.nextLabel || this.t("common.next")}</a>`
             : ""}
         </div>
+        <slot></slot>
       </nav>
     `;
   }
