@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
+import { focusRingStyles } from "../../utils/interaction-styles.js";
 
 @customElement("strata-nav-item")
 export class StrataNavItem extends LitElement {
@@ -28,9 +29,8 @@ export class StrataNavItem extends LitElement {
       background: var(--strata-color-surface-hover);
       color: var(--strata-color-text-primary);
     }
-    .strata-nav-item:focus-visible {
-      outline: 2px solid var(--strata-color-focus-ring);
-      outline-offset: 2px;
+    .strata-nav-item {
+      ${focusRingStyles}
     }
     :host([selected]) .strata-nav-item {
       background: var(--strata-color-surface-selected);
