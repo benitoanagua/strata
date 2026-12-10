@@ -21,10 +21,8 @@ describe("shared button interaction anatomy", () => {
     expect(buttonCss).toMatch(/\.strata-button:focus-visible\s*\{\s*outline:\s*2px solid var\(--strata-color-focus-ring\);\s*outline-offset:\s*2px;\s*\}/);
   });
 
-  it("preserves distinct public responsibilities", () => {
+  it("keeps icon and close affordances visually component-owned", () => {
+    expect(StrataIconButton.styles.cssText).toContain('button[aria-pressed="true"]');
+    expect(StrataCloseButton.styles[1].cssText).toContain("button:active");
     expect(buttonCss).toContain(".strata-button--variant-");
-    expect(StrataIconButton.properties).toHaveProperty("pressed");
-    expect(StrataIconButton.properties).toHaveProperty("expanded");
-    expect(StrataCloseButton.properties).toHaveProperty("label");
-  });
-});
+  });});
