@@ -594,3 +594,36 @@ export class StrataFormController {
     return null;
   }
 }
+
+/** Shared single- and multiline text-entry surface; sizing and resize stay local. */
+export const strataTextEntryStyles = css`
+  label {
+    font: var(--strata-type-label-medium) var(--strata-font-sans);
+  }
+  input,
+  textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 12px;
+    border: var(--strata-border-small) solid var(--strata-color-border-subtle);
+    border-radius: var(--strata-radius-small);
+    background: var(--strata-color-surface-page);
+    color: var(--strata-color-text-primary);
+    font: var(--strata-type-body-medium) var(--strata-font-sans);
+  }
+  input:disabled,
+  textarea:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  input:focus,
+  textarea:focus {
+    border-color: var(--strata-color-focus-ring);
+    outline: 2px solid color-mix(in srgb, var(--strata-color-focus-ring) 25%, transparent);
+    outline-offset: 1px;
+  }
+  input[aria-invalid="true"],
+  textarea[aria-invalid="true"] {
+    border-color: var(--strata-color-status-error);
+  }
+`;
