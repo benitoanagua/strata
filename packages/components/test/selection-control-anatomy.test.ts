@@ -24,7 +24,7 @@ describe("selection-control anatomy boundaries", () => {
     expect(source).toContain("<legend>");
     expect(source).toContain("childRadios()");
     expect(source).toContain("syncChildrenToValue()");
-    expect(StrataRadioGroup.styles).toBeUndefined();
+    expect(source).not.toContain("strataChoiceControlStyles");
   });
 
   it("preserves Switch's switch role and button-owned interaction", () => {
