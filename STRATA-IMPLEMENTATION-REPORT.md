@@ -78,7 +78,7 @@ Note: local machine only has the .NET 10 runtime; the net8.0 sample was verified
   - `7b69141` feat(components): wiki/media profiles, subpath exports and editorial components (ADR-0002)
   - `cabefd6` feat(aspnet): wiki bundle, profile metadata and form TagHelpers (STR-REQ-13)
   - `<docs commit>` docs: Release D status, consumer docs, SPEC-CHANGES SC-005..008, implementation report
-- Push: `git push origin improvements` — see final state below.
+- Push: `git push origin improvements` — `HEAD` == `origin/improvements` @ `e4ed797` (+ this report touch-up commit).
 
 ## Pending / limitations
 
