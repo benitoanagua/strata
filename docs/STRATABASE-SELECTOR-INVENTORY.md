@@ -52,3 +52,9 @@ This pass produced a usage inventory and extracted four single-consumer style fa
 `Popover` is non-modal floating content rather than a page-blocking overlay. It keeps its outside-pointer dismissal, hover delay, trigger modes, and non-trapping focus behavior; it now consumes the shared `focusRingStyles` primitive for its trigger. Escape continues to close and return focus to the trigger. No generalized positioning or dismissal controller was extracted because the current lifecycle and interaction policies differ materially.
 
 No `BottomSheet` element directory or `strata-bottom-sheet` component was present in `packages/components/src/elements` during this audit. The bottom-sheet styling previously found in `StrataBase` is not evidence of a standalone component, so it was not modified or removed. Revisit if a concrete component implementation is added.
+
+## Button-family interaction audit
+
+`Button`, `IconButton`, and `CloseButton` remain separate public components because their contracts are not interchangeable: `Button` owns form association, submit/reset behavior, confirmation flow, loading/disabled state, link rendering, variants and ripple feedback; `IconButton` owns compact icon-only toggle/disclosure semantics (`aria-pressed` and `aria-expanded`); `CloseButton` owns the localized close affordance, imperative `focus()` bridge, and composed `strata-close` event. No shared rendering abstraction was introduced because it would obscure these distinct responsibilities.
+
+The common keyboard focus treatment is shared by `IconButton` and `CloseButton` through `focusRingStyles`. `Button` renders into light DOM and keeps its focus selector in `Button.css`; its declaration is covered by a parity test against the same focus-ring contract rather than moving it into a shadow-DOM-only style primitive. Existing button sizing, disabled states, visual variants, and event/form contracts remain component-owned.
