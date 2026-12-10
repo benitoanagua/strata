@@ -45,4 +45,28 @@ describe("shared overlay primitives", () => {
     expect(prevent).toHaveBeenCalledOnce();
     expect(document.activeElement).toBe(first);
   });
+  it("reads the active element from the shadow root and includes slotted focus targets", () => {
+    const host = document.createElement("div");
+    const shadow = host.attachShadow({ mode: "open" });
+    const dialog = document.createElement("div");
+    const first = document.createElement("button");
+    const slot = document.createElement("slot");
+    dialog.append(first, slot);
+    shadow.append(dialog);
+    const slotted = document.createElement("button");
+    host.append(slotted);
+    document.body.append(host);
+    for (const element of [first, slotted]) {
+      Object.defineProperty(element, "getClientRects", { value: () => [{ width: 1, height: 1 }] });
+    }
+    expect(slotted.assignedSlot).toBe(slot);
+    slotted.focus();
+    expect(shadow.activeElement).toBe(slotted);
+    const event = new KeyboardEvent("keydown", { key: "Tab", bubbles: true });
+    Object.defineProperty(event, "currentTarget", { value: dialog });
+    const prevent = vi.fn(); Object.defineProperty(event, "preventDefault", { value: prevent });
+    trapTabKey(event, dialog);
+    expect(prevent).toHaveBeenCalledOnce();
+    expect(shadow.activeElement).toBe(first);
+  });
 });
