@@ -126,7 +126,9 @@ export class StrataRadioGroup extends StrataElement {
   }
 
   private childRadios(): StrataRadio[] {
-    return Array.from(this.querySelectorAll("strata-radio")) as StrataRadio[];
+    return (Array.from(this.querySelectorAll("strata-radio")) as StrataRadio[]).filter(
+      (radio) => radio.closest("strata-radio-group") === this,
+    );
   }
 
   private notifyChildren() {
