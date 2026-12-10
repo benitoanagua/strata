@@ -144,7 +144,7 @@ export class StrataTabs extends LitElement implements TabsProps {
           @click="${this.handleTabClick}"
           @keydown="${this.handleKeyDown}"
         >
-          <slot name="tabs" @slotchange=${this.updateTabs}></slot>
+          <slot name="tabs" @slotchange=${() => this.updateTabs()}></slot>
         </div>
 
         <div class="strata-tabs__content">
