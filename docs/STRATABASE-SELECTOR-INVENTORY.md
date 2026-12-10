@@ -96,3 +96,13 @@ Navigation primitives retain their separate roles: `Nav` is primary site navigat
 The Tabs audit identified missing programmatic relationships between tab controls and panels, duplicate panel IDs across separate tab groups, and group disabling that overwrote an individual tab's own disabled state. Tabs now assign per-instance tab/panel IDs, connect controls with `aria-controls` and `aria-labelledby`, make panels keyboard reachable, and refresh relationships after slot changes. Group disabling is represented separately from each tab's own disabled property; keyboard navigation skips individually disabled tabs and wraps among enabled tabs.
 
 No public selection event or active-tab contract was removed. The tab/panel relationship attributes are additive.
+
+## Complex selection and picker audit
+
+The current elements tree contains `Checkbox`, `Radio`, `RadioGroup`, and `Select`. It does not contain separate `CheckboxGroup`, `Combobox`, `Autocomplete`, or `MultiSelect` elements; no speculative components or public contracts were added.
+
+`Checkbox` is an independent boolean form-associated control. `Radio` is an exclusive native-radio-backed control and can coordinate peers by effective name. `RadioGroup` remains the semantic fieldset/legend coordinator: it owns the grouped value, required validation, reset/restore behavior, and child synchronization. Its behavior is not interchangeable with a checkbox collection.
+
+`Select` is a single-value form-associated picker implemented with a button combobox and popup listbox. It owns popup positioning/lifecycle, active-option keyboard navigation, disabled-option skipping, selection events, outside dismissal, and form serialization. It is not a generic autocomplete or multi-select API. Its listbox now explicitly references the field label (or the displayed value when no field label is supplied) through `aria-labelledby`, complementing the existing combobox accessible name and `aria-controls` relationship.
+
+The existing shared choice-control style primitive remains limited to Checkbox and Radio. RadioGroup is a semantic coordinator and Select has a distinct composite popup interaction; extracting a broader shared selection controller would couple different keyboard and form semantics without a demonstrated reusable contract.
