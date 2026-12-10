@@ -30,16 +30,18 @@ Keep tests in the package that owns the behavior. Within
   `catalog-gaps.test.ts` protect registration, discoverability, completeness
   and accessible names across the canonical inventory.
 - **Regression** — use a domain or behavior name that describes the defect
-  being prevented. Avoid generic buckets such as `fixes.test.ts` when the
-  tests can be assigned to a component or shared contract.
+  being prevented (for example, `semantic-regressions.test.ts`). Split unrelated
+  regression areas into focused suites such as `data-table.test.ts`,
+  `file-upload.test.ts` and `overlay-accessibility.test.ts`.
 - **Helpers** — shared setup and polyfills belong in `test/helpers/`; helpers
   must not hide assertions or silently replace behavior under test.
 
 Do not use release labels, delivery phases, sprint numbers, or temporary
 implementation slices as permanent test-suite names. A release may add tests,
 but after the work lands those tests belong to the component or contract they
-protect. Likewise, avoid `slice1`/`slice2` filenames: split large suites by
-behavioral responsibility, not arbitrary file size or authoring order.
+protect. Likewise, avoid `slice1`/`slice2` filenames: consolidate related form
+association coverage in `form-association.test.ts` and split unrelated suites
+by behavioral responsibility, not arbitrary file size or authoring order.
 
 ## Layers
 

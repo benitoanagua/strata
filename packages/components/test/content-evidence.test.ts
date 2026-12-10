@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import "../src/elements/index.ts";
 
-describe("Release A components", () => {
+describe("Content evidence components", () => {
   it("registers the five public elements", () => {
     const tags = [
       "strata-copy-field",

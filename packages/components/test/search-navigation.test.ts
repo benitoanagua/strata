@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import "../src/elements/index.ts";
 
-describe("Release B components", () => {
+describe("Search navigation components", () => {
   it("registers cursor pagination", () => {
     expect(customElements.get("strata-cursor-pagination")).toBeTruthy();
   });

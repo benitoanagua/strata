@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import "../src/elements/index.ts";
 
-describe("Release C components", () => {
+describe("Content annotation components", () => {
   it("registers Annotation, UploadQueue and RelationshipGraph", () => {
     for (const tag of ["strata-annotation", "strata-upload-queue", "strata-relationship-graph"]) {
       expect(customElements.get(tag)).toBeTruthy();

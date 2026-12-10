@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import "../src/elements/index.ts";
 
-describe("Release B completion components", () => {
+describe("Search and activity components", () => {
   it("registers all five missing components", () => {
     for (const tag of ["strata-facet-panel","strata-search-result","strata-context-switcher","strata-notification-item","strata-audit-event"]) {
       expect(customElements.get(tag)).toBeTruthy();
