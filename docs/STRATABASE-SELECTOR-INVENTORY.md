@@ -86,3 +86,13 @@ The shared text-entry style is intentionally limited to TextField and Textarea i
 `DataTable` had duplicated table presentation rules: its prop-rendered shadow table defined the same typography, borders, numeric alignment, and row-hover rules as the light-DOM SSR stylesheet. `DataTable.css` is now the single source for those table rules and supports both contexts through paired `:host` and `strata-data-table` selectors. The shadow-root host scrolling behavior remains local to `DataTable.ts`. The SSR slot path, prop-driven rendering, and native table semantics are preserved.
 
 No public component contracts or data-rendering behavior changed in this pass.
+
+## Navigation and page-structure audit
+
+Navigation primitives retain their separate roles: `Nav` is primary site navigation, `Menu` is sidebar navigation with ordinary link tab order, `Breadcrumb` communicates hierarchy, `ArticleNav` links adjacent editorial entries, and `ContextSwitcher` changes the active application context. `NavItem` and `MenuItem` continue to share only their internal navigation-item presentation primitive; their composition and host contracts remain distinct.
+
+`Pagination` remains page-number navigation and `CursorPagination` remains server-directed previous/next navigation. They are not interchangeable and no cursor behavior is inferred by the page-number component.
+
+The Tabs audit identified missing programmatic relationships between tab controls and panels, duplicate panel IDs across separate tab groups, and group disabling that overwrote an individual tab's own disabled state. Tabs now assign per-instance tab/panel IDs, connect controls with `aria-controls` and `aria-labelledby`, make panels keyboard reachable, and refresh relationships after slot changes. Group disabling is represented separately from each tab's own disabled property; keyboard navigation skips individually disabled tabs and wraps among enabled tabs.
+
+No public selection event or active-tab contract was removed. The tab/panel relationship attributes are additive.
