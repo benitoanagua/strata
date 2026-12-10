@@ -113,3 +113,56 @@ Not executed: Docker-based MediaWiki smoke (integration removed — N/A); .NET 8
 ## Conclusion
 
 **COMPLETADO** — no functional MediaWiki/VitePress residue remains, deleted-test coverage is preserved, all gates green locally and CI green on the final HEAD `0583eef`.
+
+---
+
+# Addendum — EditorFrame actions visual fix (post-audit)
+
+## Root cause
+
+The `strata-editor-frame` catalog example and unit test slotted a native
+`<button slot="actions">` into the shadow-DOM actions row. Nothing styled
+slotted light-DOM content, so the button rendered with the browser's default
+appearance instead of the STRATA button design.
+
+## Design decision
+
+- **Contract**: `strata-button` is the documented/recommended action component
+  (`variant`, `color`, `size`, `type` preserved; form participation unchanged —
+  saving stays the host's responsibility, EditorFrame owns no persistence).
+- **Compatibility**: a scoped `::slotted(button)` rule inside
+  `EditorFrame.ts` mirrors the filled/primary `strata-button` treatment
+  (tokens only: `--strata-color-action-primary`, `--strata-color-surface-page`,
+  `--strata-radius-medium`, type label, focus ring, motion tokens). States
+  covered: hover, active, `:focus-visible`, `:disabled`. No `!important`, no
+  global styles, no descendant styling (impossible via `::slotted` anyway).
+  The `button` type selector cannot match `strata-button` custom elements, so
+  the recommended component is never double-styled.
+- `.actions` gained `align-items: center` + `flex-wrap: wrap` (already had
+  `gap: 8px`) so multiple actions wrap at narrow widths.
+
+## Files changed
+
+- `packages/components/src/elements/EditorFrame/EditorFrame.ts` — compat CSS.
+- `apps/catalog/src/lib/componentRegistry.ts` — example now uses
+  `<strata-button slot="actions" variant="filled" color="primary" …>`; notes
+  document the contract.
+- `packages/components/test/editorial-widgets.test.ts` — new test: slot accepts
+  `strata-button`, variant/color/type preserved, assigned to the named slot,
+  compat CSS present and scoped to `button` only.
+- `packages/testing/visual/editor-frame-actions.spec.ts` — NEW Playwright spec:
+  strata-button variant preserved in slot; native button computed style equals
+  resolved `--strata-color-action-primary`/radius tokens; disabled opacity/cursor;
+  `:focus-visible` rule present; multi-action wrap at 260 px.
+
+## Validation (real results)
+
+- `pnpm check`: PASS — audit, prettier, lint, typecheck, **1131 unit tests**,
+  build, build:catalog, verify:packages.
+- `pnpm test:visual`: **495/496** — the single failure (`icon-button preview`,
+  preview element not attaching) is unrelated flake; rerun isolated: PASS 2/2.
+- `pnpm test:a11y`: PASS.
+- New spec `editor-frame-actions.spec.ts`: 3/3 PASS (Chromium).
+- axe coverage for `editor-frame` (light+dark): PASS inside the suite.
+
+Final SHA: recorded after push below.

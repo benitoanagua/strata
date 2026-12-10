@@ -63,6 +63,50 @@ export class StrataEditorFrame extends StrataElement {
         gap: 8px;
         margin-inline-start: auto;
         flex-wrap: wrap;
+        align-items: center;
+      }
+      /*
+       * Compatibility for native <button> slotted into actions: mirrors the
+       * filled/primary strata-button treatment so plain markup does not fall
+       * back to the browser's default button. Custom elements such as
+       * <strata-button> are unaffected (the button type selector does not
+       * match them) and remain the recommended contract.
+       */
+      ::slotted(button) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 8px 16px;
+        gap: 8px;
+        border: 0;
+        border-radius: var(--strata-radius-medium);
+        background: var(--strata-color-action-primary);
+        color: var(--strata-color-surface-page);
+        font: var(--strata-type-label-large) var(--strata-font-sans);
+        cursor: pointer;
+        transition:
+          background-color var(--strata-motion-normal)
+            var(--strata-ease-standard),
+          transform var(--strata-motion-fast) var(--strata-ease-standard);
+      }
+      ::slotted(button:hover) {
+        background: color-mix(
+          in srgb,
+          var(--strata-color-action-primary) 85%,
+          var(--strata-color-surface-page)
+        );
+      }
+      ::slotted(button:active) {
+        transform: translateY(0.5px);
+      }
+      ::slotted(button:focus-visible) {
+        outline: 2px solid var(--strata-color-focus-ring);
+        outline-offset: 2px;
+      }
+      ::slotted(button:disabled) {
+        opacity: 0.45;
+        cursor: not-allowed;
       }
       .body {
         padding: 12px;

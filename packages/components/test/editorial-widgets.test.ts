@@ -159,4 +159,33 @@ describe("strata-editor-frame", () => {
     expect(slot.assignedElements().length).toBe(1);
     el.remove();
   });
+
+  it("accepts strata-button in the actions slot and keeps its variant", async () => {
+    const el = await mount(
+      "strata-editor-frame",
+      { title: "Editar artículo", dirty: true },
+      '<strata-button slot="actions" variant="filled" color="primary" label="Guardar" type="submit"></strata-button><p>Editor del host aquí.</p>',
+    );
+    const slotted = el.querySelector("strata-button") as HTMLElement & {
+      variant: string;
+      color: string;
+      type: string;
+    };
+    expect(slotted).toBeTruthy();
+    expect(slotted.variant).toBe("filled");
+    expect(slotted.color).toBe("primary");
+    expect(slotted.type).toBe("submit");
+    const slot = el.shadowRoot.querySelector('slot[name="actions"]');
+    expect(slot.assignedElements()).toContain(slotted);
+    // The compat rule must not hijack custom elements: only the `button`
+    // type selector is styled, never `strata-button`.
+    const styleText = Array.from(
+      el.shadowRoot!.querySelectorAll("style") as NodeListOf<Element>,
+    )
+      .map((s) => s.textContent)
+      .join("\n");
+    expect(styleText).toContain("::slotted(button)");
+    expect(styleText).not.toContain("::slotted(strata-button)");
+    el.remove();
+  });
 });

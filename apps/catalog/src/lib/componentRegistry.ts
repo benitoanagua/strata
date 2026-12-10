@@ -2608,10 +2608,10 @@ const catalogEntries: CatalogEntrySeed[] = [
       bool("saving", "Saving", false),
     ],
     slotHtml:
-      '<button slot="actions" type="button">Guardar</button><p>Editor del host aquí.</p>',
+      '<strata-button slot="actions" variant="filled" color="primary" label="Guardar" type="button"></strata-button><p>Editor del host aquí.</p>',
     a11y: "Status is exposed as text (never color alone) inside a labelled section landmark.",
     notes:
-      "Owns no persistence, authorization or save logic — the host wires everything through slots.",
+      "Owns no persistence, authorization or save logic — the host wires everything through slots. Actions should use strata-button; a native <button> still receives the filled/primary compat style.",
   },
 ];
 
