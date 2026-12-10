@@ -75,8 +75,8 @@ Searches executed: `git grep -niE 'mediawiki|vitepress' HEAD`, filesystem `rg` o
 
 ## CI
 
-- PR #47 @ `3d92af3`: Verify SUCCESS, Browser & accessibility SUCCESS, Release/Publish SKIPPED (manual gates).
-- New HEAD `96db0a8`+docs: CI re-run status recorded after push (see Git section).
+- PR #47 @ `3d92af3`: Verify SUCCESS, Browser & accessibility SUCCESS.
+- PR #47 @ `0583eef` (final HEAD): **Verify SUCCESS (2m2s), Browser & accessibility SUCCESS (6m30s)** — run [48559538276](https://github.com/benitoanagua/strata/actions/runs/48559538276); Release/Publish SKIPPED (manual gates, expected).
 
 ## Git
 
@@ -112,4 +112,4 @@ Not executed: Docker-based MediaWiki smoke (integration removed — N/A); .NET 8
 
 ## Conclusion
 
-**COMPLETADO** — no functional MediaWiki/VitePress residue remains, deleted-test coverage is preserved, all gates green locally, docs consistent. CI confirmation on the final HEAD is the only outstanding external check.
+**COMPLETADO** — no functional MediaWiki/VitePress residue remains, deleted-test coverage is preserved, all gates green locally and CI green on the final HEAD `0583eef`.
