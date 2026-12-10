@@ -44,3 +44,11 @@ This pass produced a usage inventory and extracted four single-consumer style fa
 ## Shared focus-ring consumers
 
 `SearchResult`, `ContextSwitcher`, `NotificationItem`, and `AuditEvent` now compose `focusRingStyles` from `utils/interaction-styles.ts` for their interactive links/select. This removes repeated focus-outline declarations while preserving each component's markup, semantics, events, and layout. `NotificationItem` continues to compose `feedbackToneStyles`; the shared focus treatment does not replace its feedback-tone behavior.
+
+## Overlay-family audit
+
+`Modal` and `Drawer` already consume the shared lifecycle primitives in `utils/overlay.ts` for body-scroll locking, focus capture/restoration, and Tab handling. Their interaction contracts remain intentionally distinct: Modal supports a delayed cancellable `modal-before-close` transition and configurable overlay/Escape behavior; Drawer supports left/right placement, optional backdrop, and its own close events. These are not merged into one component or controller.
+
+`Popover` is non-modal floating content rather than a page-blocking overlay. It keeps its outside-pointer dismissal, hover delay, trigger modes, and non-trapping focus behavior; it now consumes the shared `focusRingStyles` primitive for its trigger. Escape continues to close and return focus to the trigger. No generalized positioning or dismissal controller was extracted because the current lifecycle and interaction policies differ materially.
+
+No `BottomSheet` element directory or `strata-bottom-sheet` component was present in `packages/components/src/elements` during this audit. The bottom-sheet styling previously found in `StrataBase` is not evidence of a standalone component, so it was not modified or removed. Revisit if a concrete component implementation is added.
