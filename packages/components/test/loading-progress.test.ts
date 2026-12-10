@@ -10,6 +10,8 @@ type ReactiveElement = HTMLElement & {
   height?: string;
   variant?: "rectangular" | "text" | "circle";
   lines?: number;
+  size?: "small" | "medium" | "large";
+  decorative?: boolean;
 };
 
 async function mount(tag: string): Promise<ReactiveElement> {
@@ -29,6 +31,22 @@ describe("loading indicators", () => {
     const status = spinner.shadowRoot?.querySelector(".strata-spinner");
     expect(status?.getAttribute("role")).toBe("status");
     expect(status?.getAttribute("aria-label")).toBeTruthy();
+  });
+
+
+  it("supports compact and large spinner sizes without changing its announcement contract", async () => {
+    const spinner = await mount("strata-spinner");
+    spinner.size = "small";
+    await spinner.updateComplete;
+    expect(spinner.getAttribute("size")).toBe("small");
+    expect(spinner.shadowRoot?.querySelector('[role="status"]')).toBeTruthy();
+
+    spinner.size = "large";
+    spinner.decorative = true;
+    await spinner.updateComplete;
+    expect(spinner.getAttribute("size")).toBe("large");
+    expect(spinner.shadowRoot?.querySelector('[role="status"]')).toBeNull();
+    expect(spinner.shadowRoot?.querySelector('[aria-hidden="true"]')).toBeTruthy();
   });
 
   it("uses one status announcement for a multi-line skeleton", async () => {
