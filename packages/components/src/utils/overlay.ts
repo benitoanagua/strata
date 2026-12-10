@@ -37,12 +37,34 @@ export function restoreActiveElement(element: HTMLElement | null): void {
 const FOCUSABLE_SELECTOR =
   "strata-close-button, a[href], area[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, object, embed, [contenteditable=\"true\"], [tabindex]:not([tabindex=\"-1\"])";
 
-/** Return visible, enabled focus targets within an overlay. */
+/** Return visible, enabled focus targets within an overlay, including slotted content. */
 export function getFocusableElements(container: HTMLElement): HTMLElement[] {
-  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+  const elements: HTMLElement[] = [];
+  const visit = (parent: Element) => {
+    for (const child of Array.from(parent.children)) {
+      if (child.localName === "slot") {
+        const slot = child as HTMLSlotElement;
+        const assigned = slot.assignedElements({ flatten: true });
+        for (const element of assigned.length ? assigned : Array.from(slot.children)) {
+          if (element instanceof HTMLElement) {
+            if (element.matches(FOCUSABLE_SELECTOR)) elements.push(element);
+            visit(element);
+          }
+        }
+        continue;
+      }
+      if (child instanceof HTMLElement) {
+        if (child.matches(FOCUSABLE_SELECTOR)) elements.push(child);
+        visit(child);
+      }
+    }
+  };
+  visit(container);
+  return elements.filter(
     (element) =>
       element.getAttribute("aria-hidden") !== "true" &&
-      !element.hasAttribute("inert") &&
+      !element.closest("[inert]") &&
+      !element.closest('[aria-hidden="true"]') &&
       element.getClientRects().length > 0,
   );
 }
@@ -58,7 +80,9 @@ export function trapTabKey(event: KeyboardEvent, container: HTMLElement, wrapOut
   }
   const first = items[0];
   const last = items[items.length - 1];
-  const active = container.ownerDocument.activeElement;
+  const root = container.getRootNode();
+  const active =
+    root instanceof ShadowRoot ? root.activeElement : container.ownerDocument.activeElement;
   if (event.shiftKey && (active === first || (wrapOutside && !container.contains(active)))) {
     event.preventDefault();
     last.focus();
