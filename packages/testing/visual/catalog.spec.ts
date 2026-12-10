@@ -7,7 +7,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 const LIBRARY_ENTRIES = catalog.length;
-const SCENARIOS = 6;
+// Mirrors apps/catalog/src/lib/scenarios.ts — kept as a literal because
+// importing that module would pull .svelte components into the test runner.
+const SCENARIOS = 7;
 
 /**
  * The sidebar tree runs in `expand-mode="single"`, so entries are only in
@@ -401,7 +403,9 @@ test("viewer settings control theme, surface and viewport", async ({
   await page.locator("strata-viewer-settings .vs-toggle").click();
   const panel = page.locator(".vs-panel");
   const choose = async (label: string, option: string) => {
-    await panel.getByLabel(label).click();
+    await panel
+      .getByRole("combobox", { name: new RegExp(`^${label}`) })
+      .click();
     await page.getByRole("option", { name: option, exact: true }).click();
   };
   await choose("Theme", "dark");

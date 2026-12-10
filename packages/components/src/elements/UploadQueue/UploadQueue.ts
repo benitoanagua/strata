@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { arrayProp } from "../../utils/array-prop.js";
 
 export type StrataUploadStatus =
   "queued" | "uploading" | "processing" | "quarantined" | "complete" | "failed";
@@ -76,12 +77,13 @@ export class StrataUploadQueue extends StrataElement {
     return this.t(keys[status]);
   }
   render() {
+    const items = arrayProp<StrataUploadItem>(this.items);
     return html`<section aria-label=${this.label || this.t("upload.queue")}>
       <slot name="upload"></slot>
       ${
-        this.items.length
+        items.length
           ? html`<ul>
-              ${this.items.map((item) => {
+              ${items.map((item) => {
                 const progress = Number.isFinite(item.progress)
                   ? Math.max(0, Math.min(100, Number(item.progress)))
                   : undefined;

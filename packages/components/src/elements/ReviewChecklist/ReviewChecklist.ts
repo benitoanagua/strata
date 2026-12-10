@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { arrayProp } from "../../utils/array-prop.js";
 
 export type StrataReviewCheckStatus =
   "pending" | "passed" | "failed" | "not-applicable";
@@ -86,7 +87,8 @@ export class StrataReviewChecklist extends StrataElement {
   }
 
   render() {
-    const blocking = this.items.filter(
+    const items = arrayProp<StrataReviewCheck>(this.items);
+    const blocking = items.filter(
       (item) =>
         item.blocking &&
         item.status !== "passed" &&
@@ -96,7 +98,7 @@ export class StrataReviewChecklist extends StrataElement {
     return html`
       <section aria-label=${this.label || this.t("common.reviewChecklist")}>
         <p class="summary">
-          ${this.items.length} ·
+          ${items.length} ·
           ${
             blocking
               ? this.t("common.blockingItems", { count: blocking })
@@ -104,10 +106,10 @@ export class StrataReviewChecklist extends StrataElement {
           }
         </p>
         ${
-          this.items.length
+          items.length
             ? html`
                 <ul>
-                  ${this.items.map(
+                  ${items.map(
                     (item) => html`
                       <li data-status=${item.status}>
                         <span class="mark" aria-hidden="true">

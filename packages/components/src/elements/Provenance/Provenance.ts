@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { arrayProp } from "../../utils/array-prop.js";
 
 export interface StrataProvenanceItem {
   id?: string;
@@ -72,13 +73,14 @@ export class StrataProvenance extends StrataElement {
   }
 
   render() {
+    const items = arrayProp<StrataProvenanceItem>(this.items);
     return html`
       <section aria-label=${this.label || this.t("common.provenance")}>
         ${
-          this.items.length
+          items.length
             ? html`
                 <ol>
-                  ${this.items.map((item) => {
+                  ${items.map((item) => {
                     const href = this.safeHref(item.href);
                     return html`
                       <li>

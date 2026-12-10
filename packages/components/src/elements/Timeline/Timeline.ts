@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { arrayProp } from "../../utils/array-prop.js";
 
 export interface StrataTimelineEvent {
   id?: string;
@@ -73,13 +74,14 @@ export class StrataTimeline extends StrataElement {
   @property({ attribute: false }) events: StrataTimelineEvent[] = [];
 
   render() {
+    const events = arrayProp<StrataTimelineEvent>(this.events);
     return html`
       <section aria-label=${this.label || this.t("common.history")}>
         ${
-          this.events.length
+          events.length
             ? html`
                 <ol>
-                  ${this.events.map(
+                  ${events.map(
                     (event) => html`
                       <li>
                         <span class="marker" aria-hidden="true"></span>

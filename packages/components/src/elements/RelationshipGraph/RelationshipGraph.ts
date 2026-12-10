@@ -2,6 +2,7 @@ import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { safeHref } from "../../utils/items.js";
+import { arrayProp } from "../../utils/array-prop.js";
 
 export interface StrataRelationshipNode {
   id: string;
@@ -56,8 +57,10 @@ export class StrataRelationshipGraph extends StrataElement {
   @property({ attribute: false }) nodes: StrataRelationshipNode[] = [];
   @property({ attribute: false }) relationships: StrataRelationshipEdge[] = [];
   render() {
-    const byId = new Map(this.nodes.map((node) => [node.id, node]));
-    const rows = this.relationships.flatMap((edge) => {
+    const nodes = arrayProp<StrataRelationshipNode>(this.nodes);
+    const relationships = arrayProp<StrataRelationshipEdge>(this.relationships);
+    const byId = new Map(nodes.map((node) => [node.id, node]));
+    const rows = relationships.flatMap((edge) => {
       const from = byId.get(edge.from),
         to = byId.get(edge.to);
       if (!from || !to) return [];

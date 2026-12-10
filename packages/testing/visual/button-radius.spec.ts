@@ -179,9 +179,13 @@ test.describe("strata-button border radius", () => {
       document.body.appendChild(el);
       await (el as HTMLElement & { updateComplete: Promise<unknown> })
         .updateComplete;
-      const spinner = el.querySelector(
+      const spinnerHost = el.querySelector(
         ".strata-button__spinner",
-      ) as HTMLElement;
+      ) as HTMLElement & { updateComplete: Promise<unknown> };
+      await spinnerHost.updateComplete;
+      const spinner = (spinnerHost.shadowRoot?.querySelector(
+        ".strata-spinner",
+      ) ?? spinnerHost.querySelector(".strata-spinner")) as HTMLElement;
       const style = getComputedStyle(spinner);
       const result = {
         radius: style.borderTopLeftRadius,

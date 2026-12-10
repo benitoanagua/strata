@@ -3,6 +3,7 @@ import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { focusRingStyles } from "../../utils/interaction-styles.js";
 import { emitValueEvent } from "../../events.js";
+import { arrayProp } from "../../utils/array-prop.js";
 
 export interface StrataContextOption {
   label: string;
@@ -46,13 +47,14 @@ export class StrataContextSwitcher extends StrataElement {
     emitValueEvent(this, "strata-change", value);
   }
   render() {
+    const options = arrayProp<StrataContextOption>(this.options);
     return html`<label
       >${this.label || this.t("control.select")}<select
         name=${this.name}
         .value=${this.value}
         @change=${this.changed}
       >
-        ${this.options.map((o) => html`<option value=${o.value} ?disabled=${o.disabled} ?selected=${o.value === this.value}>${o.label}</option>`)}
+        ${options.map((o) => html`<option value=${o.value} ?disabled=${o.disabled} ?selected=${o.value === this.value}>${o.label}</option>`)}
         <slot></slot></select
     ></label>`;
   }

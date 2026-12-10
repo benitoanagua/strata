@@ -2,6 +2,7 @@ import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { safeHref } from "../../utils/items.js";
+import { arrayProp } from "../../utils/array-prop.js";
 
 export interface StrataFacetOption {
   label: string;
@@ -76,12 +77,13 @@ export class StrataFacetPanel extends StrataElement {
   @property({ type: String, attribute: "submit-label" }) submitLabel = "";
   render() {
     const action = safeHref(this.action);
+    const facets = arrayProp<StrataFacet>(this.facets);
     return html`<form
       action=${action || ""}
       method=${this.method}
       aria-label=${this.label || this.t("control.filter")}
     >
-      ${this.facets.map(
+      ${facets.map(
         (f) =>
           html`<fieldset>
             <legend>${f.label}</legend>
