@@ -2,7 +2,6 @@ dist/
 node_modules/
 *.min.js
 pnpm-lock.yaml
-integrations/mediawiki/resources/strata-*.css
 
 integrations/*/theme/strata-*.css
 
