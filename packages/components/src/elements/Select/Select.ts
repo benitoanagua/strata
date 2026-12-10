@@ -606,6 +606,7 @@ export class StrataSelect extends StrataElement {
           class="strata-select__popup"
           role="listbox"
           id=${this.listboxId}
+          aria-labelledby=${this.label ? this.labelId : this.valueId}
           style=${
             this.popupPos
               ? `top:${this.popupPos.top}px;left:${this.popupPos.left}px;width:${this.popupPos.width}px`
