@@ -68,3 +68,11 @@ The common keyboard focus treatment is shared by `IconButton` and `CloseButton` 
 `Switch` remains distinct from Checkbox: it renders a button with `role="switch"` and `aria-checked`, and its visual thumb/track interaction is component-specific. `ThemeToggle` is also not a form choice control: it changes the document-wide theme through the core theme API and exposes a pressed button state. Their focus selectors target internal buttons in their own shadow roots, so the host-level `focusRingStyles` primitive is not directly interchangeable without a selector-aware primitive. The current focus declarations are intentionally retained until a shared internal-control selector can be adopted without changing the existing offset/color treatment.
 
 A focused regression test records these composition and semantic boundaries. No public API or `StrataFormController` behavior was changed in this pass.
+
+## Text-entry and picker audit
+
+`TextField` and `Textarea` now compose `strataTextEntryStyles` for the genuinely shared label typography and native text-control surface: width, padding, border, radius, page surface, foreground, disabled treatment, focus treatment, and invalid border. Their component-owned differences remain local: TextField keeps its single-line 44px minimum height; Textarea keeps vertical/no-resize behavior, hint, character counter, and multiline semantics.
+
+`SearchField` remains a distinct composite control built on the existing `.strata-field` anatomy: it adds a search icon, clear action, density modes, and click-to-focus behavior. `NumberField` retains numeric typography and number-specific validation; `DateField` retains its calendar trigger, popover, keyboard navigation, and date constraints. `Select` remains a combobox/listbox interaction with its own trigger, popup positioning, active-option navigation, and option state. These controls share form association and validation infrastructure, but not one interchangeable visual or interaction primitive.
+
+The shared text-entry style is intentionally limited to TextField and Textarea in this pass. No behavior, validation rules, public properties, or `StrataFormController` logic changed.
