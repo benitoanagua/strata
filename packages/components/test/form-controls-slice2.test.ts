@@ -294,3 +294,38 @@ describe("strata-slider and strata-file-upload form association", () => {
     expect(fu.checkValidity()).toBe(true);
   });
 });
+
+describe("nested strata-radio-group isolation", () => {
+  it("does not absorb nested group's radios into the parent value", async () => {
+    const form = await mountHtml<HTMLFormElement>(`
+      <form>
+        <strata-radio-group name="outer" label="Outer" value="outer-choice">
+          <strata-radio value="outer-choice" label="Outer choice" checked></strata-radio>
+          <strata-radio-group name="inner" label="Inner" value="inner-choice">
+            <strata-radio value="inner-choice" label="Inner choice" checked></strata-radio>
+            <strata-radio value="inner-other" label="Inner other"></strata-radio>
+          </strata-radio-group>
+        </strata-radio-group>
+      </form>
+    `);
+    const groups = Array.from(form.querySelectorAll("strata-radio-group")) as Array<
+      HTMLElement & { value: string; updateComplete: Promise<unknown> }
+    >;
+    const [outer, inner] = groups;
+    await Promise.all(groups.map((group) => group.updateComplete));
+
+    expect(outer.value).toBe("outer-choice");
+    expect(inner.value).toBe("inner-choice");
+
+    const innerOther = form.querySelector(
+      'strata-radio[value="inner-other"]',
+    ) as HTMLElement & { updateComplete: Promise<unknown> };
+    innerOther.shadowRoot?.querySelector("input")?.click();
+    await innerOther.updateComplete;
+    await inner.updateComplete;
+    await outer.updateComplete;
+
+    expect(inner.value).toBe("inner-other");
+    expect(outer.value).toBe("outer-choice");
+  });
+});
