@@ -1,5 +1,4 @@
 import { LitElement, html, css } from "lit";
-import { styleMap } from "lit/directives/style-map.js";
 
 import { customElement, property } from "lit/decorators.js";
 import { strataTranslate } from "../../i18n.js";
@@ -12,15 +11,22 @@ export class StrataSkeleton extends LitElement {
       width: 100%;
     }
 
+    .strata-skeleton {
+      display: flex;
+      flex-direction: column;
+      gap: var(--strata-space-2);
+    }
+
     .skeleton {
       display: block;
-      height: var(--strata-space-4);
+      width: var(--sk-w, 100%);
+      height: var(--sk-h, var(--strata-space-4));
       background: var(--strata-color-gray-200);
       animation: strata-skeleton-pulse 1.2s ease-in-out infinite;
     }
 
     .skeleton--text {
-      height: 0.75em;
+      height: var(--sk-h, 0.75em);
       border-radius: var(--strata-radius-micro);
     }
 
@@ -48,6 +54,15 @@ export class StrataSkeleton extends LitElement {
     "rectangular";
   @property({ type: Number }) lines = 1;
 
+  private get lineSize(): { width: string; height: string } {
+    if (this.variant === "circle") {
+      const w = this.width === "100%" ? "40px" : this.width;
+      const h = this.height === "var(--strata-space-4)" ? w : this.height;
+      return { width: w, height: h };
+    }
+    return { width: this.width, height: this.height };
+  }
+
   render() {
     const count = Math.max(1, Math.min(20, Math.floor(this.lines || 1)));
     const className =
@@ -56,31 +71,30 @@ export class StrataSkeleton extends LitElement {
         : this.variant === "circle"
           ? "skeleton skeleton--circle"
           : "skeleton";
-    const circleWidth =
-      this.variant === "circle" && this.width === "100%" ? "40px" : this.width;
-    const circleHeight =
-      this.variant === "circle" && this.height === "var(--strata-space-4)"
-        ? circleWidth
-        : this.height;
 
     return html`
-      <div role="status" aria-label=${strataTranslate(this, "common.loading")}>
+      <div
+        class="strata-skeleton"
+        role="status"
+        aria-label=${strataTranslate(this, "common.loading")}
+      >
         ${Array.from(
           { length: count },
-          (_, index) => html`
-            <div
-              class=${className}
-              style=${styleMap({
-                width: this.variant === "circle" ? circleWidth : this.width,
-                height: this.variant === "circle" ? circleHeight : this.height,
-                "margin-bottom":
-                  index < count - 1 ? "var(--strata-space-2)" : "",
-              })}
-              aria-hidden="true"
-            ></div>
-          `,
+          () => html` <div class=${className} aria-hidden="true"></div> `,
         )}
       </div>
     `;
+  }
+
+  // Line sizes are applied via CSSOM custom properties so the component works
+  // under a strict CSP without style-src-attr 'unsafe-inline' (no styleMap).
+  override updated() {
+    const { width, height } = this.lineSize;
+    this.shadowRoot
+      ?.querySelectorAll<HTMLElement>(".skeleton")
+      .forEach((el) => {
+        el.style.setProperty("--sk-w", width);
+        el.style.setProperty("--sk-h", height);
+      });
   }
 }

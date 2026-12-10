@@ -249,7 +249,6 @@ export class StrataDateField extends StrataElement {
   @state() private viewYear = 0;
   @state() private viewMonth = -1;
   @state() private focusParts: DateParts | null = null;
-  @state() private popoverPos: { top: number; left: number } | null = null;
 
   @query(".strata-date-field__trigger")
   private triggerEl?: HTMLButtonElement;
@@ -493,7 +492,6 @@ export class StrataDateField extends StrataElement {
     if (!this.open) return;
     this.open = false;
     this.pendingFocusYmd = null;
-    this.popoverPos = null;
     if (typeof window !== "undefined") {
       window.removeEventListener("scroll", this.boundReposition, true);
       window.removeEventListener("resize", this.boundReposition);
@@ -529,14 +527,12 @@ export class StrataDateField extends StrataElement {
       spaceBelow < popHeight && spaceAbove > spaceBelow
         ? rect.top - popHeight - gap
         : rect.bottom + gap;
-    const next = { top: Math.max(gap, top), left };
-    if (
-      !this.popoverPos ||
-      Math.abs(next.top - this.popoverPos.top) > 1 ||
-      Math.abs(next.left - this.popoverPos.left) > 1
-    ) {
-      this.popoverPos = next;
-    }
+    // Position via CSSOM, not a style attribute: strict CSP without
+    // style-src-attr 'unsafe-inline' blocks inline style attributes.
+    const el = this.popoverEl;
+    if (!el) return;
+    el.style.top = `${Math.max(gap, top)}px`;
+    el.style.left = `${left}px`;
   }
 
   private togglePicker() {
@@ -714,11 +710,6 @@ export class StrataDateField extends StrataElement {
           role="dialog"
           aria-label=${this.t("date.calendar")}
           id=${this.popoverId}
-          style=${
-            this.popoverPos
-              ? `top:${this.popoverPos.top}px;left:${this.popoverPos.left}px`
-              : "top:0;left:0"
-          }
           ?hidden=${!this.open}
           @click=${(event: Event) => event.stopPropagation()}
         >

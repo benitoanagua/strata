@@ -1,5 +1,4 @@
 import { LitElement, html, css, nothing } from "lit";
-import { styleMap } from "lit/directives/style-map.js";
 
 import { customElement, property } from "lit/decorators.js";
 import { strataTranslate } from "../../i18n.js";
@@ -73,12 +72,19 @@ export class StrataProgress extends LitElement {
       aria-valuemax="100"
       aria-valuenow=${this.indeterminate ? nothing : this.normalizedValue}
     >
-      <div
-        class=${barClass}
-        style=${styleMap(
-          this.indeterminate ? {} : { width: `${this.normalizedValue}%` },
-        )}
-      ></div>
+      <div class=${barClass}></div>
     </div>`;
+  }
+
+  // The bar width is applied via CSSOM (el.style.width) rather than a
+  // styleMap/style attribute so the component works under a strict CSP
+  // without style-src-attr 'unsafe-inline'.
+  override updated() {
+    const bar = this.shadowRoot?.querySelector<HTMLElement>(
+      ".strata-progress__bar",
+    );
+    if (bar) {
+      bar.style.width = this.indeterminate ? "" : `${this.normalizedValue}%`;
+    }
   }
 }

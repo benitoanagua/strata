@@ -173,11 +173,6 @@ export class StrataSelect extends StrataElement {
 
   @state() private open = false;
   @state() private activeIndex = -1;
-  @state() private popupPos: {
-    top: number;
-    left: number;
-    width: number;
-  } | null = null;
 
   @query(".strata-select__trigger") private triggerEl?: HTMLButtonElement;
   @query(".strata-select__popup") private popupEl?: HTMLElement;
@@ -372,7 +367,6 @@ export class StrataSelect extends StrataElement {
     if (!this.open) return;
     this.open = false;
     this.activeIndex = -1;
-    this.popupPos = null;
     if (typeof window !== "undefined") {
       window.removeEventListener("scroll", this.boundReposition, true);
       window.removeEventListener("resize", this.boundReposition);
@@ -408,15 +402,13 @@ export class StrataSelect extends StrataElement {
       spaceBelow < popHeight && spaceAbove > spaceBelow
         ? rect.top - popHeight - gap
         : rect.bottom + gap;
-    const next = { top: Math.max(gap, top), left, width };
-    if (
-      !this.popupPos ||
-      Math.abs(next.top - this.popupPos.top) > 1 ||
-      Math.abs(next.left - this.popupPos.left) > 1 ||
-      Math.abs(next.width - this.popupPos.width) > 1
-    ) {
-      this.popupPos = next;
-    }
+    // Position via CSSOM, not a style attribute: strict CSP without
+    // style-src-attr 'unsafe-inline' blocks inline style attributes.
+    const el = this.popupEl;
+    if (!el) return;
+    el.style.top = `${Math.max(gap, top)}px`;
+    el.style.left = `${left}px`;
+    el.style.width = `${width}px`;
   }
 
   private togglePicker() {
@@ -607,11 +599,6 @@ export class StrataSelect extends StrataElement {
           role="listbox"
           id=${this.listboxId}
           aria-labelledby=${this.label ? this.labelId : this.valueId}
-          style=${
-            this.popupPos
-              ? `top:${this.popupPos.top}px;left:${this.popupPos.left}px;width:${this.popupPos.width}px`
-              : "top:0;left:0"
-          }
           ?hidden=${!this.open}
           @keydown=${this.handlePopupKeydown}
         >

@@ -72,8 +72,9 @@ describe("loading indicators", () => {
     await skeleton.updateComplete;
 
     const circle = skeleton.shadowRoot?.querySelector<HTMLElement>(".skeleton");
-    expect(circle?.style.width).toBe("40px");
-    expect(circle?.style.height).toBe("40px");
+    // Sizes are applied as CSS custom properties (CSP-safe, no styleMap).
+    expect(circle?.style.getPropertyValue("--sk-w")).toBe("40px");
+    expect(circle?.style.getPropertyValue("--sk-h")).toBe("40px");
   });
 
   it("clamps finite progress values to the accessible and visual range", async () => {
