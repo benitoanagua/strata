@@ -76,3 +76,13 @@ A focused regression test records these composition and semantic boundaries. No 
 `SearchField` remains a distinct composite control built on the existing `.strata-field` anatomy: it adds a search icon, clear action, density modes, and click-to-focus behavior. `NumberField` retains numeric typography and number-specific validation; `DateField` retains its calendar trigger, popover, keyboard navigation, and date constraints. `Select` remains a combobox/listbox interaction with its own trigger, popup positioning, active-option navigation, and option state. These controls share form association and validation infrastructure, but not one interchangeable visual or interaction primitive.
 
 The shared text-entry style is intentionally limited to TextField and Textarea in this pass. No behavior, validation rules, public properties, or `StrataFormController` logic changed.
+
+## Data presentation and summary anatomy audit
+
+`Card` is an editorial content preview with media placement, author/category metadata, excerpt, reading time, and responsive density. `AuthCard` is a centered access-layout composition with a heading, description, and action slot. Their shared rounded/bordered surface is incidental rather than a stable component contract, so they remain separate.
+
+`DescriptionList` is a semantic `dl/dt/dd` entity-facts pattern; it should not be merged with tabular data because key/value facts and row/column datasets have different reading semantics. No `StatCard` component exists in the current elements tree, so no metric-card abstraction was introduced.
+
+`DataTable` had duplicated table presentation rules: its prop-rendered shadow table defined the same typography, borders, numeric alignment, and row-hover rules as the light-DOM SSR stylesheet. `DataTable.css` is now the single source for those table rules and supports both contexts through paired `:host` and `strata-data-table` selectors. The shadow-root host scrolling behavior remains local to `DataTable.ts`. The SSR slot path, prop-driven rendering, and native table semantics are preserved.
+
+No public component contracts or data-rendering behavior changed in this pass.
