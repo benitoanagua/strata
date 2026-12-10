@@ -24,7 +24,6 @@ export class StrataTabPanel extends LitElement implements TabPanelProps {
         class="strata-tab-panel__content"
         id=${this.panelId || nothing}
         role="tabpanel"
-        aria-labelledby=${this.tabId || nothing}
         tabindex="0"
         aria-hidden="${!this.active}"
       >

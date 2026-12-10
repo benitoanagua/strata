@@ -26,7 +26,6 @@ export class StrataTab extends LitElement implements TabProps {
         class="strata-tab__button"
         id=${this.tabId || nothing}
         role="tab"
-        aria-controls=${this.panelId || nothing}
         ?disabled="${this.disabled || this.groupDisabled}"
         aria-selected="${this.active}"
         tabindex="${this.active ? 0 : -1}"
