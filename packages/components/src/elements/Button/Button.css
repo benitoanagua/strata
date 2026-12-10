@@ -232,11 +232,6 @@ strata-button[full-width] {
   display: inline-flex;
 }
 
-@keyframes strata-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .strata-button {
