@@ -274,3 +274,33 @@ describe("strata-select picker", () => {
     el.remove();
   });
 });
+
+describe("strata-select accessibility", () => {
+  it("labels the popup listbox from the field label", async () => {
+    const el = (await mount({ label: "Theme" })) as SelectEl;
+    el.options = ["light", "dark"];
+    await el.updateComplete;
+    trigger(el).click();
+    await el.updateComplete;
+
+    const label = el.shadowRoot?.querySelector(".strata-select__label");
+    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    expect(listbox?.getAttribute("aria-labelledby")).toBe(label?.id);
+    expect(listbox?.getAttribute("aria-labelledby")).toBeTruthy();
+    el.remove();
+  });
+
+  it("uses the displayed value as the listbox name when no field label exists", async () => {
+    const el = (await mount()) as SelectEl;
+    el.options = ["light", "dark"];
+    el.value = "dark";
+    await el.updateComplete;
+    trigger(el).click();
+    await el.updateComplete;
+
+    const value = el.shadowRoot?.querySelector(".strata-select__value");
+    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    expect(listbox?.getAttribute("aria-labelledby")).toBe(value?.id);
+    el.remove();
+  });
+});
