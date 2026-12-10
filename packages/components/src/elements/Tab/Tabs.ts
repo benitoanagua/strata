@@ -105,16 +105,18 @@ export class StrataTabs extends LitElement implements TabsProps {
     let newIndex = this.selected;
 
     switch (key) {
-      case "ArrowLeft":
+      case "ArrowLeft": {
         e.preventDefault();
-        { const current = enabledIndexes.indexOf(this.selected);
-          newIndex = enabledIndexes[(current - 1 + enabledIndexes.length) % enabledIndexes.length]; }
+        const current = enabledIndexes.indexOf(this.selected);
+        newIndex = enabledIndexes[current < 0 ? enabledIndexes.length - 1 : (current - 1 + enabledIndexes.length) % enabledIndexes.length];
         break;
-      case "ArrowRight":
+      }
+      case "ArrowRight": {
         e.preventDefault();
-        { const current = enabledIndexes.indexOf(this.selected);
-          newIndex = enabledIndexes[(current + 1) % enabledIndexes.length]; }
+        const current = enabledIndexes.indexOf(this.selected);
+        newIndex = enabledIndexes[current < 0 ? 0 : (current + 1) % enabledIndexes.length];
         break;
+      }
       case "Home":
         e.preventDefault();
         newIndex = enabledIndexes[0];
