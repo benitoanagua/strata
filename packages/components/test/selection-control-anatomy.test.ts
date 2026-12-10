@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { strataChoiceControlStyles } from "../src/utils/formAssociated.js";
 import { StrataCheckbox } from "../src/elements/Checkbox/Checkbox.js";
 import { StrataRadio } from "../src/elements/Radio/Radio.js";
-import { StrataRadioGroup } from "../src/elements/RadioGroup/RadioGroup.js";
 import { StrataSwitch } from "../src/elements/Switch/Switch.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/elements");
