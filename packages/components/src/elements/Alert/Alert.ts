@@ -133,18 +133,17 @@ export class StrataAlert extends StrataElement {
 
   protected updated(changed: Map<string, unknown>) {
     if (
-      !changed.has("open") &&
-      !changed.has("mode") &&
-      !changed.has("duration")
-    )
-      return;
-    this.clearDismissTimer();
-    if (this.open && this.mode === "snackbar" && this.duration > 0) {
-      this.dismissTimer = setTimeout(
-        () => this.dismiss("timeout"),
-        this.duration,
-      );
+      changed.has("open") ||
+      changed.has("mode") ||
+      changed.has("duration")
+    ) {
+      this.scheduleDismissTimer();
     }
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.scheduleDismissTimer();
   }
 
   disconnectedCallback() {
@@ -155,6 +154,16 @@ export class StrataAlert extends StrataElement {
   private clearDismissTimer() {
     if (this.dismissTimer) clearTimeout(this.dismissTimer);
     this.dismissTimer = undefined;
+  }
+
+  private scheduleDismissTimer() {
+    this.clearDismissTimer();
+    if (this.isConnected && this.open && this.mode === "snackbar" && this.duration > 0) {
+      this.dismissTimer = setTimeout(
+        () => this.dismiss("timeout"),
+        this.duration,
+      );
+    }
   }
 
   private dismiss(reason: "manual" | "timeout") {
@@ -172,10 +181,11 @@ export class StrataAlert extends StrataElement {
 
   render() {
     const icon = feedbackToneIcons[this.tone] ?? feedbackToneIcons.info;
+    const isError = this.tone === "error";
     return html`<div
       class="strata-alert strata-feedback-tone--${this.tone} strata-alert--${this.mode}"
-      role="status"
-      aria-live=${this.tone === "error" ? "assertive" : "polite"}
+      role=${isError ? "alert" : "status"}
+      aria-live=${isError ? "assertive" : "polite"}
       aria-atomic="true"
       ?hidden=${!this.open}
     >
