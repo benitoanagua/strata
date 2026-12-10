@@ -6,6 +6,7 @@ type AlertElement = HTMLElement & {
   mode: "inline" | "snackbar";
   closable: boolean;
   duration: number;
+  tone: "info" | "success" | "warning" | "error";
   updateComplete: Promise<unknown>;
 };
 
@@ -58,6 +59,42 @@ describe("strata-alert unified feedback API", () => {
     expect(alert.open).toBe(false);
     expect(dismiss).toHaveBeenCalledTimes(1);
     expect(dismiss.mock.calls[0][0].detail).toEqual({ reason: "timeout" });
+  });
+
+
+  it("uses alert semantics only for errors and status semantics for other tones", async () => {
+    const alert = await mountAlert();
+    const region = alert.shadowRoot?.querySelector(".strata-alert");
+    expect(region?.getAttribute("role")).toBe("status");
+    expect(region?.getAttribute("aria-live")).toBe("polite");
+
+    alert.tone = "warning";
+    await alert.updateComplete;
+    expect(region?.getAttribute("role")).toBe("status");
+    expect(region?.getAttribute("aria-live")).toBe("polite");
+
+    alert.tone = "error";
+    await alert.updateComplete;
+    expect(region?.getAttribute("role")).toBe("alert");
+    expect(region?.getAttribute("aria-live")).toBe("assertive");
+  });
+
+  it("restarts the snackbar dismissal timer when reconnected", async () => {
+    vi.useFakeTimers();
+    const alert = await mountAlert();
+    alert.mode = "snackbar";
+    alert.duration = 300;
+    await alert.updateComplete;
+
+    alert.remove();
+    await vi.advanceTimersByTimeAsync(200);
+    document.body.appendChild(alert);
+    await alert.updateComplete;
+    await vi.advanceTimersByTimeAsync(299);
+    expect(alert.open).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    await alert.updateComplete;
+    expect(alert.open).toBe(false);
   });
 
   it("duration zero disables auto-dismiss", async () => {
