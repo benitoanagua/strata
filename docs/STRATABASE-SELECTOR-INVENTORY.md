@@ -139,3 +139,12 @@ The audit found two accessibility/lifecycle inconsistencies:
 Alert's snackbar timer was cleared on disconnection but was not restarted if the same element was reconnected without a property change. The timer is now scheduled on connection as well as when open/mode/duration changes, and is still cleared on disconnection or dismissal. MessageBar's close handler now ignores duplicate close events after the first close, preventing duplicate public close notifications.
 
 Regression tests cover the tone-to-role/live-region mapping, snackbar timer restart after disconnect/reconnect, and idempotent MessageBar close events. The focused tests have been updated but have not been executed in this environment.
+
+
+## Loading and progress indicators
+
+The loading family intentionally keeps distinct visual and semantic roles: Spinner is a compact activity status; Skeleton is a non-interactive placeholder whose individual shapes are hidden from assistive technology while one parent status announces loading; Progress is a task-level determinate/indeterminate progressbar; ReadingProgress measures document scroll position and remains a separate reading-navigation affordance; Button's loading state remains integrated into the button so its accessible name is preserved and the control becomes busy/disabled.
+
+The audit corrected three concrete issues. Spinner now disables its rotation under `prefers-reduced-motion: reduce`, matching Skeleton, Progress, ReadingProgress, and Button's existing reduced-motion handling. Skeleton circle variants now receive an explicit bounded square size by default (40px) instead of inheriting a full-width block dimension that could produce an oversized avatar placeholder. Progress now clamps only finite values (normalizing `NaN` and infinities to zero) and supports an indeterminate mode that omits `aria-valuenow`, as required when progress cannot be quantified. Indeterminate motion also stops under reduced-motion preferences.
+
+Regression tests cover status semantics, single status announcement for multi-line skeletons, circle dimensions, finite/clamped progress, and indeterminate ARIA behavior. These tests have been added but have not been executed in this environment.
