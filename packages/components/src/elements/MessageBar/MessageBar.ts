@@ -24,6 +24,7 @@ export class StrataMessageBar extends StrataElement {
   @property({ type: String, attribute: "action-href" }) actionHref = "";
 
   private close = () => {
+    if (!this.open) return;
     this.open = false;
     this.dispatchEvent(
       new CustomEvent("message-bar-close", {
@@ -35,8 +36,8 @@ export class StrataMessageBar extends StrataElement {
 
   render() {
     const actionHref = safeHref(this.actionHref);
-    const role =
-      this.tone === "error" || this.tone === "warning" ? "alert" : "status";
+    // Reserve assertive announcements for errors; warnings remain polite status updates.
+    const role = this.tone === "error" ? "alert" : "status";
     return html`
       <section
         class="strata-message-bar strata-feedback-tone--${this.tone}"
