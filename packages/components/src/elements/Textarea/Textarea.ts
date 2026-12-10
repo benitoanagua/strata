@@ -7,6 +7,7 @@ import {
   createUniqueId,
   renderErrorAlert,
   validateTextConstraints,
+  strataTextEntryStyles,
 } from "../../utils/formAssociated.js";
 
 export type StrataTextareaResize = "none" | "vertical";
@@ -25,25 +26,14 @@ export class StrataTextarea extends StrataElement {
 
   static styles = [
     strataComponentStyles,
+    strataTextEntryStyles,
     css`
       .strata-textarea {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: 6px;
       }
-      label {
-        font: var(--strata-type-label-medium) var(--strata-font-sans);
-      }
       textarea {
-        width: 100%;
-        min-width: 0;
-        padding: 9px 12px;
-        border: var(--strata-border-small) solid
-          var(--strata-color-border-subtle);
-        border-radius: var(--strata-radius-small);
-        background: var(--strata-color-surface-page);
-        color: var(--strata-color-text-primary);
-        font: var(--strata-type-body-medium) var(--strata-font-sans);
         resize: vertical;
       }
       textarea[data-resize="none"] {
