@@ -106,3 +106,13 @@ The current elements tree contains `Checkbox`, `Radio`, `RadioGroup`, and `Selec
 `Select` is a single-value form-associated picker implemented with a button combobox and popup listbox. It owns popup positioning/lifecycle, active-option keyboard navigation, disabled-option skipping, selection events, outside dismissal, and form serialization. It is not a generic autocomplete or multi-select API. Its listbox now explicitly references the field label (or the displayed value when no field label is supplied) through `aria-labelledby`, complementing the existing combobox accessible name and `aria-controls` relationship.
 
 The existing shared choice-control style primitive remains limited to Checkbox and Radio. RadioGroup is a semantic coordinator and Select has a distinct composite popup interaction; extracting a broader shared selection controller would couple different keyboard and form semantics without a demonstrated reusable contract.
+
+## Complex selection and picker audit
+
+The current element tree contains `Checkbox`, `Radio`, `RadioGroup`, and `Select`; no standalone `CheckboxGroup`, `Combobox`, `Autocomplete`, or `MultiSelect` implementation is present. `FilterBar` composes `SearchField` for searchable filtering, but it is not an autocomplete/listbox control and is not treated as one.
+
+`Checkbox` and `Radio` retain the shared `strataChoiceControlStyles` primitive while keeping independent checked-state and exclusive-peer selection semantics. `RadioGroup` remains the form-associated fieldset/legend coordinator and owns aggregate value, validation, reset, restore, and child synchronization. Its child-radio discovery now excludes radios belonging to nested `strata-radio-group` instances, preventing an inner group's selection from being absorbed into an ancestor's value. Nested-group regression coverage was added to `form-controls-slice2.test.ts`.
+
+`Select` already implements a custom single-select combobox/listbox contract: the trigger exposes expanded state, controls, active descendant, invalid state, and a field/value accessible name; the popup listbox is named; options expose selected/disabled state; keyboard navigation skips disabled options; selection returns focus to the trigger. Existing picker and accessibility tests cover these behaviors. Its custom popup and positioning are intentionally not abstracted into a shared primitive with RadioGroup because their interaction patterns and semantics differ.
+
+No multi-select, autocomplete, or checkbox-group API was invented in this pass. Such components should be introduced only with concrete use cases and explicit keyboard, selection, validation, and form-submission contracts.
