@@ -125,3 +125,17 @@ A deeper runtime-oriented review found that the shared Tab trap read `Document.a
 `getFocusableElements` now walks the overlay's rendered element tree and expands assigned slot elements, preserving their position in the shadow-tree traversal. `trapTabKey` reads the active element from the container's `ShadowRoot` when applicable and falls back to the document for light-DOM containers. This repairs the existing shared primitive without merging Modal and Drawer policies or changing Popover's non-modal behavior.
 
 Regression coverage was added for a shadow-root dialog with both an internal and a slotted button, verifying that Tab from the slotted last control wraps to the internal first control. The existing body-lock, focus restoration, and light-DOM wrap tests remain in place. The test source was updated, but the suite has not been executed in this environment; run `pnpm check` before merging.
+
+
+## Alert and MessageBar announcement/lifecycle review
+
+`strata-alert` and `strata-message-bar` remain separate feedback contracts. Alert supports persistent inline content and a transient snackbar with an optional timeout; MessageBar is a positioned, explicitly opened status ribbon with an optional action and close event. NotificationItem remains a feed item and is not converted into a live region, avoiding announcements every time a notification list renders.
+
+The audit found two accessibility/lifecycle inconsistencies:
+
+- Alert used `role="status"` for every tone while setting `aria-live="assertive"` for errors. It now uses `role="alert"` with assertive announcements only for error tone; info, success, and warning use polite `role="status"`.
+- MessageBar treated warning and error as equally assertive. It now reserves `role="alert"` for error; neutral, info, success, and warning use polite status announcements. Closed content continues to be both `aria-hidden` and `inert`.
+
+Alert's snackbar timer was cleared on disconnection but was not restarted if the same element was reconnected without a property change. The timer is now scheduled on connection as well as when open/mode/duration changes, and is still cleared on disconnection or dismissal. MessageBar's close handler now ignores duplicate close events after the first close, preventing duplicate public close notifications.
+
+Regression tests cover the tone-to-role/live-region mapping, snackbar timer restart after disconnect/reconnect, and idempotent MessageBar close events. The focused tests have been updated but have not been executed in this environment.
