@@ -1,3 +1,14 @@
+import {
+  STRATA_COMPONENT_PROFILES,
+  type StrataComponentName,
+  type StrataProfile,
+} from "@strata-design-system/components/catalog";
+import { articles, authors, sources, conversations } from "./fixtures";
+
+const demoArticle = articles[0];
+const demoAuthor = authors[0];
+const demoComment = conversations[0];
+
 export type ControlType = "text" | "boolean" | "number" | "select" | "list";
 export type ControlValue = string | number | boolean;
 export type Maturity = "experimental" | "beta" | "stable";
@@ -33,6 +44,8 @@ export interface CatalogEntry {
   name: string;
   category: Category;
   tagName: string;
+  /** ADR-0002 bundle profile, derived from the canonical component catalog. */
+  profile: StrataProfile;
   description: string;
   maturity: Maturity;
   controls: readonly PropControl[];
@@ -125,7 +138,15 @@ const VALUE_EVENTS: readonly EventDoc[] = [
   },
 ];
 
-export const catalog: readonly CatalogEntry[] = [
+/** Canonical ADR-0002 profile for a catalog tag (`strata-*` → catalog name). */
+export function strataProfileForTag(tagName: string): StrataProfile {
+  const name = tagName.replace(/^strata-/, "") as StrataComponentName;
+  return STRATA_COMPONENT_PROFILES[name] ?? "wiki";
+}
+
+type CatalogEntrySeed = Omit<CatalogEntry, "profile">;
+
+const catalogEntries: CatalogEntrySeed[] = [
   // ── Actions ────────────────────────────────────────────────────────────
   {
     id: "button",
@@ -345,7 +366,7 @@ export const catalog: readonly CatalogEntry[] = [
       text("errorMessage", "Error message", "Please fill out this field."),
     ],
     events: VALUE_EVENTS,
-    a11y: "Form-associated (`formAssociated = true`). Wrapping label names the input; decorative search icon is aria-hidden; validation errors render with role=alert.",
+    a11y: "Form-associated (`formAssociated = true`). The input is named by aria-label (label/placeholder/`field.search` fallback); the decorative search icon and the clear button's icon are aria-hidden, and the clear button carries a localized aria-label (`field.clearSearch`). Validation errors render with role=alert.",
   },
   {
     id: "number-field",
@@ -375,7 +396,8 @@ export const catalog: readonly CatalogEntry[] = [
     name: "DateField",
     category: "Forms",
     tagName: "strata-date-field",
-    description: "A form-associated native date input with min/max validation.",
+    description:
+      "A form-associated date field with a custom calendar popover, min/max constraints and localized month/weekday names.",
     maturity: "beta",
     controls: [
       text("label", "Label", "Date"),
@@ -389,7 +411,7 @@ export const catalog: readonly CatalogEntry[] = [
       text("errorMessage", "Error message", "Please choose a valid date."),
     ],
     events: VALUE_EVENTS,
-    a11y: "Form-associated (`formAssociated = true`). Supports native date constraints and accessible error reporting via role=alert.",
+    a11y: "Form-associated (`formAssociated = true`). The trigger is a button with aria-haspopup=dialog; the calendar is a keyboard-navigable grid (arrows, PageUp/PageDown, Home/End, Enter, Escape) with localized aria-labels. Supports min/max and accessible error reporting via role=alert.",
   },
   {
     id: "select",
@@ -413,7 +435,7 @@ export const catalog: readonly CatalogEntry[] = [
       '<option value="a">Option A</option><option value="b">Option B</option><option value="c">Option C</option>',
     slots: [{ name: "default", description: "<option> elements." }],
     events: VALUE_EVENTS,
-    a11y: "Form-associated (`formAssociated = true`). Wrapping label names the native <select>; validation errors use aria-invalid, aria-describedby and role=alert.",
+    a11y: "Form-associated (`formAssociated = true`). The trigger is a combobox button (aria-expanded, aria-activedescendant) controlling a listbox of options; arrows/Home/End/Enter/Space/Escape are supported and disabled options are skipped. Validation errors use aria-invalid, aria-describedby and role=alert.",
     notes:
       "`options` accepts an array of strings or { value, label, disabled } objects (JSON attribute or property); pipe/newline text works too. Slotted <option> children are mirrored when `options` is empty.",
   },
@@ -1189,11 +1211,16 @@ export const catalog: readonly CatalogEntry[] = [
     description: "A semantic table for tabular data.",
     maturity: "beta",
     controls: [
-      list("columns", "Columns", "Región|Zona|Artículos"),
+      list("columns", "Columns", "Artículo|Categoría|Palabras"),
       list(
         "rows",
         "Rows",
-        "Altiplano|Oeste|42\nLitoral|Este|57\nChaco|Norte|33\nValles|Centro|21",
+        articles
+          .map(
+            (article) =>
+              `${article.title}|${article.category}|${article.wordCount}`,
+          )
+          .join("\n"),
       ),
     ],
     a11y: 'Renders a native <table>; mark numeric columns with {"numeric":true} for mono/tabular figures.',
@@ -1500,7 +1527,7 @@ export const catalog: readonly CatalogEntry[] = [
       list(
         "items",
         "Items (JSON or pipe)",
-        "21 nov 2026|Ciencia|Ana Ríos|4 min",
+        `${demoArticle.updatedAt}|${demoArticle.category}|${demoAuthor.name}|${demoArticle.readingMinutes} min`,
       ),
       text("label", "Label", "Article metadata"),
     ],
@@ -1529,16 +1556,16 @@ export const catalog: readonly CatalogEntry[] = [
       "Contributor card: avatar, name, role line, bio and links slot.",
     maturity: "beta",
     controls: [
-      text("name", "Name", "Ana Ríos"),
-      text("avatar", "Avatar label", "AR"),
+      text("name", "Name", demoAuthor.name),
+      text("avatar", "Avatar label", demoAuthor.initials),
       text("eyebrow", "Eyebrow", "Autora"),
-      text("meta", "Meta", "Editora|Desde 2021|128 artículos"),
       text(
-        "description",
-        "Description",
-        "Escribe sobre ciencia y cultura en los Andes.",
+        "meta",
+        "Meta",
+        `Editora|Desde 2021|${demoAuthor.articleCount} artículos`,
       ),
-      text("href", "Href", "/autores/ana-rios"),
+      text("description", "Description", demoAuthor.bio),
+      text("href", "Href", `/autores/${demoAuthor.id}`),
     ],
     slotHtml:
       '<strata-share slot="links" networks="x|linkedin|email" text="Ana Ríos" url="https://example.org"></strata-share>',
@@ -1574,18 +1601,18 @@ export const catalog: readonly CatalogEntry[] = [
       "A comment or talk-page message with role badge, permalink, reply action and nested replies.",
     maturity: "beta",
     controls: [
-      text("author", "Author", "Luis Mamani"),
-      text("avatar", "Avatar", "LM"),
-      text("date", "Date", "21 nov 2026"),
-      text("dateTime", "Datetime", "2026-11-21"),
+      text("author", "Author", demoComment.author.name),
+      text("avatar", "Avatar", demoComment.author.initials),
+      text("date", "Date", demoComment.date),
+      text("dateTime", "Datetime", "2026-12-09T10:00:00.000Z"),
       text("role", "Role", "Moderador"),
       text("href", "Permalink", "#c1"),
       text("replyLabel", "Reply label", "Responder"),
       bool("replyable", "Replyable", true),
     ],
     slotHtml:
-      "<p>Buen resumen. Falta citar la fuente del segundo párrafo.</p>" +
-      '<strata-comment slot="replies" author="Ana Ríos" date="21 nov 2026" role-label="Autor"><p>Gracias, lo corrijo.</p></strata-comment>',
+      `<p>${demoComment.body}</p>` +
+      `<strata-comment slot="replies" author="${authors[0].name}" date="hace 1 h" role-label="Autora"><p>La referencia quedó vinculada a su fuente y a la revisión correspondiente.</p></strata-comment>`,
     slots: [
       { name: "default", description: "Comment body (prose HTML)." },
       { name: "replies", description: "Nested strata-comment children." },
@@ -1609,8 +1636,8 @@ export const catalog: readonly CatalogEntry[] = [
       num("count", "Count", 2),
     ],
     slotHtml:
-      '<strata-comment author="Luis Mamani" date="hoy"><p>Primer comentario.</p></strata-comment>' +
-      '<strata-comment author="Ana Ríos" date="hoy"><p>Segundo comentario.</p></strata-comment>',
+      `<strata-comment author="${conversations[0].author.name}" avatar="${conversations[0].author.initials}" date="${conversations[0].date}"><p>${conversations[0].body}</p></strata-comment>` +
+      `<strata-comment author="${conversations[1].author.name}" avatar="${conversations[1].author.initials}" date="${conversations[1].date}"><p>${conversations[1].body}</p></strata-comment>`,
     slots: [
       { name: "default", description: "strata-comment children." },
       { name: "form", description: "Comment submission form." },
@@ -1625,15 +1652,11 @@ export const catalog: readonly CatalogEntry[] = [
       "Kicker, headline, deck, byline meta, share slot and optional lead figure.",
     maturity: "beta",
     controls: [
-      text("heading", "Heading", "El río que cambió de rumbo"),
-      text(
-        "deck",
-        "Deck",
-        "Una cronología de tres siglos de cartografía fluvial.",
-      ),
-      text("category", "Category", "Geografía"),
-      text("author", "Author", "Ana Ríos"),
-      text("date", "Date", "21 nov 2026"),
+      text("heading", "Heading", demoArticle.title),
+      text("deck", "Deck", demoArticle.summary),
+      text("category", "Category", demoArticle.category),
+      text("author", "Author", demoAuthor.name),
+      text("date", "Date", demoArticle.updatedAt),
       text("meta", "Meta", ""),
       text("imageAlt", "Image alt", ""),
       text("caption", "Caption", ""),
@@ -1652,16 +1675,13 @@ export const catalog: readonly CatalogEntry[] = [
       "Listing row for articles, search results and recent changes; categories and tags render as Badge.",
     maturity: "beta",
     controls: [
-      text("heading", "Heading", "Crónica de una cuenca"),
+      text("heading", "Heading", demoArticle.title),
       text("href", "Href", "/articulo"),
-      text(
-        "excerpt",
-        "Excerpt",
-        "Cómo se organizó el agua en el valle durante el siglo XIX.",
-      ),
-      text("category", "Category", "Historia"),
+      text("excerpt", "Excerpt", demoArticle.summary),
+      text("highlight", "Search highlight", "agua"),
+      text("category", "Category", demoArticle.category),
       text("author", "Author", "Ana Ríos"),
-      text("date", "Date", "20 nov 2026"),
+      text("date", "Date", demoArticle.updatedAt),
       list("tags", "Tags", "Agua|Valles"),
       select("layout", "Layout", "stacked", ["stacked", "inline"]),
       bool("mediaEnd", "Media end"),
@@ -1910,7 +1930,12 @@ export const catalog: readonly CatalogEntry[] = [
       list(
         "items",
         "Manual items (JSON)",
-        '[{"label":"Introducción","level":2},{"label":"Historia","level":2},{"label":"Orígenes","level":3}]',
+        JSON.stringify(
+          demoArticle.sections.map((section) => ({
+            label: section.heading,
+            level: 2,
+          })),
+        ),
       ),
     ],
     a11y: "nav landmark; current section marked with aria-current=location.",
@@ -1994,7 +2019,12 @@ export const catalog: readonly CatalogEntry[] = [
       list(
         "items",
         "Items (JSON)",
-        '[{"id":"r1","label":"Ríos, A. (2021). Cartografía andina. La Paz: Editorial Andes."},{"id":"r2","label":"Servicio Geográfico Militar. Atlas de Bolivia.","href":"https://example.org/atlas"}]',
+        JSON.stringify(
+          sources.slice(0, 2).map((source, index) => ({
+            id: `r${index + 1}`,
+            label: `${source.title}. ${source.reference}. ${source.status}.`,
+          })),
+        ),
       ),
     ],
     slots: [{ name: "default", description: "Fallback manual entries." }],
@@ -2158,6 +2188,7 @@ export const catalog: readonly CatalogEntry[] = [
       text("heading", "Heading", "Biblioteca"),
       text("subheading", "Subheading", "Explora el catálogo"),
       num("level", "Heading level", 1),
+      select("size", "Hierarchy", "large", ["large", "small", "micro"]),
     ],
     slotHtml:
       '<strata-breadcrumb slot="breadcrumb" items="Inicio|/wiki"></strata-breadcrumb>' +
@@ -2186,7 +2217,408 @@ export const catalog: readonly CatalogEntry[] = [
     slots: [{ name: "default", description: "Primary action buttons." }],
     a11y: "Real h1; reading-width column; content readable without JS.",
   },
+
+  {
+    id: "copy-field",
+    name: "CopyField",
+    category: "Data & Content",
+    tagName: "strata-copy-field",
+    description: "Read-only identifier or hash with an explicit copy action.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "SHA-256"),
+      text("value", "Value", "a4c2…"),
+      bool("disabled", "Disabled"),
+    ],
+    events: [
+      {
+        name: "strata-copy",
+        detail: "{ value }",
+        description: "Fired after the full value is copied.",
+      },
+      {
+        name: "strata-copy-error",
+        description: "Fired when clipboard access fails.",
+      },
+    ],
+    a11y: "Copy button has a visible label; result is announced through a polite live region. Clipboard access begins only after user activation.",
+  },
+  {
+    id: "timeline",
+    name: "Timeline",
+    category: "Data & Content",
+    tagName: "strata-timeline",
+    description: "Ordered, read-only history of versions and editorial events.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Historial"),
+      list(
+        "events",
+        "Events (JSON)",
+        '[{"title":"Creada","actor":"Ana","date":"2026-12-01"},{"title":"Revisada","actor":"Luis","date":"2026-12-03"}]',
+      ),
+    ],
+    a11y: "Ordered list with textual event headings, dates and actors. Host supplies canonical order.",
+    notes:
+      "Assign the typed events array as a property; server owns history and authorization.",
+  },
+  {
+    id: "diff",
+    name: "Diff",
+    category: "Data & Content",
+    tagName: "strata-diff",
+    description:
+      "Plain-text line/word comparison with hunks, context and change summary.",
+    maturity: "beta",
+    controls: [
+      text("old", "Before", "Texto anterior"),
+      text("newText", "After", "Texto actualizado"),
+      select("mode", "Mode", "side-by-side", ["side-by-side", "unified"]),
+      select("granularity", "Granularity", "line", ["line", "word", "none"]),
+      num("context", "Context lines", 3),
+    ],
+    a11y: "Rows expose line numbers, +/- signs and text marks — never color alone; both sides have explicit headings.",
+    notes:
+      "Text only; markup is never parsed. Inputs over 5,000 lines degrade to the unmodified two-block view with a notice (ADR-0002).",
+  },
+  {
+    id: "provenance",
+    name: "Provenance",
+    category: "Data & Content",
+    tagName: "strata-provenance",
+    description:
+      "Read-only source and derivative chain for an asset or knowledge item.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Procedencia"),
+      list(
+        "items",
+        "Items (JSON)",
+        '[{"title":"Documento original","kind":"Fuente","relation":"Origen"},{"title":"Resumen validado","kind":"Derivado","relation":"Derivado"}]',
+      ),
+    ],
+    a11y: "Ordered list; links are restricted to safe URL protocols.",
+    notes:
+      "Only pass authorized provenance records; assign items as a typed property.",
+  },
+  {
+    id: "review-checklist",
+    name: "ReviewChecklist",
+    category: "Data & Content",
+    tagName: "strata-review-checklist",
+    description:
+      "Displays server-authoritative review criteria and blocking states.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Lista de revisión"),
+      list(
+        "items",
+        "Items (JSON)",
+        '[{"label":"Privacidad","status":"passed"},{"label":"Procedencia","status":"pending","blocking":true}]',
+      ),
+    ],
+    a11y: "Textual status labels accompany marks; read-only by design.",
+    notes: "Does not approve, publish or mutate review state.",
+  },
+
+  {
+    id: "annotation",
+    name: "Annotation",
+    category: "Editorial",
+    tagName: "strata-annotation",
+    description:
+      "Editorial note anchored to a stable content fragment; the host owns anchoring and permissions.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Nota editorial"),
+      text("author", "Author", "Equipo editorial"),
+      text("date", "Date", "2026-12-09"),
+      text("status", "Status", "Pendiente"),
+      text("href", "Anchor URL", "#section-2"),
+    ],
+    slotContent: "Verificar la atribución de esta fuente antes de publicar.",
+    a11y: "Named aside with optional author, date and a link to the host-provided anchor.",
+    notes:
+      "Does not create, resolve or persist annotations; anchor IDs and access checks belong to the host.",
+  },
+  {
+    id: "upload-queue",
+    name: "UploadQueue",
+    category: "Forms",
+    tagName: "strata-upload-queue",
+    description:
+      "Read-only queue presentation for host-managed upload, processing and quarantine states.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Cola de archivos"),
+      list(
+        "items",
+        "Items (JSON)",
+        '[{"id":"a1","name":"fuente.pdf","size":"2.4 MB","status":"uploading","progress":62},{"id":"a2","name":"imagen.png","status":"quarantined","message":"Pendiente de análisis"}]',
+      ),
+    ],
+    a11y: "Semantic list with textual states and native progress elements.",
+    notes:
+      "Compose with strata-file-upload in the upload slot. No storage, scanner, cancellation or retry engine is included.",
+  },
+  {
+    id: "relationship-graph",
+    name: "RelationshipGraph",
+    category: "Data & Content",
+    tagName: "strata-relationship-graph",
+    description:
+      "Accessible list of authorized relationships around a current entity.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Relaciones"),
+      text("currentId", "Current node ID", "article-1"),
+      list(
+        "nodes",
+        "Nodes (JSON)",
+        '[{"id":"article-1","label":"Artículo principal"},{"id":"source-1","label":"Fuente primaria","kind":"Fuente","href":"/fuentes/1"},{"id":"case-1","label":"Caso relacionado","kind":"Caso"}]',
+      ),
+      list(
+        "relationships",
+        "Relationships (JSON)",
+        '[{"id":"r1","from":"article-1","to":"source-1","label":"Citado por"},{"id":"r2","from":"article-1","to":"case-1","label":"Relacionado con"}]',
+      ),
+    ],
+    a11y: "Semantic list of labelled relationships; links are server-supplied and unsafe URL schemes are rejected.",
+    notes:
+      "The host supplies only authorized nodes and edges. This is a navigable relationship list, not an interactive force-directed graph.",
+  },
+
+  {
+    id: "facet-panel",
+    name: "FacetPanel",
+    category: "Data & Content",
+    tagName: "strata-facet-panel",
+    description:
+      "Server-backed filter facets with native GET form submission and selected values.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Filtrar resultados"),
+      list(
+        "facets",
+        "Facets (JSON)",
+        '[{"name":"type","label":"Tipo","options":[{"label":"Artículo","value":"article","count":12},{"label":"Fuente","value":"source","count":4}]}]',
+      ),
+      list("selected", "Selected (JSON)", '{"type":["article"]}'),
+      text("submitLabel", "Submit label", "Aplicar filtros"),
+    ],
+    a11y: "Native fieldsets, legends and checkboxes; works as a regular form without JavaScript.",
+    notes:
+      "Facet options and counts must be authorization-filtered by the host. GET/POST and action are host-owned.",
+  },
+  {
+    id: "search-result",
+    name: "SearchResult",
+    category: "Data & Content",
+    tagName: "strata-search-result",
+    description:
+      "A focused search hit with safe title link, excerpt, metadata and plain-text highlighting.",
+    maturity: "beta",
+    controls: [
+      text("title", "Title", "Procedimiento de revisión"),
+      text("href", "URL", "/wiki/revision"),
+      text(
+        "excerpt",
+        "Excerpt",
+        "La revisión editorial verifica la procedencia.",
+      ),
+      text("highlight", "Highlight", "procedencia"),
+      text("category", "Category", "Artículo"),
+      text("metadata", "Metadata", "Actualizado · 9 dic 2026"),
+    ],
+    a11y: "Semantic article and heading; matched text is marked without parsing user HTML.",
+    notes: "The server owns result ranking, snippets and authorization.",
+  },
+  {
+    id: "context-switcher",
+    name: "ContextSwitcher",
+    category: "Navigation",
+    tagName: "strata-context-switcher",
+    description:
+      "Native select for switching the active organization, workspace or case context.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Espacio de trabajo"),
+      text("value", "Value", "wiki"),
+      text("name", "Name", "context"),
+      list(
+        "options",
+        "Options (JSON)",
+        '[{"label":"Wiki","value":"wiki"},{"label":"Investigaciones","value":"research"}]',
+      ),
+    ],
+    events: [
+      {
+        name: "strata-change",
+        detail: "{ value }",
+        description: "Emitted when the selected context changes.",
+      },
+    ],
+    a11y: "Native labelled select, keyboard accessible and usable without JavaScript.",
+    notes:
+      "Selection emits an event; the host must validate membership and perform navigation or context changes.",
+  },
+  {
+    id: "notification-item",
+    name: "NotificationItem",
+    category: "Feedback",
+    tagName: "strata-notification-item",
+    description:
+      "Read-only notification row with read state, severity, timestamp and optional destination.",
+    maturity: "beta",
+    controls: [
+      text("title", "Title", "Una propuesta requiere revisión"),
+      text("message", "Message", "Hay una nueva propuesta en tu espacio."),
+      text("date", "Date", "Hace 5 minutos"),
+      select("level", "Level", "info", ["info", "success", "warning", "error"]),
+      bool("read", "Read"),
+    ],
+    a11y: "Semantic article with explicit title, message and time; unread state has a non-color marker.",
+    notes:
+      "Read/unread state and permissions are supplied by the host; this component does not mark notifications read or dismiss them.",
+  },
+  {
+    id: "audit-event",
+    name: "AuditEvent",
+    category: "Data & Content",
+    tagName: "strata-audit-event",
+    description:
+      "Immutable audit record with actor, action, target, timestamp and correlation identifiers.",
+    maturity: "beta",
+    controls: [
+      text("actor", "Actor", "Ana Pérez"),
+      text("action", "Action", "Actualizó"),
+      text("target", "Target", "Artículo 42"),
+      text("date", "Date", "9 dic 2026, 14:32"),
+      text("details", "Details", "Se modificó la clasificación."),
+      text("eventId", "Event ID", "evt_123"),
+      text("correlationId", "Correlation ID", "corr_456"),
+    ],
+    a11y: "Semantic article with readable event description and machine identifiers.",
+    notes:
+      "Audit data is immutable and server-authoritative; never pass records the current viewer is not authorized to inspect.",
+  },
+  {
+    id: "cursor-pagination",
+    name: "CursorPagination",
+    category: "Navigation",
+    tagName: "strata-cursor-pagination",
+    description:
+      "Server-driven previous/next navigation using opaque cursor URLs; no total page count is assumed.",
+    maturity: "beta",
+    controls: [
+      text("label", "Navigation label", "Pagination"),
+      text("range", "Visible range", "21–40"),
+      text("previousHref", "Previous URL", "/search?q=wiki&cursor=before"),
+      text("nextHref", "Next URL", "/search?q=wiki&cursor=after"),
+      text("previousLabel", "Previous label", "Anterior"),
+      text("nextLabel", "Next label", "Siguiente"),
+    ],
+    a11y: "Native GET links with rel=prev/next, visible focus and a labelled navigation landmark.",
+    notes:
+      "The host owns opaque cursors, authorization and preservation of active filters. Unsafe URL schemes are rejected.",
+  },
+  {
+    id: "code-block",
+    name: "CodeBlock",
+    category: "Data & Content",
+    tagName: "strata-code-block",
+    description:
+      "Read-only code snippet with optional filename/language label and clipboard copy.",
+    maturity: "beta",
+    controls: [
+      text("code", "Code", "const answer = 42;"),
+      text("language", "Language", "ts"),
+      text("filename", "Filename", "answer.ts"),
+      bool("copyable", "Copyable", true),
+    ],
+    a11y: "Code is rendered as inert text inside a labelled, focusable pre; copy status is announced via role=status.",
+    notes:
+      "Never parses markup inside code; the host owns syntax highlighting and sanitization upstream.",
+  },
+  {
+    id: "correction",
+    name: "Correction",
+    category: "Editorial",
+    tagName: "strata-correction",
+    description:
+      "Editorial correction notice with optional date/author metadata and slotted body.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", ""),
+      text("date", "Date", "10 dic 2026"),
+      text("author", "Author", "Redacción"),
+      text("href", "Link", ""),
+    ],
+    slotHtml: "<p>Se corrigió la fecha de publicación del artículo.</p>",
+    a11y: "Rendered as an aside landmark with a visible heading; status uses a warning filete plus text, never color alone.",
+    notes:
+      "Body content is trusted host markup supplied through the default slot.",
+  },
+  {
+    id: "stat",
+    name: "Stat",
+    category: "Data & Content",
+    tagName: "strata-stat",
+    description:
+      "Single dashboard metric: large mono value, label and optional detail; optionally linked.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Páginas pendientes"),
+      text("value", "Value", "37"),
+      text("detail", "Detail", "3 urgentes"),
+      text("href", "Href", ""),
+    ],
+    a11y: "Value uses tabular mono figures; when linked the whole card is a single focusable anchor.",
+    notes:
+      "Host owns the metric semantics and data freshness; unsafe href schemes are rejected.",
+  },
+  {
+    id: "stat-group",
+    name: "StatGroup",
+    category: "Data & Content",
+    tagName: "strata-stat-group",
+    description:
+      "Responsive grid container for strata-stat items with optional group heading.",
+    maturity: "beta",
+    controls: [
+      text("label", "Aria label", "Resumen"),
+      text("heading", "Heading", "Resumen editorial"),
+    ],
+    slotHtml:
+      '<strata-stat label="Pendientes" value="37"></strata-stat><strata-stat label="Publicadas" value="1.204"></strata-stat>',
+    a11y: "Group is a labelled section; the optional heading is a real h2.",
+    notes: "Layout-only container; no domain logic lives here.",
+  },
+  {
+    id: "editor-frame",
+    name: "EditorFrame",
+    category: "Forms",
+    tagName: "strata-editor-frame",
+    description:
+      "Chrome frame for host-owned editors: title, text status (dirty/saving) and action slot.",
+    maturity: "beta",
+    controls: [
+      text("title", "Title", "Editar artículo"),
+      bool("dirty", "Dirty", true),
+      bool("saving", "Saving", false),
+    ],
+    slotHtml:
+      '<strata-button slot="actions" variant="filled" color="primary" label="Guardar" type="button"></strata-button><p>Editor del host aquí.</p>',
+    a11y: "Status is exposed as text (never color alone) inside a labelled section landmark.",
+    notes:
+      "Owns no persistence, authorization or save logic — the host wires everything through slots. Actions should use strata-button; a native <button> still receives the filled/primary compat style.",
+  },
 ];
+
+export const catalog: readonly CatalogEntry[] = catalogEntries.map((entry) => ({
+  ...entry,
+  profile: strataProfileForTag(entry.tagName),
+}));
 
 export const categories: readonly Category[] = CATEGORIES;
 

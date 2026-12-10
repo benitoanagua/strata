@@ -43,6 +43,12 @@
     "document": {
       "body": "<path fill=\"currentColor\" d=\"m25.7 9.3l-7-7c-.2-.2-.4-.3-.7-.3H8c-1.1 0-2 .9-2 2v24c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V10c0-.3-.1-.5-.3-.7M18 4.4l5.6 5.6H18zM24 28H8V4h8v6c0 1.1.9 2 2 2h6z\"/><path fill=\"currentColor\" d=\"M10 22h12v2H10zm0-6h12v2H10z\"/>"
     },
+    "double-chevron-left": {
+      "body": "<path fill=\"currentColor\" d=\"M24.485 25.9L14.586 16l9.9-9.9l1.413 1.415L17.415 16l8.485 8.486zm-8.5 0L6.086 16l9.9-9.9l1.413 1.415L8.915 16l8.486 8.486z\"/>"
+    },
+    "double-chevron-right": {
+      "body": "<path fill=\"currentColor\" d=\"M16.015 25.9L14.6 24.484L23.086 16L14.6 7.515L16.015 6.1l9.9 9.899zm-8.5 0L6.1 24.484L14.586 16L6.1 7.515L7.515 6.1l9.9 9.899z\"/>"
+    },
     "edit": {
       "body": "<path fill=\"currentColor\" d=\"M2 26h28v2H2zM25.4 9c.8-.8.8-2 0-2.8l-3.6-3.6c-.8-.8-2-.8-2.8 0l-15 15V24h6.4zm-5-5L24 7.6l-3 3L17.4 7zM6 22v-3.6l10-10l3.6 3.6l-10 10z\"/>"
     },

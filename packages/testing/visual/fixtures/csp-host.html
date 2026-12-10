@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Strict CSP fixture: no 'unsafe-inline' anywhere. External stylesheet and
+      module script are same-origin; Lit's constructable stylesheets and CSSOM
+      writes must keep working without style-src-attr 'unsafe-inline'.
+      There is deliberately no inline <script> or <style>.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'"
+    />
+    <title>STRATA CSP host</title>
+    <link
+      rel="stylesheet"
+      href="/integrations/aspnet/dist/strata-web/strata.css"
+    />
+  </head>
+  <body>
+    <main>
+      <strata-progress
+        id="progress"
+        label="Upload"
+        value="40"
+      ></strata-progress>
+      <strata-skeleton id="skeleton" lines="2" width="120px"></strata-skeleton>
+      <strata-select
+        id="select"
+        label="Choose"
+        value="a"
+        options='[{"value":"a","label":"Alpha"},{"value":"b","label":"Beta"}]'
+      ></strata-select>
+      <strata-date-field id="date" label="Pick a day"></strata-date-field>
+    </main>
+    <script
+      type="module"
+      src="/integrations/aspnet/dist/strata-web/strata.js"
+    ></script>
+  </body>
+</html>

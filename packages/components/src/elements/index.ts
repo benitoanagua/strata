@@ -3,6 +3,20 @@ import { registerStrataIcons } from "../iconify.js";
 import "./AppShell/AppShell.js";
 import "./PageHeader/PageHeader.js";
 import "./AuthCard/AuthCard.js";
+import "./CopyField/CopyField.js";
+import "./Timeline/Timeline.js";
+import "./Diff/Diff.js";
+import "./Provenance/Provenance.js";
+import "./ReviewChecklist/ReviewChecklist.js";
+import "./CursorPagination/CursorPagination.js";
+import "./Annotation/Annotation.js";
+import "./UploadQueue/UploadQueue.js";
+import "./RelationshipGraph/RelationshipGraph.js";
+import "./FacetPanel/FacetPanel.js";
+import "./SearchResult/SearchResult.js";
+import "./ContextSwitcher/ContextSwitcher.js";
+import "./NotificationItem/NotificationItem.js";
+import "./AuditEvent/AuditEvent.js";
 
 registerStrataIcons();
 
@@ -11,6 +25,26 @@ export { addCollection, addIcon, registerStrataIcons } from "../iconify.js";
 export { StrataAppShell } from "./AppShell/AppShell.js";
 export { StrataPageHeader } from "./PageHeader/PageHeader.js";
 export { StrataAuthCard } from "./AuthCard/AuthCard.js";
+export { StrataCopyField } from "./CopyField/CopyField.js";
+export {
+  StrataTimeline,
+  type StrataTimelineEvent,
+} from "./Timeline/Timeline.js";
+export { StrataDiff } from "./Diff/Diff.js";
+export { StrataCodeBlock } from "./CodeBlock/CodeBlock.js";
+export { StrataCorrection } from "./Correction/Correction.js";
+export { StrataStat } from "./Stat/Stat.js";
+export { StrataStatGroup } from "./StatGroup/StatGroup.js";
+export { StrataEditorFrame } from "./EditorFrame/EditorFrame.js";
+export {
+  StrataProvenance,
+  type StrataProvenanceItem,
+} from "./Provenance/Provenance.js";
+export {
+  StrataReviewChecklist,
+  type StrataReviewCheck,
+  type StrataReviewCheckStatus,
+} from "./ReviewChecklist/ReviewChecklist.js";
 export { StrataAccordion } from "./Accordion/Accordion.js";
 export { StrataAccordionItem } from "./Accordion/AccordionItem.js";
 export { StrataButton } from "./Button/Button.js";
@@ -49,6 +83,30 @@ export { StrataFieldset } from "./Fieldset/Fieldset.js";
 export { StrataFormRow } from "./FormRow/FormRow.js";
 export { StrataFormActions } from "./FormActions/FormActions.js";
 export { StrataPagination } from "./Pagination/Pagination.js";
+export { StrataCursorPagination } from "./CursorPagination/CursorPagination.js";
+export { StrataAnnotation } from "./Annotation/Annotation.js";
+export {
+  StrataUploadQueue,
+  type StrataUploadItem,
+  type StrataUploadStatus,
+} from "./UploadQueue/UploadQueue.js";
+export {
+  StrataRelationshipGraph,
+  type StrataRelationshipNode,
+  type StrataRelationshipEdge,
+} from "./RelationshipGraph/RelationshipGraph.js";
+export {
+  StrataFacetPanel,
+  type StrataFacet,
+  type StrataFacetOption,
+} from "./FacetPanel/FacetPanel.js";
+export { StrataSearchResult } from "./SearchResult/SearchResult.js";
+export {
+  StrataContextSwitcher,
+  type StrataContextOption,
+} from "./ContextSwitcher/ContextSwitcher.js";
+export { StrataNotificationItem } from "./NotificationItem/NotificationItem.js";
+export { StrataAuditEvent } from "./AuditEvent/AuditEvent.js";
 
 export { StrataAvatar } from "./Avatar/Avatar.js";
 export { StrataBreadcrumb } from "./Breadcrumb/Breadcrumb.js";
@@ -100,8 +158,12 @@ export { StrataHeadingAnchors } from "./HeadingAnchors/HeadingAnchors.js";
 export { StrataTree } from "./Tree/Tree.js";
 export { StrataViewerSettings } from "./ViewerSettings/ViewerSettings.js";
 export { STRATA_SHARE_NETWORKS } from "./Share/Share.js";
-export { STRATA_COMPONENT_CATALOG } from "./ComponentCatalog.js";
-export type { StrataComponentName } from "./ComponentCatalog.js";
+export {
+  STRATA_COMPONENT_CATALOG,
+  STRATA_COMPONENT_PROFILES,
+  strataComponentsForProfile,
+} from "./ComponentCatalog.js";
+export type { StrataComponentName, StrataProfile } from "./ComponentCatalog.js";
 export type { StrataIconName } from "../types/iconify.js";
 export type {
   StrataTreeNode,
@@ -123,6 +185,7 @@ export type {
 // Global element typing is kept here so IDEs know every public element.
 declare global {
   interface HTMLElementTagNameMap {
+    "strata-sortable": import("./Sortable/Sortable.js").StrataSortable;
     "strata-toc": import("./Toc/Toc.js").StrataToc;
     "strata-reading-time": import("./ReadingTime/ReadingTime.js").StrataReadingTime;
     "strata-reading-progress": import("./ReadingProgress/ReadingProgress.js").StrataReadingProgress;
@@ -134,6 +197,16 @@ declare global {
     "strata-heading-anchors": import("./HeadingAnchors/HeadingAnchors.js").StrataHeadingAnchors;
     "strata-tree": import("./Tree/Tree.js").StrataTree;
     "strata-viewer-settings": import("./ViewerSettings/ViewerSettings.js").StrataViewerSettings;
+    "strata-copy-field": import("./CopyField/CopyField.js").StrataCopyField;
+    "strata-timeline": import("./Timeline/Timeline.js").StrataTimeline;
+    "strata-diff": import("./Diff/Diff.js").StrataDiff;
+    "strata-code-block": import("./CodeBlock/CodeBlock.js").StrataCodeBlock;
+    "strata-correction": import("./Correction/Correction.js").StrataCorrection;
+    "strata-stat": import("./Stat/Stat.js").StrataStat;
+    "strata-stat-group": import("./StatGroup/StatGroup.js").StrataStatGroup;
+    "strata-editor-frame": import("./EditorFrame/EditorFrame.js").StrataEditorFrame;
+    "strata-provenance": import("./Provenance/Provenance.js").StrataProvenance;
+    "strata-review-checklist": import("./ReviewChecklist/ReviewChecklist.js").StrataReviewChecklist;
     "strata-meta": import("./Meta/Meta.js").StrataMeta;
     "strata-section-header": import("./SectionHeader/SectionHeader.js").StrataSectionHeader;
     "strata-author-box": import("./AuthorBox/AuthorBox.js").StrataAuthorBox;
@@ -191,6 +264,15 @@ declare global {
     "strata-form-row": import("./FormRow/FormRow.js").StrataFormRow;
     "strata-form-actions": import("./FormActions/FormActions.js").StrataFormActions;
     "strata-pagination": import("./Pagination/Pagination.js").StrataPagination;
+    "strata-cursor-pagination": import("./CursorPagination/CursorPagination.js").StrataCursorPagination;
+    "strata-annotation": import("./Annotation/Annotation.js").StrataAnnotation;
+    "strata-upload-queue": import("./UploadQueue/UploadQueue.js").StrataUploadQueue;
+    "strata-relationship-graph": import("./RelationshipGraph/RelationshipGraph.js").StrataRelationshipGraph;
+    "strata-facet-panel": import("./FacetPanel/FacetPanel.js").StrataFacetPanel;
+    "strata-search-result": import("./SearchResult/SearchResult.js").StrataSearchResult;
+    "strata-context-switcher": import("./ContextSwitcher/ContextSwitcher.js").StrataContextSwitcher;
+    "strata-notification-item": import("./NotificationItem/NotificationItem.js").StrataNotificationItem;
+    "strata-audit-event": import("./AuditEvent/AuditEvent.js").StrataAuditEvent;
     "strata-avatar": import("./Avatar/Avatar.js").StrataAvatar;
     "strata-breadcrumb": import("./Breadcrumb/Breadcrumb.js").StrataBreadcrumb;
     "strata-menu": import("./Menu/Menu.js").StrataMenu;

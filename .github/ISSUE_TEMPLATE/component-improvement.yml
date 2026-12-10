@@ -30,7 +30,7 @@ body:
     id: platform_evidence
     attributes:
       label: Evidence from consuming platform
-      description: Describe the consuming platform (MamayaWiki, MediaWiki, VitePress, catalog) and concrete scenario. Describe only — never attach images or binaries.
+      description: Describe the consuming platform (MamayaWiki, the catalog) and concrete scenario. Describe only — never attach images or binaries.
     validations:
       required: true
 

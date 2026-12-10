@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import "../src/elements/index.ts";
 
 async function mount() {
@@ -47,16 +47,40 @@ describe("strata-message-bar", () => {
     bar.remove();
   });
 
-  it("uses assertive announcements for warning and error tones", async () => {
+  it("reserves assertive announcements for errors", async () => {
     const bar = await mount();
     bar.open = true;
-    for (const tone of ["warning", "error"] as const) {
+    const region = bar.shadowRoot?.querySelector(".strata-message-bar");
+
+    for (const tone of ["neutral", "info", "success", "warning"] as const) {
       bar.tone = tone;
       await bar.updateComplete;
-      const region = bar.shadowRoot?.querySelector(".strata-message-bar");
-      expect(region?.getAttribute("role")).toBe("alert");
-      expect(region?.getAttribute("aria-live")).toBe("assertive");
+      expect(region?.getAttribute("role")).toBe("status");
+      expect(region?.getAttribute("aria-live")).toBe("polite");
     }
+
+    bar.tone = "error";
+    await bar.updateComplete;
+    expect(region?.getAttribute("role")).toBe("alert");
+    expect(region?.getAttribute("aria-live")).toBe("assertive");
+    bar.remove();
+  });
+
+  it("emits the close event only once when duplicate close events arrive", async () => {
+    const bar = await mount();
+    bar.open = true;
+    await bar.updateComplete;
+    const closed = vi.fn();
+    bar.addEventListener("message-bar-close", closed);
+    const closeButton = bar.shadowRoot?.querySelector("strata-close-button");
+    closeButton?.dispatchEvent(
+      new CustomEvent("strata-close", { bubbles: true, composed: true }),
+    );
+    closeButton?.dispatchEvent(
+      new CustomEvent("strata-close", { bubbles: true, composed: true }),
+    );
+    expect(bar.open).toBe(false);
+    expect(closed).toHaveBeenCalledTimes(1);
     bar.remove();
   });
 

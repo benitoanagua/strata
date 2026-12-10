@@ -22,7 +22,7 @@ body:
     id: platform_evidence
     attributes:
       label: Evidence from consuming platform
-      description: Reference the host platform (e.g., MamayaWiki ASP.NET Core, MediaWiki, VitePress), affected views, and constraints (CSP, SSR, mobile). Describe only — do not attach images or binaries.
+      description: Reference the host platform (e.g., MamayaWiki ASP.NET Core, the component catalog), affected views, and constraints (CSP, SSR, mobile). Describe only — do not attach images or binaries.
       placeholder: "Platform: MamayaWiki (ASP.NET Core MVC/Razor)\nView/Route: ...\nObserved friction: ..."
     validations:
       required: true

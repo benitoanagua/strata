@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import "../src/elements/index.ts";
+
+const buttonCssPath = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../src/elements/Button/Button.css",
+);
 
 async function mount(attrs: Record<string, string> = {}) {
   const el = document.createElement("strata-button") as HTMLElement & {
@@ -82,7 +90,17 @@ describe("strata-button states", () => {
     const label = el.querySelector(".strata-button__label");
     expect(label?.textContent).toContain("Save");
     expect(label?.className).toContain("strata-button__label--hidden");
-    expect(el.querySelector(".strata-button__spinner")).toBeTruthy();
+    const spinner = el.querySelector("strata-spinner") as HTMLElement & {
+      decorative: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    expect(spinner).toBeTruthy();
+    await spinner.updateComplete;
+    expect(spinner.hasAttribute("decorative")).toBe(true);
+    expect(spinner.shadowRoot?.querySelector('[role="status"]')).toBeNull();
+    expect(
+      spinner.shadowRoot?.querySelector('[aria-hidden="true"]'),
+    ).toBeTruthy();
     el.remove();
   });
 
@@ -188,6 +206,81 @@ describe("strata-button icons and naming", () => {
     const el = await mount({ label: "Save", "aria-label": "Save draft" });
     expect(inner(el).getAttribute("aria-label")).toBe("Save draft");
     el.remove();
+  });
+});
+
+describe("strata-button geometry", () => {
+  const css = fs.readFileSync(buttonCssPath, "utf8");
+
+  function ruleBody(selector: string): string {
+    const match = css.match(
+      new RegExp(
+        `${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`,
+      ),
+    );
+    return match?.[1] ?? "";
+  }
+
+  it("applies the canonical medium radius on the base control", () => {
+    expect(ruleBody(".strata-button")).toContain(
+      "border-radius: var(--strata-radius-medium)",
+    );
+  });
+
+  it.each(["small", "medium", "large"])(
+    "size-%s does not override border-radius",
+    (size) => {
+      expect(ruleBody(`.strata-button--size-${size}`)).not.toContain(
+        "border-radius",
+      );
+    },
+  );
+
+  it.each(["filled", "outlined", "text", "elevated", "tonal"])(
+    "variant-%s does not override border-radius",
+    (variant) => {
+      const selectors = [
+        `.strata-button--variant-${variant}`,
+        `.strata-button--variant-${variant}:hover`,
+      ];
+      for (const selector of selectors) {
+        expect(ruleBody(selector)).not.toContain("border-radius");
+      }
+    },
+  );
+
+  it.each(["primary", "error", "success", "warning"])(
+    "color-%s does not override border-radius",
+    (color) => {
+      expect(ruleBody(`.strata-button--color-${color}`)).not.toContain(
+        "border-radius",
+      );
+    },
+  );
+
+  it("state rules do not override border-radius", () => {
+    for (const selector of [
+      ".strata-button:active",
+      ".strata-button:focus-visible",
+      ".strata-button--disabled,\n.strata-button:disabled",
+      ".strata-button--full-width",
+    ]) {
+      expect(ruleBody(selector)).not.toContain("border-radius");
+    }
+  });
+
+  it("keeps ripple clipping via border-radius: inherit", () => {
+    expect(ruleBody(".strata-button__ripple")).toContain(
+      "border-radius: inherit",
+    );
+  });
+
+  it("reuses the shared Spinner atom instead of defining a second spinner", () => {
+    expect(ruleBody(".strata-button__spinner")).toContain(
+      "display: inline-flex",
+    );
+    expect(css).not.toContain("@keyframes strata-spin");
+    expect(css).not.toContain("border-top-color: transparent");
   });
 });
 

@@ -8,14 +8,17 @@ Static web asset adapter for **ASP.NET Core MVC / Razor** hosts (such as MamayaW
 pnpm --filter @strata/integration-aspnet build
 ```
 
-Output directory: `integrations/aspnet/dist/strata-web/` (gitignored; generated on demand). It emits **only** these four files:
+Output directory: `integrations/aspnet/dist/strata-web/` (gitignored; generated on demand). It emits **only** these five files:
 
 | File               | Contents                                                                                                                               |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `strata.css`       | `@strata-design-system/tokens` + `@strata-design-system/components` + `@strata-design-system/prose` + `:not(:defined)` anti-FOUC rules |
 | `strata-fonts.css` | Google Fonts `@import` (`Source Serif 4`, `Source Sans 3`, `Source Code Pro`) + `--strata-font-*` root custom properties               |
 | `strata.js`        | Self-contained ES module (`components` + `lit` + `iconify-icon` + bundled `carbon:*` icons); zero bare specifiers, zero importmap      |
-| `manifest.json`    | Schema metadata (`strataVersion`, `gitSha`, `generatedAt`, SHA-256 hashes & byte sizes of the three assets, `elements`, `fonts`)       |
+| `strata-wiki.js`   | Slim bundle for wiki hosts: same self-contained contract, but only the `wiki` profile components (see below)                           |
+| `manifest.json`    | Schema metadata (`strataVersion`, `gitSha`, `generatedAt`, SHA-256 hashes & byte sizes of the assets, `elements`, `profiles`, `fonts`) |
+
+`manifest.json` also carries a `profiles` map (`wiki`, `media`) with the element list each profile registers. `strata-wiki.js` registers exactly the `wiki` profile elements; `strata.js` registers everything (backward compatible). Choose `strata-wiki.js` for content/wiki hosts that do not need gallery/carousel/media components — it parses ~6× less JavaScript (112 kB vs 659 kB at `0.2.0-next.5`).
 
 Asset hashes (`strata.css`, `strata-fonts.css`, `strata.js`) are deterministic across builds for identical inputs; only `manifest.json`'s `generatedAt` timestamp varies.
 
@@ -50,6 +53,7 @@ wwwroot/lib/strata/
   strata.css
   strata-fonts.css
   strata.js
+  strata-wiki.js   (optional — wiki-profile hosts)
   manifest.json
 ```
 
@@ -105,7 +109,7 @@ img-src 'self' data:;
 
 - **No `'unsafe-inline'` in `script-src` and no `'unsafe-eval'`** are ever required.
 - `https://fonts.googleapis.com` (`style-src`) and `https://fonts.gstatic.com` (`font-src`) match `manifest.json` `fonts.hosts` (`@import` in `strata-fonts.css` loads Google Fonts).
-- **`style-src-attr 'unsafe-inline'` is NOT required.** Since `0.2.0-next.3` no STRATA component sets the `style` attribute from its template: dynamic values go through `styleMap` or `element.style.setProperty` (CSSOM), which CSP does not block. A strict policy without `style-src-attr` works for every component.
+- **`style-src-attr 'unsafe-inline'` is NOT required.** No STRATA component sets the `style` attribute from its template: dynamic values go through CSSOM property writes (`element.style.setProperty`) or custom properties consumed by `adoptedStyleSheets`, neither of which CSP blocks. A strict policy without `style-src-attr` works for every component (verified by `packages/testing/visual/csp.spec.ts`).
 - **No `connect-src` is needed for fonts.** `strata-fonts.css` loads Google Fonts via `@import`, which is governed by `style-src` (stylesheet) and `font-src` (font files) — never `connect-src`. `manifest.json` `fonts.hosts` lists exactly these two hosts.
 
 ### Self-hosted fonts (decision)
@@ -159,6 +163,36 @@ All eleven STRATA form controls (`strata-text-field`, `strata-textarea`, `strata
 - Standard `<form method="post">` + `@Html.AntiForgeryToken()` works directly: controls submit their `name`/`value` in `FormData` (and `File` entries for `strata-file-upload`), participate in `form.reset()`, `fieldset[disabled]`, `checkValidity()`, and `reportValidity()`, and render validation errors in their accessible `role="alert"` zone.
 - `<strata-button type="submit">` invokes `form.requestSubmit(submitter)` (preserving `name`/`value`, `formaction`, `formmethod`, and `formnovalidate`); `<strata-button type="reset">` calls `form.reset()`.
 - Server-side `ModelState` validation errors from Razor can be bound directly to `error` and `error-message="..."` attributes on any form control (kebab-case attribute, e.g. `error-message="@ModelState["Title"]..."`).
+
+### TagHelpers (`asp-for` binding, STR-REQ-13)
+
+The package also ships a Razor TagHelper (`StrataDesignSystem.Web.TagHelpers.StrataFormTagHelper`) that binds STRATA controls to view models. Register it once in `Views/_ViewImports.cshtml`:
+
+```cshtml
+@addTagHelper *, StrataDesignSystem.Web
+```
+
+Any targeted `strata-*` element carrying `asp-for` then gets `name`, `label` (from `DisplayName` or a humanized property name), `required` (from `[Required]`), `value`/`checked` (current model value) and — only when the field is invalid — `error` + `error-message` derived from `ModelState`. Attributes are omitted entirely for valid fields (Lit boolean-attribute semantics). Elements without `asp-for` are left untouched, so plain markup keeps working.
+
+```razor
+<strata-text-field asp-for="Name" label="Name" required></strata-text-field>
+<strata-textarea asp-for="Body" rows="8"></strata-textarea>
+<strata-checkbox asp-for="Subscribe"></strata-checkbox>
+```
+
+Supported tags: `strata-text-field`, `strata-textarea`, `strata-select`, `strata-number-field`, `strata-date-field`, `strata-search-field`, `strata-slider`, `strata-radio-group`, `strata-checkbox`, `strata-switch`, `strata-file-upload`. `integrations/aspnet/sample` demonstrates the binding end-to-end, including `ModelState` errors after a failed POST.
+
+### Wiki profile bundle
+
+Hosts that only render wiki/content pages (no galleries, carousels or media players) can load `strata-wiki.js` instead of `strata.js`. It registers the `wiki` component profile only — the element list is published in `manifest.json` under `profiles.wiki.elements`. The two bundles are interchangeable at the markup level for wiki-profile elements; do not mix them on the same page.
+
+```html
+<script
+  type="module"
+  src="~/_content/StrataDesignSystem.Web/strata-wiki.js"
+  asp-append-version="true"
+></script>
+```
 
 ### Razor snippets for the SSR-oriented components
 

@@ -1,6 +1,7 @@
 <script lang="ts">
-  // Scenario D — data components with consistent sample data.
-  const regions = ["Altiplano", "Litoral", "Chaco", "Valles", "Puna", "Yungas", "Selva", "Pantanal"];
+  // Scenario D — data components share the catalog's article fixtures.
+  import { articles } from "../fixtures";
+  const regions = articles.map((article) => article.title);
   let page = $state(1);
   let filter = $state("");
   let view = $state("list");
@@ -13,18 +14,21 @@
       .filter((r) => !filter || r.toLowerCase().includes(filter.toLowerCase()))
       .sort((a, b) => (sort === "desc" ? b.localeCompare(a) : a.localeCompare(b))),
   );
-  const indexGroups =
-    '[{"heading":"A","items":[{"label":"Altiplano","href":"#"},{"label":"Andes","href":"#"}]},{"heading":"B","items":[{"label":"Bosque seco","href":"#"},{"label":"Bañado","href":"#"}]},{"heading":"C","items":[{"label":"Chaco","href":"#"},{"label":"Cordillera","href":"#"}]}]';
+  const indexGroups = JSON.stringify([
+    { heading: "A", items: articles.slice(0, 2).map((article) => ({ label: article.title, href: "#" })) },
+    { heading: "I", items: articles.slice(2, 4).map((article) => ({ label: article.title, href: "#" })) },
+    { heading: "T", items: articles.slice(4).map((article) => ({ label: article.title, href: "#" })) },
+  ]);
 
   let tableRows = $derived(
     rows.map((name, i) => ({
       name,
-      zone: ["Oeste", "Este", "Norte", "Centro", "Sur"][i % 5],
-      articles: 12 + ((i * 37) % 140),
+      zone: articles.find((article) => article.title === name)?.category ?? "General",
+      articles: articles.find((article) => article.title === name)?.wordCount ?? 0,
     })),
   );
   const tableColumns =
-    '[{"label":"Región"},{"label":"Zona"},{"label":"Artículos","numeric":true}]';
+    '[{"label":"Artículo"},{"label":"Área"},{"label":"Palabras","numeric":true}]';
   let tableRowsJson = $derived(
     JSON.stringify(tableRows.map((row) => [row.name, row.zone, row.articles])),
   );
@@ -32,7 +36,7 @@
 
 <div class="scenario scenario-data">
   <strata-filter-bar
-    items="Altiplano|Litoral|Chaco|Valles|Puna|Yungas|Selva|Pantanal"
+    items={regions.join("|")}
     value={filter}
     view={view}
     sort={sort}
@@ -62,14 +66,14 @@
     ></strata-index-list>
     <div class="data-side">
       <strata-ranked-list
-        label="Más leídas"
-        items="Salar de Uyuni|Lago Titicaca|Río Pilcomayo|Cordillera Real|Valle de la Luna"
+        label="Artículos destacados"
+        items={articles.slice(0, 5).map((article) => article.title).join("|")}
         divider
       ></strata-ranked-list>
       <strata-grille desktop="2" mobile="1" gap="small">
         {#each rows.slice(0, 4) as name (name)}
           <strata-grille-item>
-            <strata-card title={name} excerpt="Entrada de la serie regional." heading="4"></strata-card>
+            <strata-card title={name} excerpt={articles.find((article) => article.title === name)?.summary ?? ""} heading="4"></strata-card>
           </strata-grille-item>
         {/each}
       </strata-grille>

@@ -11,6 +11,8 @@ import type { TabsProps, TabChangeEvent } from "../../types/tabs.js";
 import type { StrataTab } from "./Tab.js";
 import type { StrataTabPanel } from "./TabPanel.js";
 
+let tabsInstanceSequence = 0;
+
 @customElement("strata-tabs")
 export class StrataTabs extends LitElement implements TabsProps {
   static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
@@ -19,6 +21,7 @@ export class StrataTabs extends LitElement implements TabsProps {
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   @state() private selected = 0;
+  private readonly instanceId = ++tabsInstanceSequence;
 
   @queryAssignedElements({ slot: "tabs", selector: "strata-tab" })
   private tabElements!: StrataTab[];
@@ -65,19 +68,20 @@ export class StrataTabs extends LitElement implements TabsProps {
 
       // Actualizar la propiedad 'active' del tab
       tab.active = isActive;
-      tab.panelId = `strata-tab-panel-${index}`;
-
-      if (this.disabled) {
-        tab.disabled = true;
-      } else {
-        tab.disabled = false;
-      }
+      tab.tabId = `strata-tabs-${this.instanceId}-tab-${index}`;
+      tab.panelId = this.panelElements[index]
+        ? `strata-tabs-${this.instanceId}-panel-${index}`
+        : "";
+      tab.groupDisabled = this.disabled;
     });
 
     // Update panels
     this.panelElements.forEach((panel, index) => {
       panel.active = index === this.selected;
-      panel.panelId = `strata-tab-panel-${index}`;
+      panel.panelId = `strata-tabs-${this.instanceId}-panel-${index}`;
+      panel.tabId = this.tabElements[index]
+        ? `strata-tabs-${this.instanceId}-tab-${index}`
+        : "";
     });
   }
 
@@ -85,7 +89,7 @@ export class StrataTabs extends LitElement implements TabsProps {
     const target = e.target as Element;
     const tab = target.closest("strata-tab");
 
-    if (tab && !this.disabled) {
+    if (tab && !this.disabled && !tab.disabled) {
       const index = this.tabElements.indexOf(tab);
       if (index > -1) {
         this.onSelect(index);
@@ -97,26 +101,41 @@ export class StrataTabs extends LitElement implements TabsProps {
     if (this.disabled) return;
 
     const key = e.key;
+    if (!this.tabElements?.length) return;
+    const enabledIndexes = this.tabElements
+      .map((tab, index) => (tab.disabled ? -1 : index))
+      .filter((index) => index >= 0);
+    if (!enabledIndexes.length) return;
     let newIndex = this.selected;
 
     switch (key) {
-      case "ArrowLeft":
+      case "ArrowLeft": {
         e.preventDefault();
+        const current = enabledIndexes.indexOf(this.selected);
         newIndex =
-          this.selected > 0 ? this.selected - 1 : this.tabElements.length - 1;
+          enabledIndexes[
+            current < 0
+              ? enabledIndexes.length - 1
+              : (current - 1 + enabledIndexes.length) % enabledIndexes.length
+          ];
         break;
-      case "ArrowRight":
+      }
+      case "ArrowRight": {
         e.preventDefault();
+        const current = enabledIndexes.indexOf(this.selected);
         newIndex =
-          this.selected < this.tabElements.length - 1 ? this.selected + 1 : 0;
+          enabledIndexes[
+            current < 0 ? 0 : (current + 1) % enabledIndexes.length
+          ];
         break;
+      }
       case "Home":
         e.preventDefault();
-        newIndex = 0;
+        newIndex = enabledIndexes[0];
         break;
       case "End":
         e.preventDefault();
-        newIndex = this.tabElements.length - 1;
+        newIndex = enabledIndexes[enabledIndexes.length - 1];
         break;
       default:
         return;
@@ -137,11 +156,11 @@ export class StrataTabs extends LitElement implements TabsProps {
           @click="${this.handleTabClick}"
           @keydown="${this.handleKeyDown}"
         >
-          <slot name="tabs"></slot>
+          <slot name="tabs" @slotchange=${() => this.updateTabs()}></slot>
         </div>
 
         <div class="strata-tabs__content">
-          <slot name="panels"></slot>
+          <slot name="panels" @slotchange=${this.updateTabs}></slot>
         </div>
       </div>
     `;

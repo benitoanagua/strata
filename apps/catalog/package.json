@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@faker-js/faker": "10.6.0",
     "@strata-design-system/components": "workspace:*",
     "@strata-design-system/prose": "workspace:*",
     "@strata-design-system/tokens": "workspace:*",

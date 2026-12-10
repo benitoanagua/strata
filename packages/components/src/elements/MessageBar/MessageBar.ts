@@ -4,13 +4,18 @@ import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./MessageBar.css?inline";
 import { StrataElement } from "../StrataBase.js";
 import { safeHref } from "../../utils/items.js";
+import { feedbackToneStyles } from "../../utils/feedback-styles.js";
 
 type MessageBarPosition = "top" | "bottom";
 type MessageBarTone = "neutral" | "info" | "success" | "warning" | "error";
 
 @customElement("strata-message-bar")
 export class StrataMessageBar extends StrataElement {
-  static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
+  static styles = [
+    unsafeCSS(baseCSS),
+    feedbackToneStyles,
+    unsafeCSS(componentCSS),
+  ];
 
   @property({ type: Boolean, reflect: true }) open = false;
   @property({ type: String }) title = "";
@@ -23,6 +28,7 @@ export class StrataMessageBar extends StrataElement {
   @property({ type: String, attribute: "action-href" }) actionHref = "";
 
   private close = () => {
+    if (!this.open) return;
     this.open = false;
     this.dispatchEvent(
       new CustomEvent("message-bar-close", {
@@ -34,11 +40,11 @@ export class StrataMessageBar extends StrataElement {
 
   render() {
     const actionHref = safeHref(this.actionHref);
-    const role =
-      this.tone === "error" || this.tone === "warning" ? "alert" : "status";
+    // Reserve assertive announcements for errors; warnings remain polite status updates.
+    const role = this.tone === "error" ? "alert" : "status";
     return html`
       <section
-        class="strata-message-bar"
+        class="strata-message-bar strata-feedback-tone--${this.tone}"
         role=${role}
         aria-live=${role === "alert" ? "assertive" : "polite"}
         aria-atomic="true"

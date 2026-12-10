@@ -16,7 +16,7 @@ export class StrataBreadcrumb extends StrataElement {
     strataComponentStyles,
     css`
       a {
-        color: inherit;
+        color: var(--strata-color-accent-link);
       }
       a:hover {
         text-decoration: underline;
@@ -41,7 +41,7 @@ export class StrataBreadcrumb extends StrataElement {
         gap: 8px;
       }
       ::slotted(a) {
-        color: inherit;
+        color: var(--strata-color-accent-link);
         text-decoration: none;
       }
       ::slotted(a:hover) {

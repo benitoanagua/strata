@@ -1,9 +1,13 @@
-import { html } from "lit";
+import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
-import { StrataElement } from "../StrataBase.js";
+import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
 @customElement("strata-stepper")
 export class StrataStepper extends StrataElement {
+  static styles = [
+    strataComponentStyles,
+    css`\n    .strata-stepper { display: inline-flex; align-items: center; gap: 12px; border: 1px solid var(--strata-color-border-subtle); border-radius: var(--strata-radius-small); padding: 4px; }\n    .strata-stepper button { width: 32px; height: 32px; border: 0; background: transparent; color: inherit; }\n    .strata-stepper__value { min-width: 2ch; text-align: center; font: var(--strata-type-numeric-small) var(--strata-font-mono); font-variant-numeric: tabular-nums; }\n  `,
+  ];
   @property({ type: Number }) value = 0;
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Number }) min = 0;

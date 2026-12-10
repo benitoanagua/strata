@@ -12,6 +12,7 @@ import type {
 import { safeHref } from "../../utils/items.js";
 import { attachFormInternals } from "../../utils/formAssociated.js";
 import { strataTranslate } from "../../i18n.js";
+import "../Spinner/Spinner.js";
 
 @customElement("strata-button")
 export class StrataButton extends LitElement {
@@ -242,7 +243,11 @@ export class StrataButton extends LitElement {
     if (this.loading) {
       return html`
         <span class="strata-button__loading" aria-hidden="true">
-          <span class="strata-button__spinner"></span>
+          <strata-spinner
+            class="strata-button__spinner"
+            size="small"
+            decorative
+          ></strata-spinner>
         </span>
         <span class="strata-button__label strata-button__label--hidden"
           >${this.label}</span

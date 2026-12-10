@@ -4,7 +4,6 @@ import path from "node:path";
 const root = process.cwd();
 const roots = [
   path.join(root, "packages/components/src"),
-  path.join(root, "integrations/mediawiki"),
   path.join(root, "integrations/aspnet/src"),
 ];
 const violations = [];
@@ -25,6 +24,16 @@ const allowedRadiusSelectors = [
   { files: ["Carousel.css"], selectors: ["__dot"] },
   // Switch thumb.
   { files: ["Switch.ts"], selectors: ["__thumb"] },
+  // Notification status dot.
+  { files: ["NotificationItem.ts"], selectors: [".marker"] },
+  // Review checklist status mark.
+  { files: ["ReviewChecklist.ts"], selectors: [".mark"] },
+  // Standalone Spinner component (mirrors .strata-spinner in StrataBase).
+  { files: ["Spinner.ts"], selectors: [".strata-spinner"] },
+  // Timeline event dot.
+  { files: ["Timeline.ts"], selectors: [".marker"] },
+  // Editor frame status dot.
+  { files: ["EditorFrame.ts"], selectors: [".status::before"] },
 ];
 
 // Elevation law: resting components never cast a shadow. Only floating layers
@@ -38,6 +47,10 @@ const floatingLayerFiles = [
   "Drawer.css",
   "Alert.ts",
   "StrataBase.ts",
+  "DateField.ts",
+  "Select.ts",
+  // Mobile collapsible sidebar renders as a fixed drawer overlay.
+  "AppShell.ts",
 ];
 
 const allowedBorderWidth =

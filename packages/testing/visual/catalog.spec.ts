@@ -7,7 +7,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 const LIBRARY_ENTRIES = catalog.length;
-const SCENARIOS = 6;
+// Mirrors apps/catalog/src/lib/scenarios.ts — kept as a literal because
+// importing that module would pull .svelte components into the test runner.
+const SCENARIOS = 7;
 
 /**
  * The sidebar tree runs in `expand-mode="single"`, so entries are only in
@@ -400,13 +402,19 @@ test("viewer settings control theme, surface and viewport", async ({
   await page.goto("/#/button");
   await page.locator("strata-viewer-settings .vs-toggle").click();
   const panel = page.locator(".vs-panel");
-  await panel.getByLabel("Theme").selectOption("dark");
+  const choose = async (label: string, option: string) => {
+    await panel
+      .getByRole("combobox", { name: new RegExp(`^${label}`) })
+      .click();
+    await page.getByRole("option", { name: option, exact: true }).click();
+  };
+  await choose("Theme", "dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await panel.getByLabel("Surface").selectOption("light");
+  await choose("Surface", "light");
   await expect(page.locator(".canvas")).toHaveAttribute("data-theme", "light");
-  await panel.getByLabel("Surface").selectOption("grid");
+  await choose("Surface", "grid");
   await expect(page.locator(".canvas")).toHaveClass(/canvas-grid/);
-  await panel.getByLabel("Viewport").selectOption("mobile");
+  await choose("Viewport", "mobile");
   await expect(page.locator(".preview-viewport")).toHaveClass(
     /viewport-mobile/,
   );
@@ -457,7 +465,7 @@ test("single-line form controls share one control height", async ({ page }) => {
       .first()
       .evaluate((host) => {
         const inner = host.shadowRoot?.querySelector(
-          "input, select, .strata-field",
+          "input, select, .strata-field, .strata-select__trigger",
         );
         return inner ? inner.getBoundingClientRect().height : 0;
       });

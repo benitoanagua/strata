@@ -1,5 +1,5 @@
 import { html, css, nothing } from "lit";
-import { customElement, property, query } from "lit/decorators.js";
+import { customElement, property, query, state } from "lit/decorators.js";
 import { emitValueEvent } from "../../events.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import {
@@ -31,11 +31,6 @@ const jsonConverter = {
 
 type NormalizedOption = { value: string; label: string; disabled?: boolean };
 
-// Kept as a standalone template (not nested in the select markup) so option
-// labels render without template whitespace inside <option> text.
-const renderOption = ({ value, label, disabled }: NormalizedOption) =>
-  html`<option value=${value} ?disabled=${disabled}>${label}</option>`;
-
 @customElement("strata-select")
 export class StrataSelect extends StrataElement {
   static formAssociated = true;
@@ -44,50 +39,118 @@ export class StrataSelect extends StrataElement {
     strataComponentStyles,
     css`
       .strata-select-wrapper {
+        position: relative;
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: 6px;
       }
-      label {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 6px;
+      .strata-select__label {
         font: var(--strata-type-label-medium) var(--strata-font-sans);
+        color: var(--strata-color-text-secondary);
       }
-      .strata-select-wrapper {
+      .strata-select {
         position: relative;
       }
-      .strata-select-wrapper iconify-icon {
-        position: absolute;
-        right: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--strata-color-text-secondary);
-        pointer-events: none;
-      }
-      select {
+      .strata-select__trigger {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
         width: 100%;
         min-width: 0;
         min-height: 44px;
-        padding: 9px 36px 9px 12px;
-        appearance: none;
+        padding: 9px 12px;
         border: var(--strata-border-small) solid
           var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-small);
         background: var(--strata-color-surface-page);
         color: var(--strata-color-text-primary);
         font: var(--strata-type-body-medium) var(--strata-font-sans);
+        text-align: left;
       }
-      select:focus-visible {
+      .strata-select__trigger:hover:not(:disabled) {
+        background: var(--strata-color-surface-hover);
+      }
+      .strata-select__trigger:focus-visible {
         outline: 2px solid var(--strata-color-focus-ring);
         outline-offset: 2px;
       }
-      select:disabled {
+      .strata-select__trigger:disabled {
         opacity: 0.45;
         cursor: not-allowed;
       }
-      select[aria-invalid="true"] {
+      .strata-select__trigger[aria-invalid="true"] {
         border-color: var(--strata-color-status-error);
+      }
+      .strata-select__value {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .strata-select__trigger iconify-icon {
+        flex: 0 0 auto;
+        font-size: 16px;
+        color: var(--strata-color-text-secondary);
+        pointer-events: none;
+        transition: transform var(--strata-motion-fast)
+          var(--strata-ease-standard);
+      }
+      .strata-select[data-open="true"] .strata-select__trigger iconify-icon {
+        transform: rotate(180deg);
+      }
+      .strata-select__popup {
+        position: fixed;
+        z-index: 80;
+        top: 0;
+        left: 0;
+        max-height: min(320px, 50vh);
+        overflow-y: auto;
+        padding: 4px;
+        border: 1px solid var(--strata-color-border-subtle);
+        border-radius: var(--strata-radius-medium);
+        background: var(--strata-color-surface-raised);
+        box-shadow: var(--strata-shadow-popover);
+      }
+      .strata-select__popup[hidden] {
+        display: none;
+      }
+      .strata-select__option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 36px;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: var(--strata-radius-small);
+        background: transparent;
+        color: var(--strata-color-text-primary);
+        font: var(--strata-type-body-medium) var(--strata-font-sans);
+        text-align: left;
+        cursor: pointer;
+      }
+      .strata-select__option:hover:not([aria-disabled="true"]) {
+        background: var(--strata-color-surface-hover);
+      }
+      .strata-select__option[data-active="true"] {
+        background: var(--strata-color-surface-subtle);
+      }
+      .strata-select__option[aria-disabled="true"] {
+        color: var(--strata-color-text-disabled);
+        cursor: not-allowed;
+      }
+      .strata-select__option[aria-selected="true"] {
+        background: var(--strata-color-surface-selected);
+        font-weight: 600;
+      }
+      .strata-select__option-label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
     `,
   ];
@@ -103,16 +166,24 @@ export class StrataSelect extends StrataElement {
   @property({ attribute: "error-message" }) errorMessage = "";
   /**
    * Options as strings or { value, label, disabled } objects. Native <option>
-   * children are supported too and are mirrored into the internal select.
+   * children are supported too and are mirrored into the option list.
    */
   @property({ attribute: "options", converter: jsonConverter })
   options: Array<string | StrataSelectOption> | string = [];
 
-  @query("select") private selectEl?: HTMLSelectElement;
+  @state() private open = false;
+  @state() private activeIndex = -1;
+
+  @query(".strata-select__trigger") private triggerEl?: HTMLButtonElement;
+  @query(".strata-select__popup") private popupEl?: HTMLElement;
 
   private readonly errorId = createUniqueId("strata-select-error");
+  private readonly listboxId = createUniqueId("strata-select-listbox");
+  private readonly labelId = createUniqueId("strata-select-label");
+  private readonly valueId = createUniqueId("strata-select-value");
   private slotOptions: NormalizedOption[] = [];
   private optionObserver?: MutationObserver;
+  private outsideListener: ((event: Event) => void) | null = null;
 
   get form(): HTMLFormElement | null {
     return this.formCtrl.form;
@@ -156,12 +227,25 @@ export class StrataSelect extends StrataElement {
       characterData: true,
       attributes: true,
     });
+    this.outsideListener = (event: Event) => {
+      if (!this.open) return;
+      if (!event.composedPath().includes(this)) this.closePicker();
+    };
+    document.addEventListener("pointerdown", this.outsideListener, true);
     this.syncFormState();
   }
 
   override disconnectedCallback() {
     this.optionObserver?.disconnect();
     this.optionObserver = undefined;
+    if (this.outsideListener) {
+      document.removeEventListener("pointerdown", this.outsideListener, true);
+      this.outsideListener = null;
+    }
+    if (typeof window !== "undefined") {
+      window.removeEventListener("scroll", this.boundReposition, true);
+      window.removeEventListener("resize", this.boundReposition);
+    }
     super.disconnectedCallback();
   }
 
@@ -174,6 +258,7 @@ export class StrataSelect extends StrataElement {
   formResetCallback() {
     this.value = this.getAttribute("value") ?? "";
     this.formCtrl.reset();
+    this.closePicker();
     this.syncFormState();
   }
 
@@ -198,61 +283,6 @@ export class StrataSelect extends StrataElement {
     );
     this.syncFormState();
     this.requestUpdate();
-  }
-
-  private resolveEffectiveValue(): string {
-    if (this.value) return this.value;
-    if (this.selectEl) return this.selectEl.value;
-    const first = this.normalizedOptions().find((opt) => !opt.disabled);
-    return first ? first.value : "";
-  }
-
-  private syncFormState() {
-    const disabled = this.isDisabled;
-    const effective = this.resolveEffectiveValue();
-    this.formCtrl.setValue(disabled ? null : effective);
-    const missing = Boolean(this.required && !effective);
-    this.formCtrl.syncValidity(
-      disabled,
-      missing
-        ? {
-            flags: { valueMissing: true },
-            message: this.t("validation.selectItem"),
-          }
-        : { flags: {}, message: "" },
-      this.selectEl,
-    );
-  }
-
-  private handleInput(event: Event) {
-    if (this.isDisabled) return;
-    this.value = (event.target as HTMLSelectElement).value;
-    this.syncFormState();
-    emitValueEvent(this, "strata-input", this.value);
-  }
-
-  private handleChange() {
-    if (!this.isDisabled) {
-      this.syncFormState();
-      emitValueEvent(this, "strata-change", this.value);
-    }
-  }
-
-  protected override willUpdate() {
-    this.syncFormState();
-  }
-
-  protected override updated() {
-    // `.value` is bound before the option list commits, so re-assert it once
-    // the options exist; otherwise the select falls back to the first option.
-    const select = this.renderRoot.querySelector("select");
-    if (!select) return;
-    if (this.value) {
-      if (select.value !== this.value) select.value = this.value;
-    } else if (select.selectedIndex === -1) {
-      select.selectedIndex = 0;
-    }
-    this.syncFormState();
   }
 
   private normalizedOptions(): NormalizedOption[] {
@@ -291,33 +321,305 @@ export class StrataSelect extends StrataElement {
     return normalized.length ? normalized : this.slotOptions;
   }
 
+  private resolveEffectiveValue(options = this.normalizedOptions()): string {
+    if (this.value) return this.value;
+    const first = options.find((opt) => !opt.disabled);
+    return first ? first.value : "";
+  }
+
+  private syncFormState() {
+    const disabled = this.isDisabled;
+    const effective = this.resolveEffectiveValue();
+    this.formCtrl.setValue(disabled ? null : effective);
+    const missing = Boolean(this.required && !effective);
+    this.formCtrl.syncValidity(
+      disabled,
+      missing
+        ? {
+            flags: { valueMissing: true },
+            message: this.t("validation.selectItem"),
+          }
+        : { flags: {}, message: "" },
+      this.triggerEl,
+    );
+  }
+
+  private enabledIndices(options: NormalizedOption[]): number[] {
+    return options.flatMap((opt, index) => (opt.disabled ? [] : [index]));
+  }
+
+  private openPicker() {
+    if (this.isDisabled || this.open) return;
+    const options = this.normalizedOptions();
+    const effective = this.resolveEffectiveValue(options);
+    const selected = options.findIndex((opt) => opt.value === effective);
+    this.activeIndex =
+      selected >= 0 ? selected : (this.enabledIndices(options)[0] ?? -1);
+    this.open = true;
+    if (typeof window !== "undefined") {
+      window.addEventListener("scroll", this.boundReposition, true);
+      window.addEventListener("resize", this.boundReposition);
+    }
+    this.reposition();
+  }
+
+  private closePicker() {
+    if (!this.open) return;
+    this.open = false;
+    this.activeIndex = -1;
+    if (typeof window !== "undefined") {
+      window.removeEventListener("scroll", this.boundReposition, true);
+      window.removeEventListener("resize", this.boundReposition);
+    }
+  }
+
+  private boundReposition = () => this.reposition();
+
+  /**
+   * The popup uses `position: fixed` so ancestor `overflow` containers
+   * cannot clip it; it tracks the trigger's viewport rect and flips above
+   * the trigger when there is not enough room below.
+   */
+  private reposition() {
+    const trigger = this.triggerEl;
+    if (!this.open || !trigger || typeof window === "undefined") return;
+    const rect = trigger.getBoundingClientRect();
+    const gap = 4;
+    const width = Math.max(0, rect.width);
+    let left = rect.left;
+    if (left + width > window.innerWidth - 8) {
+      left = window.innerWidth - width - 8;
+    }
+    left = Math.min(
+      Math.max(left, 8),
+      Math.max(8, window.innerWidth - width - 8),
+    );
+    const popHeight =
+      this.popupEl?.offsetHeight || Math.min(320, window.innerHeight * 0.5);
+    const spaceBelow = window.innerHeight - rect.bottom - gap;
+    const spaceAbove = rect.top - gap;
+    const top =
+      spaceBelow < popHeight && spaceAbove > spaceBelow
+        ? rect.top - popHeight - gap
+        : rect.bottom + gap;
+    // Position via CSSOM, not a style attribute: strict CSP without
+    // style-src-attr 'unsafe-inline' blocks inline style attributes.
+    const el = this.popupEl;
+    if (!el) return;
+    el.style.top = `${Math.max(gap, top)}px`;
+    el.style.left = `${left}px`;
+    el.style.width = `${width}px`;
+  }
+
+  private togglePicker() {
+    if (this.isDisabled) return;
+    if (this.open) {
+      this.closePicker();
+    } else {
+      this.openPicker();
+    }
+  }
+
+  private moveActive(step: number) {
+    const options = this.normalizedOptions();
+    const enabled = this.enabledIndices(options);
+    if (!enabled.length) return;
+    const current = enabled.indexOf(this.activeIndex);
+    const next =
+      current === -1
+        ? step > 0
+          ? enabled[0]
+          : enabled[enabled.length - 1]
+        : enabled[(current + step + enabled.length) % enabled.length];
+    this.activeIndex = next;
+  }
+
+  private moveActiveTo(edge: "first" | "last") {
+    const enabled = this.enabledIndices(this.normalizedOptions());
+    if (!enabled.length) return;
+    this.activeIndex =
+      edge === "first" ? enabled[0] : enabled[enabled.length - 1];
+  }
+
+  private commitActive() {
+    const option = this.normalizedOptions()[this.activeIndex];
+    if (!option || option.disabled || this.isDisabled) return;
+    this.selectOption(option);
+  }
+
+  private selectOption(option: NormalizedOption) {
+    if (this.isDisabled || option.disabled) return;
+    this.value = option.value;
+    this.syncFormState();
+    emitValueEvent(this, "strata-input", this.value);
+    emitValueEvent(this, "strata-change", this.value);
+    this.closePicker();
+    this.triggerEl?.focus();
+  }
+
+  private handleTriggerClick() {
+    this.togglePicker();
+  }
+
+  private handleTriggerKeydown(event: KeyboardEvent) {
+    if (this.isDisabled) return;
+    if (!this.open) {
+      if (
+        event.key === "ArrowDown" ||
+        event.key === "ArrowUp" ||
+        event.key === "Enter" ||
+        event.key === " "
+      ) {
+        // preventDefault stops the button's native click activation, so the
+        // picker does not open twice.
+        event.preventDefault();
+        this.openPicker();
+      }
+      return;
+    }
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        this.moveActive(1);
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        this.moveActive(-1);
+        break;
+      case "Home":
+        event.preventDefault();
+        this.moveActiveTo("first");
+        break;
+      case "End":
+        event.preventDefault();
+        this.moveActiveTo("last");
+        break;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        this.commitActive();
+        break;
+      case "Escape":
+        event.preventDefault();
+        event.stopPropagation();
+        this.closePicker();
+        break;
+      case "Tab":
+        this.closePicker();
+        break;
+    }
+  }
+
+  private handlePopupKeydown(event: KeyboardEvent) {
+    if (event.key === "Escape" && this.open) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.closePicker();
+      this.triggerEl?.focus();
+    }
+  }
+
+  private handleOptionClick(index: number) {
+    const option = this.normalizedOptions()[index];
+    if (option) this.selectOption(option);
+  }
+
+  private handleOptionHover(index: number) {
+    const option = this.normalizedOptions()[index];
+    if (option && !option.disabled && index !== this.activeIndex) {
+      this.activeIndex = index;
+    }
+  }
+
+  protected override willUpdate() {
+    this.syncFormState();
+  }
+
+  protected override updated() {
+    if (this.open) this.reposition();
+    if (!this.open) return;
+    const active = this.renderRoot.querySelector<HTMLElement>(
+      '.strata-select__option[data-active="true"]',
+    );
+    active?.scrollIntoView?.({ block: "nearest" });
+  }
+
   render() {
     const displayError = this.formCtrl.activeErrorMessage(
       this.error,
       this.errorMessage,
     );
     const isInvalid = this.error || Boolean(displayError);
+    const options = this.normalizedOptions();
+    const effective = this.resolveEffectiveValue(options);
+    const selected = options.find((opt) => opt.value === effective);
+    const displayLabel = selected?.label ?? this.value;
+    const activeDescendant =
+      this.open && this.activeIndex >= 0
+        ? `${this.listboxId}-opt-${this.activeIndex}`
+        : nothing;
 
     return html`<div class="strata-select-wrapper">
-      <label>
-        ${this.label}
-        <select
-          name=${this.name || nothing}
-          .value=${this.value}
+      ${
+        this.label
+          ? html`<span class="strata-select__label" id=${this.labelId}
+              >${this.label}</span
+            >`
+          : nothing
+      }
+      <div class="strata-select" data-open=${this.open ? "true" : nothing}>
+        <button
+          type="button"
+          class="strata-select__trigger"
           ?disabled=${this.isDisabled}
-          ?required=${this.required}
+          role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded=${this.open ? "true" : "false"}
+          aria-controls=${this.listboxId}
+          aria-activedescendant=${activeDescendant}
+          aria-labelledby=${
+            this.label ? `${this.labelId} ${this.valueId}` : this.valueId
+          }
           aria-invalid=${isInvalid ? "true" : "false"}
           aria-describedby=${displayError ? this.errorId : nothing}
-          @input=${this.handleInput}
-          @change=${this.handleChange}
+          @click=${this.handleTriggerClick}
+          @keydown=${this.handleTriggerKeydown}
         >
-          ${this.normalizedOptions().map(renderOption)}
-        </select>
-        <iconify-icon
-          icon="carbon:chevron-down"
-          aria-hidden="true"
-        ></iconify-icon>
-      </label>
+          <span class="strata-select__value" id=${this.valueId}
+            >${displayLabel}</span
+          >
+          <iconify-icon
+            class="strata-select__icon"
+            icon="carbon:chevron-down"
+            aria-hidden="true"
+          ></iconify-icon>
+        </button>
+        <div
+          class="strata-select__popup"
+          role="listbox"
+          id=${this.listboxId}
+          aria-labelledby=${this.label ? this.labelId : this.valueId}
+          ?hidden=${!this.open}
+          @keydown=${this.handlePopupKeydown}
+        >
+          ${options.map(
+            (option, index) => html`
+              <div
+                class="strata-select__option"
+                role="option"
+                id=${`${this.listboxId}-opt-${index}`}
+                aria-selected=${option.value === effective ? "true" : "false"}
+                aria-disabled=${option.disabled ? "true" : nothing}
+                data-active=${index === this.activeIndex ? "true" : nothing}
+                @click=${() => this.handleOptionClick(index)}
+                @pointermove=${() => this.handleOptionHover(index)}
+              >
+                <span class="strata-select__option-label">${option.label}</span>
+              </div>
+            `,
+          )}
+        </div>
+      </div>
       ${displayError ? renderErrorAlert(this.errorId, displayError) : nothing}
     </div>`;
   }

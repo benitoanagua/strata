@@ -1,5 +1,4 @@
 import { css, html } from "lit";
-import { styleMap } from "lit/directives/style-map.js";
 
 import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
@@ -73,10 +72,14 @@ export class StrataReadingProgress extends StrataElement {
       aria-valuemax="100"
       aria-valuenow=${Math.round(this.progress * 100)}
     >
-      <div
-        class="bar"
-        style=${styleMap({ transform: `scaleX(${this.progress})` })}
-      ></div>
+      <div class="bar"></div>
     </div>`;
+  }
+
+  // Transform is applied via CSSOM so the component works under a strict CSP
+  // without style-src-attr 'unsafe-inline' (no styleMap/style attribute).
+  override updated() {
+    const bar = this.shadowRoot?.querySelector<HTMLElement>(".bar");
+    if (bar) bar.style.transform = `scaleX(${this.progress})`;
   }
 }

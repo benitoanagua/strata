@@ -1,6 +1,7 @@
 import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { focusRingStyles } from "../../utils/interaction-styles.js";
 
 /**
  * Floating content associated with an optional trigger. Opens by click or
@@ -10,6 +11,7 @@ import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 export class StrataPopover extends StrataElement {
   static styles = [
     strataComponentStyles,
+    focusRingStyles,
     css`
       :host {
         display: inline-block;
@@ -68,10 +70,6 @@ export class StrataPopover extends StrataElement {
       }
       .strata-popover__trigger:hover {
         background: var(--strata-color-surface-hover);
-      }
-      .strata-popover__trigger:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
       }
     `,
   ];

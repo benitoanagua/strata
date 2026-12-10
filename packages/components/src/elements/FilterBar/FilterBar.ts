@@ -4,6 +4,7 @@ import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { emitValueEvent } from "../../events.js";
 import { parseItems } from "../../utils/items.js";
 import "../Badge/Badge.js";
+import "../SearchField/SearchField.js";
 
 export interface StrataFilterFacet {
   name: string;
@@ -70,7 +71,6 @@ export class StrataFilterBar extends StrataElement {
         color: var(--strata-color-text-primary);
       }
       .tool:focus-visible,
-      input:focus-visible,
       select:focus-visible {
         outline: 2px solid var(--strata-color-focus-ring);
         outline-offset: 2px;
@@ -86,16 +86,11 @@ export class StrataFilterBar extends StrataElement {
         white-space: nowrap;
         border: 0;
       }
-      .search {
+      .search-field {
+        display: block;
+        flex: 1 1 10rem;
         min-width: 10rem;
         max-width: 16rem;
-        height: 2.25rem;
-        padding-inline: var(--strata-space-3);
-        border: 1px solid var(--strata-color-border);
-        border-radius: var(--strata-radius-small);
-        background: var(--strata-color-surface-page);
-        color: var(--strata-color-text-primary);
-        font: var(--strata-type-label-medium) var(--strata-font-sans);
       }
       select {
         min-height: 2.25rem;
@@ -238,7 +233,17 @@ export class StrataFilterBar extends StrataElement {
           ${this.chip(this.allLabel || this.t("control.all"), "")}${items.map((item) => this.chip(item.label, item.label))}
         </ul>
       </div>
-      ${this.searchable ? html`<input class="search" type="search" aria-label=${this.searchPlaceholder || this.t("field.search")} placeholder=${this.searchPlaceholder || this.t("field.search")} .value=${this.search} @input=${(e: Event) => this.set({ search: (e.target as HTMLInputElement).value })} />` : nothing}
+      ${
+        this.searchable
+          ? html`<strata-search-field
+              class="search-field"
+              label=${this.searchPlaceholder || this.t("field.search")}
+              placeholder=${this.searchPlaceholder || this.t("field.search")}
+              .value=${this.search}
+              @strata-input=${(e: CustomEvent<{ value: string }>) => this.set({ search: e.detail.value })}
+            ></strata-search-field>`
+          : nothing
+      }
       ${
         facets.length
           ? html`<div

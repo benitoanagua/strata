@@ -18,31 +18,39 @@ apps/catalog
 
 ## Repository layout convention
 
-- `apps/` — executables or deployables. Only `apps/catalog` (the internal Svelte playground) lives here.
-- `packages/` — what gets published to npm: `@strata-design-system/tokens`, `@strata-design-system/core`, `@strata-design-system/components`, `@strata-design-system/prose`.
-- `integrations/` — platform adapters that consume `packages/*` and translate STRATA into a foreign system's conventions. Currently `@strata/integration-aspnet`, `@strata/integration-mediawiki` and `@strata/integration-vitepress`; see `integrations/README.md` for the contract.
+- `apps/` — executables or deployables. `apps/catalog` is the internal Svelte playground.
+- `packages/` — publishable packages: tokens, core, components and prose.
+- `integrations/` — platform adapters. ASP.NET Core is the supported adapter for MamayaWiki; other adapters retain their separately documented status.
 - `tooling/` — lint rules, token validation and shared configuration.
+- `docs/adr/` — accepted architecture decisions.
+
+## Consumer profiles
+
+The public component inventory is broad. The recommended wiki consumer surface is a focused profile, while media-oriented components remain available as an opt-in profile.
+
+- **wiki**: knowledge navigation, forms, dashboard/data presentation, prose, review, provenance, audit and integration primitives.
+- **media**: carousel, slideshow, gallery, ticker, grille, ranked-list, share, slider and author-box where their primary consumer role is media/editorial presentation rather than the wiki workflow.
+
+The profile split is an additive packaging boundary, not a deletion policy. The main root entry remains the compatibility entry point. The `./wiki`, `./media` and data-only `./catalog` export subpaths are shipped (`src/wiki.ts`, `src/media.ts`, `src/catalog.ts`), verified against generated declarations, and covered by `packages/components/test/profiles*.test.ts`. `STRATA_COMPONENT_PROFILES` marks every canonical tag; the ASP.NET adapter emits a matching `strata-wiki.js` bundle.
+
+ADR: [0002 — Wiki and media profiles](adr/0002-wiki-media-profiles.md).
 
 ## Packages
 
-- `@strata-design-system/tokens`: primitive and semantic design tokens, CSS output, typography and a monotone-first (warm ink on paper) color contract with a single accent ink.
-- `@strata-design-system/core`: shared type contracts, theme utilities and the Scale Law.
-- `@strata-design-system/components`: publishable Lit Web Components and their public TypeScript contracts.
-- `@strata-design-system/prose`: platform-agnostic reading layer (serif body, editorial measure, filetes) exported as `prose.css`. Any site can consume it on top of `@strata-design-system/tokens`.
-- `@strata/integration-aspnet` (private): self-contained static web asset bundle (`strata.css`, `strata-fonts.css`, `strata.js`, `manifest.json`) for ASP.NET Core MVC/Razor hosts under strict CSP.
-- `@strata/integration-mediawiki` (private): MediaWiki 1.39+ skin; keeps only `.mw-*` chrome and delegates article styling to `@strata-design-system/prose`.
-- `@strata/integration-vitepress` (private): minimal VitePress theme consuming tokens + prose — proof the reading layer is platform-agnostic.
+- `@strata-design-system/tokens`: semantic design tokens, CSS output, typography and color contract.
+- `@strata-design-system/core`: shared type contracts, theme utilities and scale rules.
+- `@strata-design-system/components`: publishable Lit Web Components and public TypeScript contracts.
+- `@strata-design-system/prose`: platform-agnostic reading layer exported as `prose.css`.
+- `@strata/integration-aspnet`: static web asset bundle for ASP.NET Core MVC/Razor.
 - `@strata/testing`: component contract, accessibility and visual tests.
-- `@strata/catalog` (private, `apps/catalog`): internal Svelte playground that consumes the component package.
-
-## Icons
-
-There is intentionally no `@strata/icons` abstraction. Components use `iconify-icon` directly. `@iconify-json/carbon` is the only permitted collection.
+- `@strata/catalog`: internal Svelte catalog.
 
 ## Component source of truth
 
-`packages/components/src/elements/index.ts` is the public export boundary and `ComponentCatalog.ts` is the canonical inventory (76 entries). The Svelte catalog uses a typed registry (`apps/catalog/src/lib/componentRegistry.ts`) that mirrors the canonical inventory and carries maturity, events, slots, accessibility notes and curated control metadata.
+`packages/components/src/elements/index.ts` is the public export boundary and `ComponentCatalog.ts` is the canonical inventory. The Svelte catalog registry mirrors the inventory and carries maturity, events, slots, accessibility notes and curated controls. Any profile metadata must be synchronized between the canonical inventory and interactive registry.
 
-Catalog property controls are not a second API list: `apps/catalog/src/lib/props.ts` reads each element's Lit `elementProperties` at runtime, derives control types (text/boolean/number/select/list) and real default values, and merges the curated registry on top. `Snippet.svelte` serializes the live values back into consumer-ready HTML using the real attribute names. Editorial scenarios under `apps/catalog/src/lib/scenarios/` compose only public component APIs.
+## Runtime constraints
 
-Shared behavior belongs in `StrataElement` only when it is genuinely common. Component-specific behavior and styles stay with the component. CSS is split into `component-base.css` plus component-local styles so each shadow-root component does not receive the full system stylesheet. There is no compatibility layer or migration bridge in the production package.
+Untrusted user/AI content is rendered as text, never as executable HTML. SSR/light-DOM content remains useful without JavaScript. Components may depend on Lit at build/consumer level, but STRATA must not add browser runtime dependencies beyond its existing component stack. Strict CSP remains a contract: no inline script, eval or required inline style attributes.
+
+See [Testing](TESTING.md), [Design Laws](DESIGN-LAWS.md), [component contracts](COMPONENT-CONTRACT.md) and [ADR 0002](adr/0002-wiki-media-profiles.md).

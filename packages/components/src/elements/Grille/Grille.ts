@@ -47,7 +47,10 @@ export class StrataGrille extends LitElement implements GrilleProps {
 
   private restoreItem(item: HTMLElement) {
     const original = this.originalStyles.get(item) ?? "";
-    if (original) item.setAttribute("style", original);
+    // cssText (CSSOM) is used instead of setAttribute("style", …): the
+    // attribute write is blocked by strict CSP without style-src-attr
+    // 'unsafe-inline', while CSSOM declarations are not.
+    if (original) item.style.cssText = original;
     else item.removeAttribute("style");
   }
 

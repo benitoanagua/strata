@@ -1,6 +1,20 @@
 # STRATA component catalog
 
-The canonical component catalog is defined in `STRATA_COMPONENT_CATALOG` and synchronized with the public exports and interactive catalog registry by automated tests. It is deliberately broad enough for mobile product UI and long-form reading while keeping each component small and composable.
+The canonical inventory is `STRATA_COMPONENT_CATALOG` in `packages/components/src/elements/ComponentCatalog.ts`, synchronized with public exports and the interactive catalog registry by executable tests.
+
+## Component profiles
+
+Every catalog entry must declare exactly one consumer profile:
+
+- **wiki** — default profile for knowledge management, navigation, forms, dashboard/data presentation, articles, review, provenance, history and audit.
+- **media** — optional profile for media/editorial presentation components: Carousel, Slideshow, Gallery, Ticker, Grille, RankedList, Share, Slider and AuthorBox.
+
+The classification describes packaging and recommendation, not whether a component is supported by the library. Existing consumers may continue using the root entry. The `./wiki` and `./media` subpath exports are shipped (`src/wiki.ts`, `src/media.ts`) and verified against generated declarations; the ASP.NET adapter additionally emits a `strata-wiki.js` bundle built from the wiki entry. Measured at `0.2.0-next.5`: `strata-wiki.js` ≈ 112 kB vs `strata.js` ≈ 659 kB.
+
+| Profile | Scope                                                                 | Recommendation                            |
+| ------- | --------------------------------------------------------------------- | ----------------------------------------- |
+| wiki    | Article, navigation, forms, data, search, review, audit and app shell | Recommended for MamayaWiki                |
+| media   | Carousel/gallery/slideshow/ticker and supporting editorial widgets    | Opt in when the host needs these elements |
 
 ## Actions
 
@@ -14,11 +28,9 @@ TextField · Textarea · SearchField · NumberField · DateField · Select · Ch
 
 NavItem · Tabs · Breadcrumb · Menu · MenuItem · Tree · Sticky · AppShell · PageHeader
 
-(`strata-tab` and `strata-tab-panel` are composition children of Tabs.)
-
 ## Feedback
 
-Alert · Badge · EmptyState (align/inline) · Progress · Skeleton · Spinner · Tooltip
+Alert · Badge · EmptyState · Progress · Skeleton · Spinner · Tooltip
 
 ## Surfaces
 
@@ -26,35 +38,22 @@ Surface · Card · Dialog · Modal · Drawer · BottomSheet · Popover · Overla
 
 ## Data & Content
 
-DataTable · DescriptionList · Pagination · List · ListItem · Accordion · Carousel · Slideshow · Grille · Avatar · Divider · Logo · Prose
+DataTable · DescriptionList · Pagination · CursorPagination · List · ListItem · Accordion · Carousel · Slideshow · Grille · Avatar · Divider · Logo · Prose · CodeBlock
 
 ## Editorial
 
 Meta · TagList · SectionHeader · AuthorBox · Share · Comment · CommentThread · ArticleHeader · Entry · Quote · Ticker · FilterBar · IndexList · RankedList · Gallery · PageLayout
 
+## Review, provenance and audit
+
+CopyField · Timeline · Diff · Provenance · ReviewChecklist · RelationshipGraph · UploadQueue · FacetPanel · SearchResult · ContextSwitcher · NotificationItem · AuditEvent · Annotation · Correction · EditorFrame
+
 ## Article Navigation
 
-Toc · ReadingTime · ReadingProgress · BackToTop · Cite · References · Hatnote · ArticleNav · HeadingAnchors
-
-See `docs/EDITORIAL-COMPONENTS.md` and `docs/ARTICLE-NAVIGATION.md` for the
-editorial mapping and wiki uses.
-
-## Interactive catalog
-
-`apps/catalog` renders every entry with live property controls derived from
-Lit metadata, copyable snippets, API/accessibility tabs and five composed
-editorial scenarios. See `docs/CATALOG-GUIDE.md`.
+Toc · ReadingTime · ReadingProgress · BackToTop · Cite · References · Hatnote · ArticleNav · HeadingAnchors · Stat · StatGroup
 
 ## Contract
 
-Every component documents: purpose, anatomy, variants, size, states,
-accessibility, responsive behavior, tokens, examples and tests. The source
-implementation, public Lit metadata, `STRATA_COMPONENT_CATALOG`, catalog
-registry and executable tests are kept synchronized by automated checks.
+Every component documents purpose, anatomy, variants, size, states, accessibility, responsive behavior, tokens, examples and tests. The source implementation, public Lit metadata, canonical inventory, catalog registry and executable tests must remain synchronized. Every entry declares exactly one `wiki` or `media` profile via `STRATA_COMPONENT_PROFILES`; profile-based exports are shipped and covered by `packages/components/test/profiles*.test.ts`.
 
-## Maturity
-
-Maturity is declared in the interactive catalog registry and is not copied
-into a manually maintained count. Components with complex interaction
-semantics must complete `docs/COMPONENT-CHECKLIST.md` before being marked
-Stable.
+See [Editorial components](EDITORIAL-COMPONENTS.md), [Catalog guide](CATALOG-GUIDE.md), [Design laws](DESIGN-LAWS.md) and [ADR 0002](adr/0002-wiki-media-profiles.md).

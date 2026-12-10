@@ -5,6 +5,7 @@ import Social from "./scenarios/Social.svelte";
 import DataScenario from "./scenarios/Data.svelte";
 import FormsScenario from "./scenarios/Forms.svelte";
 import SortableKanban from "./scenarios/SortableKanban.svelte";
+import Workspace from "./scenarios/Workspace.svelte";
 
 export interface ScenarioDef {
   id: string;
@@ -14,6 +15,13 @@ export interface ScenarioDef {
 }
 
 export const scenarios: readonly ScenarioDef[] = [
+  {
+    id: "workspace",
+    name: "Espacio de conocimiento",
+    description:
+      "Shell de aplicación con navegación, búsqueda, actividad editorial y cola de revisión.",
+    component: Workspace,
+  },
   {
     id: "editorial-article",
     name: "Artículo editorial",
