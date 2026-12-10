@@ -13,38 +13,23 @@
 <form method="post" asp-action="Index">
     @Html.AntiForgeryToken()
 
-    @{
-        var nameError = ViewData.ModelState["Name"]?.Errors.FirstOrDefault()?.ErrorMessage;
-        var emailError = ViewData.ModelState["Email"]?.Errors.FirstOrDefault()?.ErrorMessage;
-        var messageError = ViewData.ModelState["Message"]?.Errors.FirstOrDefault()?.ErrorMessage;
-    }
-
     <strata-text-field
-        name="Name"
+        asp-for="Name"
         label="Name"
-        value="@Model.Name"
-        required
-        @(nameError != null ? "error" : "")
-        error-message="@nameError">
+        required>
     </strata-text-field>
 
     <strata-text-field
-        name="Email"
+        asp-for="Email"
         label="Email"
         type="email"
-        value="@Model.Email"
-        required
-        @(emailError != null ? "error" : "")
-        error-message="@emailError">
+        required>
     </strata-text-field>
 
     <strata-text-field
-        name="Message"
+        asp-for="Message"
         label="Message"
-        value="@Model.Message"
-        required
-        @(messageError != null ? "error" : "")
-        error-message="@messageError">
+        required>
     </strata-text-field>
 
     <strata-button type="submit">Send message</strata-button>
