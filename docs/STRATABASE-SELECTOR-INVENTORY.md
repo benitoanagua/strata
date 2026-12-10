@@ -58,3 +58,13 @@ No `BottomSheet` element directory or `strata-bottom-sheet` component was presen
 `Button`, `IconButton`, and `CloseButton` remain separate public components because their contracts are not interchangeable: `Button` owns form association, submit/reset behavior, confirmation flow, loading/disabled state, link rendering, variants and ripple feedback; `IconButton` owns compact icon-only toggle/disclosure semantics (`aria-pressed` and `aria-expanded`); `CloseButton` owns the localized close affordance, imperative `focus()` bridge, and composed `strata-close` event. No shared rendering abstraction was introduced because it would obscure these distinct responsibilities.
 
 The common keyboard focus treatment is shared by `IconButton` and `CloseButton` through `focusRingStyles`. `Button` renders into light DOM and keeps its focus selector in `Button.css`; its declaration is covered by a parity test against the same focus-ring contract rather than moving it into a shadow-DOM-only style primitive. Existing button sizing, disabled states, visual variants, and event/form contracts remain component-owned.
+
+## Selection and interaction-control audit
+
+`Checkbox` and `Radio` share `strataChoiceControlStyles` for the native choice label/input anatomy, including spacing, accent color, disabled presentation, and input focus treatment. Their value and selection rules remain component-owned: Checkbox is independently checkable, while Radio participates in same-name peer selection and required-group validation.
+
+`RadioGroup` is a coordinating form-associated organism, not another radio control. It owns the fieldset/legend, aggregate value, required validation, reset/restore behavior, and synchronization with child `strata-radio` elements. It intentionally does not duplicate the choice-control styles or replace the child radio's native input semantics.
+
+`Switch` remains distinct from Checkbox: it renders a button with `role="switch"` and `aria-checked`, and its visual thumb/track interaction is component-specific. `ThemeToggle` is also not a form choice control: it changes the document-wide theme through the core theme API and exposes a pressed button state. Their focus selectors target internal buttons in their own shadow roots, so the host-level `focusRingStyles` primitive is not directly interchangeable without a selector-aware primitive. The current focus declarations are intentionally retained until a shared internal-control selector can be adopted without changing the existing offset/color treatment.
+
+A focused regression test records these composition and semantic boundaries. No public API or `StrataFormController` behavior was changed in this pass.
