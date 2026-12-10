@@ -116,3 +116,12 @@ The current element tree contains `Checkbox`, `Radio`, `RadioGroup`, and `Select
 `Select` already implements a custom single-select combobox/listbox contract: the trigger exposes expanded state, controls, active descendant, invalid state, and a field/value accessible name; the popup listbox is named; options expose selected/disabled state; keyboard navigation skips disabled options; selection returns focus to the trigger. Existing picker and accessibility tests cover these behaviors. Its custom popup and positioning are intentionally not abstracted into a shared primitive with RadioGroup because their interaction patterns and semantics differ.
 
 No multi-select, autocomplete, or checkbox-group API was invented in this pass. Such components should be introduced only with concrete use cases and explicit keyboard, selection, validation, and form-submission contracts.
+
+
+## Overlay focus-trap correction
+
+A deeper runtime-oriented review found that the shared Tab trap read `Document.activeElement` even when its dialog surface lived inside a component shadow root. In that case the document reports the custom-element host, not the focused control inside the shadow tree, so the Modal/Drawer boundary checks could fail to recognize the active first or last control. The focusable-element scan also skipped controls supplied through the components' default slots.
+
+`getFocusableElements` now walks the overlay's rendered element tree and expands assigned slot elements, preserving their position in the shadow-tree traversal. `trapTabKey` reads the active element from the container's `ShadowRoot` when applicable and falls back to the document for light-DOM containers. This repairs the existing shared primitive without merging Modal and Drawer policies or changing Popover's non-modal behavior.
+
+Regression coverage was added for a shadow-root dialog with both an internal and a slotted button, verifying that Tab from the slotted last control wraps to the internal first control. The existing body-lock, focus restoration, and light-DOM wrap tests remain in place. The test source was updated, but the suite has not been executed in this environment; run `pnpm check` before merging.
