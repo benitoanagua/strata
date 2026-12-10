@@ -40,34 +40,34 @@ Los elementos se publican desde `@strata-design-system/components` y llegan al c
 
 ## Matriz de trazabilidad MamayaWiki → componente → API → pruebas → aceptación
 
-| Necesidad / flujo MamayaWiki | Atomic Design | Componente | API pública | Pruebas | Criterio de aceptación |
-| --- | --- | --- | --- | --- | --- |
-| Copiar hash SHA-256, correlation ID y referencias largas (STR-REQ-06, M07) | Molécula | `strata-copy-field` | `label`, `value`, `copy-label`, `copied-label`, `disabled`; eventos `strata-copy { value }` y `strata-copy-error` | clipboard mock, valor completo, error/fallback, live region, disabled | La presentación puede truncarse, pero copia el valor completo; solo accede al portapapeles tras clic y anuncia el resultado. |
-| Historial inmutable de artículos, activos y casos (W05, W13, C12) | Organismo | `strata-timeline` | `label`, `events: {id,title,date,dateTime,actor,description,status,reason}[]` | orden, campos opcionales, texto no confiable, slot fallback | Respeta el orden del servidor y muestra actor, fecha, estado y motivo; no muta el historial. |
-| Comparar versiones (W05) | Organismo | `strata-diff` | `old`, `newText` (HTML attribute `new`), `mode="side-by-side\|unified"`, `old-label`, `new-label`, `label` | comparación, modo responsive, contenido HTML como texto | Distingue antes/después con etiquetas y marcas textuales; no ejecuta HTML. Release A es diff de texto, no alineación semántica por bloques. |
-| Procedencia y relaciones entre activos, fuentes y casos (W13, C06, C09) | Organismo | `strata-provenance`, `strata-relationship-graph` | `items[]`, `nodes[]`, `relationships[]`, `current-id` | enlaces seguros, relaciones incidentes, nodos ausentes | Solo recibe registros autorizados; el host filtra nodos/aristas y no expone recursos no consultables. |
-| Checklist de exactitud, privacidad, procedencia, clasificación y consistencia (W06, W07) | Organismo | `strata-review-checklist` | `label`, `items: {id,label,description,status,blocking}[]`; status: `pending\|passed\|failed\|not-applicable` | estados, blockers, accesibilidad, ausencia de mutación | Muestra estado autoritativo del servidor; señala bloqueos, pero no aprueba, publica ni cambia decisiones. |
-| Resultados de búsqueda con fragmento y término marcado (W14, STR-REQ-10) | Molécula | `strata-search-result` + `strata-entry[highlight]` | `title`, `href`, `excerpt`, `highlight`, `category`, `metadata` | coincidencias múltiples, enlaces seguros, contenido no confiable | Presenta resultados dedicados y conserva Entry como opción general; el servidor controla ranking y autorización. |
-| Paginación por cursor de API (W12, W14, STR-REQ-11) | Molécula | `strata-cursor-pagination` | `previous-href`, `next-href`, `range`, etiquetas y `label` | URLs GET seguras, filtros preservados, extremos, no-JS | El servidor determina cursores y resultados autorizados; navegación nativa por enlaces, sin total supuesto. |
-| Filtrado por facetas de búsqueda | Molécula | `strata-facet-panel` | `facets[]`, `selected`, `action`, `method` | fieldsets, selección, action segura, envío sin JS | El host entrega opciones y conteos autorizados; el formulario nativo conserva progressive enhancement. |
-| Cambio de organización, workspace o caso | Molécula | `strata-context-switcher` | `options[]`, `value`, `name`; evento `strata-change` | teclado, cambio de valor, evento | El servidor valida membresía y permisos; el componente no concede acceso ni navega por su cuenta. |
-| Notificaciones de usuario | Molécula | `strata-notification-item` | `title`, `message`, `date`, `level`, `read`, `href` | estado leído, enlaces seguros, no acciones mutantes | Presentación de solo lectura; el host controla lectura, descarte y autorización. |
-| Auditoría inmutable | Molécula | `strata-audit-event` | `actor`, `action`, `target`, `date`, `details`, `event-id`, `correlation-id` | texto no confiable, enlaces seguros, IDs | Presenta eventos autoritativos sin editar ni borrar registros. |
-| Cola de adjuntos y cuarentena (C10) | Organismo / composición | `strata-upload-queue` + `strata-file-upload` | `items[]` de estado host y slot `upload` | estados, progreso, cuarentena, no acciones de storage | Ningún archivo aparece disponible antes de la confirmación del servidor/escáner; el componente no gestiona almacenamiento. |
-| Comentarios y anotaciones ancladas a bloques (W06) | Molécula / composición | `strata-comment`, `strata-comment-thread`, `strata-annotation` | `label`, `author`, `date`, `status`, `href` y slot | anclaje estable, enlaces seguros, teclado | No alteran contenido versionado; IDs, permisos y persistencia permanecen en servidor. |
-| Colas de aprobación/publicación, workspace de caso, panel de fuentes y shell | Template / composición | `AppShell`, `PageHeader`, `Entry`, `Tabs`, `DataTable`, `FilterBar`, `Drawer`, `DescriptionList` existentes | Composición Razor | escenarios ASP.NET, a11y y SSR | No convertir cada pantalla de producto en un Web Component de dominio. |
+| Necesidad / flujo MamayaWiki                                                             | Atomic Design           | Componente                                                                                                  | API pública                                                                                                       | Pruebas                                                               | Criterio de aceptación                                                                                                                      |
+| ---------------------------------------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Copiar hash SHA-256, correlation ID y referencias largas (STR-REQ-06, M07)               | Molécula                | `strata-copy-field`                                                                                         | `label`, `value`, `copy-label`, `copied-label`, `disabled`; eventos `strata-copy { value }` y `strata-copy-error` | clipboard mock, valor completo, error/fallback, live region, disabled | La presentación puede truncarse, pero copia el valor completo; solo accede al portapapeles tras clic y anuncia el resultado.                |
+| Historial inmutable de artículos, activos y casos (W05, W13, C12)                        | Organismo               | `strata-timeline`                                                                                           | `label`, `events: {id,title,date,dateTime,actor,description,status,reason}[]`                                     | orden, campos opcionales, texto no confiable, slot fallback           | Respeta el orden del servidor y muestra actor, fecha, estado y motivo; no muta el historial.                                                |
+| Comparar versiones (W05)                                                                 | Organismo               | `strata-diff`                                                                                               | `old`, `newText` (HTML attribute `new`), `mode="side-by-side\|unified"`, `old-label`, `new-label`, `label`        | comparación, modo responsive, contenido HTML como texto               | Distingue antes/después con etiquetas y marcas textuales; no ejecuta HTML. Release A es diff de texto, no alineación semántica por bloques. |
+| Procedencia y relaciones entre activos, fuentes y casos (W13, C06, C09)                  | Organismo               | `strata-provenance`, `strata-relationship-graph`                                                            | `items[]`, `nodes[]`, `relationships[]`, `current-id`                                                             | enlaces seguros, relaciones incidentes, nodos ausentes                | Solo recibe registros autorizados; el host filtra nodos/aristas y no expone recursos no consultables.                                       |
+| Checklist de exactitud, privacidad, procedencia, clasificación y consistencia (W06, W07) | Organismo               | `strata-review-checklist`                                                                                   | `label`, `items: {id,label,description,status,blocking}[]`; status: `pending\|passed\|failed\|not-applicable`     | estados, blockers, accesibilidad, ausencia de mutación                | Muestra estado autoritativo del servidor; señala bloqueos, pero no aprueba, publica ni cambia decisiones.                                   |
+| Resultados de búsqueda con fragmento y término marcado (W14, STR-REQ-10)                 | Molécula                | `strata-search-result` + `strata-entry[highlight]`                                                          | `title`, `href`, `excerpt`, `highlight`, `category`, `metadata`                                                   | coincidencias múltiples, enlaces seguros, contenido no confiable      | Presenta resultados dedicados y conserva Entry como opción general; el servidor controla ranking y autorización.                            |
+| Paginación por cursor de API (W12, W14, STR-REQ-11)                                      | Molécula                | `strata-cursor-pagination`                                                                                  | `previous-href`, `next-href`, `range`, etiquetas y `label`                                                        | URLs GET seguras, filtros preservados, extremos, no-JS                | El servidor determina cursores y resultados autorizados; navegación nativa por enlaces, sin total supuesto.                                 |
+| Filtrado por facetas de búsqueda                                                         | Molécula                | `strata-facet-panel`                                                                                        | `facets[]`, `selected`, `action`, `method`                                                                        | fieldsets, selección, action segura, envío sin JS                     | El host entrega opciones y conteos autorizados; el formulario nativo conserva progressive enhancement.                                      |
+| Cambio de organización, workspace o caso                                                 | Molécula                | `strata-context-switcher`                                                                                   | `options[]`, `value`, `name`; evento `strata-change`                                                              | teclado, cambio de valor, evento                                      | El servidor valida membresía y permisos; el componente no concede acceso ni navega por su cuenta.                                           |
+| Notificaciones de usuario                                                                | Molécula                | `strata-notification-item`                                                                                  | `title`, `message`, `date`, `level`, `read`, `href`                                                               | estado leído, enlaces seguros, no acciones mutantes                   | Presentación de solo lectura; el host controla lectura, descarte y autorización.                                                            |
+| Auditoría inmutable                                                                      | Molécula                | `strata-audit-event`                                                                                        | `actor`, `action`, `target`, `date`, `details`, `event-id`, `correlation-id`                                      | texto no confiable, enlaces seguros, IDs                              | Presenta eventos autoritativos sin editar ni borrar registros.                                                                              |
+| Cola de adjuntos y cuarentena (C10)                                                      | Organismo / composición | `strata-upload-queue` + `strata-file-upload`                                                                | `items[]` de estado host y slot `upload`                                                                          | estados, progreso, cuarentena, no acciones de storage                 | Ningún archivo aparece disponible antes de la confirmación del servidor/escáner; el componente no gestiona almacenamiento.                  |
+| Comentarios y anotaciones ancladas a bloques (W06)                                       | Molécula / composición  | `strata-comment`, `strata-comment-thread`, `strata-annotation`                                              | `label`, `author`, `date`, `status`, `href` y slot                                                                | anclaje estable, enlaces seguros, teclado                             | No alteran contenido versionado; IDs, permisos y persistencia permanecen en servidor.                                                       |
+| Colas de aprobación/publicación, workspace de caso, panel de fuentes y shell             | Template / composición  | `AppShell`, `PageHeader`, `Entry`, `Tabs`, `DataTable`, `FilterBar`, `Drawer`, `DescriptionList` existentes | Composición Razor                                                                                                 | escenarios ASP.NET, a11y y SSR                                        | No convertir cada pantalla de producto en un Web Component de dominio.                                                                      |
 
 ## Release A
 
-| ID | Entrega | Nivel | Resultado |
-| --- | --- | --- | --- |
-| A-01 | CopyField | Molécula | Implementado |
-| A-02 | Timeline | Organismo | Implementado |
-| A-03 | Diff textual | Organismo | Implementado |
-| A-04 | Provenance | Organismo | Implementado |
-| A-05 | ReviewChecklist de solo lectura | Organismo | Implementado |
-| A-06 | Exports, tipos, catálogo, i18n y pruebas contractuales | Infraestructura | Implementado |
-| A-07 | Consumo por ASP.NET Core | Integración | Se sirve mediante el bundle ASP.NET existente |
+| ID   | Entrega                                                | Nivel           | Resultado                                     |
+| ---- | ------------------------------------------------------ | --------------- | --------------------------------------------- |
+| A-01 | CopyField                                              | Molécula        | Implementado                                  |
+| A-02 | Timeline                                               | Organismo       | Implementado                                  |
+| A-03 | Diff textual                                           | Organismo       | Implementado                                  |
+| A-04 | Provenance                                             | Organismo       | Implementado                                  |
+| A-05 | ReviewChecklist de solo lectura                        | Organismo       | Implementado                                  |
+| A-06 | Exports, tipos, catálogo, i18n y pruebas contractuales | Infraestructura | Implementado                                  |
+| A-07 | Consumo por ASP.NET Core                               | Integración     | Se sirve mediante el bundle ASP.NET existente |
 
 ### Contratos y responsabilidades
 
@@ -107,28 +107,28 @@ El código vive en un archivo JS estático, nunca en un bloque inline. Serializa
 
 ### Release B
 
-| ID | Entrega | Resultado |
-| --- | --- | --- |
-| B-01 | CursorPagination | Implementado |
-| B-02 | Entry[highlight] | Implementado |
-| B-03 | FacetPanel | Implementado |
-| B-04 | SearchResult | Implementado |
-| B-05 | ContextSwitcher | Implementado |
-| B-06 | NotificationItem | Implementado |
-| B-07 | AuditEvent | Implementado |
-| B-08 | Exports, tipos, catálogo interactivo, i18n y documentación | Implementado |
-| B-09 | Pruebas contractuales | Añadidas; ejecución pendiente |
+| ID   | Entrega                                                    | Resultado                     |
+| ---- | ---------------------------------------------------------- | ----------------------------- |
+| B-01 | CursorPagination                                           | Implementado                  |
+| B-02 | Entry[highlight]                                           | Implementado                  |
+| B-03 | FacetPanel                                                 | Implementado                  |
+| B-04 | SearchResult                                               | Implementado                  |
+| B-05 | ContextSwitcher                                            | Implementado                  |
+| B-06 | NotificationItem                                           | Implementado                  |
+| B-07 | AuditEvent                                                 | Implementado                  |
+| B-08 | Exports, tipos, catálogo interactivo, i18n y documentación | Implementado                  |
+| B-09 | Pruebas contractuales                                      | Añadidas; ejecución pendiente |
 
 FacetPanel usa controles HTML nativos y envío GET/POST; SearchResult presenta resultados sin interpretar HTML; ContextSwitcher emite `strata-change`; NotificationItem y AuditEvent son presentacionales e inmutables. El host conserva autorización, membresía, ranking, filtros y persistencia. Entry[highlight] sigue disponible para listados generales.
 
 ### Release C
 
-| ID | Entrega | API / contrato | Pruebas | Criterio de aceptación |
-| --- | --- | --- | --- | --- |
-| C-01 | `strata-annotation` | `label`, `author`, `date`, `date-time`, `status`, `href` y slot | texto no confiable, enlace seguro, metadatos opcionales | Presenta una nota anclada a un fragmento estable; el host conserva IDs, permisos y persistencia. |
-| C-02 | `strata-upload-queue` | `items: {id,name,size,status,progress,message}[]`, slot `upload` | estados, progreso acotado, texto, ausencia de acciones de almacenamiento | Compone `strata-file-upload` y estados autoritativos; no implementa almacenamiento, escaneo, cancelación ni reintentos. |
-| C-03 | `strata-relationship-graph` | `current-id`, `nodes[]`, `relationships[]`, `label` | relaciones incidentes, nodos ausentes, enlaces inseguros | Presenta relaciones autorizadas como lista accesible; el host filtra nodos y aristas antes de asignarlos. No es un grafo force-directed. |
-| C-04 | Exports, tipos, catálogo, i18n y documentación | exports ESM y `HTMLElementTagNameMap` | registro, contratos y catálogo | Los tres elementos aparecen en catálogo y API pública. |
+| ID   | Entrega                                        | API / contrato                                                   | Pruebas                                                                  | Criterio de aceptación                                                                                                                   |
+| ---- | ---------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| C-01 | `strata-annotation`                            | `label`, `author`, `date`, `date-time`, `status`, `href` y slot  | texto no confiable, enlace seguro, metadatos opcionales                  | Presenta una nota anclada a un fragmento estable; el host conserva IDs, permisos y persistencia.                                         |
+| C-02 | `strata-upload-queue`                          | `items: {id,name,size,status,progress,message}[]`, slot `upload` | estados, progreso acotado, texto, ausencia de acciones de almacenamiento | Compone `strata-file-upload` y estados autoritativos; no implementa almacenamiento, escaneo, cancelación ni reintentos.                  |
+| C-03 | `strata-relationship-graph`                    | `current-id`, `nodes[]`, `relationships[]`, `label`              | relaciones incidentes, nodos ausentes, enlaces inseguros                 | Presenta relaciones autorizadas como lista accesible; el host filtra nodos y aristas antes de asignarlos. No es un grafo force-directed. |
+| C-04 | Exports, tipos, catálogo, i18n y documentación | exports ESM y `HTMLElementTagNameMap`                            | registro, contratos y catálogo                                           | Los tres elementos aparecen en catálogo y API pública.                                                                                   |
 
 `ReviewChecklist` ya se entregó en Release A y no se duplica. El panel de fuentes/contexto se compone con `Provenance`, `RelationshipGraph` y componentes existentes. ContextSwitcher, NotificationItem y AuditEvent siguen siendo patrones compuestos hasta que exista un contrato independiente. TagHelpers Razor permanecen en evaluación; ASP.NET Core sigue siendo la única integración.
 
@@ -158,13 +158,13 @@ Antes de marcar Release A, B y C como estables:
 
 La API pública conserva sus custom elements y contratos actuales. Atomic Design clasifica responsabilidades; no obliga a fusionar componentes con interacciones distintas ni a publicar cada primitivo interno.
 
-| Nivel | Criterio | Ejemplos STRATA |
-| --- | --- | --- |
-| Foundations | Tokens, traducciones, estilos base, eventos y utilidades sin UI | `tokens`, `i18n`, `StrataBase`, `utils/items`, `utils/overlay` |
-| Atoms | Controles visuales indivisibles y estados básicos | Button, IconButton, CloseButton, Badge, Avatar, Spinner, Progress, Skeleton |
-| Molecules | Controles compuestos pequeños con una tarea concreta | SearchField, FormRow, ListItem, MenuItem, NavItem, NotificationItem, AuditEvent |
-| Organisms | Secciones funcionales compuestas por moléculas y átomos | FilterBar, FacetPanel, CommentThread, ArticleHeader, DataTable, AppShell |
-| Templates | Estructuras de página sin reglas de dominio | PageLayout y composiciones Razor |
+| Nivel       | Criterio                                                        | Ejemplos STRATA                                                                 |
+| ----------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Foundations | Tokens, traducciones, estilos base, eventos y utilidades sin UI | `tokens`, `i18n`, `StrataBase`, `utils/items`, `utils/overlay`                  |
+| Atoms       | Controles visuales indivisibles y estados básicos               | Button, IconButton, CloseButton, Badge, Avatar, Spinner, Progress, Skeleton     |
+| Molecules   | Controles compuestos pequeños con una tarea concreta            | SearchField, FormRow, ListItem, MenuItem, NavItem, NotificationItem, AuditEvent |
+| Organisms   | Secciones funcionales compuestas por moléculas y átomos         | FilterBar, FacetPanel, CommentThread, ArticleHeader, DataTable, AppShell        |
+| Templates   | Estructuras de página sin reglas de dominio                     | PageLayout y composiciones Razor                                                |
 
 ### Reglas de dependencia
 

@@ -3,10 +3,7 @@ import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
 export type StrataReviewCheckStatus =
-  | "pending"
-  | "passed"
-  | "failed"
-  | "not-applicable";
+  "pending" | "passed" | "failed" | "not-applicable";
 
 export interface StrataReviewCheck {
   id?: string;
@@ -100,43 +97,53 @@ export class StrataReviewChecklist extends StrataElement {
       <section aria-label=${this.label || this.t("common.reviewChecklist")}>
         <p class="summary">
           ${this.items.length} ·
-          ${blocking
-            ? this.t("common.blockingItems", { count: blocking })
-            : this.t("common.noBlockingItems")}
+          ${
+            blocking
+              ? this.t("common.blockingItems", { count: blocking })
+              : this.t("common.noBlockingItems")
+          }
         </p>
-        ${this.items.length
-          ? html`
-              <ul>
-                ${this.items.map(
-                  (item) => html`
-                    <li data-status=${item.status}>
-                      <span class="mark" aria-hidden="true">
-                        ${item.status === "passed"
-                          ? "✓"
-                          : item.status === "failed"
-                            ? "!"
-                            : "·"}
-                      </span>
-                      <div>
-                        <strong>${item.label}</strong>
-                        ${item.description
-                          ? html`<p>${item.description}</p>`
-                          : nothing}
-                      </div>
-                      <span
-                        class="status ${item.blocking && item.status === "failed"
-                          ? "blocking"
-                          : ""}"
-                      >
-                        ${this.statusLabel(item.status)}
-                        ${item.blocking ? " · " + this.t("common.blocking") : ""}
-                      </span>
-                    </li>
-                  `,
-                )}
-              </ul>
-            `
-          : html`<slot></slot>`}
+        ${
+          this.items.length
+            ? html`
+                <ul>
+                  ${this.items.map(
+                    (item) => html`
+                      <li data-status=${item.status}>
+                        <span class="mark" aria-hidden="true">
+                          ${
+                            item.status === "passed"
+                              ? "✓"
+                              : item.status === "failed"
+                                ? "!"
+                                : "·"
+                          }
+                        </span>
+                        <div>
+                          <strong>${item.label}</strong>
+                          ${
+                            item.description
+                              ? html`<p>${item.description}</p>`
+                              : nothing
+                          }
+                        </div>
+                        <span
+                          class="status ${
+                            item.blocking && item.status === "failed"
+                              ? "blocking"
+                              : ""
+                          }"
+                        >
+                          ${this.statusLabel(item.status)}
+                          ${item.blocking ? " · " + this.t("common.blocking") : ""}
+                        </span>
+                      </li>
+                    `,
+                  )}
+                </ul>
+              `
+            : html`<slot></slot>`
+        }
       </section>
     `;
   }

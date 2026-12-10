@@ -3,7 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/elements/Tab");
+const root = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../src/elements/Tab",
+);
 
 describe("Tabs accessibility and keyboard behavior", () => {
   const tabs = fs.readFileSync(path.join(root, "Tabs.ts"), "utf8");
@@ -22,7 +25,7 @@ describe("Tabs accessibility and keyboard behavior", () => {
 
   it("keeps panel content keyboard reachable and updates after slot changes", () => {
     expect(panel).toContain('tabindex="0"');
-    expect(tabs).toContain('@slotchange=${this.updateTabs}');
+    expect(tabs).toContain("@slotchange=${this.updateTabs}");
   });
 
   it("preserves individual disabled tabs while supporting group disablement", () => {

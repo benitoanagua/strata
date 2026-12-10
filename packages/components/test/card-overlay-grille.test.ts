@@ -442,7 +442,9 @@ describe("strata-drawer off-canvas behavior", () => {
       ".strata-drawer",
     ) as HTMLElement;
     expect(panel.getAttribute("role")).toBe("dialog");
-    expect(panel.getAttribute("aria-labelledby")).toBe("strata-drawer-title");
+    const title = drawer.shadowRoot?.querySelector(".strata-drawer__title");
+    expect(title?.id).toBeTruthy();
+    expect(panel.getAttribute("aria-labelledby")).toBe(title?.id);
     expect(drawer.shadowRoot?.activeElement?.tagName.toLowerCase()).toBe(
       "strata-close-button",
     );

@@ -37,7 +37,9 @@ export class StrataCursorPagination extends StrataElement {
         color: var(--strata-color-text-primary);
         text-decoration: none;
       }
-      a:hover { background: var(--strata-color-surface-hover); }
+      a:hover {
+        background: var(--strata-color-surface-hover);
+      }
       a:focus-visible {
         outline: 2px solid var(--strata-color-focus-ring);
         outline-offset: 2px;
@@ -59,12 +61,20 @@ export class StrataCursorPagination extends StrataElement {
       <nav aria-label=${this.label || this.t("nav.pagination")}>
         ${this.range ? html`<span class="range">${this.range}</span>` : ""}
         <div class="links">
-          ${previous
-            ? html`<a rel="prev" href=${previous}>${this.previousLabel || this.t("common.previous")}</a>`
-            : ""}
-          ${next
-            ? html`<a rel="next" href=${next}>${this.nextLabel || this.t("common.next")}</a>`
-            : ""}
+          ${
+            previous
+              ? html`<a rel="prev" href=${previous}
+                  >${this.previousLabel || this.t("common.previous")}</a
+                >`
+              : ""
+          }
+          ${
+            next
+              ? html`<a rel="next" href=${next}
+                  >${this.nextLabel || this.t("common.next")}</a
+                >`
+              : ""
+          }
         </div>
         <slot></slot>
       </nav>

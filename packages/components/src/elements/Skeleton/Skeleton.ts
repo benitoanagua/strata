@@ -57,9 +57,7 @@ export class StrataSkeleton extends LitElement {
           ? "skeleton skeleton--circle"
           : "skeleton";
     const circleWidth =
-      this.variant === "circle" && this.width === "100%"
-        ? "40px"
-        : this.width;
+      this.variant === "circle" && this.width === "100%" ? "40px" : this.width;
     const circleHeight =
       this.variant === "circle" && this.height === "var(--strata-space-4)"
         ? circleWidth
@@ -74,8 +72,7 @@ export class StrataSkeleton extends LitElement {
               class=${className}
               style=${styleMap({
                 width: this.variant === "circle" ? circleWidth : this.width,
-                height:
-                  this.variant === "circle" ? circleHeight : this.height,
+                height: this.variant === "circle" ? circleHeight : this.height,
                 "margin-bottom":
                   index < count - 1 ? "var(--strata-space-2)" : "",
               })}

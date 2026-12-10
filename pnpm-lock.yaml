@@ -41,6 +41,9 @@ importers:
 
   apps/catalog:
     dependencies:
+      '@faker-js/faker':
+        specifier: 10.6.0
+        version: 10.6.0
       '@strata-design-system/components':
         specifier: workspace:*
         version: link:../../packages/components
@@ -50,9 +53,6 @@ importers:
       '@strata-design-system/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
-      '@faker-js/faker':
-        specifier: 10.6.0
-        version: 10.6.0
       shiki:
         specifier: 4.6.0
         version: 4.6.0
@@ -112,24 +112,6 @@ importers:
       vitest:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@22.20.5)(jsdom@26.1.0)(vite@6.4.6(@types/node@22.20.5))
-
-  integrations/mediawiki:
-    dependencies:
-      '@strata-design-system/prose':
-        specifier: workspace:*
-        version: link:../../packages/prose
-      '@strata-design-system/tokens':
-        specifier: workspace:*
-        version: link:../../packages/tokens
-
-  integrations/vitepress:
-    dependencies:
-      '@strata-design-system/prose':
-        specifier: workspace:*
-        version: link:../../packages/prose
-      '@strata-design-system/tokens':
-        specifier: workspace:*
-        version: link:../../packages/tokens
 
   packages/components:
     dependencies:
@@ -492,6 +474,10 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@faker-js/faker@10.6.0':
+    resolution: {integrity: sha512-3RQHgEtvL1Frl/d1cSreo7qhJ3Gk1OdNUai/CtZ8G+wYeRQnJih3s9xJ9/kgYekPQRdwgh0HXRPqMlzWGwivIQ==}
+    engines: {node: ^20.19.0 || ^22.13.0 || ^23.5.0 || >=24.0.0, npm: '>=10'}
 
   '@iconify-json/carbon@1.2.30':
     resolution: {integrity: sha512-54GoLfi17qzhbdwOAbYvzpRBz2QNYAekghLyEHv1GpQN/Jmd3c/la8T71109n8lfmyWknPcLi/+OTAIT1VL0IA==}
@@ -2001,13 +1987,7 @@ packages:
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
-  '@faker-js/faker@10.6.0':
-    resolution: {integrity: sha512-3RQHgEtvL1Frl/d1cSreo7qhJ3Gk1OdNUai/CtZ8G+wYeRQnJih3s9xJ9/kgYekPQRdwgh0HXRPqMlzWGwivIQ==}
-    engines: {node: ^20.19.0 || ^22.13.0 || ^23.5.0 || '>=24.0.0', npm: '>=10'}
-
 snapshots:
-
-  '@faker-js/faker@10.6.0': {}
 
   '@andrewbranch/untar.js@1.0.4': {}
 
@@ -2292,6 +2272,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.25.12':
     optional: true
+
+  '@faker-js/faker@10.6.0': {}
 
   '@iconify-json/carbon@1.2.30':
     dependencies:

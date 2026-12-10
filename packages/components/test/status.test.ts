@@ -16,13 +16,17 @@ async function mount<K extends keyof HTMLElementTagNameMap>(
 }
 
 describe("status semantics never depend on color alone", () => {
-  it.each(["error", "warning", "success"] as const)(
-    "strata-alert tone=%s renders a distinct icon and status role",
-    async (tone) => {
+  it.each([
+    ["error", "alert"],
+    ["warning", "status"],
+    ["success", "status"],
+  ] as const)(
+    "strata-alert tone=%s renders a distinct icon and %s role",
+    async (tone, role) => {
       const el = await mount("strata-alert", { tone });
       const icon = el.shadowRoot?.querySelector("iconify-icon");
       expect(icon?.getAttribute("icon")).toMatch(/^carbon:/);
-      expect(el.shadowRoot?.querySelector("[role='status']")).toBeTruthy();
+      expect(el.shadowRoot?.querySelector(`[role='${role}']`)).toBeTruthy();
       el.remove();
     },
   );

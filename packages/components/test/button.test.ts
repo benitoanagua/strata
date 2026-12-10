@@ -98,7 +98,9 @@ describe("strata-button states", () => {
     await spinner.updateComplete;
     expect(spinner.hasAttribute("decorative")).toBe(true);
     expect(spinner.shadowRoot?.querySelector('[role="status"]')).toBeNull();
-    expect(spinner.shadowRoot?.querySelector('[aria-hidden="true"]')).toBeTruthy();
+    expect(
+      spinner.shadowRoot?.querySelector('[aria-hidden="true"]'),
+    ).toBeTruthy();
     el.remove();
   });
 
@@ -274,7 +276,9 @@ describe("strata-button geometry", () => {
   });
 
   it("reuses the shared Spinner atom instead of defining a second spinner", () => {
-    expect(ruleBody(".strata-button__spinner")).toContain("display: inline-flex");
+    expect(ruleBody(".strata-button__spinner")).toContain(
+      "display: inline-flex",
+    );
     expect(css).not.toContain("@keyframes strata-spin");
     expect(css).not.toContain("border-top-color: transparent");
   });

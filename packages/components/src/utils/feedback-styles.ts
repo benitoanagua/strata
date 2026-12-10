@@ -6,7 +6,7 @@ export const feedbackToneStyles = css`
     --strata-feedback-accent: var(--strata-color-text-primary);
   }
   .strata-feedback-tone--info {
-    --strata-feedback-accent: var(--strata-color-status-info);
+    --strata-feedback-accent: var(--strata-color-text-primary);
   }
   .strata-feedback-tone--success {
     --strata-feedback-accent: var(--strata-color-status-success);

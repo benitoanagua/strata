@@ -74,39 +74,50 @@ export class StrataProvenance extends StrataElement {
   render() {
     return html`
       <section aria-label=${this.label || this.t("common.provenance")}>
-        ${this.items.length
-          ? html`
-              <ol>
-                ${this.items.map((item) => {
-                  const href = this.safeHref(item.href);
-                  return html`
-                    <li>
-                      <div>
-                        <h3>
-                          ${href
-                            ? html`<a href=${href}>${item.title}</a>`
-                            : item.title}
-                        </h3>
-                        <div class="meta">
-                          ${item.kind ? html`<span>${item.kind}</span>` : nothing}
-                          ${item.actor ? html`<span>${item.actor}</span>` : nothing}
-                          ${item.date
-                            ? html`<time datetime=${item.dateTime || item.date}
-                                >${item.date}</time
-                              >`
-                            : nothing}
-                          ${item.status ? html`<span>${item.status}</span>` : nothing}
+        ${
+          this.items.length
+            ? html`
+                <ol>
+                  ${this.items.map((item) => {
+                    const href = this.safeHref(item.href);
+                    return html`
+                      <li>
+                        <div>
+                          <h3>
+                            ${
+                              href
+                                ? html`<a href=${href}>${item.title}</a>`
+                                : item.title
+                            }
+                          </h3>
+                          <div class="meta">
+                            ${item.kind ? html`<span>${item.kind}</span>` : nothing}
+                            ${item.actor ? html`<span>${item.actor}</span>` : nothing}
+                            ${
+                              item.date
+                                ? html`<time
+                                    datetime=${item.dateTime || item.date}
+                                    >${item.date}</time
+                                  >`
+                                : nothing
+                            }
+                            ${item.status ? html`<span>${item.status}</span>` : nothing}
+                          </div>
                         </div>
-                      </div>
-                      ${item.relation
-                        ? html`<span class="relation">${item.relation}</span>`
-                        : nothing}
-                    </li>
-                  `;
-                })}
-              </ol>
-            `
-          : html`<slot></slot>`}
+                        ${
+                          item.relation
+                            ? html`<span class="relation"
+                                >${item.relation}</span
+                              >`
+                            : nothing
+                        }
+                      </li>
+                    `;
+                  })}
+                </ol>
+              `
+            : html`<slot></slot>`
+        }
       </section>
     `;
   }

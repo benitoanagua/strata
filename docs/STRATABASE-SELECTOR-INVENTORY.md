@@ -9,19 +9,19 @@ The recursive Git tree contained 105 TypeScript files under `packages/components
 
 ## Consumer inventory
 
-| Selector family | Confirmed TypeScript consumers | Decision |
-| --- | --- | --- |
-| `.strata-avatar` | Avatar (rendered by AuthorBox and Comment) | Styles moved into `Avatar.ts`; AuthorBox and Comment compose the custom element instead of duplicating avatar markup or styles. |
-| `.strata-menu` | Menu | Surface styles are owned by `Menu.ts`; item anatomy is shared separately through `navigationItemStyles`. |
-| `.strata-nav` | Nav | Container and responsive layout are owned by `Nav.ts`; item anatomy is shared with MenuItem through `navigationItemStyles`. |
-| `.strata-field` / `.strata-field-wrapper` | Checkbox, DateField, Fieldset, FileUpload, NumberField, Radio, SearchField, Slider | Centralized in `utils/formAssociated.ts` as `strataFieldLayoutStyles` and `strataFieldErrorStyles`; composed into `strataComponentStyles`. |
-| `.strata-drawer` | Drawer | Specific to the drawer implementation; candidate for a local overlay stylesheet, but do not move without checking related CSS and tests. |
-| `.strata-list` / `.strata-list-item` | List, ListItem | Keep shared; these classes represent the public list composition pattern. |
-| `.strata-spinner` | Spinner | Extracted to Spinner-local styles; animation keyframes now live with the component. |
-| `.strata-stepper` / `.strata-stepper__value` | Stepper | Extracted to Stepper-local styles; button reset is scoped to the stepper. |
-| `.strata-number-field__input` | NumberField | Extracted to NumberField-local styles. |
-| `.strata-tooltip` | Tooltip | Extracted to Tooltip-local styles. |
-| Feedback tones | Alert, MessageBar, NotificationItem | Shared semantic accent variables and status icon mapping moved to `utils/feedback-styles.ts`; component-specific lifecycle and layout remain local. |
+| Selector family                              | Confirmed TypeScript consumers                                                     | Decision                                                                                                                                            |
+| -------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.strata-avatar`                             | Avatar (rendered by AuthorBox and Comment)                                         | Styles moved into `Avatar.ts`; AuthorBox and Comment compose the custom element instead of duplicating avatar markup or styles.                     |
+| `.strata-menu`                               | Menu                                                                               | Surface styles are owned by `Menu.ts`; item anatomy is shared separately through `navigationItemStyles`.                                            |
+| `.strata-nav`                                | Nav                                                                                | Container and responsive layout are owned by `Nav.ts`; item anatomy is shared with MenuItem through `navigationItemStyles`.                         |
+| `.strata-field` / `.strata-field-wrapper`    | Checkbox, DateField, Fieldset, FileUpload, NumberField, Radio, SearchField, Slider | Centralized in `utils/formAssociated.ts` as `strataFieldLayoutStyles` and `strataFieldErrorStyles`; composed into `strataComponentStyles`.          |
+| `.strata-drawer`                             | Drawer                                                                             | Specific to the drawer implementation; candidate for a local overlay stylesheet, but do not move without checking related CSS and tests.            |
+| `.strata-list` / `.strata-list-item`         | List, ListItem                                                                     | Keep shared; these classes represent the public list composition pattern.                                                                           |
+| `.strata-spinner`                            | Spinner                                                                            | Extracted to Spinner-local styles; animation keyframes now live with the component.                                                                 |
+| `.strata-stepper` / `.strata-stepper__value` | Stepper                                                                            | Extracted to Stepper-local styles; button reset is scoped to the stepper.                                                                           |
+| `.strata-number-field__input`                | NumberField                                                                        | Extracted to NumberField-local styles.                                                                                                              |
+| `.strata-tooltip`                            | Tooltip                                                                            | Extracted to Tooltip-local styles.                                                                                                                  |
+| Feedback tones                               | Alert, MessageBar, NotificationItem                                                | Shared semantic accent variables and status icon mapping moved to `utils/feedback-styles.ts`; component-specific lifecycle and layout remain local. |
 
 The remaining selectors in the base stylesheet (including title, control-group, popover, bottom-sheet, tag, file-upload, and field-stack variants) did not produce a confirmed literal class-name match in the inspected TypeScript sources. Treat them as **unconfirmed**, not automatically dead: class construction and stylesheets outside the scanned TS files can evade this method.
 
@@ -117,7 +117,6 @@ The current element tree contains `Checkbox`, `Radio`, `RadioGroup`, and `Select
 
 No multi-select, autocomplete, or checkbox-group API was invented in this pass. Such components should be introduced only with concrete use cases and explicit keyboard, selection, validation, and form-submission contracts.
 
-
 ## Overlay focus-trap correction
 
 A deeper runtime-oriented review found that the shared Tab trap read `Document.activeElement` even when its dialog surface lived inside a component shadow root. In that case the document reports the custom-element host, not the focused control inside the shadow tree, so the Modal/Drawer boundary checks could fail to recognize the active first or last control. The focusable-element scan also skipped controls supplied through the components' default slots.
@@ -125,7 +124,6 @@ A deeper runtime-oriented review found that the shared Tab trap read `Document.a
 `getFocusableElements` now walks the overlay's rendered element tree and expands assigned slot elements, preserving their position in the shadow-tree traversal. `trapTabKey` reads the active element from the container's `ShadowRoot` when applicable and falls back to the document for light-DOM containers. This repairs the existing shared primitive without merging Modal and Drawer policies or changing Popover's non-modal behavior.
 
 Regression coverage was added for a shadow-root dialog with both an internal and a slotted button, verifying that Tab from the slotted last control wraps to the internal first control. The existing body-lock, focus restoration, and light-DOM wrap tests remain in place. The test source was updated, but the suite has not been executed in this environment; run `pnpm check` before merging.
-
 
 ## Alert and MessageBar announcement/lifecycle review
 
@@ -140,7 +138,6 @@ Alert's snackbar timer was cleared on disconnection but was not restarted if the
 
 Regression tests cover the tone-to-role/live-region mapping, snackbar timer restart after disconnect/reconnect, and idempotent MessageBar close events. The focused tests have been updated but have not been executed in this environment.
 
-
 ## Loading and progress indicators
 
 The loading family intentionally keeps distinct visual and semantic roles: Spinner is a compact activity status; Skeleton is a non-interactive placeholder whose individual shapes are hidden from assistive technology while one parent status announces loading; Progress is a task-level determinate/indeterminate progressbar; ReadingProgress measures document scroll position and remains a separate reading-navigation affordance; Button's loading state remains integrated into the button so its accessible name is preserved and the control becomes busy/disabled.
@@ -148,7 +145,6 @@ The loading family intentionally keeps distinct visual and semantic roles: Spinn
 The audit corrected three concrete issues. Spinner now disables its rotation under `prefers-reduced-motion: reduce`, matching Skeleton, Progress, ReadingProgress, and Button's existing reduced-motion handling. Skeleton circle variants now receive an explicit bounded square size by default (40px) instead of inheriting a full-width block dimension that could produce an oversized avatar placeholder. Progress now clamps only finite values (normalizing `NaN` and infinities to zero) and supports an indeterminate mode that omits `aria-valuenow`, as required when progress cannot be quantified. Indeterminate motion also stops under reduced-motion preferences.
 
 Regression tests cover status semantics, single status announcement for multi-line skeletons, circle dimensions, finite/clamped progress, and indeterminate ARIA behavior. These tests have been added but have not been executed in this environment.
-
 
 ## Loading indicators and progress audit
 

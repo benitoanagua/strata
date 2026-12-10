@@ -2,7 +2,7 @@ import { css } from "lit";
 
 /** Shared keyboard-focus treatment for interactive controls and links. */
 export const focusRingStyles = css`
-  &:focus-visible {
+  :focus-visible {
     outline: 2px solid var(--strata-color-focus-ring);
     outline-offset: 2px;
   }
@@ -17,7 +17,6 @@ export const listResetStyles = css`
     list-style: none;
   }
 `;
-
 
 /**
  * Shared link/button anatomy for navigation and sidebar-menu items.

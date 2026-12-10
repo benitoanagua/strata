@@ -7,12 +7,12 @@ import { navigationItemStyles } from "../../utils/interaction-styles.js";
 export class StrataMenuItem extends StrataElement {
   static styles = [
     strataComponentStyles,
+    navigationItemStyles,
     css`
       :host {
         display: block;
         min-width: 0;
       }
-      ${navigationItemStyles}
       .item {
         width: 100%;
         gap: 10px;
@@ -43,7 +43,7 @@ export class StrataMenuItem extends StrataElement {
           >${content}</a
         >`
       : html`<button
-          class="item"
+          class="strata-navigation-item item"
           type="button"
           ?disabled=${this.disabled}
           aria-current=${this.selected ? "page" : nothing}

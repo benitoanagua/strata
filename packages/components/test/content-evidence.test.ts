@@ -59,9 +59,7 @@ describe("Content evidence components", () => {
     await el.updateComplete;
 
     expect(el.shadowRoot.querySelector("img")).toBeNull();
-    expect(el.shadowRoot.textContent).toContain(
-      "<img src=x onerror=alert(1)>",
-    );
+    expect(el.shadowRoot.textContent).toContain("<img src=x onerror=alert(1)>");
     el.remove();
   });
 

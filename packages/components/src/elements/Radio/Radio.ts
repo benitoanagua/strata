@@ -16,7 +16,11 @@ export class StrataRadio extends StrataElement {
   static styles = [
     strataComponentStyles,
     strataChoiceControlStyles,
-    css`:host { display: inline-block; }`,
+    css`
+      :host {
+        display: inline-block;
+      }
+    `,
   ];
 
   private readonly formCtrl = new StrataFormController(this);

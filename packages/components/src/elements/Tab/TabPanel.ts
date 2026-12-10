@@ -1,4 +1,4 @@
-import { LitElement, html, unsafeCSS } from "lit";
+import { LitElement, html, unsafeCSS, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Tab.css?inline";
@@ -22,9 +22,9 @@ export class StrataTabPanel extends LitElement implements TabPanelProps {
     return html`
       <div
         class="strata-tab-panel__content"
-        id=${this.panelId || undefined}
+        id=${this.panelId || nothing}
         role="tabpanel"
-        aria-labelledby=${this.tabId || undefined}
+        aria-labelledby=${this.tabId || nothing}
         tabindex="0"
         aria-hidden="${!this.active}"
       >

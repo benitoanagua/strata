@@ -73,7 +73,7 @@ export class StrataEntry extends StrataElement {
       mark {
         color: inherit;
         background: var(--strata-color-surface-selected);
-        border-radius: 2px;
+        border-radius: var(--strata-radius-small);
         padding-inline: 2px;
       }
     `,

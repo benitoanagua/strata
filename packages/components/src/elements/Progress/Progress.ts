@@ -1,4 +1,4 @@
-import { LitElement, html, css } from "lit";
+import { LitElement, html, css, nothing } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 
 import { customElement, property } from "lit/decorators.js";
@@ -71,7 +71,7 @@ export class StrataProgress extends LitElement {
       aria-label=${this.label || strataTranslate(this, "control.progress")}
       aria-valuemin="0"
       aria-valuemax="100"
-      aria-valuenow=${this.indeterminate ? undefined : this.normalizedValue}
+      aria-valuenow=${this.indeterminate ? nothing : this.normalizedValue}
     >
       <div
         class=${barClass}

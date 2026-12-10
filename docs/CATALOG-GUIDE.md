@@ -116,15 +116,15 @@ the snippet to the clipboard.
 
 Seven composed examples exercise the public APIs together:
 
-| Scenario                 | Route                              | Contents |
-| ------------------------ | ---------------------------------- | -------- |
-| Espacio de conocimiento  | `#/scenario/workspace`             | AppShell, PageHeader, global search, navigation, activity, review queue and deterministic editorial fixtures |
-| Artículo editorial       | `#/scenario/editorial-article`    | ArticleHeader, Meta, TagList, AuthorBox, SectionHeader, Quote, Gallery, ArticleNav |
-| Artículo wiki            | `#/scenario/wiki-article`         | PageHeader, PageLayout, TOC, ReadingTime, ReadingProgress, References and provenance rail |
-| Interacción social       | `#/scenario/social`               | ArticleHeader, Share, AuthorBox, CommentThread with related author and conversation fixtures |
-| Componentes de datos     | `#/scenario/data`                 | FilterBar, DataTable, Pagination, IndexList, RankedList and Grille driven by article fixtures |
-| Formularios              | `#/scenario/forms`                | TextField, SearchField, NumberField, DateField, Select, Checkbox, RadioGroup, Switch, Slider, FileUpload and Stepper |
-| Flujo Kanban             | `#/scenario/sortable-kanban`       | Sortable lists with drag-and-drop behavior |
+| Scenario                | Route                          | Contents                                                                                                             |
+| ----------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Espacio de conocimiento | `#/scenario/workspace`         | AppShell, PageHeader, global search, navigation, activity, review queue and deterministic editorial fixtures         |
+| Artículo editorial      | `#/scenario/editorial-article` | ArticleHeader, Meta, TagList, AuthorBox, SectionHeader, Quote, Gallery, ArticleNav                                   |
+| Artículo wiki           | `#/scenario/wiki-article`      | PageHeader, PageLayout, TOC, ReadingTime, ReadingProgress, References and provenance rail                            |
+| Interacción social      | `#/scenario/social`            | ArticleHeader, Share, AuthorBox, CommentThread with related author and conversation fixtures                         |
+| Componentes de datos    | `#/scenario/data`              | FilterBar, DataTable, Pagination, IndexList, RankedList and Grille driven by article fixtures                        |
+| Formularios             | `#/scenario/forms`             | TextField, SearchField, NumberField, DateField, Select, Checkbox, RadioGroup, Switch, Slider, FileUpload and Stepper |
+| Flujo Kanban            | `#/scenario/sortable-kanban`   | Sortable lists with drag-and-drop behavior                                                                           |
 
 ## Testing hooks
 

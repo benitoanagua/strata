@@ -7,6 +7,7 @@ import { focusRingStyles } from "../../utils/interaction-styles.js";
 export class StrataListItem extends StrataElement {
   static styles = [
     strataComponentStyles,
+    focusRingStyles,
     css`
       :host {
         display: block;
@@ -46,7 +47,6 @@ export class StrataListItem extends StrataElement {
         text-underline-offset: 3px;
       }
       a {
-        ${focusRingStyles}
         border-radius: var(--strata-radius-small);
       }
       .leading,

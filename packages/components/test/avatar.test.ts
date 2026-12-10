@@ -19,7 +19,9 @@ afterEach(() => (document.body.innerHTML = ""));
 describe("<strata-avatar>", () => {
   it("owns its visual styles rather than relying on StrataBase", () => {
     expect(StrataAvatar.styles).not.toBe(strataComponentStyles);
-    expect(StrataAvatar.styles.map((style) => style.cssText).join("\\n")).toContain(".strata-avatar");
+    expect(
+      StrataAvatar.styles.map((style) => style.cssText).join("\\n"),
+    ).toContain(".strata-avatar");
     expect(strataComponentStyles.cssText).not.toContain(".strata-avatar");
   });
 
@@ -55,7 +57,9 @@ describe("<strata-avatar>", () => {
     await avatar.updateComplete;
     avatar.setAttribute("src", "/new.jpg");
     await avatar.updateComplete;
-    expect(avatar.shadowRoot!.querySelector("img")?.getAttribute("src")).toBe("/new.jpg");
+    expect(avatar.shadowRoot!.querySelector("img")?.getAttribute("src")).toBe(
+      "/new.jpg",
+    );
   });
 });
 
@@ -75,7 +79,11 @@ describe("avatar composition", () => {
     expect(commentAvatar.getAttribute("variant")).toBe("photo");
     await (authorAvatar as El).updateComplete;
     await (commentAvatar as El).updateComplete;
-    expect(authorAvatar.shadowRoot!.querySelector("img")?.getAttribute("src")).toBe("/ana.jpg");
-    expect(commentAvatar.shadowRoot!.querySelector("img")?.getAttribute("src")).toBe("/luis.jpg");
+    expect(
+      authorAvatar.shadowRoot!.querySelector("img")?.getAttribute("src"),
+    ).toBe("/ana.jpg");
+    expect(
+      commentAvatar.shadowRoot!.querySelector("img")?.getAttribute("src"),
+    ).toBe("/luis.jpg");
   });
 });

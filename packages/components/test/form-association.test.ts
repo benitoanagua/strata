@@ -635,7 +635,9 @@ describe("nested strata-radio-group isolation", () => {
         </strata-radio-group>
       </form>
     `);
-    const groups = Array.from(form.querySelectorAll("strata-radio-group")) as Array<
+    const groups = Array.from(
+      form.querySelectorAll("strata-radio-group"),
+    ) as Array<
       HTMLElement & { value: string; updateComplete: Promise<unknown> }
     >;
     const [outer, inner] = groups;

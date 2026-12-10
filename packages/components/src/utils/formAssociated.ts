@@ -619,7 +619,8 @@ export const strataTextEntryStyles = css`
   input:focus,
   textarea:focus {
     border-color: var(--strata-color-focus-ring);
-    outline: 2px solid color-mix(in srgb, var(--strata-color-focus-ring) 25%, transparent);
+    outline: 2px solid
+      color-mix(in srgb, var(--strata-color-focus-ring) 25%, transparent);
     outline-offset: 1px;
   }
   input[aria-invalid="true"],

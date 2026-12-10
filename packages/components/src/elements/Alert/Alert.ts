@@ -1,7 +1,10 @@
 import { html, css } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement } from "../StrataBase.js";
-import { feedbackToneIcons, feedbackToneStyles } from "../../utils/feedback-styles.js";
+import {
+  feedbackToneIcons,
+  feedbackToneStyles,
+} from "../../utils/feedback-styles.js";
 
 type AlertTone = keyof typeof feedbackToneIcons;
 type AlertMode = "inline" | "snackbar";
@@ -84,7 +87,9 @@ export class StrataAlert extends StrataElement {
       .strata-alert.strata-feedback-tone--info {
         background: var(--strata-color-surface-subtle);
       }
-      .strata-alert[class*="strata-feedback-tone--"]:not(.strata-feedback-tone--info) {
+      .strata-alert[class*="strata-feedback-tone--"]:not(
+          .strata-feedback-tone--info
+        ) {
         color: var(--strata-feedback-accent);
         background: color-mix(
           in srgb,
@@ -132,11 +137,7 @@ export class StrataAlert extends StrataElement {
   private dismissTimer?: ReturnType<typeof setTimeout>;
 
   protected updated(changed: Map<string, unknown>) {
-    if (
-      changed.has("open") ||
-      changed.has("mode") ||
-      changed.has("duration")
-    ) {
+    if (changed.has("open") || changed.has("mode") || changed.has("duration")) {
       this.scheduleDismissTimer();
     }
   }
@@ -158,7 +159,12 @@ export class StrataAlert extends StrataElement {
 
   private scheduleDismissTimer() {
     this.clearDismissTimer();
-    if (this.isConnected && this.open && this.mode === "snackbar" && this.duration > 0) {
+    if (
+      this.isConnected &&
+      this.open &&
+      this.mode === "snackbar" &&
+      this.duration > 0
+    ) {
       this.dismissTimer = setTimeout(
         () => this.dismiss("timeout"),
         this.duration,

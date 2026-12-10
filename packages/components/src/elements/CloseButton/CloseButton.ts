@@ -8,6 +8,7 @@ import { focusRingStyles } from "../../utils/interaction-styles.js";
 export class StrataCloseButton extends StrataElement {
   static styles = [
     strataComponentStyles,
+    focusRingStyles,
     css`
       :host {
         display: inline-flex;
@@ -28,9 +29,6 @@ export class StrataCloseButton extends StrataElement {
       button:hover {
         background: var(--strata-color-surface-hover);
         color: var(--strata-color-text-primary);
-      }
-      button {
-        ${focusRingStyles}
       }
       button:active {
         transform: scale(0.96);
