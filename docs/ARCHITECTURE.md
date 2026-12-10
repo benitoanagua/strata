@@ -39,6 +39,10 @@ apps/catalog
 
 There is intentionally no `@strata/icons` abstraction. Components use `iconify-icon` directly. `@iconify-json/carbon` is the only permitted collection.
 
+## Test organization
+
+Component tests are organized by component behavior or shared contract, not by release phase. Release milestones are historical delivery context; they are not permanent test taxonomy. See [Testing](TESTING.md) for test ownership, naming and suite boundaries.
+
 ## Component source of truth
 
 `packages/components/src/elements/index.ts` is the public export boundary and `ComponentCatalog.ts` is the canonical inventory (76 entries). The Svelte catalog uses a typed registry (`apps/catalog/src/lib/componentRegistry.ts`) that mirrors the canonical inventory and carries maturity, events, slots, accessibility notes and curated control metadata.
