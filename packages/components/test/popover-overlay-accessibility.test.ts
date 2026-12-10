@@ -8,7 +8,7 @@ afterEach(() => {
 
 describe("Popover overlay accessibility", () => {
   it("uses the shared focus-ring primitive for its trigger", () => {
-    expect(StrataPopover.styles).toContain(focusRingStyles);
+    expect(StrataPopover.styles[1].cssText).toContain(focusRingStyles.cssText);
   });
 
   it("closes on Escape and restores focus to its trigger", async () => {
