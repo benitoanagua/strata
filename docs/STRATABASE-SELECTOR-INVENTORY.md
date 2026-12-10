@@ -148,3 +148,14 @@ The loading family intentionally keeps distinct visual and semantic roles: Spinn
 The audit corrected three concrete issues. Spinner now disables its rotation under `prefers-reduced-motion: reduce`, matching Skeleton, Progress, ReadingProgress, and Button's existing reduced-motion handling. Skeleton circle variants now receive an explicit bounded square size by default (40px) instead of inheriting a full-width block dimension that could produce an oversized avatar placeholder. Progress now clamps only finite values (normalizing `NaN` and infinities to zero) and supports an indeterminate mode that omits `aria-valuenow`, as required when progress cannot be quantified. Indeterminate motion also stops under reduced-motion preferences.
 
 Regression tests cover status semantics, single status announcement for multi-line skeletons, circle dimensions, finite/clamped progress, and indeterminate ARIA behavior. These tests have been added but have not been executed in this environment.
+
+
+## Loading indicators and progress audit
+
+The loading family already has distinct responsibilities: `strata-spinner` is the reusable animated indicator, `strata-skeleton` represents placeholder content, `strata-progress` reports determinate or indeterminate task progress, and `strata-reading-progress` reports document scroll position. `strata-button[loading]` is the existing LoadingButton contract; a separate LoadingButton element would duplicate Button's disabled, busy, and accessible-name behavior.
+
+The audit found a duplicated spinner implementation: Button maintained its own CSS ring and `strata-spin` keyframes while the Spinner atom implemented the same visual primitive. Button now composes `strata-spinner` at its small size with the `decorative` property. The parent button remains `aria-busy` and retains its visible label as its accessible name; the nested spinner is hidden from assistive technology so it does not create a second live status announcement. Standalone Spinner remains a polite status and supports small, medium, and large sizes.
+
+Reduced-motion behavior remains owned by each animated primitive: Spinner and Skeleton disable their pulse/rotation, Progress disables its transition and indeterminate animation, and Button disables its transition/ripple animation. Progress continues to expose `aria-valuenow` only for determinate values and clamps invalid/out-of-range values. No new standalone LoadingButton or generic loading-state controller was introduced.
+
+Regression tests now verify Spinner sizing/decorative semantics and that loading Button composes the shared Spinner rather than defining another ring/keyframe. Focused tests and package build/typecheck have not been run in this environment.
