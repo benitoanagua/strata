@@ -35,7 +35,10 @@ describe("loading indicators", () => {
     const skeleton = await mount("strata-skeleton");
     skeleton.lines = 3;
     await skeleton.updateComplete;
-    expect(skeleton.shadowRoot?.querySelectorAll('[role="status"]')).toHaveLength(1);
+
+    expect(
+      skeleton.shadowRoot?.querySelectorAll('[role="status"]'),
+    ).toHaveLength(1);
     expect(skeleton.shadowRoot?.querySelectorAll(".skeleton")).toHaveLength(3);
     expect(
       Array.from(skeleton.shadowRoot?.querySelectorAll(".skeleton") ?? []).every(
@@ -48,6 +51,7 @@ describe("loading indicators", () => {
     const skeleton = await mount("strata-skeleton");
     skeleton.variant = "circle";
     await skeleton.updateComplete;
+
     const circle = skeleton.shadowRoot?.querySelector<HTMLElement>(".skeleton");
     expect(circle?.style.width).toBe("40px");
     expect(circle?.style.height).toBe("40px");
@@ -55,8 +59,12 @@ describe("loading indicators", () => {
 
   it("clamps finite progress values to the accessible and visual range", async () => {
     const progress = await mount("strata-progress");
-    const bar = progress.shadowRoot?.querySelector<HTMLElement>(".strata-progress__bar");
-    const region = progress.shadowRoot?.querySelector(".strata-progress__track");
+    const bar = progress.shadowRoot?.querySelector<HTMLElement>(
+      ".strata-progress__bar",
+    );
+    const region = progress.shadowRoot?.querySelector(
+      ".strata-progress__track",
+    );
 
     progress.value = -20;
     await progress.updateComplete;
@@ -73,8 +81,13 @@ describe("loading indicators", () => {
     const progress = await mount("strata-progress");
     progress.value = Number.NaN;
     await progress.updateComplete;
-    const region = progress.shadowRoot?.querySelector(".strata-progress__track");
-    const bar = progress.shadowRoot?.querySelector<HTMLElement>(".strata-progress__bar");
+
+    const region = progress.shadowRoot?.querySelector(
+      ".strata-progress__track",
+    );
+    const bar = progress.shadowRoot?.querySelector<HTMLElement>(
+      ".strata-progress__bar",
+    );
     expect(region?.getAttribute("aria-valuenow")).toBe("0");
     expect(bar?.style.width).toBe("0%");
   });
@@ -83,9 +96,14 @@ describe("loading indicators", () => {
     const progress = await mount("strata-progress");
     progress.indeterminate = true;
     await progress.updateComplete;
-    const region = progress.shadowRoot?.querySelector(".strata-progress__track");
+
+    const region = progress.shadowRoot?.querySelector(
+      ".strata-progress__track",
+    );
     const bar = progress.shadowRoot?.querySelector(".strata-progress__bar");
     expect(region?.hasAttribute("aria-valuenow")).toBe(false);
-    expect(bar?.classList.contains("strata-progress__bar--indeterminate")).toBe(true);
+    expect(
+      bar?.classList.contains("strata-progress__bar--indeterminate"),
+    ).toBe(true);
   });
 });
