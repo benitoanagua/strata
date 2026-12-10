@@ -31,7 +31,7 @@ The public component inventory is broad. The recommended wiki consumer surface i
 - **wiki**: knowledge navigation, forms, dashboard/data presentation, prose, review, provenance, audit and integration primitives.
 - **media**: carousel, slideshow, gallery, ticker, grille, ranked-list, share, slider and author-box where their primary consumer role is media/editorial presentation rather than the wiki workflow.
 
-The profile split is an additive packaging boundary, not a deletion policy. The main root entry remains the compatibility entry point. A dedicated `./wiki` and `./media` export subpath requires synchronized public exports, catalog metadata, type declarations, tests and built-package verification; do not claim a subpath exists until those artefacts are built and verified.
+The profile split is an additive packaging boundary, not a deletion policy. The main root entry remains the compatibility entry point. The `./wiki`, `./media` and data-only `./catalog` export subpaths are shipped (`src/wiki.ts`, `src/media.ts`, `src/catalog.ts`), verified against generated declarations, and covered by `packages/components/test/profiles*.test.ts`. `STRATA_COMPONENT_PROFILES` marks every canonical tag; the ASP.NET adapter emits a matching `strata-wiki.js` bundle.
 
 ADR: [0002 — Wiki and media profiles](adr/0002-wiki-media-profiles.md).
 

@@ -33,25 +33,26 @@ MamayaWiki (ASP.NET Core MVC / Razor)
             ├─ strata.css
             ├─ strata-fonts.css
             ├─ strata.js
+            ├─ strata-wiki.js
             └─ manifest.json
 ```
 
-The current ASP.NET integration documents the Google Fonts asset and the existing single `strata.js` bundle. A dedicated wiki bundle, optional self-hosted fonts and TagHelpers must not be presented as shipped until their package/sample outputs and tests exist.
+The ASP.NET integration ships two JS bundles (`strata.js` for all components, `strata-wiki.js` for the wiki profile only), `manifest.json` profile metadata, and a `StrataFormTagHelper` for `asp-for`/ModelState binding (verified end-to-end in `integrations/aspnet/sample`). Self-hosted fonts remain a documented rejection (ADR-0003).
 
 ## Release D — profile and adoption alignment
 
-| ID | Scope | Current branch evidence | Status |
-|---|---|---|---|
-| D-01 | Record separate wiki and media consumer profiles | ADR 0002 and component catalog guidance | Documented |
-| D-02 | Mark every canonical catalog item with profile metadata | Canonical inventory currently contains string entries, no profile field | Not implemented |
-| D-03 | Add `./wiki` and `./media` package subpaths | Current package.json exports only root and styles.css | Not implemented |
-| D-04 | Build and measure `strata-wiki.js` excluding media | ASP.NET build emits one `strata.js` | Not implemented |
-| D-05 | Add dashboard stats, code block, correction and editor frame components | No corresponding public exports confirmed in current inventory | Not implemented |
-| D-06 | Add prose contract for sanitized versioned Markdown | Existing prose package exists; host sanitization remains a MamayaWiki concern | Partially documented |
-| D-07 | Add TagHelpers for ASP.NET ModelState and DTO JSON | Existing static assets support form properties; TagHelpers not verified | Not implemented |
-| D-08 | Font self-hosting opt-in | Existing provider is Google Fonts only | Not implemented |
+| ID   | Scope                                                                   | Current branch evidence                                                                                                                | Status                |
+| ---- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| D-01 | Record separate wiki and media consumer profiles                        | ADR 0002 and component catalog guidance                                                                                                | Documented            |
+| D-02 | Mark every canonical catalog item with profile metadata                 | `STRATA_COMPONENT_PROFILES` in `ComponentCatalog.ts` marks all 104 tags as `wiki` or `media`                                           | Implemented           |
+| D-03 | Add `./wiki` and `./media` package subpaths                             | `@strata-design-system/components/wiki` and `/media` exports added                                                                     | Implemented           |
+| D-04 | Build and measure `strata-wiki.js` excluding media                      | `strata-wiki.js` emitted (~112 kB vs ~659 kB for `strata.js`); `manifest.json` `profiles.wiki` lists its elements                      | Implemented           |
+| D-05 | Add dashboard stats, code block, correction and editor frame components | `strata-code-block`, `strata-correction`, `strata-stat`, `strata-stat-group`, `strata-editor-frame` exported and cataloged             | Implemented           |
+| D-06 | Add prose contract for sanitized versioned Markdown                     | Existing prose package exists; host sanitization remains a MamayaWiki concern                                                          | Partially documented  |
+| D-07 | Add TagHelpers for ASP.NET ModelState                                   | `StrataFormTagHelper` binds `asp-for` → name/label/required/value and ModelState → `error`/`error-message`; verified in the sample app | Implemented           |
+| D-08 | Font self-hosting opt-in                                                | Evaluated and rejected — design law keeps Google Fonts; see ADR-0003 and `integrations/aspnet/README.md`                               | Rejected (documented) |
 
-Release D in this branch is an architectural direction and a verified gap matrix, not a claim that all of the above runtime features have shipped.
+Release D is now implemented for profiles, subpaths, the wiki bundle, new components and TagHelpers; self-hosted fonts remain intentionally rejected.
 
 ## Current integration contract
 

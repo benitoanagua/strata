@@ -2,17 +2,17 @@
 
 This document maps host views to existing STRATA presentation capabilities. It does not authorize STRATA to own MamayaWiki domain rules, persistence, authorization, approval or publication.
 
-| MamayaWiki view | STRATA composition | Host responsibility |
-|---|---|---|
-| Dashboard / home | `strata-stat-group` + `strata-stat` (planned API; verify catalog before use), `strata-entry`, `strata-audit-event`, `strata-badge` | Pending counts, oldest proposal and review backlog queries; authorization and URLs |
-| Article | `strata-toc`, `strata-references`, `strata-prose`, `strata-correction` (planned API; verify before use), `strata-code-block` (planned API; verify before use) | Markdown parsing, sanitization, canonical source and server-rendered article HTML |
-| AI proposal review | `strata-provenance`, `strata-copy-field`, `strata-review-checklist`, `strata-diff`, host action toolbar | AI provenance, review policy, optimistic concurrency, approval and persistence |
-| History | `strata-timeline` + `strata-diff` | Canonical order, version metadata, audit retention |
-| Search | `strata-search-result`, `strata-cursor-pagination`, `strata-facet-panel` | Ranking, filters, cursor calculation and access filtering |
-| Editor | `strata-editor-frame` (planned API; verify before use) | Draft state, save endpoint, dirty guard policy, server preview and shortcuts |
-| Audit | `strata-audit-event` | Immutable event creation, access control and retention |
-| Forms | Existing form-associated STRATA controls; ASP.NET TagHelpers are not confirmed in this branch | Model binding, ModelState, antiforgery, validation and authorization |
-| Asset delivery | ASP.NET static web asset bundle; a dedicated `strata-wiki.js` must be verified before use | Deployment, CSP headers and version pinning |
+| MamayaWiki view    | STRATA composition                                                                                                                                                                                       | Host responsibility                                                                |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Dashboard / home   | `strata-stat-group` + `strata-stat`, `strata-entry`, `strata-audit-event`, `strata-badge`                                                                                                                | Pending counts, oldest proposal and review backlog queries; authorization and URLs |
+| Article            | `strata-toc`, `strata-references`, `strata-prose`, `strata-correction`, `strata-code-block`                                                                                                              | Markdown parsing, sanitization, canonical source and server-rendered article HTML  |
+| AI proposal review | `strata-provenance`, `strata-copy-field`, `strata-review-checklist`, `strata-diff`, host action toolbar                                                                                                  | AI provenance, review policy, optimistic concurrency, approval and persistence     |
+| History            | `strata-timeline` + `strata-diff`                                                                                                                                                                        | Canonical order, version metadata, audit retention                                 |
+| Search             | `strata-search-result`, `strata-cursor-pagination`, `strata-facet-panel`                                                                                                                                 | Ranking, filters, cursor calculation and access filtering                          |
+| Editor             | `strata-editor-frame`                                                                                                                                                                                    | Draft state, save endpoint, dirty guard policy, server preview and shortcuts       |
+| Audit              | `strata-audit-event`                                                                                                                                                                                     | Immutable event creation, access control and retention                             |
+| Forms              | Existing form-associated STRATA controls + `StrataFormTagHelper` (`asp-for` → name/label/required/value, ModelState → `error`/`error-message`; registered via `@addTagHelper *, StrataDesignSystem.Web`) | Model binding, ModelState, antiforgery, validation and authorization               |
+| Asset delivery     | ASP.NET static web asset bundle; `strata-wiki.js` (wiki profile only, ~112 kB vs ~659 kB) is shipped and listed in `manifest.json` `profiles.wiki`                                                       | Deployment, CSP headers and version pinning                                        |
 
 ## Content safety
 
@@ -20,7 +20,7 @@ The host should parse Markdown with a server-side parser and sanitize to an expl
 
 ## Bundle and CSP
 
-Prefer a dedicated wiki export/bundle only after package export maps, build output and size budgets are covered by tests. Until then, consume the existing ASP.NET bundle and retain the documented Google Fonts CSP. The optional self-hosted font mode is not implemented by this plan.
+Wiki consumers may load `@strata-design-system/components/wiki` (npm) or `strata-wiki.js` (ASP.NET); both are built, measured and covered by tests. The `@strata-design-system/components/catalog` subpath exposes the profile metadata for tooling without pulling element code. Retain the documented Google Fonts CSP; self-hosted fonts remain intentionally unimplemented (ADR-0003).
 
 ## Migration sequence
 

@@ -14,7 +14,7 @@ STRATA is an editorial design system for knowledge products, dashboards and long
 
 MamayaWiki is the reference knowledge product. The recommended component profile is **wiki**: article navigation, forms, dashboards, search, review, provenance, history and audit. Media-oriented components remain available as an opt-in family. See [the architecture](docs/ARCHITECTURE.md), [the component catalog](docs/COMPONENT-CATALOG.md) and [the MamayaWiki adoption plan](docs/consumers/mamayawiki-adoption-next.md).
 
-The current public package root remains the compatibility entry point. Dedicated `./wiki` and `./media` package subpaths and a separate `strata-wiki.js` bundle are not yet shipped; check the Release D matrix before adopting them.
+The root entry point remains the compatibility path. Wiki-focused consumers can use the `@strata-design-system/components/wiki` subpath or, on ASP.NET Core, the slimmer `strata-wiki.js` bundle shipped inside `StrataDesignSystem.Web`.
 
 ## Architecture
 
