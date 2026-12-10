@@ -165,4 +165,4 @@ appearance instead of the STRATA button design.
 - New spec `editor-frame-actions.spec.ts`: 3/3 PASS (Chromium).
 - axe coverage for `editor-frame` (light+dark): PASS inside the suite.
 
-Final SHA: recorded after push below.
+Final SHA: `8365e11` (pushed to `origin/improvements`).
