@@ -378,7 +378,7 @@ describe("semantic tone scale", () => {
       el.tone = tone;
       await el.updateComplete;
       expect(
-        el.shadowRoot?.querySelector(`.strata-alert--${tone}`),
+        el.shadowRoot?.querySelector(`.strata-feedback-tone--${tone}`),
       ).toBeTruthy();
     }
     el.remove();
@@ -1191,11 +1191,16 @@ describe("Strata value-add components", () => {
     bar.addEventListener("strata-change", (event) =>
       changes.push((event as CustomEvent).detail.value),
     );
-    const input = bar.shadowRoot?.querySelector<HTMLInputElement>(
-      'input[type="search"]',
+    const searchField = bar.shadowRoot?.querySelector<HTMLElement>(
+      "strata-search-field",
     )!;
-    input.value = "system";
-    input.dispatchEvent(new Event("input", { bubbles: true }));
+    searchField.dispatchEvent(
+      new CustomEvent("strata-input", {
+        bubbles: true,
+        composed: true,
+        detail: { value: "system" },
+      }),
+    );
     const select = bar.shadowRoot?.querySelector("select") as HTMLSelectElement;
     select.value = "Published";
     select.dispatchEvent(new Event("change", { bubbles: true }));

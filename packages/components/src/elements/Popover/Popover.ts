@@ -11,6 +11,7 @@ import { focusRingStyles } from "../../utils/interaction-styles.js";
 export class StrataPopover extends StrataElement {
   static styles = [
     strataComponentStyles,
+    focusRingStyles,
     css`
       :host {
         display: inline-block;
@@ -69,9 +70,6 @@ export class StrataPopover extends StrataElement {
       }
       .strata-popover__trigger:hover {
         background: var(--strata-color-surface-hover);
-      }
-      .strata-popover__trigger {
-        ${focusRingStyles}
       }
     `,
   ];

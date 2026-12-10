@@ -1,4 +1,4 @@
-import { css, html } from "lit";
+import { css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement } from "../StrataBase.js";
 
@@ -48,7 +48,7 @@ export class StrataAvatar extends StrataElement {
     return html`<div
       class="strata-avatar"
       role=${this.alt || this.label ? "img" : "presentation"}
-      aria-label=${this.alt || this.label || undefined}
+      aria-label=${this.alt || this.label || nothing}
     >
       ${
         this.variant === "photo" && this.src && !this.photoFailed

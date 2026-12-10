@@ -13,8 +13,12 @@ describe("Search navigation components", () => {
     el.range = "21–40";
     document.body.append(el);
     await el.updateComplete;
-    expect(el.shadowRoot.querySelector('a[rel="prev"]')?.getAttribute("href")).toBe("/search?cursor=before");
-    expect(el.shadowRoot.querySelector('a[rel="next"]')?.getAttribute("href")).toBe("/search?cursor=after");
+    expect(
+      el.shadowRoot.querySelector('a[rel="prev"]')?.getAttribute("href"),
+    ).toBe("/search?cursor=before");
+    expect(
+      el.shadowRoot.querySelector('a[rel="next"]')?.getAttribute("href"),
+    ).toBe("/search?cursor=after");
     expect(el.shadowRoot.textContent).toContain("21–40");
     el.remove();
   });

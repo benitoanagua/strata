@@ -233,13 +233,17 @@ export class StrataFilterBar extends StrataElement {
           ${this.chip(this.allLabel || this.t("control.all"), "")}${items.map((item) => this.chip(item.label, item.label))}
         </ul>
       </div>
-      ${this.searchable ? html`<strata-search-field
-        class="search-field"
-        label=${this.searchPlaceholder || this.t("field.search")}
-        placeholder=${this.searchPlaceholder || this.t("field.search")}
-        .value=${this.search}
-        @strata-input=${(e: CustomEvent<{ value: string }>) => this.set({ search: e.detail.value })}
-      ></strata-search-field>` : nothing}
+      ${
+        this.searchable
+          ? html`<strata-search-field
+              class="search-field"
+              label=${this.searchPlaceholder || this.t("field.search")}
+              placeholder=${this.searchPlaceholder || this.t("field.search")}
+              .value=${this.search}
+              @strata-input=${(e: CustomEvent<{ value: string }>) => this.set({ search: e.detail.value })}
+            ></strata-search-field>`
+          : nothing
+      }
       ${
         facets.length
           ? html`<div

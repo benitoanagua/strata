@@ -33,7 +33,6 @@ describe("loading indicators", () => {
     expect(status?.getAttribute("aria-label")).toBeTruthy();
   });
 
-
   it("supports compact and large spinner sizes without changing its announcement contract", async () => {
     const spinner = await mount("strata-spinner");
     spinner.size = "small";
@@ -46,7 +45,9 @@ describe("loading indicators", () => {
     await spinner.updateComplete;
     expect(spinner.getAttribute("size")).toBe("large");
     expect(spinner.shadowRoot?.querySelector('[role="status"]')).toBeNull();
-    expect(spinner.shadowRoot?.querySelector('[aria-hidden="true"]')).toBeTruthy();
+    expect(
+      spinner.shadowRoot?.querySelector('[aria-hidden="true"]'),
+    ).toBeTruthy();
   });
 
   it("uses one status announcement for a multi-line skeleton", async () => {
@@ -59,9 +60,9 @@ describe("loading indicators", () => {
     ).toHaveLength(1);
     expect(skeleton.shadowRoot?.querySelectorAll(".skeleton")).toHaveLength(3);
     expect(
-      Array.from(skeleton.shadowRoot?.querySelectorAll(".skeleton") ?? []).every(
-        (line) => line.getAttribute("aria-hidden") === "true",
-      ),
+      Array.from(
+        skeleton.shadowRoot?.querySelectorAll(".skeleton") ?? [],
+      ).every((line) => line.getAttribute("aria-hidden") === "true"),
     ).toBe(true);
   });
 
@@ -120,8 +121,8 @@ describe("loading indicators", () => {
     );
     const bar = progress.shadowRoot?.querySelector(".strata-progress__bar");
     expect(region?.hasAttribute("aria-valuenow")).toBe(false);
-    expect(
-      bar?.classList.contains("strata-progress__bar--indeterminate"),
-    ).toBe(true);
+    expect(bar?.classList.contains("strata-progress__bar--indeterminate")).toBe(
+      true,
+    );
   });
 });

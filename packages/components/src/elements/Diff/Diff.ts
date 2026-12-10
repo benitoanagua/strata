@@ -34,10 +34,12 @@ export class StrataDiff extends StrataElement {
         font: var(--strata-type-reading-small) var(--strata-font-mono);
       }
       .old {
-        border-inline-start: 3px solid var(--strata-color-status-error);
+        border-inline-start: var(--strata-border-medium) solid
+          var(--strata-color-status-error);
       }
       .new {
-        border-inline-start: 3px solid var(--strata-color-status-success);
+        border-inline-start: var(--strata-border-medium) solid
+          var(--strata-color-status-success);
       }
       .unified {
         display: grid;
@@ -51,10 +53,12 @@ export class StrataDiff extends StrataElement {
         font: var(--strata-type-reading-small) var(--strata-font-mono);
       }
       .removed {
-        border-inline-start: 3px solid var(--strata-color-status-error);
+        border-inline-start: var(--strata-border-medium) solid
+          var(--strata-color-status-error);
       }
       .added {
-        border-inline-start: 3px solid var(--strata-color-status-success);
+        border-inline-start: var(--strata-border-medium) solid
+          var(--strata-color-status-success);
       }
       @media (max-width: 640px) {
         .diff {

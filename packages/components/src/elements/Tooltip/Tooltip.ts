@@ -4,7 +4,10 @@ import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
 @customElement("strata-tooltip")
 export class StrataTooltip extends StrataElement {
-  static styles = [strataComponentStyles, css`\n    .strata-tooltip { position: relative; display: inline-flex; }\n    .strata-tooltip [role="tooltip"] { position: absolute; z-index: 10; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 6px 8px; background: var(--strata-color-black); color: var(--strata-color-white); border-radius: var(--strata-radius-micro); white-space: nowrap; opacity: 0; pointer-events: none; }\n    .strata-tooltip[data-open="true"] [role="tooltip"] { opacity: 1; }\n  `];
+  static styles = [
+    strataComponentStyles,
+    css`\n    .strata-tooltip { position: relative; display: inline-flex; }\n    .strata-tooltip [role="tooltip"] { position: absolute; z-index: 10; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 6px 8px; background: var(--strata-color-black); color: var(--strata-color-white); border-radius: var(--strata-radius-micro); white-space: nowrap; opacity: 0; pointer-events: none; }\n    .strata-tooltip[data-open="true"] [role="tooltip"] { opacity: 1; }\n  `,
+  ];
   @property({ type: String }) text = "";
   @state() private visible = false;
 

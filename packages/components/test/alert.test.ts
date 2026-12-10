@@ -61,7 +61,6 @@ describe("strata-alert unified feedback API", () => {
     expect(dismiss.mock.calls[0][0].detail).toEqual({ reason: "timeout" });
   });
 
-
   it("uses alert semantics only for errors and status semantics for other tones", async () => {
     const alert = await mountAlert();
     const region = alert.shadowRoot?.querySelector(".strata-alert");

@@ -10,10 +10,16 @@ import {
 
 describe("shared form style primitives", () => {
   it("composes field layout and validation styles into the base stylesheet", () => {
-    expect(strataComponentStyles.cssText).toContain(strataFieldLayoutStyles.cssText);
-    expect(strataComponentStyles.cssText).toContain(strataFieldErrorStyles.cssText);
+    expect(strataComponentStyles.cssText).toContain(
+      strataFieldLayoutStyles.cssText,
+    );
+    expect(strataComponentStyles.cssText).toContain(
+      strataFieldErrorStyles.cssText,
+    );
     expect(strataComponentStyles.cssText).toContain(".strata-field-wrapper");
-    expect(strataComponentStyles.cssText).toContain(".strata-field[data-invalid");
+    expect(strataComponentStyles.cssText).toContain(
+      ".strata-field[data-invalid",
+    );
   });
 
   it("uses the same choice-control primitive for checkbox and radio", () => {

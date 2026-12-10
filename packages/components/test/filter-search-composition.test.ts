@@ -20,7 +20,9 @@ describe("FilterBar and SearchField composition", () => {
     document.body.append(bar);
     await bar.updateComplete;
 
-    const search = bar.shadowRoot!.querySelector("strata-search-field") as HTMLElement & {
+    const search = bar.shadowRoot!.querySelector(
+      "strata-search-field",
+    ) as HTMLElement & {
       value: string;
       updateComplete: Promise<unknown>;
     };
@@ -28,39 +30,51 @@ describe("FilterBar and SearchField composition", () => {
     expect(search.value).toBe("initial");
 
     const events: CustomEvent[] = [];
-    bar.addEventListener("strata-change", (event) => events.push(event as CustomEvent));
-    search.dispatchEvent(new CustomEvent("strata-input", {
-      bubbles: true,
-      composed: true,
-      detail: { value: "updated" },
-    }));
+    bar.addEventListener("strata-change", (event) =>
+      events.push(event as CustomEvent),
+    );
+    search.dispatchEvent(
+      new CustomEvent("strata-input", {
+        bubbles: true,
+        composed: true,
+        detail: { value: "updated" },
+      }),
+    );
     await bar.updateComplete;
 
     expect(bar.search).toBe("updated");
     expect(events).toHaveLength(1);
     expect(events[0].detail).toMatchObject({
-      search: "updated",
-      filters: {},
+      value: {
+        search: "updated",
+        filters: {},
+      },
     });
   });
 });
 
 describe("FacetPanel multi-value contract", () => {
   it("keeps multiple selected values for the same facet", async () => {
-    const panel = document.createElement("strata-facet-panel") as StrataFacetPanel;
-    panel.facets = [{
-      name: "status",
-      label: "Status",
-      options: [
-        { label: "Open", value: "open" },
-        { label: "Closed", value: "closed" },
-      ],
-    }];
+    const panel = document.createElement(
+      "strata-facet-panel",
+    ) as StrataFacetPanel;
+    panel.facets = [
+      {
+        name: "status",
+        label: "Status",
+        options: [
+          { label: "Open", value: "open" },
+          { label: "Closed", value: "closed" },
+        ],
+      },
+    ];
     panel.selected = { status: ["open", "closed"] };
     document.body.append(panel);
     await panel.updateComplete;
 
-    const inputs = Array.from(panel.shadowRoot!.querySelectorAll('input[type="checkbox"]')) as HTMLInputElement[];
+    const inputs = Array.from(
+      panel.shadowRoot!.querySelectorAll('input[type="checkbox"]'),
+    ) as HTMLInputElement[];
     expect(inputs).toHaveLength(2);
     expect(inputs.every((input) => input.checked)).toBe(true);
     expect(inputs.map((input) => input.name)).toEqual(["status", "status"]);

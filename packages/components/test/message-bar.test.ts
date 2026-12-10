@@ -66,7 +66,6 @@ describe("strata-message-bar", () => {
     bar.remove();
   });
 
-
   it("emits the close event only once when duplicate close events arrive", async () => {
     const bar = await mount();
     bar.open = true;
@@ -74,8 +73,12 @@ describe("strata-message-bar", () => {
     const closed = vi.fn();
     bar.addEventListener("message-bar-close", closed);
     const closeButton = bar.shadowRoot?.querySelector("strata-close-button");
-    closeButton?.dispatchEvent(new CustomEvent("strata-close", { bubbles: true, composed: true }));
-    closeButton?.dispatchEvent(new CustomEvent("strata-close", { bubbles: true, composed: true }));
+    closeButton?.dispatchEvent(
+      new CustomEvent("strata-close", { bubbles: true, composed: true }),
+    );
+    closeButton?.dispatchEvent(
+      new CustomEvent("strata-close", { bubbles: true, composed: true }),
+    );
     expect(bar.open).toBe(false);
     expect(closed).toHaveBeenCalledTimes(1);
     bar.remove();

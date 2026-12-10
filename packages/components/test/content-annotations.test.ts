@@ -3,7 +3,11 @@ import "../src/elements/index.ts";
 
 describe("Content annotation components", () => {
   it("registers Annotation, UploadQueue and RelationshipGraph", () => {
-    for (const tag of ["strata-annotation", "strata-upload-queue", "strata-relationship-graph"]) {
+    for (const tag of [
+      "strata-annotation",
+      "strata-upload-queue",
+      "strata-relationship-graph",
+    ]) {
       expect(customElements.get(tag)).toBeTruthy();
     }
   });
@@ -22,9 +26,15 @@ describe("Content annotation components", () => {
 
   it("renders host-provided upload states and clamps progress", async () => {
     const el = document.createElement("strata-upload-queue") as any;
+    el.setAttribute("lang", "es");
     el.items = [
       { id: "f1", name: "fuente.pdf", status: "uploading", progress: 150 },
-      { id: "f2", name: "privado.png", status: "quarantined", message: "Pendiente de análisis" },
+      {
+        id: "f2",
+        name: "privado.png",
+        status: "quarantined",
+        message: "Pendiente de análisis",
+      },
     ];
     document.body.append(el);
     await el.updateComplete;
@@ -62,7 +72,10 @@ describe("Content annotation components", () => {
   it("does not render unsafe relationship links", async () => {
     const el = document.createElement("strata-relationship-graph") as any;
     el.currentId = "a";
-    el.nodes = [{ id: "a", label: "A" }, { id: "b", label: "B", href: "javascript:alert(1)" }];
+    el.nodes = [
+      { id: "a", label: "A" },
+      { id: "b", label: "B", href: "javascript:alert(1)" },
+    ];
     el.relationships = [{ id: "r", from: "a", to: "b", label: "Related" }];
     document.body.append(el);
     await el.updateComplete;

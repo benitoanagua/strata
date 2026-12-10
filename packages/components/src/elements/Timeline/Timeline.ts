@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { arrayProp } from "../../utils/array-prop.js";
 
 export interface StrataTimelineEvent {
   id?: string;
@@ -38,7 +39,7 @@ export class StrataTimeline extends StrataElement {
         margin: 5px 0 0 3px;
         border-radius: 50%;
         background: var(--strata-color-action-primary);
-        box-shadow: 0 0 0 3px var(--strata-color-surface-selected);
+        outline: 3px solid var(--strata-color-surface-selected);
       }
       .content {
         min-width: 0;
@@ -73,41 +74,51 @@ export class StrataTimeline extends StrataElement {
   @property({ attribute: false }) events: StrataTimelineEvent[] = [];
 
   render() {
+    const events = arrayProp<StrataTimelineEvent>(this.events);
     return html`
       <section aria-label=${this.label || this.t("common.history")}>
-        ${this.events.length
-          ? html`
-              <ol>
-                ${this.events.map(
-                  (event) => html`
-                    <li>
-                      <span class="marker" aria-hidden="true"></span>
-                      <div class="content">
-                        <h3>${event.title}</h3>
-                        <div class="meta">
-                          ${event.date
-                            ? html`<time datetime=${event.dateTime || event.date}
-                                >${event.date}</time
-                              >`
-                            : nothing}
-                          ${event.actor ? html`<span>${event.actor}</span>` : nothing}
-                          ${event.status ? html`<span>${event.status}</span>` : nothing}
+        ${
+          events.length
+            ? html`
+                <ol>
+                  ${events.map(
+                    (event) => html`
+                      <li>
+                        <span class="marker" aria-hidden="true"></span>
+                        <div class="content">
+                          <h3>${event.title}</h3>
+                          <div class="meta">
+                            ${
+                              event.date
+                                ? html`<time
+                                    datetime=${event.dateTime || event.date}
+                                    >${event.date}</time
+                                  >`
+                                : nothing
+                            }
+                            ${event.actor ? html`<span>${event.actor}</span>` : nothing}
+                            ${event.status ? html`<span>${event.status}</span>` : nothing}
+                          </div>
+                          ${
+                            event.description
+                              ? html`<p>${event.description}</p>`
+                              : nothing
+                          }
+                          ${
+                            event.reason
+                              ? html`<div class="reason">
+                                  ${this.t("common.reason")}: ${event.reason}
+                                </div>`
+                              : nothing
+                          }
                         </div>
-                        ${event.description
-                          ? html`<p>${event.description}</p>`
-                          : nothing}
-                        ${event.reason
-                          ? html`<div class="reason">
-                              ${this.t("common.reason")}: ${event.reason}
-                            </div>`
-                          : nothing}
-                      </div>
-                    </li>
-                  `,
-                )}
-              </ol>
-            `
-          : html`<slot></slot>`}
+                      </li>
+                    `,
+                  )}
+                </ol>
+              `
+            : html`<slot></slot>`
+        }
       </section>
     `;
   }

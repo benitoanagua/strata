@@ -8,19 +8,27 @@ afterEach(() => {
 
 describe("Popover overlay accessibility", () => {
   it("uses the shared focus-ring primitive for its trigger", () => {
-    expect(StrataPopover.styles[1].cssText).toContain(focusRingStyles.cssText);
+    expect(StrataPopover.styles).toContain(focusRingStyles);
   });
 
   it("closes on Escape and restores focus to its trigger", async () => {
     const popover = document.createElement("strata-popover") as StrataPopover;
     document.body.append(popover);
     await popover.updateComplete;
-    const trigger = popover.shadowRoot!.querySelector<HTMLButtonElement>(".strata-popover__trigger")!;
+    const trigger = popover.shadowRoot!.querySelector<HTMLButtonElement>(
+      ".strata-popover__trigger",
+    )!;
     trigger.focus();
     popover.open = true;
     await popover.updateComplete;
 
-    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
+    trigger.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        composed: true,
+      }),
+    );
     await popover.updateComplete;
 
     expect(popover.open).toBe(false);

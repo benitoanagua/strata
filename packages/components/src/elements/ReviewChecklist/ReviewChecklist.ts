@@ -1,12 +1,10 @@
 import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { arrayProp } from "../../utils/array-prop.js";
 
 export type StrataReviewCheckStatus =
-  | "pending"
-  | "passed"
-  | "failed"
-  | "not-applicable";
+  "pending" | "passed" | "failed" | "not-applicable";
 
 export interface StrataReviewCheck {
   id?: string;
@@ -89,7 +87,8 @@ export class StrataReviewChecklist extends StrataElement {
   }
 
   render() {
-    const blocking = this.items.filter(
+    const items = arrayProp<StrataReviewCheck>(this.items);
+    const blocking = items.filter(
       (item) =>
         item.blocking &&
         item.status !== "passed" &&
@@ -99,44 +98,54 @@ export class StrataReviewChecklist extends StrataElement {
     return html`
       <section aria-label=${this.label || this.t("common.reviewChecklist")}>
         <p class="summary">
-          ${this.items.length} ·
-          ${blocking
-            ? this.t("common.blockingItems", { count: blocking })
-            : this.t("common.noBlockingItems")}
+          ${items.length} ·
+          ${
+            blocking
+              ? this.t("common.blockingItems", { count: blocking })
+              : this.t("common.noBlockingItems")
+          }
         </p>
-        ${this.items.length
-          ? html`
-              <ul>
-                ${this.items.map(
-                  (item) => html`
-                    <li data-status=${item.status}>
-                      <span class="mark" aria-hidden="true">
-                        ${item.status === "passed"
-                          ? "✓"
-                          : item.status === "failed"
-                            ? "!"
-                            : "·"}
-                      </span>
-                      <div>
-                        <strong>${item.label}</strong>
-                        ${item.description
-                          ? html`<p>${item.description}</p>`
-                          : nothing}
-                      </div>
-                      <span
-                        class="status ${item.blocking && item.status === "failed"
-                          ? "blocking"
-                          : ""}"
-                      >
-                        ${this.statusLabel(item.status)}
-                        ${item.blocking ? " · " + this.t("common.blocking") : ""}
-                      </span>
-                    </li>
-                  `,
-                )}
-              </ul>
-            `
-          : html`<slot></slot>`}
+        ${
+          items.length
+            ? html`
+                <ul>
+                  ${items.map(
+                    (item) => html`
+                      <li data-status=${item.status}>
+                        <span class="mark" aria-hidden="true">
+                          ${
+                            item.status === "passed"
+                              ? "✓"
+                              : item.status === "failed"
+                                ? "!"
+                                : "·"
+                          }
+                        </span>
+                        <div>
+                          <strong>${item.label}</strong>
+                          ${
+                            item.description
+                              ? html`<p>${item.description}</p>`
+                              : nothing
+                          }
+                        </div>
+                        <span
+                          class="status ${
+                            item.blocking && item.status === "failed"
+                              ? "blocking"
+                              : ""
+                          }"
+                        >
+                          ${this.statusLabel(item.status)}
+                          ${item.blocking ? " · " + this.t("common.blocking") : ""}
+                        </span>
+                      </li>
+                    `,
+                  )}
+                </ul>
+              `
+            : html`<slot></slot>`
+        }
       </section>
     `;
   }

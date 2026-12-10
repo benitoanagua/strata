@@ -7,7 +7,10 @@ import { StrataCheckbox } from "../src/elements/Checkbox/Checkbox.js";
 import { StrataRadio } from "../src/elements/Radio/Radio.js";
 import { StrataSwitch } from "../src/elements/Switch/Switch.js";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/elements");
+const root = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../src/elements",
+);
 const read = (relativePath: string) =>
   fs.readFileSync(path.join(root, relativePath), "utf8");
 
@@ -29,7 +32,7 @@ describe("selection-control anatomy boundaries", () => {
   it("preserves Switch's switch role and button-owned interaction", () => {
     const source = read("Switch/Switch.ts");
     expect(source).toContain('role="switch"');
-    expect(source).toContain('aria-checked=${this.checked}');
+    expect(source).toContain("aria-checked=${this.checked}");
     expect(source).toContain("@click=${this.toggle}");
     expect(StrataSwitch.styles[1].cssText).toContain("button:focus-visible");
   });

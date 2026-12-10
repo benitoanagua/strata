@@ -17,7 +17,11 @@ export class StrataCheckbox extends LitElement {
   static styles = [
     strataFieldErrorStyles,
     strataChoiceControlStyles,
-    css`:host { display: inline-block; }`,
+    css`
+      :host {
+        display: inline-block;
+      }
+    `,
   ];
 
   private readonly formCtrl = new StrataFormController(this);

@@ -24,7 +24,11 @@ describe("shared navigation item styles", () => {
   });
 
   it("retains distinct navigation and menu item variants", () => {
-    expect(StrataNavItem.styles.cssText).toContain(".strata-nav-item");
-    expect(StrataMenuItem.styles.map((style) => style.cssText).join("\\n")).toContain(".item");
+    expect(
+      StrataNavItem.styles.map((style) => style.cssText).join("\\n"),
+    ).toContain(".strata-nav-item");
+    expect(
+      StrataMenuItem.styles.map((style) => style.cssText).join("\\n"),
+    ).toContain(".item");
   });
 });

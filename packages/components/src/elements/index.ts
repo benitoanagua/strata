@@ -80,11 +80,26 @@ export { StrataFormActions } from "./FormActions/FormActions.js";
 export { StrataPagination } from "./Pagination/Pagination.js";
 export { StrataCursorPagination } from "./CursorPagination/CursorPagination.js";
 export { StrataAnnotation } from "./Annotation/Annotation.js";
-export { StrataUploadQueue, type StrataUploadItem, type StrataUploadStatus } from "./UploadQueue/UploadQueue.js";
-export { StrataRelationshipGraph, type StrataRelationshipNode, type StrataRelationshipEdge } from "./RelationshipGraph/RelationshipGraph.js";
-export { StrataFacetPanel, type StrataFacet, type StrataFacetOption } from "./FacetPanel/FacetPanel.js";
+export {
+  StrataUploadQueue,
+  type StrataUploadItem,
+  type StrataUploadStatus,
+} from "./UploadQueue/UploadQueue.js";
+export {
+  StrataRelationshipGraph,
+  type StrataRelationshipNode,
+  type StrataRelationshipEdge,
+} from "./RelationshipGraph/RelationshipGraph.js";
+export {
+  StrataFacetPanel,
+  type StrataFacet,
+  type StrataFacetOption,
+} from "./FacetPanel/FacetPanel.js";
 export { StrataSearchResult } from "./SearchResult/SearchResult.js";
-export { StrataContextSwitcher, type StrataContextOption } from "./ContextSwitcher/ContextSwitcher.js";
+export {
+  StrataContextSwitcher,
+  type StrataContextOption,
+} from "./ContextSwitcher/ContextSwitcher.js";
 export { StrataNotificationItem } from "./NotificationItem/NotificationItem.js";
 export { StrataAuditEvent } from "./AuditEvent/AuditEvent.js";
 

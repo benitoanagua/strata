@@ -12,6 +12,8 @@ describe("shared text-entry surface styles", () => {
   it("keeps single-line sizing and multiline resize behavior component-owned", () => {
     expect(StrataTextField.styles[2].cssText).toContain("min-height: 44px");
     expect(StrataTextarea.styles[2].cssText).toContain("resize: vertical");
-    expect(StrataTextarea.styles[2].cssText).toContain('textarea[data-resize="none"]');
+    expect(StrataTextarea.styles[2].cssText).toContain(
+      'textarea[data-resize="none"]',
+    );
   });
 });

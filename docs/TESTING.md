@@ -59,7 +59,7 @@ by behavioral responsibility, not arbitrary file size or authoring order.
     ancestors expanded), exclusive sibling expansion, deep links, search and
     restore-on-clear, selection of every canonical entry, typed controls
     (boolean/number), reset, snippet generation + clipboard copy, API/a11y
-       tabs, compound fixtures, all five scenarios, surface/viewport controls.
+    tabs, compound fixtures, all five scenarios, surface/viewport controls.
   - `components.spec.ts` — axe scan (critical+serious) and a render smoke
     screenshot for every catalog entry in light and dark themes.
   - `dark-mode.spec.ts` — theme/surface matrix (light/dark × auto/light/

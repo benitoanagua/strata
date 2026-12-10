@@ -69,7 +69,9 @@ export class StrataTabs extends LitElement implements TabsProps {
       // Actualizar la propiedad 'active' del tab
       tab.active = isActive;
       tab.tabId = `strata-tabs-${this.instanceId}-tab-${index}`;
-      tab.panelId = `strata-tabs-${this.instanceId}-panel-${index}`;
+      tab.panelId = this.panelElements[index]
+        ? `strata-tabs-${this.instanceId}-panel-${index}`
+        : "";
       tab.groupDisabled = this.disabled;
     });
 
@@ -77,7 +79,9 @@ export class StrataTabs extends LitElement implements TabsProps {
     this.panelElements.forEach((panel, index) => {
       panel.active = index === this.selected;
       panel.panelId = `strata-tabs-${this.instanceId}-panel-${index}`;
-      panel.tabId = `strata-tabs-${this.instanceId}-tab-${index}`;
+      panel.tabId = this.tabElements[index]
+        ? `strata-tabs-${this.instanceId}-tab-${index}`
+        : "";
     });
   }
 
@@ -108,13 +112,21 @@ export class StrataTabs extends LitElement implements TabsProps {
       case "ArrowLeft": {
         e.preventDefault();
         const current = enabledIndexes.indexOf(this.selected);
-        newIndex = enabledIndexes[current < 0 ? enabledIndexes.length - 1 : (current - 1 + enabledIndexes.length) % enabledIndexes.length];
+        newIndex =
+          enabledIndexes[
+            current < 0
+              ? enabledIndexes.length - 1
+              : (current - 1 + enabledIndexes.length) % enabledIndexes.length
+          ];
         break;
       }
       case "ArrowRight": {
         e.preventDefault();
         const current = enabledIndexes.indexOf(this.selected);
-        newIndex = enabledIndexes[current < 0 ? 0 : (current + 1) % enabledIndexes.length];
+        newIndex =
+          enabledIndexes[
+            current < 0 ? 0 : (current + 1) % enabledIndexes.length
+          ];
         break;
       }
       case "Home":

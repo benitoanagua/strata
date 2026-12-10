@@ -11,7 +11,11 @@ type MessageBarTone = "neutral" | "info" | "success" | "warning" | "error";
 
 @customElement("strata-message-bar")
 export class StrataMessageBar extends StrataElement {
-  static styles = [unsafeCSS(baseCSS), feedbackToneStyles, unsafeCSS(componentCSS)];
+  static styles = [
+    unsafeCSS(baseCSS),
+    feedbackToneStyles,
+    unsafeCSS(componentCSS),
+  ];
 
   @property({ type: Boolean, reflect: true }) open = false;
   @property({ type: String }) title = "";

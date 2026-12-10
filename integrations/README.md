@@ -4,8 +4,8 @@ This directory contains the supported platform adapter for **ASP.NET Core MVC / 
 
 ## Supported integration
 
-| Directory | Package | Target | Artifact |
-| --- | --- | --- | --- |
+| Directory | Package                      | Target                                | Artifact                             |
+| --------- | ---------------------------- | ------------------------------------- | ------------------------------------ |
 | `aspnet/` | `@strata/integration-aspnet` | ASP.NET Core MVC / Razor (strict CSP) | `dist/strata-web/` and NuGet package |
 
 The adapter consumes the published STRATA packages and produces the assets and

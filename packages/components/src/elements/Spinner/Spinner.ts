@@ -17,19 +17,32 @@ export class StrataSpinner extends StrataElement {
         animation: strata-spin 0.7s linear infinite;
       }
 
-      :host([size="small"]) .strata-spinner { width: 14px; height: 14px; }
-      :host([size="large"]) .strata-spinner { width: 28px; height: 28px; }
+      :host([size="small"]) .strata-spinner {
+        width: 14px;
+        height: 14px;
+      }
+      :host([size="large"]) .strata-spinner {
+        width: 28px;
+        height: 28px;
+      }
 
-      @keyframes strata-spin { to { transform: rotate(360deg); } }
+      @keyframes strata-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
 
       @media (prefers-reduced-motion: reduce) {
-        .strata-spinner { animation: none; }
+        .strata-spinner {
+          animation: none;
+        }
       }
     `,
   ];
 
   @property({ type: String }) label = "";
-  @property({ type: String, reflect: true }) size: "small" | "medium" | "large" = "medium";
+  @property({ type: String, reflect: true }) size:
+    "small" | "medium" | "large" = "medium";
   /** Hide the spinner when a parent already exposes the busy state. */
   @property({ type: Boolean, reflect: true }) decorative = false;
 

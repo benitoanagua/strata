@@ -232,7 +232,6 @@ strata-button[full-width] {
   display: inline-flex;
 }
 
-
 @media (prefers-reduced-motion: reduce) {
   .strata-button {
     transition: none;
