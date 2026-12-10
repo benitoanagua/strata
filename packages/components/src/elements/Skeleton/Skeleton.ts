@@ -26,7 +26,6 @@ export class StrataSkeleton extends LitElement {
 
     .skeleton--circle {
       aspect-ratio: 1;
-      height: auto;
       clip-path: circle(50%);
     }
 
@@ -57,18 +56,29 @@ export class StrataSkeleton extends LitElement {
         : this.variant === "circle"
           ? "skeleton skeleton--circle"
           : "skeleton";
+    const circleWidth =
+      this.variant === "circle" && this.width === "100%"
+        ? "40px"
+        : this.width;
+    const circleHeight =
+      this.variant === "circle" && this.height === "var(--strata-space-4)"
+        ? circleWidth
+        : this.height;
+
     return html`
-      <div
-        role="status"
-        aria-label=${strataTranslate(this, "common.loading")}
-        style=${styleMap({ width: this.width })}
-      >
+      <div role="status" aria-label=${strataTranslate(this, "common.loading")}>
         ${Array.from(
           { length: count },
           (_, index) => html`
             <div
-              class="${className}"
-              style=${styleMap({ height: this.variant === "circle" ? "auto" : this.height, "margin-bottom": index < count - 1 ? "var(--strata-space-2)" : "" })}
+              class=${className}
+              style=${styleMap({
+                width: this.variant === "circle" ? circleWidth : this.width,
+                height:
+                  this.variant === "circle" ? circleHeight : this.height,
+                "margin-bottom":
+                  index < count - 1 ? "var(--strata-space-2)" : "",
+              })}
               aria-hidden="true"
             ></div>
           `,
