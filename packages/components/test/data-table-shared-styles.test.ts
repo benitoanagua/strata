@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { StrataDataTable } from "../src/elements/DataTable/DataTable.js";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/elements/DataTable");
+
+describe("DataTable shared shadow and SSR styles", () => {
+  it("uses one stylesheet for prop-rendered and server-rendered tables", () => {
+    const source = fs.readFileSync(path.join(root, "DataTable.ts"), "utf8");
+    const stylesheet = fs.readFileSync(path.join(root, "DataTable.css"), "utf8");
+    expect(source).toContain('import tableCSS from "./DataTable.css?inline"');
+    expect(source).toContain("unsafeCSS(tableCSS)");
+    expect(stylesheet).toContain(":host table");
+    expect(stylesheet).toContain("strata-data-table table");
+    expect(stylesheet).toContain(":host td.numeric");
+    expect(stylesheet).toContain("strata-data-table td.numeric");
+    expect(StrataDataTable.styles[1].cssText).toContain("border-collapse: collapse");
+  });
+
+  it("keeps host scrolling separate from table presentation", () => {
+    expect(StrataDataTable.styles[0].cssText).toContain("overflow: auto");
+    expect(StrataDataTable.styles[1].cssText).not.toContain("overflow: auto");
+  });
+});
