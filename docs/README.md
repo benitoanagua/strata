@@ -29,6 +29,6 @@ migration notes, audit snapshots and temporary implementation reports.
 
 ## Engineering
 
-- [Testing](TESTING.md) — local and CI validation
+- [Testing](TESTING.md) — test layers, ownership, naming and local/CI validation
 - [Releasing](RELEASING.md) — versioning, Changesets and npm trusted publishing
 - [Agent guardrails](AGENT-GUARDRAILS.md) — repository-specific implementation constraints
