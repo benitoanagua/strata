@@ -33,6 +33,8 @@ const allowedRadiusSelectors = [
   { files: ["Spinner.ts"], selectors: [".strata-spinner"] },
   // Timeline event dot.
   { files: ["Timeline.ts"], selectors: [".marker"] },
+  // Editor frame status dot.
+  { files: ["EditorFrame.ts"], selectors: [".status::before"] },
 ];
 
 // Elevation law: resting components never cast a shadow. Only floating layers

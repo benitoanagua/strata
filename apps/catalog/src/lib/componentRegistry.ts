@@ -1,3 +1,8 @@
+import {
+  STRATA_COMPONENT_PROFILES,
+  type StrataComponentName,
+  type StrataProfile,
+} from "@strata-design-system/components/catalog";
 import { articles, authors, sources, conversations } from "./fixtures";
 
 const demoArticle = articles[0];
@@ -39,6 +44,8 @@ export interface CatalogEntry {
   name: string;
   category: Category;
   tagName: string;
+  /** ADR-0002 bundle profile, derived from the canonical component catalog. */
+  profile: StrataProfile;
   description: string;
   maturity: Maturity;
   controls: readonly PropControl[];
@@ -131,7 +138,15 @@ const VALUE_EVENTS: readonly EventDoc[] = [
   },
 ];
 
-export const catalog: readonly CatalogEntry[] = [
+/** Canonical ADR-0002 profile for a catalog tag (`strata-*` → catalog name). */
+export function strataProfileForTag(tagName: string): StrataProfile {
+  const name = tagName.replace(/^strata-/, "") as StrataComponentName;
+  return STRATA_COMPONENT_PROFILES[name] ?? "wiki";
+}
+
+type CatalogEntrySeed = Omit<CatalogEntry, "profile">;
+
+const catalogEntries: CatalogEntrySeed[] = [
   // ── Actions ────────────────────────────────────────────────────────────
   {
     id: "button",
@@ -2252,15 +2267,19 @@ export const catalog: readonly CatalogEntry[] = [
     name: "Diff",
     category: "Data & Content",
     tagName: "strata-diff",
-    description: "Plain-text comparison in side-by-side or unified layout.",
+    description:
+      "Plain-text line/word comparison with hunks, context and change summary.",
     maturity: "beta",
     controls: [
       text("old", "Before", "Texto anterior"),
       text("newText", "After", "Texto actualizado"),
       select("mode", "Mode", "side-by-side", ["side-by-side", "unified"]),
+      select("granularity", "Granularity", "line", ["line", "word", "none"]),
+      num("context", "Context lines", 3),
     ],
-    a11y: "Both sides have explicit headings; status is not communicated by color alone.",
-    notes: "Text only; not a semantic block-diff engine and never parses HTML.",
+    a11y: "Rows expose line numbers, +/- signs and text marks — never color alone; both sides have explicit headings.",
+    notes:
+      "Text only; markup is never parsed. Inputs over 5,000 lines degrade to the unmodified two-block view with a notice (ADR-0002).",
   },
   {
     id: "provenance",
@@ -2503,7 +2522,103 @@ export const catalog: readonly CatalogEntry[] = [
     notes:
       "The host owns opaque cursors, authorization and preservation of active filters. Unsafe URL schemes are rejected.",
   },
+  {
+    id: "code-block",
+    name: "CodeBlock",
+    category: "Data & Content",
+    tagName: "strata-code-block",
+    description:
+      "Read-only code snippet with optional filename/language label and clipboard copy.",
+    maturity: "beta",
+    controls: [
+      text("code", "Code", "const answer = 42;"),
+      text("language", "Language", "ts"),
+      text("filename", "Filename", "answer.ts"),
+      bool("copyable", "Copyable", true),
+    ],
+    a11y: "Code is rendered as inert text inside a labelled, focusable pre; copy status is announced via role=status.",
+    notes:
+      "Never parses markup inside code; the host owns syntax highlighting and sanitization upstream.",
+  },
+  {
+    id: "correction",
+    name: "Correction",
+    category: "Editorial",
+    tagName: "strata-correction",
+    description:
+      "Editorial correction notice with optional date/author metadata and slotted body.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", ""),
+      text("date", "Date", "10 dic 2026"),
+      text("author", "Author", "Redacción"),
+      text("href", "Link", ""),
+    ],
+    slotHtml: "<p>Se corrigió la fecha de publicación del artículo.</p>",
+    a11y: "Rendered as an aside landmark with a visible heading; status uses a warning filete plus text, never color alone.",
+    notes:
+      "Body content is trusted host markup supplied through the default slot.",
+  },
+  {
+    id: "stat",
+    name: "Stat",
+    category: "Data & Content",
+    tagName: "strata-stat",
+    description:
+      "Single dashboard metric: large mono value, label and optional detail; optionally linked.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Páginas pendientes"),
+      text("value", "Value", "37"),
+      text("detail", "Detail", "3 urgentes"),
+      text("href", "Href", ""),
+    ],
+    a11y: "Value uses tabular mono figures; when linked the whole card is a single focusable anchor.",
+    notes:
+      "Host owns the metric semantics and data freshness; unsafe href schemes are rejected.",
+  },
+  {
+    id: "stat-group",
+    name: "StatGroup",
+    category: "Data & Content",
+    tagName: "strata-stat-group",
+    description:
+      "Responsive grid container for strata-stat items with optional group heading.",
+    maturity: "beta",
+    controls: [
+      text("label", "Aria label", "Resumen"),
+      text("heading", "Heading", "Resumen editorial"),
+    ],
+    slotHtml:
+      '<strata-stat label="Pendientes" value="37"></strata-stat><strata-stat label="Publicadas" value="1.204"></strata-stat>',
+    a11y: "Group is a labelled section; the optional heading is a real h2.",
+    notes: "Layout-only container; no domain logic lives here.",
+  },
+  {
+    id: "editor-frame",
+    name: "EditorFrame",
+    category: "Forms",
+    tagName: "strata-editor-frame",
+    description:
+      "Chrome frame for host-owned editors: title, text status (dirty/saving) and action slot.",
+    maturity: "beta",
+    controls: [
+      text("title", "Title", "Editar artículo"),
+      bool("dirty", "Dirty", true),
+      bool("saving", "Saving", false),
+    ],
+    slotHtml:
+      '<button slot="actions" type="button">Guardar</button><p>Editor del host aquí.</p>',
+    a11y: "Status is exposed as text (never color alone) inside a labelled section landmark.",
+    notes:
+      "Owns no persistence, authorization or save logic — the host wires everything through slots.",
+  },
 ];
+
+export const catalog: readonly CatalogEntry[] = catalogEntries.map((entry) => ({
+  ...entry,
+  profile: strataProfileForTag(entry.tagName),
+}));
 
 export const categories: readonly Category[] = CATEGORIES;
 

@@ -1,0 +1,162 @@
+import { describe, expect, it, vi } from "vitest";
+import "../src/elements/index.ts";
+
+async function mount(
+  tag: string,
+  props: Record<string, unknown> = {},
+  slot?: string,
+) {
+  const el = document.createElement(tag) as any;
+  Object.assign(el, props);
+  if (slot) el.innerHTML = slot;
+  document.body.append(el);
+  await el.updateComplete;
+  return el;
+}
+
+describe("strata-code-block", () => {
+  it("renders code as inert text, never markup", async () => {
+    const el = await mount("strata-code-block", {
+      code: "<script>alert(1)</script>",
+      language: "html",
+    });
+    expect(el.shadowRoot.querySelector("script")).toBeNull();
+    expect(el.shadowRoot.textContent).toContain("<script>alert(1)</script>");
+    el.remove();
+  });
+
+  it("copies the code and emits strata-copy", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    const el = await mount("strata-code-block", { code: "x = 1" });
+    const copied = vi.fn();
+    el.addEventListener("strata-copy", copied);
+    el.shadowRoot.querySelector(".copy").click();
+    await Promise.resolve();
+    await Promise.resolve();
+    await el.updateComplete;
+    expect(writeText).toHaveBeenCalledWith("x = 1");
+    expect(copied).toHaveBeenCalledOnce();
+    expect(el.shadowRoot.querySelector(".status").textContent).toContain(
+      "Copied",
+    );
+    el.remove();
+  });
+
+  it("hides the copy button when copyable=false", async () => {
+    const el = await mount("strata-code-block", {
+      code: "x",
+      copyable: false,
+    });
+    expect(el.shadowRoot.querySelector(".copy")).toBeNull();
+    el.remove();
+  });
+});
+
+describe("strata-correction", () => {
+  it("renders an aside landmark with heading and joined metadata", async () => {
+    const el = await mount(
+      "strata-correction",
+      { date: "10 dic 2026", author: "Redacción" },
+      "<p>Texto corregido.</p>",
+    );
+    const aside = el.shadowRoot.querySelector("aside.correction");
+    expect(aside).toBeTruthy();
+    expect(aside.getAttribute("aria-label")).toBe("Correction");
+    expect(el.shadowRoot.querySelector(".meta").textContent).toContain(
+      "10 dic 2026 · Redacción",
+    );
+    el.remove();
+  });
+
+  it("drops unsafe hrefs", async () => {
+    const el = await mount("strata-correction", {
+      date: "hoy",
+      href: "javascript:alert(1)",
+    });
+    expect(el.shadowRoot.querySelector(".meta a")).toBeNull();
+    el.remove();
+  });
+});
+
+describe("strata-stat / strata-stat-group", () => {
+  it("renders value, label and detail; links only safe hrefs", async () => {
+    const linked = await mount("strata-stat", {
+      label: "Pendientes",
+      value: "37",
+      detail: "3 urgentes",
+      href: "/admin/pending",
+    });
+    const anchor = linked.shadowRoot.querySelector("a.stat");
+    expect(anchor?.getAttribute("href")).toBe("/admin/pending");
+    expect(linked.shadowRoot.querySelector(".value").textContent).toBe("37");
+    linked.remove();
+
+    const unsafe = await mount("strata-stat", {
+      label: "X",
+      value: "1",
+      href: "javascript:alert(1)",
+    });
+    expect(unsafe.shadowRoot.querySelector("a.stat")).toBeNull();
+    expect(unsafe.shadowRoot.querySelector(".stat")).toBeTruthy();
+    unsafe.remove();
+  });
+
+  it("groups stats in a labelled section with optional heading", async () => {
+    const el = await mount(
+      "strata-stat-group",
+      { label: "Resumen", heading: "Resumen editorial" },
+      '<strata-stat label="A" value="1"></strata-stat>',
+    );
+    const section = el.shadowRoot.querySelector("section");
+    expect(section.getAttribute("aria-label")).toBe("Resumen");
+    expect(el.shadowRoot.querySelector("h2.heading").textContent).toBe(
+      "Resumen editorial",
+    );
+    expect(el.querySelector("strata-stat")).toBeTruthy();
+    el.remove();
+  });
+});
+
+describe("strata-editor-frame", () => {
+  it("shows text status for dirty and saving states", async () => {
+    const dirty = await mount("strata-editor-frame", {
+      title: "Editar artículo",
+      dirty: true,
+    });
+    expect(dirty.shadowRoot.querySelector(".status").textContent).toContain(
+      "Unsaved changes",
+    );
+    dirty.remove();
+
+    const saving = await mount("strata-editor-frame", {
+      title: "Editar artículo",
+      dirty: true,
+      saving: true,
+    });
+    expect(saving.shadowRoot.querySelector(".status").textContent).toContain(
+      "Saving",
+    );
+    saving.remove();
+
+    const clean = await mount("strata-editor-frame", { title: "X" });
+    expect(clean.shadowRoot.querySelector(".status")).toBeNull();
+    clean.remove();
+  });
+
+  it("exposes the actions slot and labelled section", async () => {
+    const el = await mount(
+      "strata-editor-frame",
+      { title: "Editor" },
+      '<button slot="actions" type="button">Guardar</button><p>Cuerpo</p>',
+    );
+    const section = el.shadowRoot.querySelector("section.frame");
+    expect(section.getAttribute("aria-label")).toBe("Editor");
+    const slot = el.shadowRoot.querySelector('slot[name="actions"]');
+    expect(slot.assignedElements().length).toBe(1);
+    el.remove();
+  });
+});

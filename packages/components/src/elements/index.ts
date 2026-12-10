@@ -31,6 +31,11 @@ export {
   type StrataTimelineEvent,
 } from "./Timeline/Timeline.js";
 export { StrataDiff } from "./Diff/Diff.js";
+export { StrataCodeBlock } from "./CodeBlock/CodeBlock.js";
+export { StrataCorrection } from "./Correction/Correction.js";
+export { StrataStat } from "./Stat/Stat.js";
+export { StrataStatGroup } from "./StatGroup/StatGroup.js";
+export { StrataEditorFrame } from "./EditorFrame/EditorFrame.js";
 export {
   StrataProvenance,
   type StrataProvenanceItem,
@@ -153,8 +158,12 @@ export { StrataHeadingAnchors } from "./HeadingAnchors/HeadingAnchors.js";
 export { StrataTree } from "./Tree/Tree.js";
 export { StrataViewerSettings } from "./ViewerSettings/ViewerSettings.js";
 export { STRATA_SHARE_NETWORKS } from "./Share/Share.js";
-export { STRATA_COMPONENT_CATALOG } from "./ComponentCatalog.js";
-export type { StrataComponentName } from "./ComponentCatalog.js";
+export {
+  STRATA_COMPONENT_CATALOG,
+  STRATA_COMPONENT_PROFILES,
+  strataComponentsForProfile,
+} from "./ComponentCatalog.js";
+export type { StrataComponentName, StrataProfile } from "./ComponentCatalog.js";
 export type { StrataIconName } from "../types/iconify.js";
 export type {
   StrataTreeNode,
@@ -176,6 +185,7 @@ export type {
 // Global element typing is kept here so IDEs know every public element.
 declare global {
   interface HTMLElementTagNameMap {
+    "strata-sortable": import("./Sortable/Sortable.js").StrataSortable;
     "strata-toc": import("./Toc/Toc.js").StrataToc;
     "strata-reading-time": import("./ReadingTime/ReadingTime.js").StrataReadingTime;
     "strata-reading-progress": import("./ReadingProgress/ReadingProgress.js").StrataReadingProgress;
@@ -190,6 +200,11 @@ declare global {
     "strata-copy-field": import("./CopyField/CopyField.js").StrataCopyField;
     "strata-timeline": import("./Timeline/Timeline.js").StrataTimeline;
     "strata-diff": import("./Diff/Diff.js").StrataDiff;
+    "strata-code-block": import("./CodeBlock/CodeBlock.js").StrataCodeBlock;
+    "strata-correction": import("./Correction/Correction.js").StrataCorrection;
+    "strata-stat": import("./Stat/Stat.js").StrataStat;
+    "strata-stat-group": import("./StatGroup/StatGroup.js").StrataStatGroup;
+    "strata-editor-frame": import("./EditorFrame/EditorFrame.js").StrataEditorFrame;
     "strata-provenance": import("./Provenance/Provenance.js").StrataProvenance;
     "strata-review-checklist": import("./ReviewChecklist/ReviewChecklist.js").StrataReviewChecklist;
     "strata-meta": import("./Meta/Meta.js").StrataMeta;

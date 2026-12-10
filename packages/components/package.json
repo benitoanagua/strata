@@ -13,6 +13,21 @@
       "import": "./dist/strata-components.es.js",
       "default": "./dist/strata-components.es.js"
     },
+    "./wiki": {
+      "types": "./dist/wiki.d.ts",
+      "import": "./dist/strata-wiki.es.js",
+      "default": "./dist/strata-wiki.es.js"
+    },
+    "./media": {
+      "types": "./dist/media.d.ts",
+      "import": "./dist/strata-media.es.js",
+      "default": "./dist/strata-media.es.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "import": "./dist/strata-catalog.es.js",
+      "default": "./dist/strata-catalog.es.js"
+    },
     "./styles.css": "./dist/components.css"
   },
   "files": [
