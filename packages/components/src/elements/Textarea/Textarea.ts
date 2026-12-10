@@ -39,19 +39,6 @@ export class StrataTextarea extends StrataElement {
       textarea[data-resize="none"] {
         resize: none;
       }
-      textarea:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-      }
-      textarea:focus {
-        border-color: var(--strata-color-focus-ring);
-        outline: 2px solid
-          color-mix(in srgb, var(--strata-color-focus-ring) 25%, transparent);
-        outline-offset: 1px;
-      }
-      textarea[aria-invalid="true"] {
-        border-color: var(--strata-color-status-error);
-      }
       .strata-textarea__hint {
         margin: 0;
         font: var(--strata-type-label-medium) var(--strata-font-sans);
