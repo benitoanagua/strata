@@ -1,6 +1,20 @@
 # STRATA component catalog
 
-The canonical component catalog is defined in `STRATA_COMPONENT_CATALOG` and synchronized with the public exports and interactive catalog registry by automated tests. It is deliberately broad enough for mobile product UI and long-form reading while keeping each component small and composable.
+The canonical inventory is `STRATA_COMPONENT_CATALOG` in `packages/components/src/elements/ComponentCatalog.ts`, synchronized with public exports and the interactive catalog registry by executable tests.
+
+## Component profiles
+
+Every catalog entry must declare exactly one consumer profile:
+
+- **wiki** — default profile for knowledge management, navigation, forms, dashboard/data presentation, articles, review, provenance, history and audit.
+- **media** — optional profile for media/editorial presentation components: Carousel, Slideshow, Gallery, Ticker, Grille, RankedList, Share, Slider and AuthorBox.
+
+The classification describes packaging and recommendation, not whether a component is supported by the library. Existing consumers may continue using the root entry. A future `./wiki` and `./media` package export must be built from explicit entry files and tested against generated declarations. Do not manually claim a size reduction until both output bundles are built and measured.
+
+| Profile | Scope | Recommendation |
+|---|---|---|
+| wiki | Article, navigation, forms, data, search, review, audit and app shell | Recommended for MamayaWiki |
+| media | Carousel/gallery/slideshow/ticker and supporting editorial widgets | Opt in when the host needs these elements |
 
 ## Actions
 
@@ -14,11 +28,9 @@ TextField · Textarea · SearchField · NumberField · DateField · Select · Ch
 
 NavItem · Tabs · Breadcrumb · Menu · MenuItem · Tree · Sticky · AppShell · PageHeader
 
-(`strata-tab` and `strata-tab-panel` are composition children of Tabs.)
-
 ## Feedback
 
-Alert · Badge · EmptyState (align/inline) · Progress · Skeleton · Spinner · Tooltip
+Alert · Badge · EmptyState · Progress · Skeleton · Spinner · Tooltip
 
 ## Surfaces
 
@@ -30,55 +42,18 @@ DataTable · DescriptionList · Pagination · CursorPagination · List · ListIt
 
 ## Editorial
 
-Meta · TagList · SectionHeader · AuthorBox · Share · Comment · CommentThread · ArticleHeader · Entry (highlight) · Quote · Ticker · FilterBar · IndexList · RankedList · Gallery · PageLayout
+Meta · TagList · SectionHeader · AuthorBox · Share · Comment · CommentThread · ArticleHeader · Entry · Quote · Ticker · FilterBar · IndexList · RankedList · Gallery · PageLayout
 
 ## Review, provenance and audit
 
-CopyField · Timeline · Diff · Provenance · ReviewChecklist · RelationshipGraph · UploadQueue
-
-## Data, search and audit
-
-FacetPanel · SearchResult · ContextSwitcher · NotificationItem · AuditEvent
-
-## Editorial annotations
-
-Annotation
+CopyField · Timeline · Diff · Provenance · ReviewChecklist · RelationshipGraph · UploadQueue · FacetPanel · SearchResult · ContextSwitcher · NotificationItem · AuditEvent · Annotation
 
 ## Article Navigation
 
 Toc · ReadingTime · ReadingProgress · BackToTop · Cite · References · Hatnote · ArticleNav · HeadingAnchors
 
-See `docs/EDITORIAL-COMPONENTS.md` and `docs/ARTICLE-NAVIGATION.md` for the
-editorial mapping and wiki uses.
-
-## Interactive catalog
-
-`apps/catalog` renders every entry with live property controls derived from
-Lit metadata, copyable snippets, API/accessibility tabs and five composed
-editorial scenarios. See `docs/CATALOG-GUIDE.md`.
-
 ## Contract
 
-Every component documents: purpose, anatomy, variants, size, states,
-accessibility, responsive behavior, tokens, examples and tests. The source
-implementation, public Lit metadata, `STRATA_COMPONENT_CATALOG`, catalog
-registry and executable tests are kept synchronized by automated checks.
+Every component documents purpose, anatomy, variants, size, states, accessibility, responsive behavior, tokens, examples and tests. The source implementation, public Lit metadata, canonical inventory, catalog registry and executable tests must remain synchronized. Every entry must have a `wiki` or `media` profile before profile-based exports are considered complete.
 
-## Maturity
-
-Maturity is declared in the interactive catalog registry and is not copied
-into a manually maintained count. Components with complex interaction
-semantics must complete `docs/COMPONENT-CHECKLIST.md` before being marked
-Stable.
-
-## Atomic Design classification
-
-Component responsibility is classified independently from the public tag namespace:
-
-- **Foundations:** design tokens, i18n, shared styles, events and internal utilities.
-- **Atoms:** Button, IconButton, CloseButton, Badge, Avatar, Spinner, Progress and Skeleton.
-- **Molecules:** SearchField, FormRow, ListItem, MenuItem, NavItem, NotificationItem and AuditEvent.
-- **Organisms:** FilterBar, FacetPanel, CommentThread, ArticleHeader, DataTable and AppShell.
-- **Templates:** PageLayout and host-composed Razor page structures.
-
-Public elements remain independently usable and backward compatible. Internal primitives are shared implementation details, not additional public tags. `utils/interaction-styles.ts` centralizes focus-ring and list-reset styles. Dependencies flow from higher composition levels toward lower levels only.
+See [Editorial components](EDITORIAL-COMPONENTS.md), [Catalog guide](CATALOG-GUIDE.md), [Design laws](DESIGN-LAWS.md) and [ADR 0002](adr/0002-wiki-media-profiles.md).
