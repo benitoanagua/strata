@@ -110,3 +110,26 @@ export function trapTabKey(
     first.focus();
   }
 }
+
+/**
+ * Stack of currently open overlay hosts (drawers, dialogs). Global key
+ * handling (e.g. Escape) should only be answered by the topmost overlay so
+ * nested overlays never all close on the same key press.
+ */
+const overlayStack: HTMLElement[] = [];
+
+/** Register an overlay as open; no-op if it is already registered. */
+export function pushOverlay(host: HTMLElement): void {
+  if (!overlayStack.includes(host)) overlayStack.push(host);
+}
+
+/** Unregister an overlay (closed or disconnected). */
+export function removeOverlay(host: HTMLElement): void {
+  const index = overlayStack.indexOf(host);
+  if (index !== -1) overlayStack.splice(index, 1);
+}
+
+/** True when `host` is the topmost open overlay. */
+export function isTopOverlay(host: HTMLElement): boolean {
+  return overlayStack[overlayStack.length - 1] === host;
+}

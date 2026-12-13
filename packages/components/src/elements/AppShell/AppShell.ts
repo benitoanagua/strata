@@ -1,7 +1,13 @@
 import { html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
-import { lockBodyScroll, trapTabKey } from "../../utils/overlay.js";
+import {
+  isTopOverlay,
+  lockBodyScroll,
+  pushOverlay,
+  removeOverlay,
+  trapTabKey,
+} from "../../utils/overlay.js";
 
 /**
  * Container-query breakpoint shared by the CSS below and the JS that tracks
@@ -233,6 +239,7 @@ export class StrataAppShell extends StrataElement {
     const active = (this.renderRoot as ShadowRoot).activeElement;
     this.previouslyFocused = active instanceof HTMLElement ? active : null;
     this.sidebarOpen = true;
+    pushOverlay(this);
     this.releaseBodyScroll?.();
     this.releaseBodyScroll = this.drawerActive ? lockBodyScroll() : undefined;
     await this.updateComplete;
@@ -246,6 +253,7 @@ export class StrataAppShell extends StrataElement {
   private closeSidebar = async () => {
     if (!this.sidebarOpen) return;
     this.sidebarOpen = false;
+    removeOverlay(this);
     this.releaseBodyScroll?.();
     this.releaseBodyScroll = undefined;
     await this.updateComplete;
@@ -270,7 +278,9 @@ export class StrataAppShell extends StrataElement {
   };
 
   private onKeydown = (event: KeyboardEvent) => {
-    if (!this.drawerOpen) return;
+    // Only the topmost overlay answers global keys, so a strata-drawer open
+    // above the shell takes precedence over the shell's own navigation drawer.
+    if (!this.drawerOpen || !isTopOverlay(this)) return;
     if (event.key === "Escape") {
       void this.closeSidebar();
       return;
@@ -295,6 +305,7 @@ export class StrataAppShell extends StrataElement {
 
   disconnectedCallback() {
     document.removeEventListener("keydown", this.onKeydown);
+    removeOverlay(this);
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
     this.releaseBodyScroll?.();

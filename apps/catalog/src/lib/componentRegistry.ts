@@ -1057,10 +1057,11 @@ const catalogEntries: CatalogEntrySeed[] = [
       bool("closeOnOverlay", "Close on backdrop", true),
       bool("escClose", "Close on Escape", true),
     ],
-    slotContent: "Drawer body content.",
-    a11y: "Dialog landmark with a labelled title; modal semantics when backdrop is enabled. Escape and backdrop dismissal are configurable. Focus is moved into the panel, trapped while open, and restored on close. Reduced-motion preferences are respected.",
+    slotContent:
+      "Drawer body content. Any element inside with data-drawer-close closes the drawer.",
+    a11y: "Dialog landmark with a labelled title; modal semantics when backdrop is enabled. Escape and backdrop dismissal are configurable. Focus is moved into the panel, trapped while open, and restored only after the exit transition ends. Reduced-motion preferences are respected.",
     notes:
-      "Inspired by UIkit Off-canvas: edge-aligned slide-in panel, optional page-dimming backdrop, left/right placement and configurable dismissal. STRATA keeps its own token-based editorial surface and restrained motion; no framework dependency is introduced.",
+      "Inspired by UIkit Off-canvas: edge-aligned slide-in panel, optional page-dimming backdrop, left/right placement and configurable dismissal. STRATA keeps its own token-based editorial surface and restrained motion; no framework dependency is introduced. Panel and backdrop share the --strata-motion-slow duration and settle via transitionend. All close paths (Escape, backdrop, close button, data-drawer-close, programmatic open=false) go through one requestClose(reason) flow; lifecycle events: drawer-before-show/show/shown and drawer-before-hide/hide/hidden (drawer-open/drawer-close kept as aliases, close events carry detail.reason).",
   },
   {
     id: "message-bar",
