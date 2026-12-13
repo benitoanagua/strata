@@ -2159,22 +2159,26 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Navigation",
     tagName: "strata-app-shell",
     description:
-      "Application shell: banner header, collapsible sidebar and main content; SSR-readable single column.",
+      "Application shell: responsive banner, collapsible sidebar and main content; SSR-readable single column.",
     maturity: "beta",
     controls: [
       select("collapsible", "Collapsible", "auto", ["auto", "never"]),
       text("label", "Nav label"),
     ],
     slotHtml:
-      '<header slot="header"><strata-page-header heading="Panel" subheading="Vista general"></strata-page-header></header>' +
-      '<nav slot="sidebar"><strata-menu><strata-menu-item href="#">Inicio</strata-menu-item><strata-menu-item href="#">Ajustes</strata-menu-item></strata-menu></nav>' +
+      '<div slot="header"><strata-page-header heading="Panel" subheading="Vista general"></strata-page-header></div>' +
+      '<div slot="sidebar"><strata-menu><strata-menu-item href="#">Inicio</strata-menu-item><strata-menu-item href="#">Ajustes</strata-menu-item></strata-menu></div>' +
       "<strata-prose><p>Contenido principal de la aplicación.</p></strata-prose>",
     slots: [
-      { name: "header", description: "Banner / top bar." },
+      {
+        name: "header",
+        description: "Banner contents; the shell provides the banner landmark.",
+      },
       { name: "sidebar", description: "Navigation sidebar." },
+      { name: "skip", description: "Optional custom skip link." },
       { name: "default", description: "Main content." },
     ],
-    a11y: "banner/navigation/main landmarks, skip link, Escape closes the mobile drawer, aria-expanded on the toggle.",
+    a11y: "Banner/navigation/main landmarks, a keyboard-visible skip link, focus moves into the mobile navigation and returns to its toggle on close, and Escape closes the drawer.",
   },
   {
     id: "page-header",

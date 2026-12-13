@@ -389,6 +389,7 @@ h1 {
 .preview-viewport {
   width: 100%;
   max-width: 100%;
+  min-width: 0;
   min-height: 222px;
   border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
   background: color-mix(

@@ -81,6 +81,21 @@ test("components render and interact under strict CSP without inline-style viola
     .click();
   await expect(page.getByRole("grid")).toBeVisible();
 
+  await page.setViewportSize({ width: 375, height: 812 });
+  const shellToggle = page.getByRole("button", { name: "Open navigation" });
+  await shellToggle.click();
+  await expect(
+    page.getByRole("button", { name: "Close navigation" }).first(),
+  ).toHaveAttribute("aria-expanded", "true");
+  const hasInlineStyles = await page.evaluate(() => {
+    const host = document.querySelector("#shell")!;
+    return (
+      host.hasAttribute("style") ||
+      Array.from(host.shadowRoot!.querySelectorAll("[style]")).length > 0
+    );
+  });
+  expect(hasInlineStyles).toBe(false);
+
   expect(cspViolations).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
