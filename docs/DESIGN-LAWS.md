@@ -20,7 +20,7 @@ Primary actions use typography, contrast and semantic color before adding struct
 
 **One tonal family — ink on paper — establishes structure.**
 
-Neutrals are not pure gray: they share a single warm hue at very low chroma, so the interface reads as ink on paper rather than as a screen. The ramp follows the ink of the editorial CVs, warmed: ink `#1B1915`, mid `#3A3731`, soft `#6B665C`, pale `#9A9487`, divisor `#CFC9BB`, on paper `#FAF8F3` (raised `#F3F0E8`, subtle `#EEEAE0`), mirrored for dark surfaces (page `#15130F`, text `#EDE8DC`). Hierarchy is carried by tone, size and weight, not hue. `tokens.monochrome` may not exceed a small chroma budget, enforced by `packages/tokens/validate.mjs`.
+Neutrals are not pure gray: they share a single warm hue at very low chroma, so the interface reads as ink on paper rather than as a screen. The ramp follows the ink of the editorial CVs, warmed: ink `#1B1915`, mid `#3A3731`, soft `#6B665C`, pale `#9A9487`, divisor `#D2CDC1`, on ivory paper `#FBFAF6` (raised `#F4F2EC`, subtle `#F0EEE8`), mirrored for dark surfaces (page `#15130F`, text `#EDE8DC`). Hierarchy is carried by tone, size and weight, not hue. `tokens.monochrome` may not exceed a small chroma budget, enforced by `packages/tokens/validate.mjs`.
 
 ## 4. Accent Law
 

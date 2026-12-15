@@ -961,7 +961,11 @@ const catalogEntries: CatalogEntrySeed[] = [
       ]),
       bool("outlined", "Outlined"),
     ],
-    slotContent: "Surface content",
+    slotHtml:
+      '<p style="margin:0 0 8px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Guía de estilo editorial</p>' +
+      '<p style="margin:0;font:var(--strata-type-body-medium) var(--strata-font-sans);color:var(--strata-color-text-secondary)">Las superficies resuelven la jerarquía por tono antes que por borde: página, contenido, elevadas y estados interactivos comparten una sola rampa de papel.</p>',
+    notes:
+      "Paper is the default raised container; ink inverts onto the primary ink for dark sections. The print treatments (halftone-am, stochastic-fm, line-screen-0/45, crosshatch, frosted) are decorative editorial textures layered over surface-raised — they derive every dot and line from --strata-color-text-primary, never from a private palette, and are meant for occasional feature surfaces, not as default component backgrounds. outlined adds the shared border-subtle hairline for containers that need a defined edge.",
   },
   {
     id: "card",

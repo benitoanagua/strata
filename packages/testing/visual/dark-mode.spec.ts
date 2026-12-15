@@ -81,7 +81,7 @@ test.describe("dark mode", () => {
         "rgb(255, 255, 255)",
       );
       expect(value, `${key} must not remain a light surface`).not.toBe(
-        "rgb(250, 248, 243)",
+        "rgb(251, 250, 246)",
       );
     }
   });
@@ -93,9 +93,9 @@ test.describe("dark mode", () => {
       { theme: "dark", surface: "dark" },
       { theme: "light", surface: "light" },
     ] as const;
-    // .canvas uses surface-raised: #F3F0E8 light, #1D1B16 dark.
+    // .canvas uses surface-raised: #F4F2EC light, #1D1B16 dark.
     const expectedCanvasBg: Record<string, string> = {
-      light: "rgb(243, 240, 232)",
+      light: "rgb(244, 242, 236)",
       dark: "rgb(29, 27, 22)",
     };
     await page.goto("/#/button");
@@ -239,7 +239,7 @@ test.describe("system theme (light preference)", () => {
     await seedPrefs(page, { theme: "system", surface: "auto" });
     await page.goto("/#/button");
     await expect(page.locator("html")).not.toHaveAttribute("data-theme");
-    expect(await bg(page, ".sidebar")).toBe("rgb(238, 234, 224)");
-    expect(await bg(page, "body")).toBe("rgb(250, 248, 243)");
+    expect(await bg(page, ".sidebar")).toBe("rgb(240, 238, 232)");
+    expect(await bg(page, "body")).toBe("rgb(251, 250, 246)");
   });
 });

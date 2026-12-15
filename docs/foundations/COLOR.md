@@ -2,7 +2,7 @@
 
 STRATA is monotone first: ink on paper. The neutrals share one warm hue at very
 low chroma: `ink #1B1915`, `mid #3A3731`, `soft #6B665C`, `pale #9A9487` and
-`divisor #CFC9BB` on paper `#FAF8F3`, mirrored for dark surfaces (page
+`divisor #D2CDC1` on ivory paper `#FBFAF6`, mirrored for dark surfaces (page
 `#15130F`, text `#EDE8DC`). One accent — the second ink, fountain-pen blue —
 marks links, focus and selection.
 
