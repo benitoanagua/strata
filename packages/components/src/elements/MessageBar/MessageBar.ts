@@ -4,7 +4,10 @@ import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./MessageBar.css?inline";
 import { StrataElement } from "../StrataBase.js";
 import { safeHref } from "../../utils/items.js";
-import { feedbackToneStyles } from "../../utils/feedback-styles.js";
+import {
+  feedbackToneIcons,
+  feedbackToneStyles,
+} from "../../utils/feedback-styles.js";
 
 type MessageBarPosition = "top" | "bottom";
 type MessageBarTone = "neutral" | "info" | "success" | "warning" | "error";
@@ -52,6 +55,11 @@ export class StrataMessageBar extends StrataElement {
         ?inert=${!this.open}
       >
         <span class="strata-message-bar__accent" aria-hidden="true"></span>
+        <iconify-icon
+          class="strata-message-bar__icon"
+          icon=${feedbackToneIcons[this.tone] ?? feedbackToneIcons.info}
+          aria-hidden="true"
+        ></iconify-icon>
         <div class="strata-message-bar__content">
           ${this.title ? html`<strong class="strata-message-bar__title">${this.title}</strong>` : ""}
           ${this.message ? html`<p class="strata-message-bar__message">${this.message}</p>` : ""}

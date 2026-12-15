@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../src/elements/index.ts";
+import { readFileSync } from "node:fs";
+import { feedbackToneIcons } from "../src/utils/feedback-styles.js";
 
 async function mount() {
   const element = document.createElement("strata-message-bar");
@@ -98,6 +100,38 @@ describe("strata-message-bar", () => {
         ?.getAttribute("href"),
     ).toBe("/details");
     bar.remove();
+  });
+
+  it("pairs every tone with the shared feedback icon, like Alert", async () => {
+    const bar = await mount();
+    bar.open = true;
+    const icon = bar.shadowRoot?.querySelector(".strata-message-bar__icon");
+    for (const tone of [
+      "neutral",
+      "info",
+      "success",
+      "warning",
+      "error",
+    ] as const) {
+      bar.tone = tone;
+      await bar.updateComplete;
+      expect(icon?.getAttribute("icon")).toBe(feedbackToneIcons[tone]);
+    }
+    bar.remove();
+  });
+
+  it("keeps its stylesheet free of local color palettes", () => {
+    const barCSS = readFileSync(
+      "src/elements/MessageBar/MessageBar.css",
+      "utf8",
+    );
+    expect(barCSS).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(barCSS).not.toContain("--strata-color-status-");
+    expect(barCSS).not.toContain("color-mix(");
+    expect(barCSS).toContain("var(--strata-feedback-fg)");
+    expect(barCSS).toContain("var(--strata-feedback-bg)");
+    expect(barCSS).toContain("var(--strata-feedback-border)");
+    expect(barCSS).toContain("var(--strata-feedback-accent)");
   });
 
   it("closes through its accessible dismiss control and emits an event", async () => {

@@ -1114,9 +1114,9 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("actionHref", "Action URL", "/"),
     ],
     slotContent: "Additional message content.",
-    a11y: "Non-modal status or alert region with polite/assertive live announcements by tone. Dismiss control has an accessible label; no focus trap or page scroll lock. Reduced motion is respected.",
+    a11y: "Non-modal status or alert region with polite/assertive live announcements by tone. Each tone pairs the shared semantic palette and iconography with Alert, Badge and NotificationItem — severity is never carried by color alone. Dismiss control has an accessible label; no focus trap or page scroll lock. Reduced motion is respected.",
     notes:
-      "A full-width message ribbon, not a dialog or sheet. Position it at the top or bottom, choose a semantic tone, add a short title/message and optional action. The colored leading rail and tinted surface communicate the message category while keeping text contrast readable.",
+      "A full-width message ribbon, not a dialog or sheet. Position it at the top or bottom, choose a semantic tone, add a short title/message and optional action. The colored leading rail, tone icon and tinted surface resolve the same --strata-feedback-* roles as Alert in both light and dark themes — compare tones side by side with the Alert preview.",
   },
   {
     id: "popover",

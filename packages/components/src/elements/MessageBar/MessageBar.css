@@ -49,6 +49,13 @@
   background: var(--strata-feedback-accent);
 }
 
+.strata-message-bar__icon {
+  flex: 0 0 auto;
+  align-self: center;
+  font-size: 18px;
+  line-height: 1;
+}
+
 .strata-message-bar__content {
   display: flex;
   flex: 1 1 auto;
