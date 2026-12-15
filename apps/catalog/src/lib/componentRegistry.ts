@@ -2493,7 +2493,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Navigation",
     tagName: "strata-context-switcher",
     description:
-      "Native select for switching the active organization, workspace or case context.",
+      "Context picker for switching the active organization, workspace or case context; composes strata-select.",
     maturity: "beta",
     controls: [
       text("label", "Label", "Espacio de trabajo"),
@@ -2512,9 +2512,9 @@ const catalogEntries: CatalogEntrySeed[] = [
         description: "Emitted when the selected context changes.",
       },
     ],
-    a11y: "Native labelled select, keyboard accessible and usable without JavaScript.",
+    a11y: "Delegates to strata-select: combobox + listbox, full keyboard support, labelled trigger.",
     notes:
-      "Selection emits an event; the host must validate membership and perform navigation or context changes.",
+      "Composes strata-select for all selection behavior; selection emits strata-change (and strata-input) which bubble to the host. The host must validate membership and perform navigation or context changes.",
   },
   {
     id: "notification-item",

@@ -63,11 +63,21 @@ describe("Search and activity components", () => {
     await el.updateComplete;
     const changed = vi.fn();
     el.addEventListener("strata-change", changed);
-    const select = el.shadowRoot.querySelector("select");
-    select.value = "cases";
-    select.dispatchEvent(new Event("change", { bubbles: true }));
+    const select = el.shadowRoot.querySelector("strata-select") as any;
+    await select.updateComplete;
+    const trigger = select.shadowRoot.querySelector(
+      ".strata-select__trigger",
+    ) as HTMLButtonElement;
+    trigger.click();
+    await select.updateComplete;
+    const options = select.shadowRoot.querySelectorAll(
+      ".strata-select__option",
+    );
+    options[1].click();
+    await select.updateComplete;
     expect(changed).toHaveBeenCalledOnce();
     expect(changed.mock.calls[0][0].detail.value).toBe("cases");
+    expect(el.value).toBe("cases");
     el.remove();
   });
 
