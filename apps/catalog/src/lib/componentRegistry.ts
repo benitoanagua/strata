@@ -853,6 +853,8 @@ const catalogEntries: CatalogEntrySeed[] = [
       },
     ],
     a11y: "Status tones include a distinct icon alongside text; taxonomy hues always retain the text label. Use tone for state and hue for category.",
+    notes:
+      "Semantic tones resolve the shared --strata-feedback-* palette (same status tokens as Alert, MessageBar and NotificationItem); the neutral fallback is a paper-like surface-raised chip with a border-subtle hairline, softened to 2 px corners. hue stays purely taxonomic via --strata-tag-* ink/tint and never borrows status colors. Interactive pressed state inverts onto --strata-feedback-strong for tones.",
   },
   {
     id: "empty-state",

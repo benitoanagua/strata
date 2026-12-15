@@ -35,17 +35,31 @@ export class StrataBadge extends StrataElement {
         gap: 4px;
         font: var(--strata-type-label-medium) var(--strata-font-mono);
         font-weight: 500;
-        padding: 3px 6px;
-        border-radius: var(--strata-radius-micro);
+        padding: 2px 6px;
+        border-radius: var(--strata-radius-small);
         border: var(--strata-border-small) solid
-          var(--strata-feedback-border, transparent);
+          var(--strata-feedback-border, var(--strata-color-border-subtle));
         background: var(
           --strata-feedback-bg,
-          var(--_tint, var(--strata-color-surface-subtle))
+          var(--_tint, var(--strata-color-surface-raised))
         );
         color: var(
           --strata-feedback-fg,
           var(--_ink, var(--strata-color-text-primary))
+        );
+      }
+      /* Semantic borders stay discreet on a compact chip: soften the shared
+         status border toward the badge's own tint instead of full strength. */
+      .strata-badge:is(
+        .strata-feedback-tone--info,
+        .strata-feedback-tone--success,
+        .strata-feedback-tone--warning,
+        .strata-feedback-tone--error
+      ) {
+        border-color: color-mix(
+          in srgb,
+          var(--strata-feedback-border) 60%,
+          var(--strata-feedback-bg)
         );
       }
       .strata-badge[data-hue]:not([data-hue="neutral"]) {
@@ -71,9 +85,21 @@ export class StrataBadge extends StrataElement {
         text-transform: uppercase;
         letter-spacing: 0.03em;
       }
+      .strata-badge--interactive:hover {
+        border-color: var(
+          --strata-feedback-accent,
+          var(--_ink, var(--strata-color-border-strong))
+        );
+      }
       .strata-badge--interactive[aria-pressed="true"] {
-        background: var(--_ink, var(--strata-color-action-primary));
-        border-color: var(--_ink, var(--strata-color-action-primary));
+        background: var(
+          --strata-feedback-strong,
+          var(--_ink, var(--strata-color-action-primary))
+        );
+        border-color: var(
+          --strata-feedback-strong,
+          var(--_ink, var(--strata-color-action-primary))
+        );
         color: var(--strata-color-surface-page);
         font-weight: 700;
       }
