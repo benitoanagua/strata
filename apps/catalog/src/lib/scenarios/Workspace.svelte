@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { authors, articles, reviewQueue, recentActivity } from "../fixtures";
+  import { workspace } from "../demo-data";
+  const { authors, articles, reviewQueue, recentActivity } = workspace;
   const featured = articles[0];
   const pending = reviewQueue.length;
   const featuredAuthor = authors.find((author) => author.id === featured.authorId);

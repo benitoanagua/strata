@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { stubRemoteFonts } from "./font-stub";
-import { articles } from "../../../apps/catalog/src/lib/fixtures";
+import { knowledgeBase } from "../../../apps/catalog/src/lib/demo-data";
+
+const { articles } = knowledgeBase;
 
 test.beforeEach(async ({ page }) => {
   await stubRemoteFonts(page);

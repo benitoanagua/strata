@@ -1,6 +1,7 @@
 <script lang="ts">
   // Scenario D — data components share the catalog's article fixtures.
-  import { articles } from "../fixtures";
+  import { knowledgeBase } from "../demo-data";
+  const { articles } = knowledgeBase;
   const regions = articles.map((article) => article.title);
   let page = $state(1);
   let filter = $state("");

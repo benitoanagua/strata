@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { articles, sources, editorialItems } from "../fixtures";
+  import { editorialWorkflow, knowledgeBase } from "../demo-data";
+  const { articles, sources } = knowledgeBase;
   const article = articles[0];
-  const editorial = editorialItems[0];
+  const editorial = editorialWorkflow.editorialItems[0];
   const articleSources = sources.slice(0, 3);
   const hatnoteItems = JSON.stringify([
     { label: "Historial de revisiones", href: "#" },

@@ -1,6 +1,8 @@
 <script lang="ts">
   // Scenario C — social interaction uses the same author identities as the editorial scenarios.
-  import { authors, conversations } from "../fixtures";
+  import { editorialWorkflow, knowledgeBase } from "../demo-data";
+  const { authors } = knowledgeBase;
+  const { conversations } = editorialWorkflow;
   const leadAuthor = authors[0];
   const secondAuthor = authors[1];
   const thirdAuthor = authors[2];

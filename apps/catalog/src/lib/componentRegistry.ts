@@ -3,15 +3,15 @@ import {
   type StrataComponentName,
   type StrataProfile,
 } from "@strata-design-system/components/catalog";
-import {
-  articles,
-  authors,
-  sources,
+import { editorialWorkflow, knowledgeBase } from "./demo-data";
+
+const { articles, authors, sources } = knowledgeBase;
+const {
   conversations,
-  articleTimeline,
+  timeline: articleTimeline,
   provenanceItems,
   reviewChecks,
-} from "./fixtures";
+} = editorialWorkflow;
 
 const demoArticle = articles[0];
 const demoAuthor = authors[0];

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Scenario A — editorial article shares stable authors and metadata with the catalog.
-  import { editorialItems } from "../fixtures";
-  const story = editorialItems[0];
+  import { editorialWorkflow } from "../demo-data";
+  const story = editorialWorkflow.editorialItems[0];
 </script>
 
 <div class="scenario scenario-article">
