@@ -19,15 +19,17 @@
     </div>
 
     <div slot="sidebar" class="workspace-nav">
-      <span class="nav-caption">ESPACIO DE TRABAJO</span>
-      <a class="active" href="#/scenario/workspace">Resumen</a>
-      <a href="#/scenario/wiki-article">Base de conocimiento</a>
-      <a href="#/scenario/workspace">Propuestas <span class="nav-count">{pending}</span></a>
-      <a href="#/scenario/workspace">Biblioteca de activos</a>
-      <a href="#/scenario/workspace">Fuentes y procedencia</a>
-      <span class="nav-caption nav-spaced">ADMINISTRACIÓN</span>
-      <a href="#/scenario/workspace">Auditoría</a>
-      <a href="#/scenario/workspace">Configuración</a>
+      <strata-menu variant="plain" label="Secciones del espacio de trabajo">
+        <span class="nav-caption">ESPACIO DE TRABAJO</span>
+        <strata-menu-item href="#/scenario/workspace" selected>Resumen</strata-menu-item>
+        <strata-menu-item href="#/scenario/wiki-article">Base de conocimiento</strata-menu-item>
+        <strata-menu-item href="#/scenario/workspace">Propuestas <span class="nav-count">{pending}</span></strata-menu-item>
+        <strata-menu-item href="#/scenario/workspace">Biblioteca de activos</strata-menu-item>
+        <strata-menu-item href="#/scenario/workspace">Fuentes y procedencia</strata-menu-item>
+        <span class="nav-caption nav-spaced">ADMINISTRACIÓN</span>
+        <strata-menu-item href="#/scenario/workspace">Auditoría</strata-menu-item>
+        <strata-menu-item href="#/scenario/workspace">Configuración</strata-menu-item>
+      </strata-menu>
       <div class="workspace-profile">
         <span class="profile-avatar">{authors[0].initials}</span>
         <span><strong>{authors[0].name}</strong><small>{authors[0].role}</small></span>
@@ -81,11 +83,10 @@
   .brand-mark,.profile-avatar { display:grid; place-items:center; width:2.25rem; height:2.25rem; border:1px solid var(--strata-color-border-subtle); border-radius:var(--strata-radius-small); font-family:var(--strata-font-serif); font-weight:700; }
   .workspace-top-actions { display:flex; align-items:center; gap:.75rem; min-width:0; }
   .workspace-top-actions strata-search-field { width:min(24rem,42vw); }
-  .workspace-nav { display:flex; flex-direction:column; gap:.35rem; min-height:calc(100vh - 5rem); padding:1.5rem 1rem; }
-  .workspace-nav a { display:flex; align-items:center; justify-content:space-between; padding:.65rem .75rem; border-radius:var(--strata-radius-small); color:var(--strata-color-text-secondary); text-decoration:none; font-size:.875rem; }
-  .workspace-nav a:hover,.workspace-nav a.active { background:var(--strata-color-surface-raised); color:var(--strata-color-text-primary); }
-  .nav-caption { color:var(--strata-color-text-secondary); font:.65rem var(--strata-font-mono); letter-spacing:.09em; }
-  .nav-spaced { margin-top:1.5rem; }
+  .workspace-nav { display:flex; flex-direction:column; min-height:calc(100vh - 5rem); padding:1.5rem 1rem; }
+  .workspace-nav strata-menu { flex:1; }
+  .nav-caption { color:var(--strata-color-text-secondary); font:.65rem var(--strata-font-mono); letter-spacing:.09em; padding:.65rem .75rem .25rem; }
+  .nav-spaced { margin-top:1rem; }
   .nav-count { padding:.15rem .45rem; border-radius:999px; background:var(--strata-color-surface-raised); font-size:.75rem; }
   .workspace-profile { margin-top:auto; padding:1rem .5rem 0; border-top:1px solid var(--strata-color-border-subtle); }
   .workspace-profile .profile-avatar { border-radius:50%; }

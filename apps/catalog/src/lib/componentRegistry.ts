@@ -3,7 +3,15 @@ import {
   type StrataComponentName,
   type StrataProfile,
 } from "@strata-design-system/components/catalog";
-import { articles, authors, sources, conversations } from "./fixtures";
+import {
+  articles,
+  authors,
+  sources,
+  conversations,
+  articleTimeline,
+  provenanceItems,
+  reviewChecks,
+} from "./fixtures";
 
 const demoArticle = articles[0];
 const demoAuthor = authors[0];
@@ -53,6 +61,12 @@ export interface CatalogEntry {
   controlAllowlist?: readonly string[];
   slotContent?: string;
   slotHtml?: string;
+  /**
+   * Page-level components that are designed to span their container
+   * (headers, tables, timelines, editors). The preview mounts them at the
+   * full stage width instead of shrink-wrapping centered content.
+   */
+  fill?: boolean;
   events?: readonly EventDoc[];
   slots?: readonly SlotDoc[];
   a11y?: string;
@@ -615,6 +629,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "nav",
+    fill: true,
     name: "Nav",
     category: "Navigation",
     tagName: "strata-nav",
@@ -653,6 +668,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "tabs",
+    fill: true,
     name: "Tabs",
     category: "Navigation",
     tagName: "strata-tabs",
@@ -756,6 +772,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   // ── Feedback ───────────────────────────────────────────────────────────
   {
     id: "alert",
+    fill: true,
     name: "Alert",
     category: "Feedback",
     tagName: "strata-alert",
@@ -916,6 +933,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   // ── Surfaces ───────────────────────────────────────────────────────────
   {
     id: "surface",
+    fill: true,
     name: "Surface",
     category: "Surfaces",
     tagName: "strata-surface",
@@ -1214,16 +1232,17 @@ const catalogEntries: CatalogEntrySeed[] = [
     tagName: "strata-data-table",
     description: "A semantic table for tabular data.",
     maturity: "beta",
+    fill: true,
     controls: [
-      list("columns", "Columns", "Artículo|Categoría|Palabras"),
+      list("columns", "Columns", "Artículo|Categoría|Estado|Autor|Palabras"),
       list(
         "rows",
         "Rows",
         articles
-          .map(
-            (article) =>
-              `${article.title}|${article.category}|${article.wordCount}`,
-          )
+          .map((article) => {
+            const author = authors.find((a) => a.id === article.authorId);
+            return `${article.title}|${article.category}|${article.status}|${author?.name ?? ""}|${article.wordCount}`;
+          })
           .join("\n"),
       ),
     ],
@@ -1233,6 +1252,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "description-list",
+    fill: true,
     name: "DescriptionList",
     category: "Data & Content",
     tagName: "strata-description-list",
@@ -1277,6 +1297,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "list",
+    fill: true,
     name: "List",
     category: "Data & Content",
     tagName: "strata-list",
@@ -1312,6 +1333,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "accordion",
+    fill: true,
     name: "Accordion",
     category: "Data & Content",
     tagName: "strata-accordion",
@@ -1382,6 +1404,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "slideshow",
+    fill: true,
     name: "Slideshow",
     category: "Data & Content",
     tagName: "strata-slideshow",
@@ -1424,6 +1447,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "grille",
+    fill: true,
     name: "Grille",
     category: "Data & Content",
     tagName: "strata-grille",
@@ -1499,6 +1523,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "prose",
+    fill: true,
     name: "Prose",
     category: "Data & Content",
     tagName: "strata-prose",
@@ -1538,6 +1563,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "section-header",
+    fill: true,
     name: "SectionHeader",
     category: "Editorial",
     tagName: "strata-section-header",
@@ -1571,8 +1597,7 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("description", "Description", demoAuthor.bio),
       text("href", "Href", `/autores/${demoAuthor.id}`),
     ],
-    slotHtml:
-      '<strata-share slot="links" networks="x|linkedin|email" text="Ana Ríos" url="https://example.org"></strata-share>',
+    slotHtml: `<strata-share slot="links" networks="x|linkedin|email" text="${demoAuthor.name}" url="https://example.org"></strata-share>`,
     slots: [{ name: "links", description: "Share links or profile actions." }],
   },
   {
@@ -1635,13 +1660,19 @@ const catalogEntries: CatalogEntrySeed[] = [
     tagName: "strata-comment-thread",
     description: "Titled region holding comments, with a form slot.",
     maturity: "beta",
+    fill: true,
     controls: [
       text("heading", "Heading", "Discusión"),
-      num("count", "Count", 2),
+      num("count", "Count", conversations.length),
     ],
     slotHtml:
-      `<strata-comment author="${conversations[0].author.name}" avatar="${conversations[0].author.initials}" date="${conversations[0].date}"><p>${conversations[0].body}</p></strata-comment>` +
-      `<strata-comment author="${conversations[1].author.name}" avatar="${conversations[1].author.initials}" date="${conversations[1].date}"><p>${conversations[1].body}</p></strata-comment>`,
+      conversations
+        .map(
+          (comment) =>
+            `<strata-comment author="${comment.author.name}" avatar="${comment.author.initials}" date="${comment.date}"><p>${comment.body}</p></strata-comment>`,
+        )
+        .join("") +
+      '<div slot="form" style="display:grid;gap:10px;max-width:28rem"><strata-text-field label="Comentario" placeholder="Escribe tu comentario"></strata-text-field><strata-button variant="filled" size="small" label="Publicar comentario" aria-label="Publicar comentario"></strata-button></div>',
     slots: [
       { name: "default", description: "strata-comment children." },
       { name: "form", description: "Comment submission form." },
@@ -1649,6 +1680,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "article-header",
+    fill: true,
     name: "ArticleHeader",
     category: "Editorial",
     tagName: "strata-article-header",
@@ -1661,7 +1693,11 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("category", "Category", demoArticle.category),
       text("author", "Author", demoAuthor.name),
       text("date", "Date", demoArticle.updatedAt),
-      text("meta", "Meta", ""),
+      text(
+        "meta",
+        "Meta",
+        `${demoAuthor.role} · ${demoArticle.readingMinutes} min de lectura`,
+      ),
       text("imageAlt", "Image alt", ""),
       text("caption", "Caption", ""),
     ],
@@ -1710,6 +1746,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "ticker",
+    fill: true,
     name: "Ticker",
     category: "Editorial",
     tagName: "strata-ticker",
@@ -1728,6 +1765,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "filters",
+    fill: true,
     name: "Filters",
     category: "Editorial",
     tagName: "strata-filters",
@@ -1763,6 +1801,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "index-list",
+    fill: true,
     name: "IndexList",
     category: "Editorial",
     tagName: "strata-index-list",
@@ -1780,6 +1819,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "ranked-list",
+    fill: true,
     name: "RankedList",
     category: "Editorial",
     tagName: "strata-ranked-list",
@@ -1799,6 +1839,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "gallery",
+    fill: true,
     name: "Gallery",
     category: "Editorial",
     tagName: "strata-gallery",
@@ -1836,6 +1877,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "sortable",
+    fill: true,
     name: "Sortable",
     category: "Data & Content",
     tagName: "strata-sortable",
@@ -1893,6 +1935,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "page-layout",
+    fill: true,
     name: "PageLayout",
     category: "Editorial",
     tagName: "strata-page-layout",
@@ -2012,6 +2055,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "references",
+    fill: true,
     name: "References",
     category: "Article Navigation",
     tagName: "strata-references",
@@ -2035,6 +2079,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "hatnote",
+    fill: true,
     name: "Hatnote",
     category: "Article Navigation",
     tagName: "strata-hatnote",
@@ -2052,6 +2097,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "article-nav",
+    fill: true,
     name: "ArticleNav",
     category: "Article Navigation",
     tagName: "strata-article-nav",
@@ -2086,6 +2132,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "tree",
+    fill: true,
     name: "Tree",
     category: "Navigation",
     tagName: "strata-tree",
@@ -2194,15 +2241,17 @@ const catalogEntries: CatalogEntrySeed[] = [
     description:
       "Page title with optional breadcrumb, subheading, meta and actions slots; real h1 by default.",
     maturity: "beta",
+    fill: true,
     controls: [
-      text("heading", "Heading", "Biblioteca"),
-      text("subheading", "Subheading", "Explora el catálogo"),
+      text("heading", "Heading", demoArticle.title),
+      text("subheading", "Subheading", demoArticle.summary),
       num("level", "Heading level", 1),
       select("size", "Hierarchy", "large", ["large", "small", "micro"]),
     ],
     slotHtml:
-      '<strata-breadcrumb slot="breadcrumb" items=\'[{"label":"Inicio","href":"/"},{"label":"Wiki"}]\'></strata-breadcrumb>' +
-      '<strata-button slot="actions" variant="filled" label="Nuevo" aria-label="Nuevo"></strata-button>',
+      `<strata-breadcrumb slot="breadcrumb" items='[{"label":"Inicio","href":"/"},{"label":"Biblioteca","href":"/biblioteca"},{"label":"Artículo"}]'></strata-breadcrumb>` +
+      `<strata-meta slot="meta" items="${demoAuthor.name}|${demoAuthor.organization}|Actualizado ${demoArticle.updatedAt}"></strata-meta>` +
+      '<strata-button slot="actions" variant="filled" label="Nuevo artículo" aria-label="Nuevo artículo"></strata-button>',
     slots: [
       { name: "breadcrumb", description: "Optional breadcrumb trail." },
       { name: "meta", description: "Metadata line under the title." },
@@ -2260,13 +2309,10 @@ const catalogEntries: CatalogEntrySeed[] = [
     tagName: "strata-timeline",
     description: "Ordered, read-only history of versions and editorial events.",
     maturity: "beta",
+    fill: true,
     controls: [
       text("label", "Label", "Historial"),
-      list(
-        "events",
-        "Events (JSON)",
-        '[{"title":"Creada","actor":"Ana","date":"2026-12-01"},{"title":"Revisada","actor":"Luis","date":"2026-12-03"}]',
-      ),
+      list("events", "Events (JSON)", JSON.stringify(articleTimeline)),
     ],
     a11y: "Ordered list with textual event headings, dates and actors. Host supplies canonical order.",
     notes:
@@ -2274,6 +2320,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "diff",
+    fill: true,
     name: "Diff",
     category: "Data & Content",
     tagName: "strata-diff",
@@ -2299,13 +2346,10 @@ const catalogEntries: CatalogEntrySeed[] = [
     description:
       "Read-only source and derivative chain for an asset or knowledge item.",
     maturity: "beta",
+    fill: true,
     controls: [
       text("label", "Label", "Procedencia"),
-      list(
-        "items",
-        "Items (JSON)",
-        '[{"title":"Documento original","kind":"Fuente","relation":"Origen"},{"title":"Resumen validado","kind":"Derivado","relation":"Derivado"}]',
-      ),
+      list("items", "Items (JSON)", JSON.stringify(provenanceItems)),
     ],
     a11y: "Ordered list; links are restricted to safe URL protocols.",
     notes:
@@ -2319,13 +2363,10 @@ const catalogEntries: CatalogEntrySeed[] = [
     description:
       "Displays server-authoritative review criteria and blocking states.",
     maturity: "beta",
+    fill: true,
     controls: [
       text("label", "Label", "Lista de revisión"),
-      list(
-        "items",
-        "Items (JSON)",
-        '[{"label":"Privacidad","status":"passed"},{"label":"Procedencia","status":"pending","blocking":true}]',
-      ),
+      list("items", "Items (JSON)", JSON.stringify(reviewChecks)),
     ],
     a11y: "Textual status labels accompany marks; read-only by design.",
     notes: "Does not approve, publish or mutate review state.",
@@ -2353,6 +2394,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "upload-queue",
+    fill: true,
     name: "UploadQueue",
     category: "Forms",
     tagName: "strata-upload-queue",
@@ -2373,6 +2415,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "relationship-graph",
+    fill: true,
     name: "RelationshipGraph",
     category: "Data & Content",
     tagName: "strata-relationship-graph",
@@ -2400,6 +2443,7 @@ const catalogEntries: CatalogEntrySeed[] = [
 
   {
     id: "facet-panel",
+    fill: true,
     name: "FacetPanel",
     category: "Data & Content",
     tagName: "strata-facet-panel",
@@ -2534,6 +2578,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "code-block",
+    fill: true,
     name: "CodeBlock",
     category: "Data & Content",
     tagName: "strata-code-block",
@@ -2552,6 +2597,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "correction",
+    fill: true,
     name: "Correction",
     category: "Editorial",
     tagName: "strata-correction",
@@ -2589,6 +2635,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "stat-group",
+    fill: true,
     name: "StatGroup",
     category: "Data & Content",
     tagName: "strata-stat-group",
@@ -2606,6 +2653,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "editor-frame",
+    fill: true,
     name: "EditorFrame",
     category: "Forms",
     tagName: "strata-editor-frame",

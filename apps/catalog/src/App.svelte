@@ -385,6 +385,10 @@
         handle.element.style.flex = entry.id === "reading-progress" ? "0 0 100%" : "0 0 220px";
         if (entry.id === "heading-anchors") handle.element.style.display = "none";
         host.insertBefore(handle.element, article);
+      } else if (entry.fill) {
+        // Page-level components span the stage instead of shrink-wrapping
+        // centered inside the flex preview area.
+        handle.element.style.width = "100%";
       } else if (entry.id === "sticky") {
         const tail = document.createElement("div");
         tail.textContent = "END OF STICKY CONTAINER";
