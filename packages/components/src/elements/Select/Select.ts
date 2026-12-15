@@ -2,6 +2,7 @@ import { html, css, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import { emitValueEvent } from "../../events.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { positionAnchoredPanel } from "../../utils/anchored-panel.js";
 import {
   StrataFormController,
   createUniqueId,
@@ -382,33 +383,17 @@ export class StrataSelect extends StrataElement {
    */
   private reposition() {
     const trigger = this.triggerEl;
-    if (!this.open || !trigger || typeof window === "undefined") return;
+    const popup = this.popupEl;
+    if (!this.open || !trigger || !popup || typeof window === "undefined")
+      return;
     const rect = trigger.getBoundingClientRect();
-    const gap = 4;
-    const width = Math.max(0, rect.width);
-    let left = rect.left;
-    if (left + width > window.innerWidth - 8) {
-      left = window.innerWidth - width - 8;
-    }
-    left = Math.min(
-      Math.max(left, 8),
-      Math.max(8, window.innerWidth - width - 8),
-    );
-    const popHeight =
-      this.popupEl?.offsetHeight || Math.min(320, window.innerHeight * 0.5);
-    const spaceBelow = window.innerHeight - rect.bottom - gap;
-    const spaceAbove = rect.top - gap;
-    const top =
-      spaceBelow < popHeight && spaceAbove > spaceBelow
-        ? rect.top - popHeight - gap
-        : rect.bottom + gap;
-    // Position via CSSOM, not a style attribute: strict CSP without
-    // style-src-attr 'unsafe-inline' blocks inline style attributes.
-    const el = this.popupEl;
-    if (!el) return;
-    el.style.top = `${Math.max(gap, top)}px`;
-    el.style.left = `${left}px`;
-    el.style.width = `${width}px`;
+    positionAnchoredPanel(rect, popup, {
+      gap: 4,
+      width: Math.max(0, rect.width),
+      align: "start",
+      fallbackHeight: Math.min(320, window.innerHeight * 0.5),
+      applyWidth: true,
+    });
   }
 
   private togglePicker() {

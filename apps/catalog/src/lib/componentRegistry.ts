@@ -1131,16 +1131,16 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("label", "Label", "Popover"),
       select("trigger", "Trigger", "click", ["click", "hover"]),
       text("triggerLabel", "Trigger label", "Open popover"),
-      bool("closeOnOutside", "Close on outside"),
+      bool("closeOnOutside", "Close on outside", true),
     ],
     slotContent: "Popover content.",
     slots: [
       { name: "trigger", description: "Custom trigger element." },
       { name: "default", description: "Popover panel content." },
     ],
-    a11y: "role=dialog with aria-label; Escape closes (only when it is the topmost overlay) and refocuses the trigger. Positioning is anchored below the trigger; no collision flipping yet.",
+    a11y: "role=dialog with aria-label; the default trigger exposes aria-expanded/aria-controls. Escape closes (only when it is the topmost overlay) and refocuses the trigger; focus is never trapped since the popover is non-modal.",
     notes:
-      'Set trigger="hover" for hover/focus opening; trigger="click" (default) toggles on click. Clicks inside the panel never close it. While open the popover joins the shared overlay stack, so Escape dismisses it before any drawer or modal underneath.',
+      'Set trigger="hover" for hover/focus opening; trigger="click" (default) toggles on click. Clicks inside the panel never close it. The panel is position:fixed and tracks the trigger on scroll/resize, flipping above and shifting horizontally when the viewport lacks room — it cannot be clipped by preview containers. While open the popover joins the shared overlay stack and emits popover-close.',
   },
   {
     id: "overlay",

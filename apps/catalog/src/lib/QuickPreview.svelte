@@ -59,7 +59,10 @@
       }
       handle = await mountStrataElement(stage, {
         tagName,
-        props: { ...props, open: true },
+        // Popover stories carry their own open state ("Open · Off" must show
+        // the closed trigger); other floating surfaces always launch open.
+        props:
+          tagName === "strata-popover" ? props : { ...props, open: true },
         slotHtml,
         slotContent,
       });

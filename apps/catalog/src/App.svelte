@@ -240,7 +240,6 @@
       "strata-modal",
       "strata-drawer",
       "strata-message-bar",
-      "strata-popover",
     ].includes(entry.tagName);
 
     if (isFloatingSurface) {

@@ -2,6 +2,7 @@ import { html, css, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { emitValueEvent } from "../../events.js";
+import { positionAnchoredPanel } from "../../utils/anchored-panel.js";
 import {
   StrataFormController,
   createUniqueId,
@@ -508,31 +509,15 @@ export class StrataDateField extends StrataElement {
    */
   private reposition() {
     const trigger = this.triggerEl;
-    if (!this.open || !trigger || typeof window === "undefined") return;
-    const rect = trigger.getBoundingClientRect();
-    const gap = 4;
-    const width = Math.min(304, window.innerWidth - 24);
-    let left = rect.left;
-    if (left + width > window.innerWidth - 8) {
-      left = rect.right - width;
-    }
-    left = Math.min(
-      Math.max(left, 8),
-      Math.max(8, window.innerWidth - width - 8),
-    );
-    const popHeight = this.popoverEl?.offsetHeight || 340;
-    const spaceBelow = window.innerHeight - rect.bottom - gap;
-    const spaceAbove = rect.top - gap;
-    const top =
-      spaceBelow < popHeight && spaceAbove > spaceBelow
-        ? rect.top - popHeight - gap
-        : rect.bottom + gap;
-    // Position via CSSOM, not a style attribute: strict CSP without
-    // style-src-attr 'unsafe-inline' blocks inline style attributes.
-    const el = this.popoverEl;
-    if (!el) return;
-    el.style.top = `${Math.max(gap, top)}px`;
-    el.style.left = `${left}px`;
+    const popover = this.popoverEl;
+    if (!this.open || !trigger || !popover || typeof window === "undefined")
+      return;
+    positionAnchoredPanel(trigger.getBoundingClientRect(), popover, {
+      gap: 4,
+      width: Math.min(304, window.innerWidth - 24),
+      align: "start",
+      fallbackHeight: 340,
+    });
   }
 
   private togglePicker() {
