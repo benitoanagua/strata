@@ -102,6 +102,54 @@ describe("strata-app-shell", () => {
     expect(root.activeElement).toBe(btn);
   });
 
+  it("lets a slotted strata-menu own the navigation landmark", async () => {
+    const el = (await mount(
+      `<strata-app-shell collapsible="auto"><strata-menu slot="sidebar" variant="plain" label="Panel nav"><strata-menu-item label="Inicio" href="#"></strata-menu-item></strata-menu><p>Main</p></strata-app-shell>`,
+    )) as Mounted;
+    await settle(el);
+    const root = el.shadowRoot!;
+    // The shell wrapper is a plain container, not a second <nav>: the menu
+    // inside the slot provides the single navigation landmark.
+    const wrapper = root.querySelector(".strata-shell__drawer-nav")!;
+    expect(wrapper.tagName.toLowerCase()).toBe("div");
+    expect(wrapper.getAttribute("role")).toBeNull();
+    expect(root.querySelectorAll("nav").length).toBe(0);
+    // aria-controls still resolves to the wrapper's id.
+    const toggle = root.querySelector<HTMLButtonElement>(
+      ".strata-shell__toggle",
+    )!;
+    expect(toggle.getAttribute("aria-controls")).toBe(wrapper.id);
+    // The menu itself still renders its labelled nav landmark.
+    const menu = el.querySelector("strata-menu")!;
+    expect(
+      menu
+        .shadowRoot!.querySelector("nav[aria-label]")
+        ?.getAttribute("aria-label"),
+    ).toBe("Panel nav");
+  });
+
+  it("detects a strata-menu nested inside the sidebar slot content", async () => {
+    const el = (await mount(
+      `<strata-app-shell collapsible="auto"><div slot="sidebar"><strata-menu variant="plain"><strata-menu-item label="A" href="#"></strata-menu-item></strata-menu></div><p>Main</p></strata-app-shell>`,
+    )) as Mounted;
+    await settle(el);
+    expect(
+      el
+        .shadowRoot!.querySelector(".strata-shell__drawer-nav")
+        ?.tagName.toLowerCase(),
+    ).toBe("div");
+  });
+
+  it("keeps the shell nav landmark for arbitrary sidebar content", async () => {
+    const el = (await mount(
+      `<strata-app-shell collapsible="auto"><div slot="sidebar"><a href="#">Nav</a></div><p>Main</p></strata-app-shell>`,
+    )) as Mounted;
+    await settle(el);
+    const nav = el.shadowRoot!.querySelector("nav.strata-shell__drawer-nav")!;
+    expect(nav).toBeTruthy();
+    expect(nav.getAttribute("aria-label")).toBe("Primary navigation");
+  });
+
   it("localizes navigation toggle labels from the host language", async () => {
     const el = (await mount(
       `<strata-app-shell lang="es"><div slot="sidebar">Navegación</div></strata-app-shell>`,

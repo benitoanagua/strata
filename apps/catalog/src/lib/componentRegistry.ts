@@ -723,6 +723,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     controls: [
       bool("open", "Open", true),
       text("label", "Label", "Sidebar navigation"),
+      select("variant", "Variant", "default", ["default", "plain"]),
     ],
     slotHtml:
       '<strata-menu-item label="Profile" href="/profile"></strata-menu-item>' +
@@ -731,7 +732,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     slots: [{ name: "default", description: "strata-menu-item children." }],
     a11y: "Named navigation landmark with standard link/button tab order; not an ARIA command menu.",
     notes:
-      "Use Menu for sidebar navigation. Use Nav/NavItem for the primary responsive topbar.",
+      'Use Menu for sidebar navigation. Use Nav/NavItem for the primary responsive topbar. variant="plain" removes the card surface (background, border, radius, padding) so the menu integrates into a parent surface such as strata-drawer or the strata-app-shell sidebar; variant="default" keeps the standalone card and remains the default.',
   },
   {
     id: "menu-item",
@@ -1061,7 +1062,7 @@ const catalogEntries: CatalogEntrySeed[] = [
       "Drawer body content. Any element inside with data-drawer-close closes the drawer.",
     a11y: "Dialog landmark with a labelled title; modal semantics when backdrop is enabled. Escape and backdrop dismissal are configurable. Focus is moved into the panel, trapped while open, and restored only after the exit transition ends. Reduced-motion preferences are respected.",
     notes:
-      "Inspired by UIkit Off-canvas: edge-aligned slide-in panel, optional page-dimming backdrop, left/right placement and configurable dismissal. STRATA keeps its own token-based editorial surface and restrained motion; no framework dependency is introduced. Panel and backdrop share the --strata-motion-slow duration and settle via transitionend. All close paths (Escape, backdrop, close button, data-drawer-close, programmatic open=false) go through one requestClose(reason) flow; lifecycle events: drawer-before-show/show/shown and drawer-before-hide/hide/hidden (drawer-open/drawer-close kept as aliases, close events carry detail.reason).",
+      'Inspired by UIkit Off-canvas: edge-aligned slide-in panel, optional page-dimming backdrop, left/right placement and configurable dismissal. STRATA keeps its own token-based editorial surface and restrained motion; no framework dependency is introduced. Panel and backdrop share the --strata-motion-slow duration and settle via transitionend. All close paths (Escape, backdrop, close button, data-drawer-close, programmatic open=false) go through one requestClose(reason) flow; lifecycle events: drawer-before-show/show/shown and drawer-before-hide/hide/hidden (drawer-open/drawer-close kept as aliases, close events carry detail.reason). For integrated navigation, place strata-menu variant="plain" in the default slot: the panel provides the surface and padding, the menu provides the landmark.',
   },
   {
     id: "message-bar",
@@ -2168,7 +2169,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     ],
     slotHtml:
       '<div slot="header"><strata-page-header heading="Panel" subheading="Vista general"></strata-page-header></div>' +
-      '<div slot="sidebar"><strata-menu><strata-menu-item href="#">Inicio</strata-menu-item><strata-menu-item href="#">Ajustes</strata-menu-item></strata-menu></div>' +
+      '<strata-menu slot="sidebar" variant="plain" label="Navegación del panel"><strata-menu-item href="#">Inicio</strata-menu-item><strata-menu-item href="#">Ajustes</strata-menu-item></strata-menu>' +
       "<strata-prose><p>Contenido principal de la aplicación.</p></strata-prose>",
     slots: [
       {
@@ -2179,9 +2180,9 @@ const catalogEntries: CatalogEntrySeed[] = [
       { name: "skip", description: "Optional custom skip link." },
       { name: "default", description: "Main content." },
     ],
-    a11y: "Banner/navigation/main landmarks, a keyboard-visible skip link, focus moves into the mobile navigation and returns to its toggle on close, and Escape closes the drawer. The mobile drawer is a real strata-drawer (backdrop, scroll lock, focus trap and dismissal included); wide layouts keep the integrated sidebar rail.",
+    a11y: "Banner/navigation/main landmarks, a keyboard-visible skip link, focus moves into the mobile navigation and returns to its toggle on close, and Escape closes the drawer. The mobile drawer is a real strata-drawer (backdrop, scroll lock, focus trap and dismissal included); wide layouts keep the integrated sidebar rail. When the sidebar slot contains a strata-menu, the menu provides the single navigation landmark and the shell renders a plain container instead of a nested nav.",
     notes:
-      "Below the 56.25rem container breakpoint with collapsible=auto the sidebar slot is projected into an internal strata-drawer; at wider sizes it renders as the persistent rail. The shell mirrors the drawer's open state and keeps the background inert while it is open.",
+      'Below the 56.25rem container breakpoint with collapsible=auto the sidebar slot is projected into an internal strata-drawer; at wider sizes it renders as the persistent rail. The shell mirrors the drawer\'s open state and keeps the background inert while it is open. Compose navigation as strata-menu variant="plain" + strata-menu-item inside the sidebar slot: the menu fills the drawer/rail surface without a nested card, and the shell avoids a duplicate nav landmark.',
   },
   {
     id: "page-header",

@@ -232,6 +232,70 @@ test.describe("strata-app-shell container-query responsive layout", () => {
     ).toBeFocused();
   });
 
+  test("a slotted strata-menu fills the drawer without a nested card or landmark", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      document.body.innerHTML = "";
+      const wrap = document.createElement("div");
+      wrap.style.width = "375px";
+      wrap.innerHTML = `<strata-app-shell collapsible="auto"><strata-menu slot="sidebar" variant="plain" label="Panel nav"><strata-menu-item label="Inicio" href="#"></strata-menu-item><strata-menu-item label="Ajustes" href="#"></strata-menu-item></strata-menu><p>Main</p></strata-app-shell>`;
+      document.body.appendChild(wrap);
+    });
+    await page.evaluate(async () => {
+      const host = document.querySelector("strata-app-shell")!;
+      await customElements.whenDefined("strata-app-shell");
+      await (host as HTMLElement & { updateComplete: Promise<unknown> })
+        .updateComplete;
+      // Let slotchange propagate and re-render settle.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      await (host as HTMLElement & { updateComplete: Promise<unknown> })
+        .updateComplete;
+    });
+
+    const result = await page.evaluate(async () => {
+      const host = document.querySelector("strata-app-shell")!;
+      const shell = host.shadowRoot!;
+      const drawer = shell.querySelector("strata-drawer")!;
+      const wrapper = shell.querySelector(".strata-shell__drawer-nav")!;
+      const menu = host.querySelector("strata-menu")!;
+      const menuNav = menu.shadowRoot!.querySelector(".strata-menu")!;
+      const btn = shell.querySelector<HTMLButtonElement>(
+        ".strata-shell__toggle",
+      )!;
+      btn.click();
+      await (drawer as HTMLElement & { updateComplete: Promise<unknown> })
+        .updateComplete;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const menuStyle = getComputedStyle(menuNav as Element);
+      return {
+        wrapperTag: wrapper.tagName.toLowerCase(),
+        shellNavCount: shell.querySelectorAll("nav").length,
+        menuNavLabel: menuNav.getAttribute("aria-label"),
+        menuBackground: menuStyle.backgroundColor,
+        menuPadding: menuStyle.padding,
+        menuBorderWidth: menuStyle.borderTopWidth,
+        menuBorderRadius: menuStyle.borderTopLeftRadius,
+        menuWidth: (menuNav as HTMLElement).getBoundingClientRect().width,
+        bodyWidth: drawer
+          .shadowRoot!.querySelector(".strata-drawer__body")!
+          .getBoundingClientRect().width,
+      };
+    });
+
+    // The menu owns the single navigation landmark; the shell adds none.
+    expect(result.wrapperTag).toBe("div");
+    expect(result.shellNavCount).toBe(0);
+    expect(result.menuNavLabel).toBe("Panel nav");
+    // variant="plain": no card chrome — transparent, no padding/border/radius.
+    expect(result.menuBackground).toBe("rgba(0, 0, 0, 0)");
+    expect(result.menuPadding).toBe("0px");
+    expect(result.menuBorderWidth).toBe("0px");
+    expect(result.menuBorderRadius).toBe("0px");
+    // The menu fills the drawer body width (no floating card).
+    expect(result.menuWidth).toBeGreaterThan(result.bodyWidth * 0.9);
+  });
+
   test("skip navigation moves focus to main content", async ({ page }) => {
     await mountShell(page, 375, { width: 1440, height: 900 });
     await page.getByRole("link", { name: "Skip to content" }).focus();

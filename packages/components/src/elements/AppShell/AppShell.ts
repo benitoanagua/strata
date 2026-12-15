@@ -167,6 +167,13 @@ export class StrataAppShell extends StrataElement {
    * slot) until `drawer-hidden`, then the rail takes over.
    */
   @state() private drawerExiting = false;
+  /**
+   * True when the sidebar slot contains a `strata-menu`: the menu renders
+   * its own navigation landmark, so the shell must not wrap it in a second
+   * `<nav>` (nested landmarks). Arbitrary sidebar content keeps the shell's
+   * labelled `<nav>`.
+   */
+  @state() private sidebarIsMenu = false;
 
   /** Unique per instance so several shells on one page never duplicate ids. */
   private readonly uid = `strata-shell-${Math.random().toString(36).slice(2)}`;
@@ -232,6 +239,41 @@ export class StrataAppShell extends StrataElement {
         ?.focus();
     });
   };
+
+  private onSidebarSlotChange = (event: Event) => {
+    const slot = event.target as HTMLSlotElement;
+    this.sidebarIsMenu = slot
+      .assignedElements({ flatten: true })
+      .some(
+        (el) =>
+          el.localName === "strata-menu" ||
+          el.querySelector("strata-menu") !== null,
+      );
+  };
+
+  /**
+   * Sidebar surface wrapper shared by the desktop rail and the drawer nav.
+   * With a `strata-menu` inside, the menu is the landmark and the wrapper
+   * stays a plain container; otherwise the shell provides `<nav>`.
+   */
+  private renderSidebarNav(className: string) {
+    const slot = html`<slot
+      name="sidebar"
+      @slotchange=${this.onSidebarSlotChange}
+    ></slot>`;
+    if (this.sidebarIsMenu) {
+      return html`<div class=${className} id="${this.uid}-sidebar">
+        ${slot}
+      </div>`;
+    }
+    return html`<nav
+      class=${className}
+      id="${this.uid}-sidebar"
+      aria-label=${this.label || this.t("nav.primary")}
+    >
+      ${slot}
+    </nav>`;
+  }
 
   private skipToContent = (event: MouseEvent) => {
     event.preventDefault();
@@ -299,21 +341,9 @@ export class StrataAppShell extends StrataElement {
               @drawer-close=${this.onDrawerClose}
               @drawer-hidden=${this.onDrawerHidden}
             >
-              <nav
-                class="strata-shell__drawer-nav"
-                id="${this.uid}-sidebar"
-                aria-label=${navLabel}
-              >
-                <slot name="sidebar"></slot>
-              </nav>
+              ${this.renderSidebarNav("strata-shell__drawer-nav")}
             </strata-drawer>`
-          : html`<nav
-              class="strata-shell__sidebar"
-              id="${this.uid}-sidebar"
-              aria-label=${navLabel}
-            >
-              <slot name="sidebar"></slot>
-            </nav>`
+          : this.renderSidebarNav("strata-shell__sidebar")
       }
       <main
         class="strata-shell__main"

@@ -1016,6 +1016,25 @@ describe("responsive navigation and shared close", () => {
     menu.remove();
   });
 
+  it("reflects variant=plain for integrated surfaces and keeps the nav landmark", async () => {
+    const menu = (await mount("strata-menu")) as HTMLElement & {
+      variant: string;
+      updateComplete: Promise<unknown>;
+    };
+    // The standalone card presentation stays the default.
+    expect(menu.variant).toBe("default");
+    expect(menu.getAttribute("variant")).toBe("default");
+    menu.variant = "plain";
+    await menu.updateComplete;
+    expect(menu.getAttribute("variant")).toBe("plain");
+    // Both variants keep the same semantic nav + slot structure.
+    const nav = menu.shadowRoot?.querySelector("nav.strata-menu")!;
+    expect(nav).toBeTruthy();
+    expect(nav.getAttribute("aria-label")).toBeTruthy();
+    expect(nav.querySelector("slot")).toBeTruthy();
+    menu.remove();
+  });
+
   it("emits the shared close event from an accessible control", async () => {
     const close = (await mount("strata-close-button")) as HTMLElement & {
       updateComplete: Promise<unknown>;
