@@ -946,26 +946,17 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Surfaces",
     tagName: "strata-surface",
     description:
-      "A foundational container with print-inspired CSS surface treatments.",
+      "A structural container primitive: paper surface by default, semantic ink inverse, optional hairline border.",
     maturity: "stable",
     controls: [
-      select("variant", "Surface", "paper", [
-        "paper",
-        "ink",
-        "halftone-am",
-        "stochastic-fm",
-        "line-screen-0",
-        "line-screen-45",
-        "crosshatch",
-        "frosted",
-      ]),
+      select("variant", "Variant", "paper", ["paper", "ink"]),
       bool("outlined", "Outlined"),
     ],
     slotHtml:
       '<p style="margin:0 0 8px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Guía de estilo editorial</p>' +
       '<p style="margin:0;font:var(--strata-type-body-medium) var(--strata-font-sans);color:var(--strata-color-text-secondary)">Las superficies resuelven la jerarquía por tono antes que por borde: página, contenido, elevadas y estados interactivos comparten una sola rampa de papel.</p>',
     notes:
-      "Paper is the default raised container; ink inverts onto the primary ink for dark sections. The print treatments (halftone-am, stochastic-fm, line-screen-0/45, crosshatch, frosted) are decorative editorial textures layered over surface-raised — they derive every dot and line from --strata-color-text-primary, never from a private palette, and are meant for occasional feature surfaces, not as default component backgrounds. outlined adds the shared border-subtle hairline for containers that need a defined edge.",
+      "Surface is the structural primitive: paper resolves the shared surface-raised tone and ink is the semantic inverse (primary ink surface, paper text — the host carries the color so slotted content inherits it in both themes). outlined adds the shared border-subtle hairline for containers that need a defined edge. For richer containers use Card (media + metadata), and for floating layers use Modal, Drawer or Popover, which own their own elevation and scrim. Print textures are not part of this API: decorative treatments belong to dedicated editorial components, never to default surfaces.",
   },
   {
     id: "card",

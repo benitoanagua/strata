@@ -39,18 +39,16 @@ describe("strata-surface", () => {
     const el = await mount({ variant: "ink", outlined: "" });
     expect(el.getAttribute("variant")).toBe("ink");
     expect(el.hasAttribute("outlined")).toBe(true);
-    el.variant = "crosshatch";
+    el.variant = "paper";
     await el.updateComplete;
-    expect(el.getAttribute("variant")).toBe("crosshatch");
+    expect(el.getAttribute("variant")).toBe("paper");
     el.remove();
   });
 
-  it("keeps every print treatment on shared tokens without a private palette", () => {
-    // Decorative textures must derive from the central ink/surface vars —
-    // no hex literals or status colors may leak into the stylesheet.
-    expect(surfaceCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-    expect(surfaceCss).not.toMatch(/status-(error|warning|success|info)/);
-    for (const variant of [
+  it("exposes only the paper and ink variants", () => {
+    // The print-texture treatments were removed from the public API; the
+    // stylesheet must not retain selectors for them.
+    for (const removed of [
       "halftone-am",
       "stochastic-fm",
       "line-screen-0",
@@ -58,18 +56,20 @@ describe("strata-surface", () => {
       "crosshatch",
       "frosted",
     ])
-      expect(surfaceCss).toContain(`variant="${variant}"`);
-    expect(surfaceCss).toContain("--strata-color-text-primary");
-    expect(surfaceCss).toContain("--strata-color-surface-raised");
+      expect(surfaceCss).not.toContain(removed);
+    expect(surfaceCss).toContain('variant="ink"');
+    expect(surfaceCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(surfaceCss).not.toMatch(/status-(error|warning|success|info)/);
   });
 
-  it("inverts ink onto the primary ink color", () => {
-    expect(surfaceCss).toContain('variant="ink"');
+  it("inverts ink onto the primary ink color on host and surface", () => {
+    // Slotted light-DOM content inherits color from the host, so the
+    // inverse paper tone must be set on :host as well as the section.
     expect(surfaceCss).toMatch(
-      /variant="ink"[\s\S]*?background-color:\s*var\(--strata-color-text-primary\)/,
+      /:host\(\[variant="ink"\]\)\s*\{[^}]*color:\s*var\(--strata-color-surface-raised\)/,
     );
     expect(surfaceCss).toMatch(
-      /variant="ink"[\s\S]*?color:\s*var\(--strata-color-surface-raised\)/,
+      /variant="ink"\]\) \.strata-surface \{[\s\S]*?background-color:\s*var\(--strata-color-text-primary\)/,
     );
   });
 

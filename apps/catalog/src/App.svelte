@@ -5,6 +5,7 @@
   import { createStoryManifest } from "./stories/storyManifest";
   import EdgeHandle from "./lib/EdgeHandle.svelte";
   import AlertSnackbarDemo from "./lib/demos/AlertSnackbarDemo.svelte";
+  import SurfaceDemo from "./lib/demos/SurfaceDemo.svelte";
   import CodeExample from "./lib/CodeExample.svelte";
   import { deriveControls, type PropInfo } from "./lib/props";
   import {
@@ -599,6 +600,27 @@
                   <span>{prefs.viewport.toUpperCase()} / SNACKBAR</span>
                 </div>
                 <AlertSnackbarDemo />
+              </div>
+              <span class="canvas-footer">STRATA COMPONENT CATALOG</span>
+            </div>
+          </section>
+        {/if}
+
+        {#if entry.id === "surface"}
+          <section class="preview-block" aria-labelledby="surface-demo-title">
+            <div class="section-toolbar">
+              <div class="section-heading">
+                <span class="section-mark">◈</span><h2 id="surface-demo-title">Surface scenarios</h2>
+                <span class="section-subtitle">Structural containers · deterministic demo content</span>
+              </div>
+            </div>
+            <div class="canvas" class:canvas-grid={canvas.grid} data-theme={canvas.theme}>
+              <div class="preview-viewport viewport-{prefs.viewport}">
+                <div class="canvas-labels">
+                  <span>FAKER SCENARIOS</span>
+                  <span>{prefs.viewport.toUpperCase()} / SURFACE</span>
+                </div>
+                <SurfaceDemo />
               </div>
               <span class="canvas-footer">STRATA COMPONENT CATALOG</span>
             </div>
