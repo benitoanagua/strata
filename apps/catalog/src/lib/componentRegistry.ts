@@ -1503,11 +1503,13 @@ const catalogEntries: CatalogEntrySeed[] = [
     maturity: "stable",
     controls: [
       select("variant", "Variant", "initials", ["initials", "photo"]),
+      select("size", "Size", "medium", ["small", "medium", "large"]),
       text("label", "Label", "Ada Lovelace"),
+      text("initials", "Initials override", ""),
       text("alt", "Alt", "Portrait of Ada Lovelace"),
       text("src", "Photo URL", AVATAR_PHOTO),
     ],
-    a11y: "role=img with aria-label, or presentation when unnamed.",
+    a11y: "role=img with aria-label, or presentation when unnamed. Without src (or on photo error) the avatar renders initials derived from label — or the explicit initials override — as text, never an artificial image.",
   },
   {
     id: "divider",

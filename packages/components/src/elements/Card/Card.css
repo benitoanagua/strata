@@ -84,19 +84,20 @@
   min-width: 0;
   font: var(--strata-type-label-medium) var(--strata-font-sans);
 }
-.strata-card__author-image,
-.strata-card__author-bullet {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-.strata-card__author-bullet {
-  background: transparent;
+.strata-card__author strata-avatar {
+  flex: none;
 }
 .strata-card__author-link {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--strata-color-text-secondary);
   text-decoration: none;
+}
+a.strata-card__author-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .strata-card__figure {
   margin: 0;

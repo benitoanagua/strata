@@ -82,9 +82,13 @@ describe("strata-card contract", () => {
     const badge = card.querySelector("strata-badge");
     expect(badge?.getAttribute("label")).toBe("Reportaje");
     expect(badge?.getAttribute("href")).toBe("/category/reportaje");
-    expect(card.querySelector(".strata-card__author")?.textContent).toContain(
-      "Ana",
-    );
+    const author = card.querySelector(".strata-card__author");
+    expect(author?.textContent).toContain("Ana");
+    const avatar = author?.querySelector("strata-avatar");
+    expect(avatar?.getAttribute("size")).toBe("small");
+    expect(avatar?.getAttribute("variant")).toBe("photo");
+    expect(avatar?.getAttribute("label")).toBe("Ana");
+    expect(card.innerHTML).not.toContain("data:image/svg");
     expect(
       [...card.querySelectorAll(".strata-card__meta-item")].map(
         (item) => item.textContent,
@@ -94,6 +98,34 @@ describe("strata-card contract", () => {
     card.reading_time = "";
     await card.updateComplete;
     expect(card.querySelector(".strata-card__meta")).toBeNull();
+    card.remove();
+  });
+
+  it("renders the author through strata-avatar with photo or initials fallback", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & {
+      author_name: string;
+      author_profile_image: string;
+      updateComplete: Promise<unknown>;
+    };
+    card.author_name = "Ana Ríos";
+    await card.updateComplete;
+    let avatar = card.querySelector("strata-avatar") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    expect(avatar.getAttribute("aria-hidden")).toBe("true");
+    await avatar.updateComplete;
+    expect(avatar.shadowRoot?.querySelector("img")).toBeNull();
+    expect(avatar.shadowRoot?.textContent).toContain("AR");
+
+    card.author_profile_image = "/ana.jpg";
+    await card.updateComplete;
+    avatar = card.querySelector("strata-avatar") as typeof avatar;
+    await avatar.updateComplete;
+    expect(avatar.shadowRoot?.querySelector("img")?.getAttribute("src")).toBe(
+      "/ana.jpg",
+    );
+    expect(card.querySelector(".strata-card__author-bullet")).toBeNull();
+    expect(card.querySelector(".strata-card__author-image")).toBeNull();
     card.remove();
   });
 

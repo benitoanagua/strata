@@ -12,6 +12,7 @@ import type {
 import { TitleRendererMixin } from "../../mixins/TitleRenderer.js";
 import { safeHref } from "../../utils/items.js";
 import "../Badge/Badge.js";
+import "../Avatar/Avatar.js";
 
 // Aplicar el mixin a la clase base
 const BaseClass = TitleRendererMixin(LitElement);
@@ -197,19 +198,13 @@ export class StrataCard extends BaseClass {
                         this.author_name
                           ? html`
                               <span class="strata-card__author">
-                                ${
-                                  this.author_profile_image
-                                    ? html`
-                                        <img
-                                          src="${this.author_profile_image}"
-                                          alt="${this.author_name}"
-                                          class="strata-card__author-image"
-                                        />
-                                      `
-                                    : html`<span
-                                        class="strata-card__author-bullet"
-                                      ></span>`
-                                }
+                                <strata-avatar
+                                  size="small"
+                                  variant="photo"
+                                  label=${this.author_name}
+                                  src=${this.author_profile_image}
+                                  aria-hidden="true"
+                                ></strata-avatar>
                                 ${authorUrl ? html`<a href="${authorUrl}" class="strata-card__author-link">${this.author_name}</a>` : html`<span class="strata-card__author-link">${this.author_name}</span>`}
                               </span>
                             `

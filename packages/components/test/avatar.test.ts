@@ -61,6 +61,41 @@ describe("<strata-avatar>", () => {
       "/new.jpg",
     );
   });
+
+  it("derives a single initial from a mononym", async () => {
+    const avatar = await mount("strata-avatar", { label: "Carlos" });
+    expect(avatar.shadowRoot!.textContent).toContain("C");
+    expect(avatar.shadowRoot!.textContent).not.toContain("CA");
+  });
+
+  it("honours explicitly provided initials over the label", async () => {
+    const avatar = await mount("strata-avatar", {
+      label: "Ana Ríos",
+      initials: "ar",
+    });
+    expect(avatar.shadowRoot!.textContent).toContain("AR");
+    expect(avatar.shadowRoot!.textContent).not.toContain("AN");
+  });
+
+  it("falls back to a placeholder glyph when nothing identifies the person", async () => {
+    const avatar = await mount("strata-avatar");
+    const box = avatar.shadowRoot!.querySelector(".strata-avatar")!;
+    expect(box.getAttribute("role")).toBe("presentation");
+    expect(box.textContent).toContain("?");
+  });
+
+  it("exposes small and large size variants", async () => {
+    const small = await mount("strata-avatar", {
+      label: "Ana",
+      size: "small",
+    });
+    const large = await mount("strata-avatar", {
+      label: "Ana",
+      size: "large",
+    });
+    expect(small.getAttribute("size")).toBe("small");
+    expect(large.getAttribute("size")).toBe("large");
+  });
 });
 
 describe("avatar composition", () => {
