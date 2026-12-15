@@ -5,6 +5,7 @@
   import { createStoryManifest } from "./stories/storyManifest";
   import EdgeHandle from "./lib/EdgeHandle.svelte";
   import AlertSnackbarDemo from "./lib/demos/AlertSnackbarDemo.svelte";
+  import FeedbackToneComparison from "./lib/demos/FeedbackToneComparison.svelte";
   import CodeExample from "./lib/CodeExample.svelte";
   import { deriveControls, type PropInfo } from "./lib/props";
   import {
@@ -599,6 +600,27 @@
                   <span>{prefs.viewport.toUpperCase()} / SNACKBAR</span>
                 </div>
                 <AlertSnackbarDemo />
+              </div>
+              <span class="canvas-footer">STRATA COMPONENT CATALOG</span>
+            </div>
+          </section>
+        {/if}
+
+        {#if entry.id === "alert" || entry.id === "message-bar"}
+          <section class="preview-block" aria-labelledby="tone-compare-title">
+            <div class="section-toolbar">
+              <div class="section-heading">
+                <span class="section-mark">◈</span><h2 id="tone-compare-title">Semantic tone comparison</h2>
+                <span class="section-subtitle">Alert vs MessageBar · five shared tones</span>
+              </div>
+            </div>
+            <div class="canvas" class:canvas-grid={canvas.grid} data-theme={canvas.theme}>
+              <div class="preview-viewport viewport-{prefs.viewport}">
+                <div class="canvas-labels">
+                  <span>TONE PARITY</span>
+                  <span>{prefs.viewport.toUpperCase()} / {entry.id.toUpperCase()}</span>
+                </div>
+                <FeedbackToneComparison />
               </div>
               <span class="canvas-footer">STRATA COMPONENT CATALOG</span>
             </div>
