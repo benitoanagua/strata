@@ -1,6 +1,7 @@
 import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { focusRingStyles } from "../../utils/interaction-styles.js";
 import { safeHref } from "../../utils/items.js";
 
 /**
@@ -11,6 +12,7 @@ import { safeHref } from "../../utils/items.js";
 export class StrataCursorPagination extends StrataElement {
   static styles = [
     strataComponentStyles,
+    focusRingStyles,
     css`
       nav {
         display: flex;
@@ -39,10 +41,6 @@ export class StrataCursorPagination extends StrataElement {
       }
       a:hover {
         background: var(--strata-color-surface-hover);
-      }
-      a:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
       }
     `,
   ];

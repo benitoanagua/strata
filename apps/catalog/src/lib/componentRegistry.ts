@@ -1279,21 +1279,24 @@ const catalogEntries: CatalogEntrySeed[] = [
     name: "Pagination",
     category: "Data & Content",
     tagName: "strata-pagination",
-    description: "Navigates between pages of content (up to 7 buttons).",
+    description:
+      "Numbered pagination for collections with a known page count: previous/next controls plus a windowed page list with ellipsis.",
     maturity: "beta",
     controls: [
-      num("page", "Page", 1),
-      num("pages", "Pages", 5),
+      num("page", "Page", 6),
+      num("pages", "Pages", 12),
       text("label", "Label", "Pagination"),
     ],
     events: [
       {
         name: "pagination-change",
         detail: "{ page, pages }",
-        description: "Fired when a page button is activated.",
+        description: "Fired when a page control is activated.",
       },
     ],
-    a11y: "nav landmark; current page carries aria-current=page.",
+    a11y: "nav landmark; current page carries aria-current=page; previous/next are labelled icon buttons.",
+    notes:
+      "Use when the total page count is known. For server-driven cursor navigation without a total, use CursorPagination instead — they are not interchangeable. The host owns the data slice; the component only reports the requested page.",
   },
   {
     id: "list",
@@ -2574,7 +2577,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     ],
     a11y: "Native GET links with rel=prev/next, visible focus and a labelled navigation landmark.",
     notes:
-      "The host owns opaque cursors, authorization and preservation of active filters. Unsafe URL schemes are rejected.",
+      "Use when the host paginates with opaque server cursors and no total count is known; clear previousHref or nextHref to show one-sided navigation. For numbered pages with a known total, use Pagination instead — they are not interchangeable. The host owns opaque cursors, authorization and preservation of active filters. Unsafe URL schemes are rejected.",
   },
   {
     id: "code-block",
