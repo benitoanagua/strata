@@ -50,6 +50,8 @@ describe("Quick view story manifest", () => {
       const stories = createStoryManifest(entry);
       for (const control of entry.controls) {
         if (control.type !== "boolean") continue;
+        if (QUICK_VIEW_EXCLUDED_CONTROLS[entry.id]?.includes(control.name))
+          continue;
         expect(
           stories.some(
             (item) =>

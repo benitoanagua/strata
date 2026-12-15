@@ -1127,20 +1127,21 @@ const catalogEntries: CatalogEntrySeed[] = [
       "A floating panel anchored to its trigger; opens by click or hover and closes on outside interaction.",
     maturity: "experimental",
     controls: [
-      bool("open", "Open", true),
-      text("label", "Label", "Popover"),
+      bool("open", "Open", false),
+      text("label", "Label", ""),
       select("trigger", "Trigger", "click", ["click", "hover"]),
       text("triggerLabel", "Trigger label", "Open popover"),
       bool("closeOnOutside", "Close on outside", true),
+      bool("closable", "Closable", false),
     ],
     slotContent: "Popover content.",
     slots: [
       { name: "trigger", description: "Custom trigger element." },
       { name: "default", description: "Popover panel content." },
     ],
-    a11y: "role=dialog with aria-label; the default trigger exposes aria-expanded/aria-controls. Escape closes (only when it is the topmost overlay) and refocuses the trigger; focus is never trapped since the popover is non-modal.",
+    a11y: "role=dialog with aria-label; the default trigger exposes aria-expanded/aria-controls. Escape closes (only when it is the topmost overlay) and refocuses the trigger; focus is never trapped since the popover is non-modal. The explicit close button is opt-in via closable — dismissal stays available through Escape, outside click and the trigger toggle.",
     notes:
-      'Set trigger="hover" for hover/focus opening; trigger="click" (default) toggles on click. Clicks inside the panel never close it. The panel is position:fixed and tracks the trigger on scroll/resize, flipping above and shifting horizontally when the viewport lacks room — it cannot be clipped by preview containers. While open the popover joins the shared overlay stack and emits popover-close.',
+      'Set trigger="hover" for hover/focus opening; trigger="click" (default) toggles on click. Clicks inside the panel never close it. The panel is position:fixed and tracks the trigger on scroll/resize, flipping above and shifting horizontally when the viewport lacks room — it cannot be clipped by preview containers. The header (title + optional close button) only renders when a label is set or closable is enabled; by default the content starts directly in the panel. While open the popover joins the shared overlay stack and emits popover-close.',
   },
   {
     id: "overlay",

@@ -21,6 +21,9 @@ export interface CatalogStory {
 export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
   modal: ["size", "position", "variant", "animation"],
   alert: ["mode", "placement"],
+  // Popover quick-view cards mount the real closed trigger; an "Open · On"
+  // thumbnail would float an open panel over the gallery.
+  popover: ["open"],
 };
 
 const story = (

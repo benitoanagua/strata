@@ -1070,13 +1070,16 @@ describe("floating surface close composition", () => {
     modal.remove();
   });
 
-  it("uses the shared close element in Modal, Drawer and Popover", async () => {
+  it("uses the shared close element in Modal, Drawer and opt-in Popover", async () => {
     const tags = ["strata-modal", "strata-drawer", "strata-popover"];
     for (const tag of tags) {
       const el = (await mount(tag)) as HTMLElement & {
         open: boolean;
+        closable?: boolean;
         updateComplete: Promise<unknown>;
       };
+      // Popover's explicit close is opt-in; Modal and Drawer always show it.
+      if (tag === "strata-popover") el.closable = true;
       el.open = true;
       await el.updateComplete;
       await flush();

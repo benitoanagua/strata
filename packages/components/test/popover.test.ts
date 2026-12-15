@@ -134,8 +134,32 @@ describe("Popover open/close lifecycle", () => {
     expect(popover.open).toBe(true);
   });
 
-  it("closes via the close button and emits popover-close", async () => {
+  it("renders no header or close button by default", async () => {
     const popover = mountPopover();
+    await popover.updateComplete;
+    popover.open = true;
+    await popover.updateComplete;
+    const panel = shadow<HTMLElement>(popover.shadowRoot!, ".strata-popover");
+    expect(panel.querySelector(".strata-popover__header")).toBeNull();
+    expect(panel.querySelector("strata-close-button")).toBeNull();
+    expect(panel.querySelector(".strata-popover__body")).not.toBeNull();
+  });
+
+  it("shows a titled header without a close button when only a label is set", async () => {
+    const popover = mountPopover();
+    popover.label = "Filters";
+    await popover.updateComplete;
+    popover.open = true;
+    await popover.updateComplete;
+    const panel = shadow<HTMLElement>(popover.shadowRoot!, ".strata-popover");
+    const header = panel.querySelector<HTMLElement>(".strata-popover__header")!;
+    expect(header.textContent).toContain("Filters");
+    expect(panel.querySelector("strata-close-button")).toBeNull();
+  });
+
+  it("closes via the opt-in close button and emits popover-close", async () => {
+    const popover = mountPopover();
+    popover.closable = true;
     await popover.updateComplete;
     const events: string[] = [];
     popover.addEventListener("popover-close", () => events.push("close"));

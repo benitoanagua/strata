@@ -1,4 +1,4 @@
-import { css, html } from "lit";
+import { css, html, nothing } from "lit";
 import { customElement, property, query } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { focusRingStyles } from "../../utils/interaction-styles.js";
@@ -96,6 +96,9 @@ export class StrataPopover extends StrataElement {
   @property({ type: String, attribute: "trigger-label" }) triggerLabel = "";
   @property({ type: Boolean, attribute: "close-on-outside" }) closeOnOutside =
     true;
+  /** Show an explicit close button in the header. Off by default: Escape,
+   * outside click and trigger toggle are the conventional dismissals. */
+  @property({ type: Boolean, reflect: true }) closable = false;
 
   @query(".strata-popover__trigger") private triggerEl?: HTMLButtonElement;
   @query(".strata-popover") private panelEl?: HTMLElement;
@@ -264,12 +267,19 @@ export class StrataPopover extends StrataElement {
         @strata-close=${() => (this.open = false)}
         ?hidden=${!this.open}
       >
-        <header class="strata-popover__header">
-          <strong>${this.label || this.t("control.popover")}</strong
-          ><strata-close-button
-            label=${this.t("overlay.closePopover")}
-          ></strata-close-button>
-        </header>
+        ${
+          this.closable || this.label
+            ? html`<header class="strata-popover__header">
+                <strong>${this.label || this.t("control.popover")}</strong>${
+                  this.closable
+                    ? html`<strata-close-button
+                        label=${this.t("overlay.closePopover")}
+                      ></strata-close-button>`
+                    : nothing
+                }
+              </header>`
+            : nothing
+        }
         <div class="strata-popover__body"><slot></slot></div>
       </div>
     </div>`;

@@ -28,7 +28,7 @@
     onSelect?: (storyId: string) => void;
   } = $props();
 
-  const isFloating = $derived(["strata-modal", "strata-drawer", "strata-message-bar", "strata-popover"].includes(tagName));
+  const isFloating = $derived(["strata-modal", "strata-drawer", "strata-message-bar"].includes(tagName));
   let stage = $state<HTMLDivElement>();
   let handle: StrataMountHandle | undefined;
   let mounting = $state(false);
@@ -59,10 +59,7 @@
       }
       handle = await mountStrataElement(stage, {
         tagName,
-        // Popover stories carry their own open state ("Open · Off" must show
-        // the closed trigger); other floating surfaces always launch open.
-        props:
-          tagName === "strata-popover" ? props : { ...props, open: true },
+        props: { ...props, open: true },
         slotHtml,
         slotContent,
       });
