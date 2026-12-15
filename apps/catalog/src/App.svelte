@@ -592,7 +592,16 @@
                 <span class="section-subtitle">Transient notification · fixed to the viewport</span>
               </div>
             </div>
-            <AlertSnackbarDemo />
+            <div class="canvas" class:canvas-grid={canvas.grid} data-theme={canvas.theme}>
+              <div class="preview-viewport viewport-{prefs.viewport}">
+                <div class="canvas-labels">
+                  <span>INTERACTIVE DEMO</span>
+                  <span>{prefs.viewport.toUpperCase()} / SNACKBAR</span>
+                </div>
+                <AlertSnackbarDemo />
+              </div>
+              <span class="canvas-footer">STRATA COMPONENT CATALOG</span>
+            </div>
           </section>
         {/if}
 

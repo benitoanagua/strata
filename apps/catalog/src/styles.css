@@ -332,6 +332,9 @@ h1 {
   border-radius: var(--strata-radius-medium);
   overflow: hidden;
 }
+.preview-block + .preview-block {
+  margin-top: 14px;
+}
 .section-toolbar {
   min-height: 54px;
   display: flex;

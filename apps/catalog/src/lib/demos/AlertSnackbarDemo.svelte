@@ -101,7 +101,7 @@
   }
 </script>
 
-<div class="snackbar-demo">
+<div class="snackbar-demo" data-open={open}>
   <div class="snackbar-demo__controls">
     <strata-select
       class="snackbar-demo__control"
@@ -145,15 +145,18 @@
     ></strata-button>
   </div>
 
-  <p class="snackbar-demo__status" role="status">
-    Estado: {open ? "visible" : "oculto"}{outcome ? ` · ${outcome}` : ""}
-  </p>
-  <p class="snackbar-demo__hint">
-    El snackbar se posiciona fijo respecto al viewport de la aplicación — no al
-    área de preview — y desaparece solo tras la duración elegida (o al pulsar
-    su botón de cierre). Cambiar tono, ubicación o duración actualiza la
-    notificación en vivo.
-  </p>
+  <div class="snackbar-demo__meta">
+    <p class="snackbar-demo__status" role="status">
+      <span class="snackbar-demo__dot" aria-hidden="true"></span>
+      Estado: {open ? "visible" : "oculto"}{outcome ? ` · ${outcome}` : ""}
+    </p>
+    <p class="snackbar-demo__hint">
+      El snackbar se posiciona fijo respecto al viewport de la aplicación — no al
+      área de preview — y desaparece solo tras la duración elegida (o al pulsar
+      su botón de cierre). Cambiar tono, ubicación o duración actualiza la
+      notificación en vivo.
+    </p>
+  </div>
 
   <!-- The alert host is position:fixed; this mount point stays empty in flow. -->
   <div class="snackbar-demo__mount" bind:this={mount}></div>
@@ -163,34 +166,56 @@
   .snackbar-demo {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--strata-space-4);
     width: 100%;
-    max-width: 760px;
   }
   .snackbar-demo__controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--strata-space-3);
+    align-items: end;
   }
   .snackbar-demo__control {
-    flex: 1 1 180px;
     min-width: 0;
   }
   .snackbar-demo__action {
-    flex: 0 0 auto;
+    justify-self: start;
+  }
+  .snackbar-demo__meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--strata-space-2);
+    padding-top: var(--strata-space-3);
+    border-top: 1px solid var(--strata-color-border-subtle);
   }
   .snackbar-demo__status {
+    display: flex;
+    align-items: center;
+    gap: var(--strata-space-2);
     margin: 0;
     font: var(--strata-type-label-small) var(--strata-font-mono);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--strata-color-text-secondary);
   }
+  .snackbar-demo__dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--strata-color-text-secondary);
+  }
+  .snackbar-demo[data-open="true"] .snackbar-demo__dot {
+    background: var(--strata-color-status-success);
+  }
   .snackbar-demo__hint {
     margin: 0;
-    max-width: 68ch;
+    max-width: 65ch;
     font: var(--strata-type-reading-body) var(--strata-font-serif);
     color: var(--strata-color-text-secondary);
+  }
+  /* The fixed-position alert leaves no box; keep the mount point out of flow. */
+  .snackbar-demo__mount {
+    display: contents;
   }
 </style>
