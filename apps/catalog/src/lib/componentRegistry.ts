@@ -780,7 +780,13 @@ const catalogEntries: CatalogEntrySeed[] = [
       "A semantic feedback message with inline and transient notification modes.",
     maturity: "stable",
     controls: [
-      select("tone", "Tone", "info", ["error", "warning", "success", "info"]),
+      select("tone", "Tone", "info", [
+        "neutral",
+        "info",
+        "error",
+        "warning",
+        "success",
+      ]),
       select("mode", "Mode", "inline", ["inline", "snackbar"]),
       bool("open", "Open", true),
       text("message", "Message", "Changes saved successfully."),
@@ -803,9 +809,9 @@ const catalogEntries: CatalogEntrySeed[] = [
           "Fired when dismissed by the close button or snackbar timer.",
       },
     ],
-    a11y: "Status tone is paired with an icon. Error messages announce assertively; the optional close button is accessible.",
+    a11y: "Status tone is paired with a distinct icon and the shared semantic palette (foreground, tinted background, border and accent filete). Error messages announce assertively; the optional close button is accessible.",
     notes:
-      "Inline mode stays in document flow. Snackbar mode is fixed-position and auto-dismisses after duration (default 3000 ms); set duration to 0 to disable the timer. closable is opt-in.",
+      "Inline mode stays in document flow. Snackbar mode is fixed-position, keeps the same semantic tint and auto-dismisses after duration (default 3000 ms); set duration to 0 to disable the timer. closable is opt-in. Use neutral for information that carries no status semantics; info/success/warning/error map to the centralized status tokens shared with MessageBar, Badge and NotificationItem.",
   },
   {
     id: "badge",

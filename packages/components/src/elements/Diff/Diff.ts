@@ -68,11 +68,11 @@ export class StrataDiff extends StrataElement {
       }
       .old {
         border-inline-start: var(--strata-border-medium) solid
-          var(--strata-color-status-error);
+          var(--strata-color-status-error-accent);
       }
       .new {
         border-inline-start: var(--strata-border-medium) solid
-          var(--strata-color-status-success);
+          var(--strata-color-status-success-accent);
       }
       .unified {
         display: grid;
@@ -87,11 +87,11 @@ export class StrataDiff extends StrataElement {
       }
       .removed {
         border-inline-start: var(--strata-border-medium) solid
-          var(--strata-color-status-error);
+          var(--strata-color-status-error-accent);
       }
       .added {
         border-inline-start: var(--strata-border-medium) solid
-          var(--strata-color-status-success);
+          var(--strata-color-status-success-accent);
       }
 
       /* Granular diff (line / word) */
@@ -151,18 +151,10 @@ export class StrataDiff extends StrataElement {
         color: var(--strata-color-text-secondary);
       }
       .row.del {
-        background: color-mix(
-          in srgb,
-          var(--strata-color-status-error) 9%,
-          transparent
-        );
+        background: var(--strata-color-status-error-background);
       }
       .row.add {
-        background: color-mix(
-          in srgb,
-          var(--strata-color-status-success) 9%,
-          transparent
-        );
+        background: var(--strata-color-status-success-background);
       }
       mark.w-del,
       mark.w-add {
@@ -219,19 +211,11 @@ export class StrataDiff extends StrataElement {
       }
       .side-row.del .side-cell:first-child,
       .side-row.change .side-cell:first-child {
-        background: color-mix(
-          in srgb,
-          var(--strata-color-status-error) 9%,
-          transparent
-        );
+        background: var(--strata-color-status-error-background);
       }
       .side-row.add .side-cell:last-child,
       .side-row.change .side-cell:last-child {
-        background: color-mix(
-          in srgb,
-          var(--strata-color-status-success) 9%,
-          transparent
-        );
+        background: var(--strata-color-status-success-background);
       }
       .side-row.equal .side-cell {
         color: var(--strata-color-text-secondary);

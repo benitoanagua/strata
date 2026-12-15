@@ -53,7 +53,7 @@ export class StrataEditorFrame extends StrataElement {
         background: var(--strata-color-text-secondary);
       }
       .status[data-state="dirty"]::before {
-        background: var(--strata-color-status-warning);
+        background: var(--strata-color-status-warning-accent);
       }
       .status[data-state="saving"]::before {
         background: var(--strata-color-action-primary);

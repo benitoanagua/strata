@@ -57,17 +57,17 @@ export class StrataAlert extends StrataElement {
         align-items: flex-start;
         gap: 12px;
         padding: 12px 14px;
-        border: 1px solid var(--strata-color-border-subtle);
-        border-left: var(--strata-border-large) solid currentColor;
+        border: 1px solid var(--strata-feedback-border);
+        border-left: var(--strata-border-large) solid
+          var(--strata-feedback-accent);
         border-radius: var(--strata-radius-small);
-        background: var(--strata-color-surface-raised);
-        color: var(--strata-color-text-primary);
+        background: var(--strata-feedback-bg);
+        color: var(--strata-feedback-fg);
         font: var(--strata-type-reading-body) var(--strata-font-serif);
       }
       :host([mode="snackbar"]) .strata-alert {
         align-items: center;
         padding: 12px 16px;
-        background: var(--strata-color-surface-raised);
         border-radius: var(--strata-radius-medium);
         box-shadow: var(--strata-shadow-popover);
         pointer-events: auto;
@@ -83,22 +83,6 @@ export class StrataAlert extends StrataElement {
       }
       .strata-alert__message {
         overflow-wrap: anywhere;
-      }
-      .strata-alert.strata-feedback-tone--info {
-        background: var(--strata-color-surface-subtle);
-      }
-      .strata-alert[class*="strata-feedback-tone--"]:not(
-          .strata-feedback-tone--info
-        ) {
-        color: var(--strata-feedback-accent);
-        background: color-mix(
-          in srgb,
-          var(--strata-feedback-accent) 9%,
-          var(--strata-color-surface-raised)
-        );
-      }
-      :host([mode="snackbar"]) .strata-alert {
-        background: var(--strata-color-surface-raised);
       }
       .strata-alert__close {
         display: inline-grid;

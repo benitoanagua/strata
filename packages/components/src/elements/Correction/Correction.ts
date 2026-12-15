@@ -19,7 +19,7 @@ export class StrataCorrection extends StrataElement {
       .correction {
         border: 1px solid var(--strata-color-border-subtle);
         border-inline-start: var(--strata-border-medium) solid
-          var(--strata-color-status-warning);
+          var(--strata-color-status-warning-accent);
         border-radius: var(--strata-radius-small);
         padding: 10px 12px;
         background: var(--strata-color-surface-subtle);

@@ -63,7 +63,49 @@ const surfaces = [
   "surfaceHover",
   "surfaceSelected",
 ];
-const statuses = ["statusError", "statusWarning", "statusSuccess"];
+const statuses = [
+  "statusError",
+  "statusWarning",
+  "statusSuccess",
+  "statusInfo",
+];
+// Functional color roles: each status ships a foreground (text/icons), a
+// tinted background, a perceptible border, a solid accent for indicators and
+// filetes, and a stronger variant for high-emphasis treatments.
+const statusTextRoles = (status) => [status, `${status}Strong`];
+// Text-grade roles must read on every surface and on their own tinted
+// background; the accent indicator needs 3:1, the border 2:1 against it.
+// `map` resolves token keys to hex; `surfaceHexes` are already resolved.
+const checkStatusRoles = (map, surfaceHexes, label) => {
+  for (const status of statuses) {
+    const bg = map[`${status}Background`];
+    for (const role of statusTextRoles(status))
+      for (const surface of [...surfaceHexes, bg]) {
+        const ratio = contrast(map[role], surface);
+        if (ratio < 4.5)
+          throw new Error(
+            `STRATA contrast contract: ${label}.${role} on ${surface} is ${ratio.toFixed(2)}:1 (needs >= 4.5:1)`,
+          );
+      }
+    const accentBg = contrast(map[`${status}Accent`], bg);
+    if (accentBg < 3)
+      throw new Error(
+        `STRATA contrast contract: ${label}.${status}Accent on its background is ${accentBg.toFixed(2)}:1 (needs >= 3:1)`,
+      );
+    for (const surface of surfaceHexes) {
+      const accentSurface = contrast(map[`${status}Accent`], surface);
+      if (accentSurface < 3)
+        throw new Error(
+          `STRATA contrast contract: ${label}.${status}Accent on ${surface} is ${accentSurface.toFixed(2)}:1 (needs >= 3:1)`,
+        );
+    }
+    const borderBg = contrast(map[`${status}Border`], bg);
+    if (borderBg < 2)
+      throw new Error(
+        `STRATA contrast contract: ${label}.${status}Border on its background is ${borderBg.toFixed(2)}:1 (needs >= 2:1)`,
+      );
+  }
+};
 // Monotone Law: neutrals are one warm family (ink on paper). Chroma must stay
 // small so the ramp reads as paper/ink and never as a hue.
 const chroma = (hex) => {
@@ -87,14 +129,11 @@ for (const theme of ["light", "dark"]) {
           `STRATA contrast contract: ${theme}.${key} on ${surface} is ${ratio.toFixed(2)}:1 (needs >= 4.5:1)`,
         );
     }
-  for (const status of statuses)
-    for (const surface of ["surfaceDefault", "surfaceRaised"]) {
-      const ratio = contrast(s[status], s[surface]);
-      if (ratio < 4.5)
-        throw new Error(
-          `STRATA contrast contract: ${theme}.${status} on ${surface} is ${ratio.toFixed(2)}:1 (needs >= 4.5:1)`,
-        );
-    }
+  checkStatusRoles(
+    s,
+    surfaces.map((key) => s[key]),
+    theme,
+  );
   const focus = contrast(s.focusRing, s.surfacePage);
   if (focus < 3)
     throw new Error(
@@ -107,6 +146,21 @@ for (const theme of ["light", "dark"]) {
       `STRATA contrast contract: ${theme}.actionPrimary vs label text is ${action.toFixed(2)}:1 (needs >= 4.5:1)`,
     );
 }
+
+// Strict monochrome swaps the status family for the grayscale ramp; the same
+// role contract must hold on the merged palette that ships to consumers.
+if (t.strictMonochrome)
+  for (const theme of ["light", "dark"]) {
+    const merged = {
+      ...t.semantic[theme],
+      ...(t.monochromeStatus?.[theme] ?? {}),
+    };
+    checkStatusRoles(
+      merged,
+      surfaces.map((key) => merged[key]),
+      `mono ${theme}`,
+    );
+  }
 
 if (t.accent?.enabled) {
   for (const theme of ["light", "dark"]) {

@@ -43,12 +43,12 @@ export class StrataReviewChecklist extends StrataElement {
         font: var(--strata-type-label-small) var(--strata-font-mono);
       }
       [data-status="passed"] .mark {
-        color: var(--strata-color-status-success);
-        border-color: var(--strata-color-status-success);
+        color: var(--strata-color-status-success-accent);
+        border-color: var(--strata-color-status-success-accent);
       }
       [data-status="failed"] .mark {
-        color: var(--strata-color-status-error);
-        border-color: var(--strata-color-status-error);
+        color: var(--strata-color-status-error-accent);
+        border-color: var(--strata-color-status-error-accent);
       }
       strong {
         display: block;

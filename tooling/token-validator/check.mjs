@@ -63,7 +63,46 @@ const surfaces = [
   "surfaceHover",
   "surfaceSelected",
 ];
-const statuses = ["statusError", "statusWarning", "statusSuccess"];
+const statuses = [
+  "statusError",
+  "statusWarning",
+  "statusSuccess",
+  "statusInfo",
+];
+// Functional color roles: foreground (text/icons), tinted background,
+// perceptible border, solid accent for indicators/filetes, and a stronger
+// variant. Text-grade roles need 4.5:1, accent 3:1, border 2:1 on its tint.
+const statusTextRoles = (status) => [status, `${status}Strong`];
+const checkStatusRoles = (map, surfaceHexes, label) => {
+  for (const status of statuses) {
+    const bg = map[`${status}Background`];
+    for (const role of statusTextRoles(status))
+      for (const surface of [...surfaceHexes, bg]) {
+        const ratio = contrast(map[role], surface);
+        if (ratio < 4.5)
+          throw new Error(
+            `Contrast contract: ${label}.${role} on ${surface} is ${ratio.toFixed(2)}:1 (needs >= 4.5:1)`,
+          );
+      }
+    const accentBg = contrast(map[`${status}Accent`], bg);
+    if (accentBg < 3)
+      throw new Error(
+        `Contrast contract: ${label}.${status}Accent on its background is ${accentBg.toFixed(2)}:1 (needs >= 3:1)`,
+      );
+    for (const surface of surfaceHexes) {
+      const accentSurface = contrast(map[`${status}Accent`], surface);
+      if (accentSurface < 3)
+        throw new Error(
+          `Contrast contract: ${label}.${status}Accent on ${surface} is ${accentSurface.toFixed(2)}:1 (needs >= 3:1)`,
+        );
+    }
+    const borderBg = contrast(map[`${status}Border`], bg);
+    if (borderBg < 2)
+      throw new Error(
+        `Contrast contract: ${label}.${status}Border on its background is ${borderBg.toFixed(2)}:1 (needs >= 2:1)`,
+      );
+  }
+};
 
 for (const theme of ["light", "dark"]) {
   const s = t.semantic[theme];
@@ -75,14 +114,11 @@ for (const theme of ["light", "dark"]) {
           `Contrast contract: ${theme}.${key} on ${surface} is ${ratio.toFixed(2)}:1 (needs >= 4.5:1)`,
         );
     }
-  for (const status of statuses)
-    for (const surface of ["surfaceDefault", "surfaceRaised"]) {
-      const ratio = contrast(s[status], s[surface]);
-      if (ratio < 4.5)
-        throw new Error(
-          `Contrast contract: ${theme}.${status} on ${surface} is ${ratio.toFixed(2)}:1 (needs >= 4.5:1)`,
-        );
-    }
+  checkStatusRoles(
+    s,
+    surfaces.map((key) => s[key]),
+    theme,
+  );
   if (contrast(s.focusRing, s.surfacePage) < 3)
     throw new Error(`Contrast contract: ${theme}.focusRing below 3:1`);
   for (const surface of ["surfaceDefault", "surfaceRaised", "surfaceSubtle"])
@@ -101,6 +137,21 @@ for (const theme of ["light", "dark"]) {
         `Contrast contract: ${theme}.syntaxDocs.${key} on surfaceSubtle is below 4.5:1`,
       );
 }
+
+// Strict monochrome swaps the status family for the grayscale ramp; the same
+// role contract must hold on the merged palette that ships to consumers.
+if (t.strictMonochrome)
+  for (const theme of ["light", "dark"]) {
+    const merged = {
+      ...t.semantic[theme],
+      ...(t.monochromeStatus?.[theme] ?? {}),
+    };
+    checkStatusRoles(
+      merged,
+      surfaces.map((key) => merged[key]),
+      `mono ${theme}`,
+    );
+  }
 
 if (t.accent?.enabled) {
   for (const theme of ["light", "dark"]) {
@@ -134,7 +185,7 @@ if (t.tagHue?.enabled) {
         throw new Error(
           `Contrast contract: tagHue.${theme}.${hue} ink on tint below 4.5:1`,
         );
-      for (const surface of ["surfaceDefault", "surfaceRaised"])
+      for (const surface of surfaces)
         if (contrast(v.ink, s[surface]) < 4.5)
           throw new Error(
             `Contrast contract: tagHue.${theme}.${hue} ink on ${surface} below 4.5:1`,

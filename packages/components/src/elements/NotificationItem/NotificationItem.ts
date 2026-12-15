@@ -27,7 +27,7 @@ export class StrataNotificationItem extends StrataElement {
         background: var(--strata-feedback-accent);
       }
       article[data-read="true"] .marker {
-        background: var(--strata-color-border);
+        background: var(--strata-color-border-subtle);
       }
       .body {
         min-width: 0;

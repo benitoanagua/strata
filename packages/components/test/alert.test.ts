@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { StrataAlert } from "../src/elements/Alert/Alert.js";
 import "../src/elements/index.ts";
 
 type AlertElement = HTMLElement & {
@@ -104,5 +105,24 @@ describe("strata-alert unified feedback API", () => {
     await alert.updateComplete;
     await vi.advanceTimersByTimeAsync(5000);
     expect(alert.open).toBe(true);
+  });
+
+  it("keeps the semantic tone class in inline and snackbar modes", async () => {
+    const alert = await mountAlert();
+    alert.tone = "error";
+    await alert.updateComplete;
+    const region = () => alert.shadowRoot?.querySelector(".strata-alert");
+    expect(region()?.className).toContain("strata-feedback-tone--error");
+    alert.mode = "snackbar";
+    await alert.updateComplete;
+    expect(region()?.className).toContain("strata-feedback-tone--error");
+    // Snackbar mode must not strip the tinted semantic surface: no rule may
+    // reset the alert background to a neutral raised surface.
+    const cssText = StrataAlert.styles
+      .map((style) => (style as { cssText?: string }).cssText ?? "")
+      .join("\n");
+    expect(cssText).not.toContain(
+      "background: var(--strata-color-surface-raised)",
+    );
   });
 });

@@ -57,7 +57,7 @@ export class StrataFacetPanel extends StrataElement {
         justify-self: start;
         min-height: 40px;
         padding: 8px 14px;
-        border: 1px solid var(--strata-color-border);
+        border: 1px solid var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-small);
         background: var(--strata-color-surface-raised);
         color: inherit;

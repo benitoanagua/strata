@@ -57,7 +57,7 @@ const allowedBorderWidth =
   /var\(--strata-border-(micro|small|medium|large|hero)\)|0|thin|medium|thick/;
 const rawColor = /#[0-9a-fA-F]{3,8}\b|\brgb\(|\brgba\(|\bhsl\(|\bhsla\(/;
 const removedColorToken =
-  /--strata-color-(?:red|orange|yellow|green|blue|indigo|violet)\b|--strata-color-status-(?:info|caution|context|special)\b/;
+  /--strata-color-(?:red|orange|yellow|green|blue|indigo|violet)\b|--strata-color-status-(?:caution|context|special)\b/;
 
 // Generated artifacts synced from @strata-design-system/tokens / @strata-design-system/prose.
 const GENERATED = /^strata-(tokens|fonts|prose)\.css$/;

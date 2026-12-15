@@ -34,7 +34,8 @@ export class StrataCursorPagination extends StrataElement {
         align-items: center;
         min-height: 36px;
         padding: 0 12px;
-        border: var(--strata-border-small) solid var(--strata-color-border);
+        border: var(--strata-border-small) solid
+          var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-small);
         color: var(--strata-color-text-primary);
         text-decoration: none;

@@ -2,6 +2,7 @@ import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { resolveHue, tagHueStyles, type TagHueInput } from "../../utils/hue.js";
+import { feedbackToneStyles } from "../../utils/feedback-styles.js";
 import { safeHref } from "../../utils/items.js";
 
 export type StrataBadgeTone =
@@ -23,6 +24,7 @@ export class StrataBadge extends StrataElement {
   static styles = [
     strataComponentStyles,
     tagHueStyles,
+    feedbackToneStyles,
     css`
       :host {
         display: inline-block;
@@ -35,40 +37,19 @@ export class StrataBadge extends StrataElement {
         font-weight: 500;
         padding: 3px 6px;
         border-radius: var(--strata-radius-micro);
-        border: var(--strata-border-small) solid transparent;
-        background: var(--_tint, var(--strata-color-surface-subtle));
-        color: var(--_ink, var(--strata-color-text-primary));
+        border: var(--strata-border-small) solid
+          var(--strata-feedback-border, transparent);
+        background: var(
+          --strata-feedback-bg,
+          var(--_tint, var(--strata-color-surface-subtle))
+        );
+        color: var(
+          --strata-feedback-fg,
+          var(--_ink, var(--strata-color-text-primary))
+        );
       }
       .strata-badge[data-hue]:not([data-hue="neutral"]) {
         border-color: color-mix(in srgb, var(--_ink) 40%, transparent);
-      }
-      .strata-badge--error {
-        background: color-mix(
-          in srgb,
-          var(--strata-color-status-error) 14%,
-          transparent
-        );
-        color: var(--strata-color-status-error);
-      }
-      .strata-badge--warning {
-        background: color-mix(
-          in srgb,
-          var(--strata-color-status-warning) 16%,
-          transparent
-        );
-        color: var(--strata-color-status-warning);
-      }
-      .strata-badge--success {
-        background: color-mix(
-          in srgb,
-          var(--strata-color-status-success) 14%,
-          transparent
-        );
-        color: var(--strata-color-status-success);
-      }
-      .strata-badge--info {
-        background: var(--strata-color-surface-subtle);
-        color: var(--strata-color-text-primary);
       }
       a.strata-badge {
         text-decoration: none;
@@ -141,7 +122,11 @@ export class StrataBadge extends StrataElement {
   render() {
     const hue = resolveHue(this.hue, this.label || this.textContent || "");
     const href = safeHref(this.href);
-    const classes = `strata-badge strata-badge--${this.tone} strata-hue--${hue}`;
+    // Only semantic tones carry the shared feedback palette; neutral badges
+    // keep the taxonomy hue path (--_ink/--_tint) untouched.
+    const toneClass =
+      this.tone === "neutral" ? "" : ` strata-feedback-tone--${this.tone}`;
+    const classes = `strata-badge strata-badge--${this.tone}${toneClass} strata-hue--${hue}`;
     const role = this.tone === "neutral" ? nothing : "status";
     if (this.interactive && !this.removable) {
       return html`<button
