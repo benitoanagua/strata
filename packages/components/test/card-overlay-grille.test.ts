@@ -78,9 +78,10 @@ describe("strata-card contract", () => {
     card.published_at = "2026-01-01";
     card.reading_time = "4 min";
     await card.updateComplete;
-    expect(
-      card.querySelector(".strata-card__category-link")?.getAttribute("href"),
-    ).toBe("/category/reportaje");
+    expect(card.querySelector(".strata-card__byline")).toBeTruthy();
+    const badge = card.querySelector("strata-badge");
+    expect(badge?.getAttribute("label")).toBe("Reportaje");
+    expect(badge?.getAttribute("href")).toBe("/category/reportaje");
     expect(card.querySelector(".strata-card__author")?.textContent).toContain(
       "Ana",
     );

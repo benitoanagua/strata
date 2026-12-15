@@ -1026,9 +1026,9 @@ const catalogEntries: CatalogEntrySeed[] = [
       bool("inline_mobile", "Inline on mobile"),
       bool("monochrome", "Monochrome images", true),
     ],
-    a11y: "Title renders as a configurable heading level (h1–h6). Media renders when a feature image is supplied and metadata and excerpt render when supplied; media width always reserves a visible image area when media is enabled.",
+    a11y: "Title renders as a configurable heading level (h1–h6). Media renders when a feature image is supplied and metadata and excerpt render when supplied; media width always reserves a visible image area when media is enabled. Category renders as a strata-badge inside a shared byline with the author; date and reading time render as a single separated meta line.",
     notes:
-      "Mirrors the Vue Card content API. Catalog-only monochrome image treatment defaults to grayscale; theme colors inherit the active design tokens. Elevation and font group remain component API options but are intentionally not playground controls.",
+      "Mirrors the Vue Card content API. Catalog-only monochrome image treatment defaults to grayscale; theme colors inherit the active design tokens. Elevation and font group remain component API options but are intentionally not playground controls. Category and author share one wrapping byline; secondary metadata (published date, reading time) form a compact unit with a middot separator that only appears when both values exist.",
   },
   {
     id: "modal",

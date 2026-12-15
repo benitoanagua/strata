@@ -1,0 +1,5 @@
+---
+"@strata-design-system/components": patch
+---
+
+Refine `strata-card` composition and density. Category and author now share a single wrapping byline (`.strata-card__byline`) instead of stacking as two separate lines, and the category renders through `strata-badge` (`hue="auto"`, optional `href` from `tag-url`) rather than card-local pill styles — Badge remains the single implementation for compact labels. Secondary metadata (`published-at`, `reading-time`) stays a compact flex unit but separators are now a discreet middot via `::before` instead of a heavier left border, and the whole content column uses a tokenized flex gap so optional blocks never leave artificial whitespace. Heading elements inside the title link get an explicit margin/font reset, removing the user-agent heading margins that created the excessive vertical space above titles. `size="small"`, `density="compact"` and `density="minimal"` tighten the content gap. The excerpt gains `max-inline-size: var(--strata-editorial-measure)` for a readable measure on large cards. Public API is unchanged.
