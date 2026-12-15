@@ -946,17 +946,19 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Surfaces",
     tagName: "strata-surface",
     description:
-      "A structural container primitive: paper surface by default, semantic ink inverse, optional hairline border.",
+      "A structural surface primitive with semantic background roles: default, muted and ink.",
     maturity: "stable",
     controls: [
-      select("variant", "Variant", "paper", ["paper", "ink"]),
+      select("variant", "Variant", "default", ["default", "muted", "ink"]),
       bool("outlined", "Outlined"),
     ],
     slotHtml:
-      '<p style="margin:0 0 8px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Guía de estilo editorial</p>' +
-      '<p style="margin:0;font:var(--strata-type-body-medium) var(--strata-font-sans);color:var(--strata-color-text-secondary)">Las superficies resuelven la jerarquía por tono antes que por borde: página, contenido, elevadas y estados interactivos comparten una sola rampa de papel.</p>',
+      '<h3 style="margin:0 0 8px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Guía de estilo editorial</h3>' +
+      '<p style="margin:0 0 12px;font:var(--strata-type-body-medium) var(--strata-font-sans)">Las superficies resuelven la jerarquía por tono antes que por borde.</p>' +
+      '<strata-badge tone="info">Borrador</strata-badge> ' +
+      '<a href="#" style="color:var(--strata-color-accent-link)">Leer más</a>',
     notes:
-      "Surface is the structural primitive: paper resolves the shared surface-raised tone and ink is the semantic inverse (primary ink surface, paper text — the host carries the color so slotted content inherits it in both themes). outlined adds the shared border-subtle hairline for containers that need a defined edge. For richer containers use Card (media + metadata), and for floating layers use Modal, Drawer or Popover, which own their own elevation and scrim. Print textures are not part of this API: decorative treatments belong to dedicated editorial components, never to default surfaces.",
+      'Surface is the structural background primitive, not a card or a floating layer. variant=default resolves surface-raised, muted resolves surface-subtle for quieter wells, and ink is the always-dark surface: it uses the monochrome black primitive and manages a data-theme="dark" context on the host, so every slotted descendant (text, links, badges, alerts, inputs) automatically resolves dark-theme tokens — an explicit data-theme on a descendant still wins. outlined adds the shared border-subtle hairline. There is no primary/brand role: the accent ink is reserved for links, focus and selection, and floating containers own their elevation via Modal, Drawer and Popover. For media-rich containers use Card.',
   },
   {
     id: "card",
