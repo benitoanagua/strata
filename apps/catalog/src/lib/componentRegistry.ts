@@ -711,6 +711,8 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("label", "Label", "Breadcrumb"),
     ],
     a11y: "nav landmark; last item carries aria-current=page.",
+    notes:
+      'items accepts pipe-separated labels ("Inicio|Wiki") or a JSON array of {"label","href"} objects. The final item is always the current page — rendered as text with aria-current="page", never a link — and separators are presentational only.',
   },
   {
     id: "menu",
@@ -2199,7 +2201,7 @@ const catalogEntries: CatalogEntrySeed[] = [
       select("size", "Hierarchy", "large", ["large", "small", "micro"]),
     ],
     slotHtml:
-      '<strata-breadcrumb slot="breadcrumb" items="Inicio|/wiki"></strata-breadcrumb>' +
+      '<strata-breadcrumb slot="breadcrumb" items=\'[{"label":"Inicio","href":"/"},{"label":"Wiki"}]\'></strata-breadcrumb>' +
       '<strata-button slot="actions" variant="filled" label="Nuevo" aria-label="Nuevo"></strata-button>',
     slots: [
       { name: "breadcrumb", description: "Optional breadcrumb trail." },

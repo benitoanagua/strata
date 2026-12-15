@@ -365,6 +365,70 @@ describe("strata-page-header", () => {
     )) as Mounted;
     expect(h3.shadowRoot!.querySelector("h3")).toBeTruthy();
   });
+
+  it("hides the breadcrumb, meta and actions chrome while their slots are empty", async () => {
+    const el = (await mount(
+      `<strata-page-header heading="Título" subheading="Sub"></strata-page-header>`,
+    )) as Mounted;
+    await new Promise((r) => setTimeout(r, 0));
+    await el.updateComplete;
+    const root = el.shadowRoot!;
+    for (const cls of ["__breadcrumb", "__meta", "__actions"]) {
+      expect(
+        root.querySelector(`.strata-page-header${cls}`)?.hasAttribute("hidden"),
+      ).toBe(true);
+    }
+    // The slots still exist so later-assigned content can appear.
+    expect(root.querySelectorAll("slot[name]").length).toBe(3);
+  });
+
+  it("reveals slot chrome once breadcrumb, meta and actions are assigned", async () => {
+    const el = (await mount(
+      `<strata-page-header heading="Título">` +
+        `<strata-breadcrumb slot="breadcrumb" items="Inicio|Wiki"></strata-breadcrumb>` +
+        `<strata-meta slot="meta" items="3 min"></strata-meta>` +
+        `<strata-button slot="actions">Ir</strata-button>` +
+        `</strata-page-header>`,
+    )) as Mounted;
+    await new Promise((r) => setTimeout(r, 0));
+    await el.updateComplete;
+    const root = el.shadowRoot!;
+    for (const cls of ["__breadcrumb", "__meta", "__actions"]) {
+      expect(
+        root.querySelector(`.strata-page-header${cls}`)?.hasAttribute("hidden"),
+      ).toBe(false);
+    }
+    expect(
+      (
+        root.querySelector(
+          ".strata-page-header__breadcrumb slot",
+        ) as HTMLSlotElement
+      )
+        .assignedElements()[0]
+        ?.tagName.toLowerCase(),
+    ).toBe("strata-breadcrumb");
+  });
+
+  it("keeps the breadcrumb composed above the heading without duplicating separators", async () => {
+    const el = (await mount(
+      `<strata-page-header heading="Biblioteca">` +
+        `<strata-breadcrumb slot="breadcrumb" items='[{"label":"Inicio","href":"/"},{"label":"Wiki"}]'></strata-breadcrumb>` +
+        `</strata-page-header>`,
+    )) as Mounted;
+    await new Promise((r) => setTimeout(r, 0));
+    await el.updateComplete;
+    const crumb = el.querySelector("strata-breadcrumb") as Mounted;
+    await crumb.updateComplete;
+    const items = [...crumb.shadowRoot!.querySelectorAll("ol > li")];
+    expect(items).toHaveLength(2);
+    expect(
+      crumb.shadowRoot!.querySelectorAll('ol li > span[aria-hidden="true"]'),
+    ).toHaveLength(1);
+    // The page header does not render its own separator markup.
+    expect(
+      el.shadowRoot!.querySelector(".strata-page-header")!.textContent,
+    ).not.toContain("/");
+  });
 });
 
 describe("strata-auth-card", () => {

@@ -1,5 +1,5 @@
 import { html, css, nothing } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
 /**
@@ -69,6 +69,12 @@ export class StrataPageHeader extends StrataElement {
         gap: var(--strata-space-2);
         flex-wrap: wrap;
       }
+      /* The display rules above would defeat the hidden attribute. */
+      .strata-page-header__breadcrumb[hidden],
+      .strata-page-header__meta[hidden],
+      .strata-page-header__actions[hidden] {
+        display: none;
+      }
       @media (max-width: 640px) {
         .strata-page-header__row {
           flex-direction: column;
@@ -87,6 +93,23 @@ export class StrataPageHeader extends StrataElement {
   /** Editorial hierarchy (`large`), compact operational heading (`small`), or dense toolbar context (`micro`). */
   @property({ type: String, reflect: true }) size: "large" | "small" | "micro" =
     "large";
+
+  /*
+   * Empty slot wrappers would still consume grid rows and margins, so the
+   * chrome around each named slot is hidden until real content is assigned.
+   * The slots themselves always render so `slotchange` can fire.
+   */
+  @state() private hasBreadcrumb = false;
+  @state() private hasMeta = false;
+  @state() private hasActions = false;
+
+  private onSlotChange = (event: Event) => {
+    const slot = event.target as HTMLSlotElement;
+    const has = slot.assignedElements({ flatten: true }).length > 0;
+    if (slot.name === "breadcrumb") this.hasBreadcrumb = has;
+    else if (slot.name === "meta") this.hasMeta = has;
+    else if (slot.name === "actions") this.hasActions = has;
+  };
 
   render() {
     const level = Math.min(6, Math.max(1, Number(this.level) || 1));
@@ -109,17 +132,22 @@ export class StrataPageHeader extends StrataElement {
                     ${this.heading}
                   </h6>`;
     return html`<div class="strata-page-header">
-      <div class="strata-page-header__breadcrumb">
-        <slot name="breadcrumb"></slot>
+      <div
+        class="strata-page-header__breadcrumb"
+        ?hidden=${!this.hasBreadcrumb}
+      >
+        <slot name="breadcrumb" @slotchange=${this.onSlotChange}></slot>
       </div>
       <div class="strata-page-header__row">
         <div class="strata-page-header__copy">
           ${headingEl}
           ${this.subheading ? html`<p class="strata-page-header__sub">${this.subheading}</p>` : nothing}
-          <div class="strata-page-header__meta"><slot name="meta"></slot></div>
+          <div class="strata-page-header__meta" ?hidden=${!this.hasMeta}>
+            <slot name="meta" @slotchange=${this.onSlotChange}></slot>
+          </div>
         </div>
-        <div class="strata-page-header__actions">
-          <slot name="actions"></slot>
+        <div class="strata-page-header__actions" ?hidden=${!this.hasActions}>
+          <slot name="actions" @slotchange=${this.onSlotChange}></slot>
         </div>
       </div>
     </div>`;
