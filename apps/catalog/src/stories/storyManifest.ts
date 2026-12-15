@@ -12,6 +12,17 @@ export interface CatalogStory {
   slotContent?: string;
 }
 
+/**
+ * Controls whose variants cannot be represented as static quick-view cards:
+ * modal surface options render through the floating preview launcher, and
+ * alert's mode/placement only manifest in the interactive snackbar demo —
+ * a fixed-position snackbar inside a thumbnail card renders as an empty box.
+ */
+export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
+  modal: ["size", "position", "variant", "animation"],
+  alert: ["mode", "placement"],
+};
+
 const story = (
   id: string,
   title: string,
@@ -93,12 +104,9 @@ const curated: Record<string, CatalogStory[]> = {
 export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
   const stories: CatalogStory[] = [story("default", "Default", "Base", {})];
 
+  const excluded = QUICK_VIEW_EXCLUDED_CONTROLS[entry.id] ?? [];
   for (const control of entry.controls) {
-    if (
-      entry.id === "modal" &&
-      ["size", "position", "variant", "animation"].includes(control.name)
-    )
-      continue;
+    if (excluded.includes(control.name)) continue;
     if (control.type === "select" && control.options?.length) {
       for (const option of control.options) {
         if (option === control.defaultValue) continue;

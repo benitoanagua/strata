@@ -107,6 +107,34 @@ describe("strata-alert unified feedback API", () => {
     expect(alert.open).toBe(true);
   });
 
+  it("does not leak timers across successive snackbar shows", async () => {
+    vi.useFakeTimers();
+    const alert = await mountAlert();
+    alert.mode = "snackbar";
+    alert.duration = 300;
+    alert.closable = true;
+    await alert.updateComplete;
+    const dismiss = vi.fn();
+    alert.addEventListener("strata-dismiss", dismiss);
+
+    alert.shadowRoot?.querySelector("button")?.click();
+    await alert.updateComplete;
+    expect(alert.open).toBe(false);
+    expect(dismiss).toHaveBeenCalledTimes(1);
+
+    alert.open = true;
+    await alert.updateComplete;
+    await vi.advanceTimersByTimeAsync(300);
+    await alert.updateComplete;
+    expect(alert.open).toBe(false);
+    expect(dismiss).toHaveBeenCalledTimes(2);
+    expect(dismiss.mock.calls[1][0].detail).toEqual({ reason: "timeout" });
+
+    // No stale timer may fire for a notification that no longer exists.
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(dismiss).toHaveBeenCalledTimes(2);
+  });
+
   it("keeps the semantic tone class in inline and snackbar modes", async () => {
     const alert = await mountAlert();
     alert.tone = "error";

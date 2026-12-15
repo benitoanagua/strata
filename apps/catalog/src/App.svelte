@@ -4,6 +4,7 @@
   import QuickPreview from "./lib/QuickPreview.svelte";
   import { createStoryManifest } from "./stories/storyManifest";
   import EdgeHandle from "./lib/EdgeHandle.svelte";
+  import AlertSnackbarDemo from "./lib/demos/AlertSnackbarDemo.svelte";
   import CodeExample from "./lib/CodeExample.svelte";
   import { deriveControls, type PropInfo } from "./lib/props";
   import {
@@ -582,6 +583,18 @@
             <span class="canvas-footer">STRATA COMPONENT CATALOG</span>
           </div>
         </section>
+
+        {#if entry.id === "alert"}
+          <section class="preview-block" aria-labelledby="snackbar-demo-title">
+            <div class="section-toolbar">
+              <div class="section-heading">
+                <span class="section-mark">◈</span><h2 id="snackbar-demo-title">Interactive Snackbar</h2>
+                <span class="section-subtitle">Transient notification · fixed to the viewport</span>
+              </div>
+            </div>
+            <AlertSnackbarDemo />
+          </section>
+        {/if}
 
         <section class="quick-view-gallery" aria-label="Quick view story gallery">
           <header class="quick-view-gallery-heading">

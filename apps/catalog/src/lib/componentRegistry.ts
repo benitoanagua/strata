@@ -811,7 +811,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     ],
     a11y: "Status tone is paired with a distinct icon and the shared semantic palette (foreground, tinted background, border and accent filete). Error messages announce assertively; the optional close button is accessible.",
     notes:
-      "Inline mode stays in document flow. Snackbar mode is fixed-position, keeps the same semantic tint and auto-dismisses after duration (default 3000 ms); set duration to 0 to disable the timer. closable is opt-in. Use neutral for information that carries no status semantics; info/success/warning/error map to the centralized status tokens shared with MessageBar, Badge and NotificationItem.",
+      "Inline mode stays in document flow for persistent messages; snackbar mode is a transient, fixed-position notification relative to the viewport with six placements, auto-dismiss after duration (default 3000 ms; 0 disables the timer) and manual close via closable — try it in the Interactive Snackbar section below the preview. Use neutral for information that carries no status semantics; info/success/warning/error map to the centralized status tokens shared with MessageBar, Badge and NotificationItem (persistent ribbons and feed items, not transient toasts).",
   },
   {
     id: "badge",
