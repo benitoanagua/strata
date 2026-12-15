@@ -185,7 +185,11 @@ describe("strata-popover", () => {
     await el.updateComplete;
     expect(el.open).toBe(true);
     anchor.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        composed: true,
+      }),
     );
     await el.updateComplete;
     expect(el.open).toBe(false);

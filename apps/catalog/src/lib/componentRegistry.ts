@@ -1038,9 +1038,9 @@ const catalogEntries: CatalogEntrySeed[] = [
       },
       { name: "modal-close", description: "Fired after the modal closes." },
     ],
-    a11y: "role=dialog aria-modal; scroll lock, focus trap and Escape handling; focus restored on close.",
+    a11y: "role=dialog aria-modal; scroll lock, focus trap and Escape handling via the shared overlay stack (topmost surface wins); focus restored on close.",
     notes:
-      "Modal owns the backdrop, scroll lock and focus management. Use Drawer for edge-aligned panels.",
+      "Modal owns the backdrop, scroll lock and focus management through the same overlay utilities as strata-drawer; the exit animation settles on animationend (computed-duration fallback), never a fixed delay. Use Drawer for edge-aligned panels.",
   },
   {
     id: "drawer",
@@ -1112,9 +1112,9 @@ const catalogEntries: CatalogEntrySeed[] = [
       { name: "trigger", description: "Custom trigger element." },
       { name: "default", description: "Popover panel content." },
     ],
-    a11y: "role=dialog with aria-label; Escape closes and refocuses the trigger. Positioning is anchored below the trigger; no collision flipping yet.",
+    a11y: "role=dialog with aria-label; Escape closes (only when it is the topmost overlay) and refocuses the trigger. Positioning is anchored below the trigger; no collision flipping yet.",
     notes:
-      'Set trigger="hover" for hover/focus opening; trigger="click" (default) toggles on click. Clicks inside the panel never close it.',
+      'Set trigger="hover" for hover/focus opening; trigger="click" (default) toggles on click. Clicks inside the panel never close it. While open the popover joins the shared overlay stack, so Escape dismisses it before any drawer or modal underneath.',
   },
   {
     id: "overlay",
@@ -2179,7 +2179,9 @@ const catalogEntries: CatalogEntrySeed[] = [
       { name: "skip", description: "Optional custom skip link." },
       { name: "default", description: "Main content." },
     ],
-    a11y: "Banner/navigation/main landmarks, a keyboard-visible skip link, focus moves into the mobile navigation and returns to its toggle on close, and Escape closes the drawer.",
+    a11y: "Banner/navigation/main landmarks, a keyboard-visible skip link, focus moves into the mobile navigation and returns to its toggle on close, and Escape closes the drawer. The mobile drawer is a real strata-drawer (backdrop, scroll lock, focus trap and dismissal included); wide layouts keep the integrated sidebar rail.",
+    notes:
+      "Below the 56.25rem container breakpoint with collapsible=auto the sidebar slot is projected into an internal strata-drawer; at wider sizes it renders as the persistent rail. The shell mirrors the drawer's open state and keeps the background inert while it is open.",
   },
   {
     id: "page-header",

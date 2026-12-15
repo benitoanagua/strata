@@ -2,6 +2,11 @@ import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { focusRingStyles } from "../../utils/interaction-styles.js";
+import {
+  isTopOverlay,
+  pushOverlay,
+  removeOverlay,
+} from "../../utils/overlay.js";
 
 /**
  * Floating content associated with an optional trigger. Opens by click or
@@ -85,12 +90,24 @@ export class StrataPopover extends StrataElement {
   connectedCallback() {
     super.connectedCallback();
     document.addEventListener("pointerdown", this.handleOutside, true);
+    document.addEventListener("keydown", this.handleKeydown);
   }
 
   disconnectedCallback() {
     document.removeEventListener("pointerdown", this.handleOutside, true);
+    document.removeEventListener("keydown", this.handleKeydown);
+    removeOverlay(this);
     if (this.hoverCloseTimer) clearTimeout(this.hoverCloseTimer);
     super.disconnectedCallback();
+  }
+
+  protected updated(changed: Map<string, unknown>) {
+    // Register on the shared overlay stack while open so Escape only reaches
+    // the topmost surface (a popover above a drawer/modal, or vice versa).
+    if (changed.has("open")) {
+      if (this.open) pushOverlay(this);
+      else removeOverlay(this);
+    }
   }
 
   private toggle = () => {
@@ -103,7 +120,8 @@ export class StrataPopover extends StrataElement {
   };
 
   private handleKeydown = (event: KeyboardEvent) => {
-    if (event.key !== "Escape" || !this.open) return;
+    if (event.key !== "Escape" || !this.open || !isTopOverlay(this)) return;
+    event.preventDefault();
     this.open = false;
     this.renderRoot
       .querySelector<HTMLElement>(".strata-popover__trigger")
@@ -126,7 +144,6 @@ export class StrataPopover extends StrataElement {
   render() {
     return html`<div
       class="strata-popover-anchor"
-      @keydown=${this.handleKeydown}
       @click=${this.trigger === "click" ? this.toggle : undefined}
       @mouseenter=${this.openOnHover}
       @mouseleave=${this.closeOnHover}

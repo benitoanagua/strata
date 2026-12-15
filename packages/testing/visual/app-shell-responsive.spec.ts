@@ -51,7 +51,7 @@ async function metrics(page: Page): Promise<ShellMetrics> {
     const shell = host.shadowRoot!.querySelector(".strata-shell")!;
     const sidebar = host.shadowRoot!.querySelector(
       ".strata-shell__sidebar",
-    )! as HTMLElement;
+    ) as HTMLElement | null;
     const toggle = host.shadowRoot!.querySelector(
       ".strata-shell__toggle",
     ) as HTMLElement | null;
@@ -64,8 +64,10 @@ async function metrics(page: Page): Promise<ShellMetrics> {
       toggleVisible: toggle
         ? getComputedStyle(toggle).display !== "none"
         : false,
-      sidebarDisplay: getComputedStyle(sidebar).display,
-      sidebarPosition: getComputedStyle(sidebar).position,
+      // In drawer mode the rail nav is not rendered at all; report it as
+      // hidden so the layout assertions stay meaningful.
+      sidebarDisplay: sidebar ? getComputedStyle(sidebar).display : "none",
+      sidebarPosition: sidebar ? getComputedStyle(sidebar).position : "",
       mainWidth: main.getBoundingClientRect().width,
       shellScrollWidth: shell.scrollWidth,
       shellClientWidth: shell.clientWidth,
@@ -127,59 +129,64 @@ test.describe("strata-app-shell container-query responsive layout", () => {
   }) => {
     await mountShell(page, 375, { width: 1440, height: 900 });
     const toggle = page.locator("strata-app-shell .strata-shell__toggle");
-    // Toggle lives in shadow DOM — pierce via evaluate instead.
+    // Toggle and drawer live in shadow DOM — pierce via evaluate instead.
     const state = await page.evaluate(async () => {
       const host = document.querySelector("strata-app-shell")!;
       const btn = host.shadowRoot!.querySelector<HTMLButtonElement>(
         ".strata-shell__toggle",
       )!;
-      const sidebar = host.shadowRoot!.querySelector(
-        ".strata-shell__sidebar",
+      const drawer = host.shadowRoot!.querySelector(
+        "strata-drawer",
+      )! as HTMLElement & {
+        open: boolean;
+        updateComplete: Promise<unknown>;
+      };
+      const backdrop = drawer.shadowRoot!.querySelector(
+        ".strata-drawer-backdrop",
       )! as HTMLElement;
-      const backdrop = host.shadowRoot!.querySelector(
-        ".strata-shell__backdrop",
-      )! as HTMLElement;
+      const settle = async () => {
+        await drawer.updateComplete;
+        await (host as HTMLElement & { updateComplete: Promise<unknown> })
+          .updateComplete;
+        await drawer.updateComplete;
+        // Let the CSS transition actually run before sampling styles.
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      };
       btn.click();
-      await (host as HTMLElement & { updateComplete: Promise<unknown> })
-        .updateComplete;
+      await settle();
       const open = {
         expanded: btn.getAttribute("aria-expanded"),
-        sidebarDisplay: getComputedStyle(sidebar).display,
-        sidebarPosition: getComputedStyle(sidebar).position,
-        backdropDisplay: getComputedStyle(backdrop).display,
+        drawerOpen: drawer.open,
+        backdropOpacity: getComputedStyle(backdrop).opacity,
       };
       // Close via backdrop click.
       backdrop.click();
-      await (host as HTMLElement & { updateComplete: Promise<unknown> })
-        .updateComplete;
+      await settle();
       const afterBackdrop = {
         expanded: btn.getAttribute("aria-expanded"),
-        sidebarDisplay: getComputedStyle(sidebar).display,
+        drawerOpen: drawer.open,
       };
       // Reopen, then close via Escape.
       btn.click();
-      await (host as HTMLElement & { updateComplete: Promise<unknown> })
-        .updateComplete;
+      await settle();
       document.dispatchEvent(
         new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
       );
-      await (host as HTMLElement & { updateComplete: Promise<unknown> })
-        .updateComplete;
+      await settle();
       const afterEscape = {
         expanded: btn.getAttribute("aria-expanded"),
-        sidebarDisplay: getComputedStyle(sidebar).display,
+        drawerOpen: drawer.open,
       };
       return { open, afterBackdrop, afterEscape };
     });
 
     expect(state.open.expanded).toBe("true");
-    expect(state.open.sidebarDisplay).toBe("block");
-    expect(state.open.sidebarPosition).toBe("fixed");
-    expect(state.open.backdropDisplay).toBe("block");
+    expect(state.open.drawerOpen).toBe(true);
+    expect(state.open.backdropOpacity).toBe("1");
     expect(state.afterBackdrop.expanded).toBe("false");
-    expect(state.afterBackdrop.sidebarDisplay).toBe("none");
+    expect(state.afterBackdrop.drawerOpen).toBe(false);
     expect(state.afterEscape.expanded).toBe("false");
-    expect(state.afterEscape.sidebarDisplay).toBe("none");
+    expect(state.afterEscape.drawerOpen).toBe(false);
   });
 
   test("keyboard focus enters the drawer and returns to its toggle on close", async ({
@@ -196,9 +203,13 @@ test.describe("strata-app-shell container-query responsive layout", () => {
       .poll(() =>
         page.evaluate(() => {
           const host = document.querySelector("strata-app-shell")!;
+          const drawer = host.shadowRoot?.querySelector("strata-drawer");
+          // Focus inside the drawer's own shadow root lands on its close
+          // button; from the shell's shadow root the drawer host is active.
           return (
-            host.shadowRoot?.activeElement ===
-            host.shadowRoot.querySelector(".strata-shell__close")
+            host.shadowRoot?.activeElement === drawer &&
+            drawer?.shadowRoot?.activeElement?.tagName.toLowerCase() ===
+              "strata-close-button"
           );
         }),
       )
@@ -215,7 +226,7 @@ test.describe("strata-app-shell container-query responsive layout", () => {
   }) => {
     await mountShell(page, 375, { width: 1440, height: 900 });
     await page.getByRole("button", { name: "Open navigation" }).click();
-    await page.getByRole("button", { name: "Close navigation" }).last().click();
+    await page.getByRole("button", { name: "Close drawer" }).click();
     await expect(
       page.getByRole("button", { name: "Open navigation" }),
     ).toBeFocused();
@@ -342,10 +353,10 @@ test.describe("strata-app-shell container-query responsive layout", () => {
       const shell = host.shadowRoot!.querySelector(".strata-shell")!;
       const sidebar = host.shadowRoot!.querySelector(
         ".strata-shell__sidebar",
-      )! as HTMLElement;
+      ) as HTMLElement | null;
       const toggle = host.shadowRoot!.querySelector(
         ".strata-shell__toggle",
-      )! as HTMLElement;
+      ) as HTMLElement | null;
       const main = host.shadowRoot!.querySelector(
         ".strata-shell__main",
       )! as HTMLElement;
@@ -354,8 +365,11 @@ test.describe("strata-app-shell container-query responsive layout", () => {
         columns: getComputedStyle(shell)
           .gridTemplateColumns.split(" ")
           .filter(Boolean).length,
-        toggleVisible: getComputedStyle(toggle).display !== "none",
-        sidebarDisplay: getComputedStyle(sidebar).display,
+        toggleVisible: toggle
+          ? getComputedStyle(toggle).display !== "none"
+          : false,
+        // The rail nav is not rendered at all in drawer mode.
+        sidebarDisplay: sidebar ? getComputedStyle(sidebar).display : "none",
         mainWidth: main.getBoundingClientRect().width,
         docScrollWidth: document.documentElement.scrollWidth,
       };

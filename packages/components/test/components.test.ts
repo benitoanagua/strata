@@ -98,6 +98,10 @@ describe("STRATA accessibility contracts", () => {
     expect(title?.id).toBeTruthy();
     expect(content?.getAttribute("aria-labelledby")).toBe(title?.id);
     modal.open = false;
+    // Focus returns when the exit transition settles, not on open=false.
+    await modal.updateComplete;
+    await modal.updateComplete;
+    await new Promise((resolve) => setTimeout(resolve, 0));
     await modal.updateComplete;
     expect(document.activeElement).toBe(trigger);
     modal.remove();

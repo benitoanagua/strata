@@ -3,6 +3,11 @@ import "../src/elements/index.js";
 
 type Mounted = HTMLElement & { updateComplete: Promise<boolean> };
 
+type DrawerEl = HTMLElement & {
+  open: boolean;
+  updateComplete: Promise<boolean>;
+};
+
 async function mount(markup: string) {
   document.body.innerHTML = markup;
   const el = document.body.firstElementChild as Mounted;
@@ -10,8 +15,24 @@ async function mount(markup: string) {
   return el;
 }
 
+function flush() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+async function settle(el: Mounted) {
+  const drawer = el.shadowRoot?.querySelector("strata-drawer") as
+    DrawerEl | null | undefined;
+  await el.updateComplete;
+  if (drawer) await drawer.updateComplete;
+  await flush();
+  await el.updateComplete;
+  if (drawer) await drawer.updateComplete;
+  await flush();
+}
+
 afterEach(() => {
   document.body.innerHTML = "";
+  document.body.style.overflow = "";
 });
 
 describe("strata-app-shell", () => {
@@ -45,26 +66,40 @@ describe("strata-app-shell", () => {
     );
   });
 
-  it("toggles the mobile sidebar drawer", async () => {
+  it("toggles the mobile sidebar drawer through a real strata-drawer", async () => {
     const el = (await mount(
-      `<strata-app-shell collapsible="auto"><div slot="sidebar">Nav</div><p>Main</p></strata-app-shell>`,
+      `<strata-app-shell collapsible="auto"><div slot="sidebar"><a href="#">Nav</a></div><p>Main</p></strata-app-shell>`,
     )) as Mounted;
-    const btn = el.shadowRoot!.querySelector<HTMLButtonElement>(
-      ".strata-shell__toggle",
+    const root = el.shadowRoot!;
+    const btn = root.querySelector<HTMLButtonElement>(".strata-shell__toggle")!;
+    const drawer = root.querySelector("strata-drawer") as DrawerEl;
+    expect(drawer).toBeTruthy();
+    expect(drawer.open).toBe(false);
+    // The sidebar slot is projected inside the drawer's navigation landmark.
+    const slot = drawer.querySelector<HTMLSlotElement>(
+      ".strata-shell__drawer-nav slot",
     )!;
+    expect(slot.assignedElements()[0]?.textContent).toContain("Nav");
+    // No second backdrop: the shell renders none of its own.
+    expect(root.querySelector(".strata-shell__backdrop")).toBeNull();
     expect(btn.getAttribute("aria-expanded")).toBe("false");
     expect(btn.textContent).toContain("Open navigation");
     btn.click();
-    await el.updateComplete;
+    await settle(el);
+    expect(drawer.open).toBe(true);
     expect(btn.getAttribute("aria-expanded")).toBe("true");
     expect(btn.textContent).toContain("Close navigation");
-    expect(el.shadowRoot!.activeElement?.className).toContain(
-      "strata-shell__close",
+    // Focus moved into the drawer (retargeted to the drawer host here).
+    expect(drawer.shadowRoot!.activeElement?.tagName.toLowerCase()).toBe(
+      "strata-close-button",
     );
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    await el.updateComplete;
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    await settle(el);
+    expect(drawer.open).toBe(false);
     expect(btn.getAttribute("aria-expanded")).toBe("false");
-    expect(el.shadowRoot!.activeElement).toBe(btn);
+    expect(root.activeElement).toBe(btn);
   });
 
   it("localizes navigation toggle labels from the host language", async () => {
@@ -92,14 +127,18 @@ describe("strata-app-shell", () => {
     const trapped = new KeyboardEvent("keydown", {
       key: "Tab",
       cancelable: true,
+      bubbles: true,
     });
     document.dispatchEvent(trapped);
     expect(trapped.defaultPrevented).toBe(true);
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    await el.updateComplete;
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    await settle(el);
     const released = new KeyboardEvent("keydown", {
       key: "Tab",
       cancelable: true,
+      bubbles: true,
     });
     document.dispatchEvent(released);
     expect(released.defaultPrevented).toBe(false);
@@ -112,7 +151,7 @@ describe("strata-app-shell", () => {
     const root = el.shadowRoot!;
     const btn = root.querySelector<HTMLButtonElement>(".strata-shell__toggle")!;
     btn.click();
-    await el.updateComplete;
+    await settle(el);
     expect(
       root.querySelector(".strata-shell__header")?.hasAttribute("inert"),
     ).toBe(true);
@@ -122,11 +161,17 @@ describe("strata-app-shell", () => {
     expect(
       root.querySelector(".strata-shell__main")?.hasAttribute("inert"),
     ).toBe(true);
+    // The drawer panel itself is not inert.
     expect(
-      root.querySelector(".strata-shell__sidebar")?.hasAttribute("inert"),
+      root
+        .querySelector("strata-drawer")
+        ?.shadowRoot?.querySelector(".strata-drawer")
+        ?.hasAttribute("inert"),
     ).toBe(false);
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    await el.updateComplete;
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    await settle(el);
     expect(
       root.querySelector(".strata-shell__main")?.hasAttribute("inert"),
     ).toBe(false);
@@ -144,10 +189,12 @@ describe("strata-app-shell", () => {
     )!;
     expect(document.body.style.overflow).toBe("");
     btn.click();
-    await el.updateComplete;
+    await settle(el);
     expect(document.body.style.overflow).toBe("hidden");
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    await el.updateComplete;
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    await settle(el);
     expect(document.body.style.overflow).toBe("");
   });
 
@@ -160,12 +207,15 @@ describe("strata-app-shell", () => {
     )!;
     btn.focus();
     btn.click();
-    await el.updateComplete;
-    expect(el.shadowRoot!.activeElement?.className).toContain(
-      "strata-shell__close",
+    await settle(el);
+    const drawer = el.shadowRoot!.querySelector("strata-drawer") as DrawerEl;
+    expect(drawer.shadowRoot!.activeElement?.tagName.toLowerCase()).toBe(
+      "strata-close-button",
     );
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    await el.updateComplete;
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    await settle(el);
     expect(el.shadowRoot!.activeElement).toBe(btn);
   });
 
@@ -190,6 +240,49 @@ describe("strata-app-shell", () => {
         .shadowRoot!.querySelector(".strata-shell__skip")
         ?.getAttribute("href"),
     ).toBe(`#${mainOne.id}`);
+  });
+
+  it("renders the integrated sidebar rail when the shell is wide", async () => {
+    const el = (await mount(
+      `<strata-app-shell collapsible="auto"><div slot="sidebar">Nav</div><p>Main</p></strata-app-shell>`,
+    )) as Mounted & { measureDrawerMode?: () => void };
+    // jsdom reports a 0-width box; fake a wide shell and re-measure.
+    el.getBoundingClientRect = () => ({ width: 1200 }) as DOMRect;
+    el.measureDrawerMode?.();
+    await settle(el);
+    const root = el.shadowRoot!;
+    // Wide layout: no drawer element, the rail nav hosts the sidebar slot.
+    expect(root.querySelector("strata-drawer")).toBeNull();
+    const rail = root.querySelector<HTMLElement>(".strata-shell__sidebar")!;
+    expect(rail).toBeTruthy();
+    const slot = rail.querySelector<HTMLSlotElement>("slot")!;
+    expect(slot.assignedElements()[0]?.textContent).toContain("Nav");
+  });
+
+  it("swaps the open drawer back to the rail when the shell grows", async () => {
+    const el = (await mount(
+      `<strata-app-shell collapsible="auto"><div slot="sidebar">Nav</div><p>Main</p></strata-app-shell>`,
+    )) as Mounted & { measureDrawerMode?: () => void };
+    const btn = el.shadowRoot!.querySelector<HTMLButtonElement>(
+      ".strata-shell__toggle",
+    )!;
+    btn.click();
+    await settle(el);
+    const drawer = el.shadowRoot!.querySelector("strata-drawer") as DrawerEl;
+    expect(drawer.open).toBe(true);
+    el.getBoundingClientRect = () => ({ width: 1200 }) as DOMRect;
+    el.measureDrawerMode?.();
+    await settle(el);
+    // The drawer finished its exit and the rail took over the sidebar slot.
+    const root = el.shadowRoot!;
+    expect(root.querySelector("strata-drawer")).toBeNull();
+    expect(
+      (
+        root.querySelector(".strata-shell__sidebar slot") as HTMLSlotElement
+      ).assignedElements()[0]?.textContent,
+    ).toContain("Nav");
+    expect(btn.getAttribute("aria-expanded")).toBe("false");
+    expect(document.body.style.overflow).toBe("");
   });
 
   it("never renders the drawer toggle when collapsible=never", async () => {

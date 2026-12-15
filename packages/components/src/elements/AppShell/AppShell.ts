@@ -1,13 +1,7 @@
 import { html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
-import {
-  isTopOverlay,
-  lockBodyScroll,
-  pushOverlay,
-  removeOverlay,
-  trapTabKey,
-} from "../../utils/overlay.js";
+import "../Drawer/Drawer.js";
 
 /**
  * Container-query breakpoint shared by the CSS below and the JS that tracks
@@ -23,9 +17,10 @@ const SHELL_BREAKPOINT_REM = 56.25;
  * stays stacked (never). Container queries — not media queries — drive the
  * switch, so embedded previews and panels respond to their real width.
  *
- * While the drawer is open the rest of the shell is inert, Tab is trapped
- * inside the navigation, the body scroll is locked, Escape or the backdrop
- * close it, and focus returns to the element that opened it.
+ * The mobile drawer is a real `strata-drawer`: it owns the backdrop, Escape
+ * and backdrop dismissal, scroll lock, focus trap and focus restoration, so
+ * the shell only mirrors its open state, keeps the background inert and
+ * returns focus to the toggle when the drawer finishes hiding.
  *
  * Slots: `header` (banner contents), `sidebar` (navigation), `skip` optional,
  * default (main content). `collapsible="auto|never"` controls the mobile drawer.
@@ -94,20 +89,14 @@ export class StrataAppShell extends StrataElement {
         top: var(--strata-space-2);
       }
       .strata-shell__skip:focus-visible,
-      .strata-shell__toggle:focus-visible,
-      .strata-shell__close:focus-visible {
+      .strata-shell__toggle:focus-visible {
         outline: 2px solid var(--strata-color-focus-ring);
         outline-offset: 2px;
       }
-      .strata-shell__backdrop {
+      .strata-shell__toggle {
         display: none;
       }
-      .strata-shell__toggle,
-      .strata-shell__close {
-        display: none;
-      }
-      .strata-shell__toggle,
-      .strata-shell__close {
+      .strata-shell__toggle {
         align-items: center;
         gap: var(--strata-space-2);
         min-height: var(--strata-space-10);
@@ -130,45 +119,11 @@ export class StrataAppShell extends StrataElement {
         :host([collapsible="auto"]) .strata-shell__sidebar {
           display: none;
         }
-        :host([collapsible="auto"])
-          .strata-shell[sidebar-open]
-          .strata-shell__sidebar {
-          display: block;
-          position: fixed;
-          inset: 0 auto 0 0;
-          width: min(var(--strata-layout-sidebar-width, 16rem), 85cqw);
-          z-index: 90;
-          background: var(--strata-color-surface-page);
-          overflow: auto;
-          padding: var(--strata-space-3);
-          box-shadow: var(--strata-shadow-modal);
-          border-inline-end: var(--strata-border-small) solid
-            var(--strata-color-border-subtle);
-        }
-        :host([collapsible="auto"])
-          .strata-shell[sidebar-open]
-          .strata-shell__backdrop {
-          display: block;
-          position: fixed;
-          inset: 0;
-          z-index: 80;
-          background: color-mix(
-            in srgb,
-            var(--strata-color-black) 24%,
-            transparent
-          );
-        }
         :host([collapsible="auto"]) .strata-shell__toggle {
           display: inline-flex;
           grid-area: toggle;
           justify-self: start;
           margin: var(--strata-space-2) var(--strata-space-3);
-        }
-        :host([collapsible="auto"])
-          .strata-shell[sidebar-open]
-          .strata-shell__close {
-          display: inline-flex;
-          margin-block-end: var(--strata-space-3);
         }
       }
       @container strata-app-shell (width >= 56.25rem) {
@@ -206,11 +161,15 @@ export class StrataAppShell extends StrataElement {
    * keeps non-browser environments like jsdom on the drawer path).
    */
   @state() private drawerActive = true;
+  /**
+   * True while the drawer plays its exit transition after the layout grew
+   * past the breakpoint: the element stays mounted (and keeps the sidebar
+   * slot) until `drawer-hidden`, then the rail takes over.
+   */
+  @state() private drawerExiting = false;
 
   /** Unique per instance so several shells on one page never duplicate ids. */
   private readonly uid = `strata-shell-${Math.random().toString(36).slice(2)}`;
-  private previouslyFocused: HTMLElement | null = null;
-  private releaseBodyScroll?: () => void;
   private resizeObserver?: ResizeObserver;
 
   /** The drawer is only open when the state is set AND the layout is narrow. */
@@ -218,58 +177,60 @@ export class StrataAppShell extends StrataElement {
     return this.sidebarOpen && this.drawerActive;
   }
 
+  /** The drawer element stays mounted while active or still animating out. */
+  private get drawerMounted() {
+    return this.drawerActive || this.drawerExiting;
+  }
+
   private measureDrawerMode() {
     const rootFontSize =
       Number.parseFloat(getComputedStyle(document.documentElement).fontSize) ||
       16;
     const width = this.getBoundingClientRect().width;
-    this.drawerActive =
+    const active =
       this.collapsible === "auto" &&
       width < SHELL_BREAKPOINT_REM * rootFontSize;
+    if (this.drawerActive && !active && this.sidebarOpen) {
+      // Keep the drawer mounted so its exit transition can play on the
+      // now-wide layout; `drawer-hidden` releases it back to the rail.
+      this.drawerExiting = true;
+    }
+    this.drawerActive = active;
+    if (active || this.collapsible !== "auto") this.drawerExiting = false;
     // Growing past the breakpoint while the drawer is open closes it, so the
     // state never stays stuck on the desktop rail.
-    if (!this.drawerActive && this.sidebarOpen) void this.closeSidebar();
+    if (!active) this.sidebarOpen = false;
   }
 
   protected willUpdate(changed: Map<string, unknown>) {
     if (changed.has("collapsible")) this.measureDrawerMode();
   }
 
-  private openSidebar = async () => {
-    const active = (this.renderRoot as ShadowRoot).activeElement;
-    this.previouslyFocused = active instanceof HTMLElement ? active : null;
-    this.sidebarOpen = true;
-    pushOverlay(this);
-    this.releaseBodyScroll?.();
-    this.releaseBodyScroll = this.drawerActive ? lockBodyScroll() : undefined;
-    await this.updateComplete;
-    if (this.drawerOpen) {
-      this.shadowRoot
-        ?.querySelector<HTMLButtonElement>(".strata-shell__close")
-        ?.focus();
-    }
-  };
-
-  private closeSidebar = async () => {
-    if (!this.sidebarOpen) return;
-    this.sidebarOpen = false;
-    removeOverlay(this);
-    this.releaseBodyScroll?.();
-    this.releaseBodyScroll = undefined;
-    await this.updateComplete;
-    // Restore focus to whatever opened the drawer, falling back to the toggle.
-    const target = this.previouslyFocused?.isConnected
-      ? this.previouslyFocused
-      : (this.shadowRoot?.querySelector<HTMLButtonElement>(
-          ".strata-shell__toggle",
-        ) ?? null);
-    this.previouslyFocused = null;
-    target?.focus();
-  };
-
   private toggleSidebar = () => {
-    if (this.sidebarOpen) void this.closeSidebar();
-    else void this.openSidebar();
+    if (!this.drawerActive) return;
+    this.sidebarOpen = !this.sidebarOpen;
+  };
+
+  private onDrawerClose = () => {
+    // The drawer closed itself (Escape, backdrop, close button or a slotted
+    // data-drawer-close control): mirror the state on the shell.
+    this.sidebarOpen = false;
+  };
+
+  private onDrawerHidden = () => {
+    this.drawerExiting = false;
+    // The drawer restores focus to this host, which is not itself focusable;
+    // land on the toggle when focus was inside the shell or was lost. The
+    // check must wait for this shell's pending render: while the drawer was
+    // open the toggle is inert, and `focus()` on an inert element is a no-op
+    // (with reduced motion the whole close cycle is synchronous).
+    void this.updateComplete.then(() => {
+      const active = document.activeElement;
+      if (active !== this && active !== document.body) return;
+      this.shadowRoot
+        ?.querySelector<HTMLButtonElement>(".strata-shell__toggle")
+        ?.focus();
+    });
   };
 
   private skipToContent = (event: MouseEvent) => {
@@ -277,25 +238,8 @@ export class StrataAppShell extends StrataElement {
     this.shadowRoot?.querySelector<HTMLElement>(".strata-shell__main")?.focus();
   };
 
-  private onKeydown = (event: KeyboardEvent) => {
-    // Only the topmost overlay answers global keys, so a strata-drawer open
-    // above the shell takes precedence over the shell's own navigation drawer.
-    if (!this.drawerOpen || !isTopOverlay(this)) return;
-    if (event.key === "Escape") {
-      void this.closeSidebar();
-      return;
-    }
-    if (event.key === "Tab") {
-      const panel = this.renderRoot.querySelector<HTMLElement>(
-        ".strata-shell__sidebar",
-      );
-      if (panel) trapTabKey(event, panel, true);
-    }
-  };
-
   connectedCallback() {
     super.connectedCallback();
-    document.addEventListener("keydown", this.onKeydown);
     this.measureDrawerMode();
     if (typeof ResizeObserver !== "undefined") {
       this.resizeObserver = new ResizeObserver(() => this.measureDrawerMode());
@@ -304,12 +248,8 @@ export class StrataAppShell extends StrataElement {
   }
 
   disconnectedCallback() {
-    document.removeEventListener("keydown", this.onKeydown);
-    removeOverlay(this);
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
-    this.releaseBodyScroll?.();
-    this.releaseBodyScroll = undefined;
     super.disconnectedCallback();
   }
 
@@ -318,7 +258,8 @@ export class StrataAppShell extends StrataElement {
     // While the drawer overlays the shell, the rest of the shell is inert so
     // focus and screen readers cannot wander into the background.
     const backgroundInert = this.drawerOpen;
-    return html`<div class="strata-shell" ?sidebar-open=${this.sidebarOpen}>
+    const navLabel = this.label || this.t("nav.primary");
+    return html`<div class="strata-shell">
       <header class="strata-shell__header" ?inert=${backgroundInert}>
         <slot name="skip">
           <a
@@ -341,33 +282,39 @@ export class StrataAppShell extends StrataElement {
               @click=${this.toggleSidebar}
             >
               <iconify-icon
-                icon=${this.sidebarOpen ? "carbon:close" : "carbon:menu"}
+                icon=${this.drawerOpen ? "carbon:close" : "carbon:menu"}
                 aria-hidden="true"
               ></iconify-icon>
-              ${this.t(this.sidebarOpen ? "nav.close" : "nav.open")}
+              ${this.t(this.drawerOpen ? "nav.close" : "nav.open")}
             </button>`
           : nothing
       }
-      <div
-        class="strata-shell__backdrop"
-        aria-hidden="true"
-        @click=${this.closeSidebar}
-      ></div>
-      <nav
-        class="strata-shell__sidebar"
-        id="${this.uid}-sidebar"
-        aria-label=${this.label || this.t("nav.primary")}
-      >
-        <button
-          class="strata-shell__close"
-          type="button"
-          @click=${this.closeSidebar}
-        >
-          <iconify-icon icon="carbon:close" aria-hidden="true"></iconify-icon>
-          ${this.t("nav.close")}
-        </button>
-        <slot name="sidebar"></slot>
-      </nav>
+      ${
+        collapsible && this.drawerMounted
+          ? html`<strata-drawer
+              class="strata-shell__drawer"
+              position="left"
+              title=${navLabel}
+              ?open=${this.drawerOpen}
+              @drawer-close=${this.onDrawerClose}
+              @drawer-hidden=${this.onDrawerHidden}
+            >
+              <nav
+                class="strata-shell__drawer-nav"
+                id="${this.uid}-sidebar"
+                aria-label=${navLabel}
+              >
+                <slot name="sidebar"></slot>
+              </nav>
+            </strata-drawer>`
+          : html`<nav
+              class="strata-shell__sidebar"
+              id="${this.uid}-sidebar"
+              aria-label=${navLabel}
+            >
+              <slot name="sidebar"></slot>
+            </nav>`
+      }
       <main
         class="strata-shell__main"
         id="${this.uid}-main"

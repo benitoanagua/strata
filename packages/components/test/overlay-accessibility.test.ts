@@ -37,7 +37,9 @@ describe("overlay accessibility fixes", () => {
     await flush();
     const content = el.shadowRoot?.querySelector("[role=dialog]");
     expect(content?.getAttribute("aria-label")).toBe("Modal");
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
     await new Promise((resolve) => setTimeout(resolve, 320));
     await flush();
     expect(el.open).toBe(false);

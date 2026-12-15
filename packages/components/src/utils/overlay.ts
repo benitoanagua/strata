@@ -133,3 +133,25 @@ export function removeOverlay(host: HTMLElement): void {
 export function isTopOverlay(host: HTMLElement): boolean {
   return overlayStack[overlayStack.length - 1] === host;
 }
+
+/**
+ * Longest computed transition or animation duration (in ms) across `elements`.
+ * Used to size the fallback timer that settles an overlay's exit motion when
+ * no `transitionend`/`animationend` arrives (reduced motion resolves to 0).
+ */
+export function readMotionDurationMs(
+  elements: Iterable<Element>,
+  kind: "transition" | "animation" = "transition",
+): number {
+  const property =
+    kind === "animation" ? "animationDuration" : "transitionDuration";
+  let max = 0;
+  for (const element of elements) {
+    for (const part of getComputedStyle(element)[property].split(",")) {
+      const value = parseFloat(part);
+      if (!Number.isFinite(value)) continue;
+      max = Math.max(max, part.trim().endsWith("ms") ? value : value * 1000);
+    }
+  }
+  return max;
+}

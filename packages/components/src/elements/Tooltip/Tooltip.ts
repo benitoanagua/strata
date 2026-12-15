@@ -14,7 +14,11 @@ export class StrataTooltip extends StrataElement {
   private show = () => (this.visible = true);
   private hide = () => (this.visible = false);
   private handleKeydown = (event: KeyboardEvent) => {
-    if (event.key === "Escape") this.visible = false;
+    if (event.key === "Escape" && this.visible) {
+      this.visible = false;
+      // The tooltip consumed the key: do not also dismiss an overlay below.
+      event.stopPropagation();
+    }
   };
 
   render() {

@@ -9,6 +9,7 @@ import {
   lockBodyScroll,
   pushOverlay,
   removeOverlay,
+  readMotionDurationMs,
   restoreActiveElement,
   trapTabKey,
 } from "../../utils/overlay.js";
@@ -154,7 +155,9 @@ export class StrataDrawer extends StrataElement {
   private handleShow() {
     this.closing = false;
     this.clearTransitionTimer();
-    this.previouslyFocused = captureActiveElement();
+    // Keep the original opener when reopening mid-exit: the active element is
+    // still inside the panel, so recapturing would break focus restore.
+    this.previouslyFocused ??= captureActiveElement();
     pushOverlay(this);
     this.emit("drawer-before-show");
     this.emit("drawer-show");
@@ -220,14 +223,7 @@ export class StrataDrawer extends StrataElement {
 
   private readPanelTransitionMs(): number {
     const panel = this.renderRoot.querySelector<HTMLElement>(".strata-drawer");
-    if (!panel) return 0;
-    return getComputedStyle(panel)
-      .transitionDuration.split(",")
-      .reduce((max, part) => {
-        const value = parseFloat(part);
-        if (!Number.isFinite(value)) return max;
-        return Math.max(max, part.trim().endsWith("ms") ? value : value * 1000);
-      }, 0);
+    return panel ? readMotionDurationMs([panel]) : 0;
   }
 
   private clearTransitionTimer() {

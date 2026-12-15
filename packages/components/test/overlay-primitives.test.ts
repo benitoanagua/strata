@@ -5,6 +5,10 @@ import {
   restoreActiveElement,
   trapTabKey,
   getFocusableElements,
+  isTopOverlay,
+  pushOverlay,
+  readMotionDurationMs,
+  removeOverlay,
 } from "../src/utils/overlay.js";
 
 describe("shared overlay primitives", () => {
@@ -95,5 +99,97 @@ describe("shared overlay primitives", () => {
     trapTabKey(event, dialog, true);
     expect(prevent).toHaveBeenCalledOnce();
     expect(shadow.activeElement).toBe(first);
+  });
+});
+
+describe("overlay stack", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  function host(): HTMLElement {
+    const el = document.createElement("div");
+    document.body.append(el);
+    return el;
+  }
+
+  it("only reports the topmost registered overlay", () => {
+    const bottom = host();
+    const top = host();
+    expect(isTopOverlay(bottom)).toBe(false);
+    pushOverlay(bottom);
+    expect(isTopOverlay(bottom)).toBe(true);
+    pushOverlay(top);
+    expect(isTopOverlay(bottom)).toBe(false);
+    expect(isTopOverlay(top)).toBe(true);
+    // Removing the top reveals the one underneath.
+    removeOverlay(top);
+    expect(isTopOverlay(bottom)).toBe(true);
+    removeOverlay(bottom);
+    expect(isTopOverlay(bottom)).toBe(false);
+    bottom.remove();
+    top.remove();
+  });
+
+  it("ignores duplicate pushes and missing removals", () => {
+    const el = host();
+    pushOverlay(el);
+    pushOverlay(el);
+    expect(isTopOverlay(el)).toBe(true);
+    removeOverlay(el);
+    expect(isTopOverlay(el)).toBe(false);
+    removeOverlay(el); // no-op, must not throw
+    el.remove();
+  });
+});
+
+describe("readMotionDurationMs", () => {
+  it("returns the longest computed duration across elements", () => {
+    const a = document.createElement("div");
+    const b = document.createElement("div");
+    document.body.append(a, b);
+    const original = window.getComputedStyle.bind(window);
+    const spy = vi
+      .spyOn(window, "getComputedStyle")
+      .mockImplementation((el, pseudo) => {
+        const style = original(el, pseudo);
+        if (el === a)
+          return {
+            ...style,
+            transitionDuration: "120ms, 0.2s",
+          } as CSSStyleDeclaration;
+        if (el === b)
+          return {
+            ...style,
+            transitionDuration: "80ms",
+          } as CSSStyleDeclaration;
+        return style;
+      });
+    // 0.2s = 200ms wins over 120ms and 80ms.
+    expect(readMotionDurationMs([a, b])).toBe(200);
+    spy.mockRestore();
+    a.remove();
+    b.remove();
+  });
+
+  it("reads animationDuration when kind is animation and tolerates empty values", () => {
+    const el = document.createElement("div");
+    document.body.append(el);
+    const original = window.getComputedStyle.bind(window);
+    const spy = vi
+      .spyOn(window, "getComputedStyle")
+      .mockImplementation((target, pseudo) => {
+        const style = original(target, pseudo);
+        if (target === el)
+          return {
+            ...style,
+            animationDuration: "160ms",
+          } as CSSStyleDeclaration;
+        return style;
+      });
+    expect(readMotionDurationMs([el], "animation")).toBe(160);
+    expect(readMotionDurationMs([], "animation")).toBe(0);
+    spy.mockRestore();
+    el.remove();
   });
 });
