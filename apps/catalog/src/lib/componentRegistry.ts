@@ -1237,7 +1237,8 @@ const catalogEntries: CatalogEntrySeed[] = [
     name: "DataTable",
     category: "Data & Content",
     tagName: "strata-data-table",
-    description: "A semantic table for tabular data.",
+    description:
+      "Semantic table with density, striping, dividers, column options and responsive scroll/stack modes.",
     maturity: "beta",
     fill: true,
     controls: [
@@ -1252,10 +1253,22 @@ const catalogEntries: CatalogEntrySeed[] = [
           })
           .join("\n"),
       ),
+      select("size", "Size", "default", ["small", "default", "large"]),
+      select("vertical_align", "Vertical align", "middle", [
+        "top",
+        "middle",
+        "bottom",
+      ]),
+      select("responsive", "Responsive", "scroll", ["scroll", "stack", "auto"]),
+      bool("striped", "Striped rows", false),
+      bool("hover", "Row hover", true),
+      bool("divider", "Row dividers", true),
+      text("caption", "Caption", ""),
+      list("footer", "Footer rows", ""),
     ],
-    a11y: 'Renders a native <table>; mark numeric columns with {"numeric":true} for mono/tabular figures.',
+    a11y: 'Renders a native <table> with <caption>, scope=col headers and an optional <tfoot>; mark numeric columns with {"numeric":true} for mono/tabular figures. Column JSON also supports align, width (sanitized CSS length), truncate (ellipsis + title tooltip) and nowrap. In responsive="stack"/"auto" narrow layouts each cell shows its column label via data-label; thead stays in the accessibility tree (visually hidden, not display:none). Slotted SSR tables need data-label on each <td> for stacked labels.',
     notes:
-      "Columns/rows accept JSON or pipe-delimited strings. Server-rendered <table> children are slotted instead and win when present (SSR support); they are styled by the light-DOM DataTable.css.",
+      "Columns/rows/footer accept JSON or pipe/newline-delimited strings; caption renders a real <caption>. Server-rendered <table> children are slotted instead and win when present (SSR support), styled by the light-DOM DataTable.css; variant attributes style both paths. responsive=scroll keeps horizontal scrolling (default); stack collapses rows into labelled cards below 40rem viewport; auto uses container queries on the table width and falls back to scroll. Rich cell content (links, badges, avatars, actions) goes through slotted markup — prop cells are plain text.",
   },
   {
     id: "description-list",

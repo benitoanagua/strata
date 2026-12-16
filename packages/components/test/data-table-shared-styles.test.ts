@@ -22,6 +22,20 @@ describe("DataTable shared shadow and SSR styles", () => {
     expect(stylesheet).toContain("strata-data-table table");
     expect(stylesheet).toContain(":host td.numeric");
     expect(stylesheet).toContain("strata-data-table td.numeric");
+    // Variant selectors must cover both the shadow host and slotted tables.
+    for (const selector of [
+      ":host([striped]) tbody tr:nth-child(even)",
+      "strata-data-table[striped] tbody tr:nth-child(even)",
+      ':host([size="small"])',
+      'strata-data-table[size="small"]',
+      ':host([vertical-align="top"])',
+      'strata-data-table[vertical-align="top"]',
+      ':host([responsive="stack"]) td',
+      'strata-data-table[responsive="stack"] td',
+      'td[data-label]:not([data-label=""])::before',
+    ]) {
+      expect(stylesheet).toContain(selector);
+    }
     // `?inline` CSS resolves to an empty string under vitest, so the shared
     // stylesheet content is asserted from disk above; here we verify the
     // component still composes exactly host-scroll + shared-table styles.

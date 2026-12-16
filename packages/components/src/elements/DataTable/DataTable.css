@@ -1,6 +1,42 @@
 /* Shared table surface for the shadow-DOM prop renderer and SSR light-DOM
  * table markup. The host selector is scoped to the component's shadow root;
- * the custom-element selector covers server-rendered descendants. */
+ * the custom-element selector covers server-rendered descendants.
+ *
+ * Variant attributes live on the host (`size`, `striped`, `hover`,
+ * `divider`, `vertical-align`, `responsive`) so they style both rendering
+ * paths. Boolean variants reflect as attribute presence; `divider` and
+ * `hover` default to on, so pre-upgrade markup (`:not(:defined)`) keeps the
+ * historic look until Lit reflects the attributes. */
+
+:host,
+strata-data-table {
+  --strata-data-table-pad-block: 10px;
+  --strata-data-table-pad-inline: 10px;
+  --strata-data-table-valign: middle;
+  --strata-data-table-truncate-width: 16rem;
+}
+
+:host([size="small"]),
+strata-data-table[size="small"] {
+  --strata-data-table-pad-block: 4px;
+  --strata-data-table-pad-inline: 10px;
+}
+
+:host([size="large"]),
+strata-data-table[size="large"] {
+  --strata-data-table-pad-block: 16px;
+  --strata-data-table-pad-inline: 14px;
+}
+
+:host([vertical-align="top"]),
+strata-data-table[vertical-align="top"] {
+  --strata-data-table-valign: top;
+}
+
+:host([vertical-align="bottom"]),
+strata-data-table[vertical-align="bottom"] {
+  --strata-data-table-valign: bottom;
+}
 
 :host table,
 strata-data-table table {
@@ -9,9 +45,18 @@ strata-data-table table {
   font: var(--strata-type-body-medium) var(--strata-font-serif);
 }
 
+:host caption,
+strata-data-table caption {
+  padding: 0 0 var(--strata-data-table-pad-block);
+  font: var(--strata-type-label-medium) var(--strata-font-sans);
+  color: var(--strata-color-text-secondary);
+  text-align: left;
+}
+
 :host th,
 strata-data-table th {
-  padding: 10px;
+  padding: var(--strata-data-table-pad-block)
+    var(--strata-data-table-pad-inline);
   border-bottom: var(--strata-border-large) solid
     var(--strata-color-border-strong);
   font: var(--strata-type-label-medium) var(--strata-font-sans);
@@ -19,12 +64,26 @@ strata-data-table th {
   text-align: left;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  vertical-align: var(--strata-data-table-valign);
 }
 
 :host td,
 strata-data-table td {
-  padding: 10px;
+  padding: var(--strata-data-table-pad-block)
+    var(--strata-data-table-pad-inline);
+  vertical-align: var(--strata-data-table-valign);
+}
+
+/* Row separators: on by default (also pre-upgrade via :not(:defined)). */
+:host([divider]) td,
+strata-data-table[divider] td,
+strata-data-table:not(:defined) td {
   border-bottom: 1px solid var(--strata-color-border-subtle);
+}
+
+:host(:not([divider])) td,
+strata-data-table:defined:not([divider]) td {
+  border-bottom: 0;
 }
 
 :host td.numeric,
@@ -36,7 +95,188 @@ strata-data-table th.numeric {
   text-align: right;
 }
 
-:host tbody tr:hover,
-strata-data-table tbody tr:hover {
-  background: var(--strata-color-gray-50);
+:host td.align-left,
+strata-data-table td.align-left {
+  text-align: left;
+}
+
+:host td.align-center,
+:host th.align-center,
+strata-data-table td.align-center,
+strata-data-table th.align-center {
+  text-align: center;
+}
+
+:host td.align-right,
+strata-data-table td.align-right {
+  text-align: right;
+}
+
+:host td.nowrap,
+strata-data-table td.nowrap {
+  white-space: nowrap;
+}
+
+:host td.truncate,
+strata-data-table td.truncate {
+  max-width: var(--strata-data-table-truncate-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host([striped]) tbody tr:nth-child(even),
+strata-data-table[striped] tbody tr:nth-child(even) {
+  background: var(--strata-color-surface-subtle);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :host([hover]) tbody tr:hover,
+  strata-data-table[hover] tbody tr:hover,
+  strata-data-table:not(:defined) tbody tr:hover {
+    background: var(--strata-color-surface-hover);
+  }
+}
+
+:host tfoot td,
+strata-data-table tfoot td {
+  border-top: 1px solid var(--strata-color-border-subtle);
+  font-weight: 600;
+}
+
+/* ── Stacked (card) layout ────────────────────────────────────────────
+ * `responsive="stack"` collapses the table into labelled rows below the
+ * viewport breakpoint; `responsive="auto"` does the same driven by the
+ * table's own inline size via container queries, degrading to `scroll`
+ * where unsupported. Slotted tables need `data-label` on each `<td>` for
+ * the generated labels; prop-rendered cells carry it automatically. */
+
+:host([responsive="auto"]),
+strata-data-table[responsive="auto"] {
+  container-type: inline-size;
+}
+
+@media (max-width: 40rem) {
+  :host([responsive="stack"]) table,
+  strata-data-table[responsive="stack"] table {
+    display: block;
+  }
+
+  :host([responsive="stack"]) thead,
+  strata-data-table[responsive="stack"] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :host([responsive="stack"]) tbody,
+  :host([responsive="stack"]) tfoot,
+  strata-data-table[responsive="stack"] tbody,
+  strata-data-table[responsive="stack"] tfoot {
+    display: block;
+  }
+
+  :host([responsive="stack"]) tr,
+  strata-data-table[responsive="stack"] tr {
+    display: block;
+    padding: var(--strata-data-table-pad-block) 0;
+  }
+
+  :host([responsive="stack"][divider]) tbody tr,
+  strata-data-table[responsive="stack"][divider] tbody tr,
+  strata-data-table[responsive="stack"]:not(:defined) tbody tr {
+    border-bottom: 1px solid var(--strata-color-border-subtle);
+  }
+
+  :host([responsive="stack"]:not([divider])) tbody tr,
+  strata-data-table[responsive="stack"]:defined:not([divider]) tbody tr {
+    border-bottom: 0;
+  }
+
+  :host([responsive="stack"]) tbody tr:last-child,
+  strata-data-table[responsive="stack"] tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  :host([responsive="stack"]) td,
+  strata-data-table[responsive="stack"] td {
+    display: block;
+    width: 100%;
+    padding: var(--strata-space-1) 0;
+    border-bottom: 0;
+  }
+
+  :host([responsive="stack"]) td[data-label]:not([data-label=""])::before,
+  strata-data-table[responsive="stack"]
+    td[data-label]:not([data-label=""])::before {
+    content: attr(data-label);
+    display: block;
+    padding-bottom: var(--strata-space-1);
+    font: var(--strata-type-label-small) var(--strata-font-sans);
+    color: var(--strata-color-text-secondary);
+  }
+
+  :host([responsive="stack"]) tbody tr:last-child td:last-child,
+  strata-data-table[responsive="stack"] tbody tr:last-child td:last-child {
+    padding-bottom: 0;
+  }
+}
+
+@container (max-width: 40rem) {
+  :host([responsive="auto"]) table {
+    display: block;
+  }
+
+  :host([responsive="auto"]) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :host([responsive="auto"]) tbody,
+  :host([responsive="auto"]) tfoot {
+    display: block;
+  }
+
+  :host([responsive="auto"]) tr {
+    display: block;
+    padding: var(--strata-data-table-pad-block) 0;
+  }
+
+  :host([responsive="auto"][divider]) tbody tr {
+    border-bottom: 1px solid var(--strata-color-border-subtle);
+  }
+
+  :host([responsive="auto"]:not([divider])) tbody tr {
+    border-bottom: 0;
+  }
+
+  :host([responsive="auto"]) tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  :host([responsive="auto"]) td {
+    display: block;
+    width: 100%;
+    padding: var(--strata-space-1) 0;
+    border-bottom: 0;
+  }
+
+  :host([responsive="auto"]) td[data-label]:not([data-label=""])::before {
+    content: attr(data-label);
+    display: block;
+    padding-bottom: var(--strata-space-1);
+    font: var(--strata-type-label-small) var(--strata-font-sans);
+    color: var(--strata-color-text-secondary);
+  }
+
+  :host([responsive="auto"]) tbody tr:last-child td:last-child {
+    padding-bottom: 0;
+  }
 }

@@ -81,6 +81,57 @@ const curated: Record<string, CatalogStory[]> = {
       mobile: 1,
     }),
   ],
+  "data-table": [
+    story("column-options", "Column options", "Appearance", {
+      columns: JSON.stringify([
+        { label: "Artículo", width: "34%", truncate: true },
+        { label: "Categoría", width: "auto" },
+        { label: "Estado", align: "center", width: "12%" },
+        { label: "Palabras", numeric: true, width: "10%" },
+      ]),
+      rows: JSON.stringify([
+        [
+          "Cómo se construyó el archivo sonoro de una ciudad que ya no existe",
+          "Crónica",
+          "Publicado",
+          "12.480",
+        ],
+        [
+          "La última imprenta de barrio y el oficio que resiste",
+          "Oficios",
+          "Borrador",
+          "8.930",
+        ],
+        [
+          "Notas de campo: mercados de".replace("", "la"),
+          "Crónica",
+          "Revisión",
+          "4.120",
+        ],
+      ]),
+      caption: "Últimos artículos",
+      footer: "Total|8|3|5|1.284.930",
+    }),
+    story("striped-hover", "Striped + hover", "Appearance", {
+      striped: true,
+      hover: true,
+    }),
+    {
+      id: "rich-content",
+      title: "Rich content · slotted",
+      group: "Composition" as StoryGroup,
+      args: {},
+      slotHtml:
+        '<table><thead><tr><th scope="col">Artículo</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>' +
+        "<tbody>" +
+        '<tr><td data-label="Artículo"><a href="#/button">Guía de fiscalización ciudadana</a></td><td data-label="Estado"><strata-badge tone="success" label="Publicado"></strata-badge></td><td data-label="Acciones"><strata-button variant="text" size="small" label="Editar"></strata-button></td></tr>' +
+        '<tr><td data-label="Artículo"><a href="#/button">El archivo del tranvía número 7</a></td><td data-label="Estado"><strata-badge tone="warning" label="Revisión"></strata-badge></td><td data-label="Acciones"><strata-button variant="text" size="small" label="Editar"></strata-button></td></tr>' +
+        '<tr><td data-label="Artículo"><a href="#/button">Mercados de barrio: un censo visual</a></td><td data-label="Estado"><strata-badge tone="neutral" label="Borrador"></strata-badge></td><td data-label="Acciones"><strata-button variant="text" size="small" label="Editar"></strata-button></td></tr>' +
+        "</tbody>" +
+        '<tfoot><tr><td data-label="Artículo">3 artículos</td><td data-label="Estado"></td><td data-label="Acciones"></td></tr></tfoot>' +
+        "</table>",
+    },
+  ],
   tile: [],
   avatar: [
     story("initials", "Initials", "Base", { variant: "initials" }),
