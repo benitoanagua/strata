@@ -517,23 +517,10 @@ test("global playground keeps a compact, persistent properties popover", async (
   await expect(popover).toHaveCount(0);
 });
 
-test("Overlay playground exposes monochrome scrim instead of dark image treatment", async ({
-  page,
-}) => {
-  await page.goto("/#/overlay");
-  const root = page.locator(".preview-stage > strata-overlay .strata-overlay");
-  await expect(root).toHaveClass(/strata-overlay--monochrome/);
-  // Theme colors always inherit the active design tokens (full scrim).
-  await expect(root).toHaveClass(/strata-overlay--fill-full/);
-  await expect(root).not.toHaveClass(/strata-overlay--theme-/);
-  await page.getByRole("button", { name: "Open Playground" }).click();
-  const popover = page.getByRole("dialog", { name: "Playground properties" });
-  await expect(
-    popover.getByText("Monochrome images", { exact: true }),
-  ).toBeVisible();
-  // The removed theme/dark-treatment controls must not resurface.
-  await expect(popover.getByRole("combobox", { name: "Theme" })).toHaveCount(0);
-  await expect(
-    popover.getByText("Dark image treatment", { exact: true }),
-  ).toHaveCount(0);
+test("Tile preview renders the overlaid title scrim", async ({ page }) => {
+  await page.goto("/#/tile");
+  const tile = page.locator(".preview-stage > strata-tile");
+  await expect(tile).toBeAttached();
+  await expect(tile.locator(".strata-tile__scrim")).toBeAttached();
+  await expect(tile.locator(".strata-tile__title")).toHaveText("Reportaje");
 });

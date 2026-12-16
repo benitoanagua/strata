@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/theme-toggle.js";
+import "../src/extras/viewer-settings.js";
 
 async function mount<T extends HTMLElement>(tag: string): Promise<T> {
   const el = document.createElement(tag) as T;
@@ -1120,27 +1122,6 @@ describe("source parity: Card, Overlay and Grille", () => {
     await card.updateComplete;
     expect(card.querySelector(".strata-card__figure")).toBeNull();
     card.remove();
-  });
-
-  it("Overlay exposes font groups and always keeps the full contrast scrim", async () => {
-    const overlay = (await mount("strata-overlay")) as HTMLElement & {
-      font_group: string;
-      align: string;
-      position: string;
-      updateComplete: Promise<unknown>;
-    };
-    overlay.font_group = "supplement";
-    overlay.align = "start";
-    overlay.position = "top";
-    await overlay.updateComplete;
-    const root = overlay.querySelector(".strata-overlay");
-    expect(root?.classList.contains("strata-overlay--font-supplement")).toBe(
-      true,
-    );
-    expect(root?.classList.contains("strata-overlay--fill-full")).toBe(true);
-    // Theme colors always inherit the active design tokens.
-    expect(root?.className).not.toContain("theme-");
-    overlay.remove();
   });
 
   it("Grille recalculates internal dividers and restores consumer styles on removal", async () => {

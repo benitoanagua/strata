@@ -1,0 +1,54 @@
+.strata-tile {
+  --strata-tile-ratio: 16 / 9;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--strata-tile-ratio);
+  border-radius: var(--strata-radius-medium);
+  background: var(--strata-color-surface-subtle);
+  color: var(--strata-color-white);
+  text-decoration: none;
+}
+
+.strata-tile__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.strata-tile__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    color-mix(in srgb, var(--strata-color-black) 18%, transparent),
+    color-mix(in srgb, var(--strata-color-black) 62%, transparent)
+  );
+}
+
+.strata-tile__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--strata-space-1);
+  height: 100%;
+  justify-content: flex-end;
+  padding: var(--strata-space-4);
+}
+
+.strata-tile__title {
+  font: var(--strata-type-headline-small) var(--strata-font-serif);
+  line-height: 1.2;
+}
+
+.strata-tile__content ::slotted(*) {
+  font: var(--strata-type-body-small) var(--strata-font-sans);
+  color: color-mix(in srgb, var(--strata-color-white) 82%, transparent);
+}
+
+a.strata-tile:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 2px;
+}

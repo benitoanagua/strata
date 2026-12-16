@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/viewer-settings.js";
 
 async function mount() {
   const el = document.createElement("strata-viewer-settings") as HTMLElement & {

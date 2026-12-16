@@ -17,7 +17,6 @@ export { StrataCard } from "./elements/Card/Card.js";
 export { StrataCloseButton } from "./elements/CloseButton/CloseButton.js";
 export { StrataLogo } from "./elements/Logo/Logo.js";
 export { StrataModal } from "./elements/Modal/Modal.js";
-export { StrataOverlay } from "./elements/Overlay/Overlay.js";
 export { StrataTab } from "./elements/Tab/Tab.js";
 export { StrataTabs } from "./elements/Tab/Tabs.js";
 export { StrataThemeToggle } from "./elements/ThemeToggle/ThemeToggle.js";
@@ -116,7 +115,6 @@ export const STRATA_WIKI_TAGS = [
   "strata-close-button",
   "strata-logo",
   "strata-modal",
-  "strata-overlay",
   "strata-tab",
   "strata-tabs",
   "strata-theme-toggle",

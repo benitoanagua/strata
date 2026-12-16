@@ -615,12 +615,12 @@ h1 {
   justify-content: stretch;
 }
 .demo-roomy .demo-stage > strata-card,
-.demo-roomy .demo-stage > strata-overlay,
+.demo-roomy .demo-stage > strata-tile,
 .demo-roomy .demo-stage > strata-grille {
   display: block;
   width: 100%;
 }
-.demo-roomy .demo-stage > strata-overlay {
+.demo-roomy .demo-stage > strata-tile {
   min-height: 260px;
 }
 .demo-roomy .demo-stage > strata-grille {

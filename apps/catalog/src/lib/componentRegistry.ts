@@ -82,6 +82,7 @@ export const CATEGORIES = [
   "Data & Content",
   "Editorial",
   "Article Navigation",
+  "Extras",
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -1144,60 +1145,30 @@ const catalogEntries: CatalogEntrySeed[] = [
       'Set trigger="hover" for hover/focus opening; trigger="click" (default) toggles on click. Clicks inside the panel never close it. The panel is position:fixed and tracks the trigger on scroll/resize, flipping above and shifting horizontally when the viewport lacks room — it cannot be clipped by preview containers. The header (title + optional close button) only renders when a label is set or closable is enabled; by default the content starts directly in the panel. While open the popover joins the shared overlay stack and emits popover-close.',
   },
   {
-    id: "overlay",
-    name: "Overlay",
-    category: "Surfaces",
-    tagName: "strata-overlay",
-    description: "Text and metadata layered over a background image.",
+    id: "tile",
+    name: "Tile",
+    category: "Extras",
+    tagName: "strata-tile",
+    description:
+      "Background image with a short overlaid title on a contrast scrim; renders as a link when href is set.",
     maturity: "beta",
-    controlAllowlist: [
-      "heading",
-      "title",
-      "url",
-      "feature_image",
-      "image_alt",
-      "tag_name",
-      "tag_url",
-      "author_name",
-      "published_at",
-      "reading_time",
-      "aspect_ratio",
-      "monochrome",
-      "align",
-      "position",
-    ],
     controls: [
-      num("heading", "Heading level", 2),
-      text("title", "Title", "Overlay title"),
-      text("url", "Url", "/article"),
-      text(
-        "feature_image",
-        "Feature image",
-        "https://picsum.photos/seed/strata-overlay/1200/900",
-      ),
-      text("image_alt", "Image alt", ""),
-      text("tag_name", "Tag", "Reportaje"),
-      text("tag_url", "Tag URL", "/category/reportaje"),
-      text("author_name", "Author", "Ana Ríos"),
-      text("published_at", "Published", "12 Nov 2026"),
-      text("reading_time", "Reading time", "5 min read"),
-      select("aspect_ratio", "Aspect ratio", "monitor", [
-        "square",
-        "video",
-        "monitor",
-      ]),
-      select("position", "Position", "center", ["top", "center", "bottom"]),
-      select("align", "Align", "center", ["start", "center", "end"]),
-      bool("monochrome", "Monochrome images", true),
+      text("src", "Image", "https://picsum.photos/seed/strata-tile/1200/900"),
+      text("title", "Title", "Reportaje"),
+      text("href", "Link", "/article"),
+      text("alt", "Image alt", ""),
     ],
-    a11y: "Article landmark with configurable heading; title is linked only when URL is safe and non-empty. Informative images accept image-alt; empty alt marks decorative imagery. Category and metadata fields render automatically when provided; title and metadata follow Card typography; the full image scrim preserves text contrast and theme colors inherit the active design tokens.",
+    slots: [
+      { name: "default", description: "Supporting text under the title." },
+    ],
+    a11y: "Renders an anchor when href is set (link gets an accessible name from the overlaid title and focus-visible ring) or a plain container otherwise. The scrim preserves text contrast; empty alt marks the image decorative.",
     notes:
-      "Mirrors the Vue Overlay content API and Post field mappings. Monochrome is a Strata presentation extension (default true); theme always follows the active design tokens. Full applies a dark image scrim for readable contrast. Category links render as actions; unlinked categories render as badges. Use image-alt for informative images; leave empty for decorative imagery.",
+      "Opt-in Extras component: import @strata-design-system/components/extras/tile. Aspect ratio defaults to 16/9 and can be overridden with the --strata-tile-ratio custom property. Unsafe href values are dropped.",
   },
   {
     id: "theme-toggle",
     name: "ThemeToggle",
-    category: "Surfaces",
+    category: "Extras",
     tagName: "strata-theme-toggle",
     description: "Switches between light and dark themes.",
     maturity: "stable",
@@ -2186,7 +2157,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   {
     id: "viewer-settings",
     name: "ViewerSettings",
-    category: "Surfaces",
+    category: "Extras",
     tagName: "strata-viewer-settings",
     description:
       "Disclosure panel with theme, surface, viewport and motion preferences for viewers and playgrounds.",
@@ -2273,7 +2244,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   {
     id: "auth-card",
     name: "AuthCard",
-    category: "Surfaces",
+    category: "Extras",
     tagName: "strata-auth-card",
     description:
       "Centered sign-in/access card with a real h1, description and actions slot.",

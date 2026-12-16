@@ -29,7 +29,7 @@ Complete sections that can be composed into multiple pages:
 - Feedback: Alert, MessageBar, EmptyState.
 - Editorial: ArticleHeader, SectionHeader, AuthorBox, Share, Comment, CommentThread, Quote, Entry, Gallery, References.
 - Content behavior: TOC, ReadingTime, ReadingProgress, BackToTop, HeadingAnchors, ArticleNav.
-- Surfaces and interaction: Accordion, Carousel, Modal, Overlay, Tabs, Tab, Drawer, Slideshow, Sticky, Sortable, Grille.
+- Surfaces and interaction: Accordion, Carousel, Modal, Tabs, Tab, Drawer, Slideshow, Sticky, Sortable, Grille.
 
 ## Templates — reusable page structure
 

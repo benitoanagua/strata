@@ -2,7 +2,6 @@ import "iconify-icon";
 import { registerStrataIcons } from "../iconify.js";
 import "./AppShell/AppShell.js";
 import "./PageHeader/PageHeader.js";
-import "./AuthCard/AuthCard.js";
 import "./CopyField/CopyField.js";
 import "./Timeline/Timeline.js";
 import "./Diff/Diff.js";
@@ -24,7 +23,7 @@ export { addCollection, addIcon, registerStrataIcons } from "../iconify.js";
 
 export { StrataAppShell } from "./AppShell/AppShell.js";
 export { StrataPageHeader } from "./PageHeader/PageHeader.js";
-export { StrataAuthCard } from "./AuthCard/AuthCard.js";
+export type { StrataAuthCard } from "./AuthCard/AuthCard.js";
 export { StrataCopyField } from "./CopyField/CopyField.js";
 export {
   StrataTimeline,
@@ -57,11 +56,10 @@ export { StrataGrille } from "./Grille/Grille.js";
 export { StrataGrilleItem } from "./Grille/GrilleItem.js";
 export { StrataLogo } from "./Logo/Logo.js";
 export { StrataModal } from "./Modal/Modal.js";
-export { StrataOverlay } from "./Overlay/Overlay.js";
 export { StrataTab } from "./Tab/Tab.js";
 export { StrataTabPanel } from "./Tab/TabPanel.js";
 export { StrataTabs } from "./Tab/Tabs.js";
-export { StrataThemeToggle } from "./ThemeToggle/ThemeToggle.js";
+export type { StrataThemeToggle } from "./ThemeToggle/ThemeToggle.js";
 export { StrataSurface } from "./Surface/Surface.js";
 export { StrataDivider } from "./Divider/Divider.js";
 export { StrataBadge } from "./Badge/Badge.js";
@@ -156,7 +154,7 @@ export { StrataHatnote } from "./Hatnote/Hatnote.js";
 export { StrataArticleNav } from "./ArticleNav/ArticleNav.js";
 export { StrataHeadingAnchors } from "./HeadingAnchors/HeadingAnchors.js";
 export { StrataTree } from "./Tree/Tree.js";
-export { StrataViewerSettings } from "./ViewerSettings/ViewerSettings.js";
+export type { StrataViewerSettings } from "./ViewerSettings/ViewerSettings.js";
 export { STRATA_SHARE_NETWORKS } from "./Share/Share.js";
 export {
   STRATA_COMPONENT_CATALOG,
@@ -238,7 +236,6 @@ declare global {
     "strata-grille-item": import("./Grille/GrilleItem.js").StrataGrilleItem;
     "strata-logo": import("./Logo/Logo.js").StrataLogo;
     "strata-modal": import("./Modal/Modal.js").StrataModal;
-    "strata-overlay": import("./Overlay/Overlay.js").StrataOverlay;
     "strata-tab": import("./Tab/Tab.js").StrataTab;
     "strata-tab-panel": import("./Tab/TabPanel.js").StrataTabPanel;
     "strata-tabs": import("./Tab/Tabs.js").StrataTabs;

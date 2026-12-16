@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/tile.js";
 
 async function mount<T extends HTMLElement>(tag: string): Promise<T> {
   const el = document.createElement(tag) as T;
@@ -67,36 +68,37 @@ describe("URL safety contract", () => {
     card.remove();
   });
 
-  it("strata-overlay strips javascript: URLs", async () => {
-    const overlay = (await mount("strata-overlay")) as HTMLElement & {
+  it("strata-tile strips javascript: hrefs", async () => {
+    const tile = (await mount("strata-tile")) as HTMLElement & {
       title: string;
-      url: string;
+      href: string;
       updateComplete: Promise<unknown>;
     };
-    overlay.title = "Overlay";
-    overlay.url = "javascript:alert(1)";
-    await overlay.updateComplete;
-    const link = overlay.querySelector("a.strata-overlay__title-link");
-    expect(link?.getAttribute("href") ?? "").not.toMatch(/^\s*javascript:/i);
-    overlay.remove();
+    tile.title = "Tile";
+    tile.href = "javascript:alert(1)";
+    await tile.updateComplete;
+    expect(tile.shadowRoot?.querySelector("a")).toBeNull();
+    tile.href = "https://example.test/x";
+    await tile.updateComplete;
+    expect(tile.shadowRoot?.querySelector("a")?.getAttribute("href")).toBe(
+      "https://example.test/x",
+    );
+    tile.remove();
   });
 
-  it("strata-overlay renders feature images as semantic images, not CSS backgrounds", async () => {
-    const overlay = (await mount("strata-overlay")) as HTMLElement & {
-      feature_image: string;
+  it("strata-tile renders the image as a semantic img, not a CSS background", async () => {
+    const tile = (await mount("strata-tile")) as HTMLElement & {
+      src: string;
       updateComplete: Promise<unknown>;
     };
-    overlay.feature_image = 'x.jpg");position:fixed;top:0';
-    await overlay.updateComplete;
-    const image = overlay.querySelector<HTMLImageElement>(
-      ".strata-overlay__image",
+    tile.src = 'x.jpg");position:fixed;top:0';
+    await tile.updateComplete;
+    const image = tile.shadowRoot?.querySelector<HTMLImageElement>(
+      ".strata-tile__image",
     );
     expect(image).toBeTruthy();
     expect(image?.getAttribute("src")).toBe('x.jpg");position:fixed;top:0');
-    expect(
-      overlay.querySelector(".strata-overlay")?.getAttribute("style") ?? "",
-    ).not.toContain("background");
-    overlay.remove();
+    tile.remove();
   });
 
   it("strata-button falls back to a native button for unsafe hrefs", async () => {

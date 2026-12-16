@@ -20,6 +20,13 @@ export default defineConfig({
         "strata-wiki.es": resolve(__dirname, "src/wiki.ts"),
         "strata-media.es": resolve(__dirname, "src/media.ts"),
         "strata-catalog.es": resolve(__dirname, "src/catalog.ts"),
+        "extras-tile": resolve(__dirname, "src/extras/tile.ts"),
+        "extras-auth-card": resolve(__dirname, "src/extras/auth-card.ts"),
+        "extras-theme-toggle": resolve(__dirname, "src/extras/theme-toggle.ts"),
+        "extras-viewer-settings": resolve(
+          __dirname,
+          "src/extras/viewer-settings.ts",
+        ),
       },
       name: "StrataElements",
       fileName: (_format, entryName) => `${entryName}.js`,

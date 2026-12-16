@@ -28,6 +28,26 @@
       "import": "./dist/strata-catalog.es.js",
       "default": "./dist/strata-catalog.es.js"
     },
+    "./extras/tile": {
+      "types": "./dist/extras-tile.d.ts",
+      "import": "./dist/extras-tile.js",
+      "default": "./dist/extras-tile.js"
+    },
+    "./extras/auth-card": {
+      "types": "./dist/extras-auth-card.d.ts",
+      "import": "./dist/extras-auth-card.js",
+      "default": "./dist/extras-auth-card.js"
+    },
+    "./extras/theme-toggle": {
+      "types": "./dist/extras-theme-toggle.d.ts",
+      "import": "./dist/extras-theme-toggle.js",
+      "default": "./dist/extras-theme-toggle.js"
+    },
+    "./extras/viewer-settings": {
+      "types": "./dist/extras-viewer-settings.d.ts",
+      "import": "./dist/extras-viewer-settings.js",
+      "default": "./dist/extras-viewer-settings.js"
+    },
     "./styles.css": "./dist/components.css"
   },
   "files": [
@@ -78,7 +98,7 @@
   "sideEffects": [
     "**/*.css",
     "./src/iconify.ts",
-    "./dist/strata-components.es.js"
+    "./dist/*.js"
   ],
   "peerDependencies": {
     "lit": "^3.3.3"

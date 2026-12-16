@@ -81,7 +81,7 @@ const curated: Record<string, CatalogStory[]> = {
       mobile: 1,
     }),
   ],
-  overlay: [],
+  tile: [],
   avatar: [
     story("initials", "Initials", "Base", { variant: "initials" }),
     story("photo", "Photo", "Composition", { variant: "photo" }),

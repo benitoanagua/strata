@@ -329,15 +329,13 @@ test.describe("STRATA responsive layout", () => {
     expect(paddingRight).toBeGreaterThanOrEqual(64);
   });
 
-  test("overlay preview mounts its content", async ({ page }) => {
+  test("tile preview mounts its content", async ({ page }) => {
     test.setTimeout(60_000);
-    await page.goto("/#/overlay");
+    await page.goto("/#/tile");
     await page.waitForTimeout(300);
+    await expect(page.locator(".preview-stage > strata-tile")).toBeAttached();
     await expect(
-      page.locator(".preview-stage > strata-overlay"),
-    ).toBeAttached();
-    await expect(
-      page.locator(".preview-stage > strata-overlay .strata-overlay"),
+      page.locator(".preview-stage > strata-tile .strata-tile"),
     ).toBeAttached();
   });
 

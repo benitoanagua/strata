@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/tile.js";
+import "../src/extras/auth-card.js";
+import "../src/extras/theme-toggle.js";
+import "../src/extras/viewer-settings.js";
 import { STRATA_COMPONENT_CATALOG } from "../src/elements/ComponentCatalog";
 
 const INTERACTIVE_SELECTOR = [

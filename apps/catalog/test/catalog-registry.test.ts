@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import "@strata-design-system/components";
+import "@strata-design-system/components/extras/tile";
+import "@strata-design-system/components/extras/auth-card";
+import "@strata-design-system/components/extras/theme-toggle";
+import "@strata-design-system/components/extras/viewer-settings";
 import { STRATA_COMPONENT_CATALOG } from "@strata-design-system/components";
 import { catalog, categories, entryById } from "../src/lib/componentRegistry";
 import { deriveControls } from "../src/lib/props";
