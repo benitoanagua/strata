@@ -41,7 +41,7 @@ test.describe("STRATA responsive layout", () => {
   for (const [fromId, toId] of [
     ["button", "card"],
     ["card", "grille"],
-    ["avatar", "overlay"],
+    ["avatar", "tile"],
   ]) {
     test(`Quick view selection switches the shared preview from ${fromId} to ${toId}`, async ({
       page,

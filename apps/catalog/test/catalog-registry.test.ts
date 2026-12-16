@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import "@strata-design-system/components";
 import "@strata-design-system/components/extras/tile";
-import "@strata-design-system/components/extras/auth-card";
 import "@strata-design-system/components/extras/theme-toggle";
 import "@strata-design-system/components/extras/viewer-settings";
+import "@strata-design-system/components/extras/logo";
+import "@strata-design-system/components/extras/grille";
+import "@strata-design-system/components/extras/carousel";
+import "@strata-design-system/components/extras/slideshow";
+import "@strata-design-system/components/extras/card";
 import { STRATA_COMPONENT_CATALOG } from "@strata-design-system/components";
 import { catalog, categories, entryById } from "../src/lib/componentRegistry";
 import { deriveControls } from "../src/lib/props";

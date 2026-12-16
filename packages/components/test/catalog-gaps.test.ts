@@ -2,6 +2,11 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import "../src/elements/index.ts";
 import "../src/extras/theme-toggle.js";
 import "../src/extras/viewer-settings.js";
+import "../src/extras/card.js";
+import "../src/extras/carousel.js";
+import "../src/extras/slideshow.js";
+import "../src/extras/grille.js";
+import "../src/extras/logo.js";
 
 async function mount<T extends HTMLElement>(tag: string): Promise<T> {
   const el = document.createElement(tag) as T;

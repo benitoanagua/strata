@@ -33,11 +33,6 @@
       "import": "./dist/extras-tile.js",
       "default": "./dist/extras-tile.js"
     },
-    "./extras/auth-card": {
-      "types": "./dist/extras-auth-card.d.ts",
-      "import": "./dist/extras-auth-card.js",
-      "default": "./dist/extras-auth-card.js"
-    },
     "./extras/theme-toggle": {
       "types": "./dist/extras-theme-toggle.d.ts",
       "import": "./dist/extras-theme-toggle.js",
@@ -47,6 +42,31 @@
       "types": "./dist/extras-viewer-settings.d.ts",
       "import": "./dist/extras-viewer-settings.js",
       "default": "./dist/extras-viewer-settings.js"
+    },
+    "./extras/logo": {
+      "types": "./dist/extras-logo.d.ts",
+      "import": "./dist/extras-logo.js",
+      "default": "./dist/extras-logo.js"
+    },
+    "./extras/grille": {
+      "types": "./dist/extras-grille.d.ts",
+      "import": "./dist/extras-grille.js",
+      "default": "./dist/extras-grille.js"
+    },
+    "./extras/carousel": {
+      "types": "./dist/extras-carousel.d.ts",
+      "import": "./dist/extras-carousel.js",
+      "default": "./dist/extras-carousel.js"
+    },
+    "./extras/slideshow": {
+      "types": "./dist/extras-slideshow.d.ts",
+      "import": "./dist/extras-slideshow.js",
+      "default": "./dist/extras-slideshow.js"
+    },
+    "./extras/card": {
+      "types": "./dist/extras-card.d.ts",
+      "import": "./dist/extras-card.js",
+      "default": "./dist/extras-card.js"
     },
     "./styles.css": "./dist/components.css"
   },

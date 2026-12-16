@@ -2,6 +2,7 @@ import "iconify-icon";
 import { registerStrataIcons } from "../iconify.js";
 import "./AppShell/AppShell.js";
 import "./PageHeader/PageHeader.js";
+import "./AuthCard/AuthCard.js";
 import "./CopyField/CopyField.js";
 import "./Timeline/Timeline.js";
 import "./Diff/Diff.js";
@@ -23,7 +24,7 @@ export { addCollection, addIcon, registerStrataIcons } from "../iconify.js";
 
 export { StrataAppShell } from "./AppShell/AppShell.js";
 export { StrataPageHeader } from "./PageHeader/PageHeader.js";
-export type { StrataAuthCard } from "./AuthCard/AuthCard.js";
+export { StrataAuthCard } from "./AuthCard/AuthCard.js";
 export { StrataCopyField } from "./CopyField/CopyField.js";
 export {
   StrataTimeline,
@@ -48,13 +49,14 @@ export { StrataAccordion } from "./Accordion/Accordion.js";
 export { StrataAccordionItem } from "./Accordion/AccordionItem.js";
 export { StrataButton } from "./Button/Button.js";
 export { StrataCloseButton } from "./CloseButton/CloseButton.js";
-export { StrataCard } from "./Card/Card.js";
-export { StrataCarousel } from "./Carousel/Carousel.js";
-export { StrataSlideshow } from "./Slideshow/Slideshow.js";
+export type { StrataCard } from "./Card/Card.js";
+export type { StrataCarousel } from "./Carousel/Carousel.js";
+export type { StrataSlideshow } from "./Slideshow/Slideshow.js";
 export { StrataSticky } from "./Sticky/Sticky.js";
-export { StrataGrille } from "./Grille/Grille.js";
-export { StrataGrilleItem } from "./Grille/GrilleItem.js";
-export { StrataLogo } from "./Logo/Logo.js";
+export type { StrataGrille } from "./Grille/Grille.js";
+export type { StrataGrilleItem } from "./Grille/GrilleItem.js";
+export type { StrataLogo } from "./Logo/Logo.js";
+export type { StrataTile } from "./Tile/Tile.js";
 export { StrataModal } from "./Modal/Modal.js";
 export { StrataTab } from "./Tab/Tab.js";
 export { StrataTabPanel } from "./Tab/TabPanel.js";

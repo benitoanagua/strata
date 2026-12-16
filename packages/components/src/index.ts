@@ -7,6 +7,7 @@ export * from "./types/slideshow.js";
 export * from "./types/sticky.js";
 export * from "./types/events.js";
 export * from "./types/modal.js";
+export * from "./types/tile.js";
 export * from "./types/tabs.js";
 export * from "./types/tree.js";
 export * from "./types/viewer-settings.js";

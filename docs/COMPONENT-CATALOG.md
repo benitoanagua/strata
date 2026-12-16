@@ -34,15 +34,15 @@ Alert · Badge · EmptyState · Progress · Skeleton · Spinner · Tooltip
 
 ## Surfaces
 
-Surface · Card · Dialog · Modal · Drawer · BottomSheet · Popover
+Surface · AuthCard · Dialog · Modal · Drawer · BottomSheet · Popover
 
 ## Extras
 
-Tile · ThemeToggle · AuthCard · ViewerSettings — opt-in components, always documented in the catalog but excluded from the main entrypoint. Import each individually via `@strata-design-system/components/extras/<name>`.
+Tile · ThemeToggle · ViewerSettings · Logo · Grille · Carousel · Slideshow · Card — opt-in components, always documented in the catalog but excluded from the main entrypoint. Import each individually via `@strata-design-system/components/extras/<name>`.
 
 ## Data & Content
 
-DataTable · DescriptionList · Pagination · CursorPagination · List · ListItem · Accordion · Carousel · Slideshow · Grille · Avatar · Divider · Logo · Prose · CodeBlock
+DataTable · DescriptionList · Pagination · CursorPagination · List · ListItem · Accordion · Avatar · Divider · Prose · CodeBlock
 
 ## Editorial
 

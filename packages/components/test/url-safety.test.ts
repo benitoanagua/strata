@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import "../src/elements/index.ts";
 import "../src/extras/tile.js";
+import "../src/extras/card.js";
 
 async function mount<T extends HTMLElement>(tag: string): Promise<T> {
   const el = document.createElement(tag) as T;
@@ -68,36 +69,41 @@ describe("URL safety contract", () => {
     card.remove();
   });
 
-  it("strata-tile strips javascript: hrefs", async () => {
+  it("strata-tile strips javascript: urls and tag urls", async () => {
     const tile = (await mount("strata-tile")) as HTMLElement & {
       title: string;
-      href: string;
+      url: string;
+      tag_name: string;
+      tag_url: string;
       updateComplete: Promise<unknown>;
     };
     tile.title = "Tile";
-    tile.href = "javascript:alert(1)";
+    tile.url = "javascript:alert(1)";
+    tile.tag_name = "Tag";
+    tile.tag_url = "javascript:alert(1)";
     await tile.updateComplete;
-    expect(tile.shadowRoot?.querySelector("a")).toBeNull();
-    tile.href = "https://example.test/x";
+    expect(tile.querySelector("a.strata-tile__title-link")).toBeNull();
+    expect(tile.querySelector("a.strata-tile__category-link")).toBeNull();
+    expect(tile.querySelector(".strata-tile__category-label")).toBeTruthy();
+    tile.url = "https://example.test/x";
     await tile.updateComplete;
-    expect(tile.shadowRoot?.querySelector("a")?.getAttribute("href")).toBe(
-      "https://example.test/x",
-    );
+    expect(
+      tile.querySelector("a.strata-tile__title-link")?.getAttribute("href"),
+    ).toBe("https://example.test/x");
     tile.remove();
   });
 
-  it("strata-tile renders the image as a semantic img, not a CSS background", async () => {
+  it("strata-tile renders the feature image as a semantic img", async () => {
     const tile = (await mount("strata-tile")) as HTMLElement & {
-      src: string;
+      feature_image: string;
       updateComplete: Promise<unknown>;
     };
-    tile.src = 'x.jpg");position:fixed;top:0';
+    tile.feature_image = "https://example.test/hero.jpg";
     await tile.updateComplete;
-    const image = tile.shadowRoot?.querySelector<HTMLImageElement>(
-      ".strata-tile__image",
+    const image = tile.querySelector<HTMLImageElement>(
+      "img.strata-tile__image",
     );
-    expect(image).toBeTruthy();
-    expect(image?.getAttribute("src")).toBe('x.jpg");position:fixed;top:0');
+    expect(image?.getAttribute("src")).toBe("https://example.test/hero.jpg");
     tile.remove();
   });
 

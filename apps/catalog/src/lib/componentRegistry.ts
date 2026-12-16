@@ -964,7 +964,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   {
     id: "card",
     name: "Card",
-    category: "Surfaces",
+    category: "Extras",
     tagName: "strata-card",
     description:
       "An editorial card with feature media and metadata and responsive media placement.",
@@ -1149,21 +1149,51 @@ const catalogEntries: CatalogEntrySeed[] = [
     name: "Tile",
     category: "Extras",
     tagName: "strata-tile",
-    description:
-      "Background image with a short overlaid title on a contrast scrim; renders as a link when href is set.",
+    description: "Text and metadata layered over a background image.",
     maturity: "beta",
+    controlAllowlist: [
+      "heading",
+      "title",
+      "url",
+      "feature_image",
+      "image_alt",
+      "tag_name",
+      "tag_url",
+      "author_name",
+      "published_at",
+      "reading_time",
+      "aspect_ratio",
+      "monochrome",
+      "align",
+      "position",
+    ],
     controls: [
-      text("src", "Image", "https://picsum.photos/seed/strata-tile/1200/900"),
-      text("title", "Title", "Reportaje"),
-      text("href", "Link", "/article"),
-      text("alt", "Image alt", ""),
+      num("heading", "Heading level", 2),
+      text("title", "Title", "Tile title"),
+      text("url", "Url", "/article"),
+      text(
+        "feature_image",
+        "Feature image",
+        "https://picsum.photos/seed/strata-tile/1200/900",
+      ),
+      text("image_alt", "Image alt", ""),
+      text("tag_name", "Tag", "Reportaje"),
+      text("tag_url", "Tag URL", "/category/reportaje"),
+      text("author_name", "Author", "Ana Ríos"),
+      text("published_at", "Published", "12 Nov 2026"),
+      text("reading_time", "Reading time", "5 min read"),
+      select("aspect_ratio", "Aspect ratio", "monitor", [
+        "square",
+        "video",
+        "monitor",
+      ]),
+      select("position", "Position", "center", ["top", "center", "bottom"]),
+      select("align", "Align", "center", ["start", "center", "end"]),
+      bool("monochrome", "Monochrome images", true),
     ],
-    slots: [
-      { name: "default", description: "Supporting text under the title." },
-    ],
-    a11y: "Renders an anchor when href is set (link gets an accessible name from the overlaid title and focus-visible ring) or a plain container otherwise. The scrim preserves text contrast; empty alt marks the image decorative.",
+    a11y: "Article landmark with configurable heading; title is linked only when URL is safe and non-empty. Informative images accept image-alt; empty alt marks decorative imagery. Category and metadata fields render automatically when provided; title and metadata follow Card typography; the full image scrim preserves text contrast and theme colors inherit the active design tokens.",
     notes:
-      "Opt-in Extras component: import @strata-design-system/components/extras/tile. Aspect ratio defaults to 16/9 and can be overridden with the --strata-tile-ratio custom property. Unsafe href values are dropped.",
+      "Successor of the removed strata-overlay component: identical presentation and API under the Tile identity. Monochrome is a Strata presentation extension (default true); theme always follows the active design tokens. Full applies a dark image scrim for readable contrast. Category links render as actions; unlinked categories render as badges. Use image-alt for informative images; leave empty for decorative imagery. Opt-in Extras component: import @strata-design-system/components/extras/tile.",
   },
   {
     id: "theme-toggle",
@@ -1339,7 +1369,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   {
     id: "carousel",
     name: "Carousel",
-    category: "Data & Content",
+    category: "Extras",
     tagName: "strata-carousel",
     description:
       "A responsive horizontal track for browsing multiple content items.",
@@ -1386,7 +1416,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     id: "slideshow",
     fill: true,
     name: "Slideshow",
-    category: "Data & Content",
+    category: "Extras",
     tagName: "strata-slideshow",
     description:
       "A single active slide with editorial navigation and optional transitions.",
@@ -1429,7 +1459,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     id: "grille",
     fill: true,
     name: "Grille",
-    category: "Data & Content",
+    category: "Extras",
     tagName: "strata-grille",
     description:
       "A responsive content grid with source-style spacing and divider tones.",
@@ -1497,7 +1527,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   {
     id: "logo",
     name: "Logo",
-    category: "Data & Content",
+    category: "Extras",
     tagName: "strata-logo",
     description: "The STRATA brand mark.",
     maturity: "stable",
@@ -2244,7 +2274,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   {
     id: "auth-card",
     name: "AuthCard",
-    category: "Extras",
+    category: "Surfaces",
     tagName: "strata-auth-card",
     description:
       "Centered sign-in/access card with a real h1, description and actions slot.",

@@ -11,8 +11,11 @@ import type {
 } from "../../types/card.js";
 import { TitleRendererMixin } from "../../mixins/TitleRenderer.js";
 import { safeHref } from "../../utils/items.js";
+import { adoptLightDomStyles } from "../../utils/light-dom-styles.js";
 import "../Badge/Badge.js";
 import "../Avatar/Avatar.js";
+
+adoptLightDomStyles(componentCSS, "strata-card");
 
 // Aplicar el mixin a la clase base
 const BaseClass = TitleRendererMixin(LitElement);

@@ -521,6 +521,8 @@ test("Tile preview renders the overlaid title scrim", async ({ page }) => {
   await page.goto("/#/tile");
   const tile = page.locator(".preview-stage > strata-tile");
   await expect(tile).toBeAttached();
-  await expect(tile.locator(".strata-tile__scrim")).toBeAttached();
-  await expect(tile.locator(".strata-tile__title")).toHaveText("Reportaje");
+  const article = tile.locator("article.strata-tile");
+  await expect(article).toHaveClass(/strata-tile--fill-full/);
+  await expect(article).toHaveClass(/strata-tile--has-image/);
+  await expect(article.locator(".strata-tile__title")).toHaveText("Tile title");
 });

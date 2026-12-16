@@ -1,12 +1,15 @@
 import { LitElement, html, unsafeCSS } from "lit";
 import { customElement } from "lit/decorators.js";
-import mainCSS from "../../main.css?inline";
+import componentCSS from "./Logo.css?inline";
+import { adoptLightDomStyles } from "../../utils/light-dom-styles.js";
+
+adoptLightDomStyles(componentCSS, "strata-logo");
 
 const STRATA_WORDMARK = "Strata";
 
 @customElement("strata-logo")
 export class StrataLogo extends LitElement {
-  static styles = [unsafeCSS(mainCSS)];
+  static styles = [unsafeCSS(componentCSS)];
 
   // El componente usa el sistema de estilos global de STRATA
   protected createRenderRoot() {

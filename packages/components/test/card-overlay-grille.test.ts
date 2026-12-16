@@ -1,5 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/card.js";
+import "../src/extras/grille.js";
 
 async function mount<T extends HTMLElement>(tag: string): Promise<T> {
   const el = document.createElement(tag) as T;

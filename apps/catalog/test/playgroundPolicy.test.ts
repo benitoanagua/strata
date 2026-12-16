@@ -20,9 +20,12 @@ function control(id: string, name: string) {
 }
 
 describe("rich preview fixture policy", () => {
-  it.each(["card", "grille"])("%s receives a rich preview fixture", (id) => {
-    expect(usesRichPreviewFixture(id)).toBe(true);
-  });
+  it.each(["card", "tile", "grille"])(
+    "%s receives a rich preview fixture",
+    (id) => {
+      expect(usesRichPreviewFixture(id)).toBe(true);
+    },
+  );
 
   it.each(["button", "dialog", "accordion"])(
     "%s uses standard source defaults",
@@ -50,6 +53,15 @@ describe("rich preview fixture policy", () => {
       show_meta: false,
       show_category: false,
     });
+  });
+
+  it("seeds Tile metadata and category in its rich preview", () => {
+    const defaults = { show_meta: false, show_category: false };
+    expect(initialPlaygroundValues("tile", defaults)).toEqual({
+      show_meta: true,
+      show_category: true,
+    });
+    expect(defaults).toEqual({ show_meta: false, show_category: false });
   });
 
   it("keeps Grille column counts integral and within the 1–6 contract", () => {

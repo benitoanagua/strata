@@ -1,5 +1,5 @@
 /** Components with editorial fixtures that seed a richer initial preview. */
-export const RICH_PREVIEW_FIXTURE_IDS = ["card", "grille"] as const;
+export const RICH_PREVIEW_FIXTURE_IDS = ["card", "tile", "grille"] as const;
 
 export type RichPreviewFixtureId = (typeof RICH_PREVIEW_FIXTURE_IDS)[number];
 
@@ -19,6 +19,8 @@ export function initialPlaygroundValues<
       show_meta: true,
       show_category: true,
     });
+  } else if (id === "tile") {
+    Object.assign(values, { show_meta: true, show_category: true });
   }
   return values;
 }

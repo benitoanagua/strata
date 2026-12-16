@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
 import "../src/elements/index.js";
-import "../src/extras/auth-card.js";
 
 type Mounted = HTMLElement & { updateComplete: Promise<boolean> };
 

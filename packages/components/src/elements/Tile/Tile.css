@@ -1,30 +1,79 @@
 .strata-tile {
-  --strata-tile-ratio: 16 / 9;
+  --tile-ink: var(--strata-color-text-primary);
   position: relative;
-  display: block;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 160px;
   overflow: hidden;
-  aspect-ratio: var(--strata-tile-ratio);
-  border-radius: var(--strata-radius-medium);
-  background: var(--strata-color-surface-subtle);
-  color: var(--strata-color-white);
-  text-decoration: none;
+  aspect-ratio: 4 / 3;
+  color: var(--tile-ink);
+  background: var(--strata-color-surface-page);
+}
+
+.strata-tile--align-start {
+  --tile-meta-justify: flex-start;
+  --tile-text-align: left;
+  justify-content: flex-start;
+}
+.strata-tile--align-center {
+  --tile-meta-justify: center;
+  --tile-text-align: center;
+  justify-content: center;
+}
+.strata-tile--align-end {
+  --tile-meta-justify: flex-end;
+  --tile-text-align: right;
+  justify-content: flex-end;
+}
+.strata-tile--position-top {
+  align-items: flex-start;
+}
+.strata-tile--position-center {
+  align-items: center;
+}
+.strata-tile--position-bottom {
+  align-items: flex-end;
+}
+.strata-tile--aspect-square {
+  aspect-ratio: 1 / 1;
+}
+.strata-tile--aspect-video {
+  aspect-ratio: 16 / 9;
+}
+.strata-tile--aspect-monitor {
+  aspect-ratio: 4 / 3;
 }
 
 .strata-tile__image {
   position: absolute;
   inset: 0;
+  z-index: -2;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
 }
 
-.strata-tile__scrim {
+.strata-tile--monochrome .strata-tile__image {
+  filter: grayscale(1);
+}
+
+.strata-tile--fill-full::before {
+  content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    color-mix(in srgb, var(--strata-color-black) 18%, transparent),
-    color-mix(in srgb, var(--strata-color-black) 62%, transparent)
-  );
+  z-index: -1;
+  background: color-mix(in srgb, var(--strata-color-black) 52%, transparent);
+  pointer-events: none;
+}
+
+.strata-tile--fill-full {
+  --tile-ink: var(--strata-color-white);
 }
 
 .strata-tile__content {
@@ -32,23 +81,141 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--strata-space-1);
-  height: 100%;
-  justify-content: flex-end;
-  padding: var(--strata-space-4);
+  gap: var(--strata-space-3);
+  width: 100%;
+  max-width: min(42rem, calc(100% - 2 * var(--strata-space-4)));
+  min-width: 0;
+  margin: var(--strata-space-4);
+  padding: 0;
+  color: var(--tile-ink);
+  text-align: var(--tile-text-align, left);
+  background: transparent;
 }
 
-.strata-tile__title {
-  font: var(--strata-type-headline-small) var(--strata-font-serif);
+.strata-tile__category {
+  display: flex;
+  align-self: var(--tile-content-align, flex-start);
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  color: var(--tile-ink);
+  font: var(--strata-type-label-medium) var(--strata-font-sans);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.strata-tile--align-center {
+  --tile-content-align: center;
+}
+.strata-tile--align-end {
+  --tile-content-align: flex-end;
+}
+.strata-tile__category-link,
+.strata-tile__category-label {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--tile-ink) 72%, transparent);
+  border-radius: var(--strata-radius-small);
+  color: var(--tile-ink);
+  background: color-mix(in srgb, var(--strata-color-black) 16%, transparent);
+  text-decoration: none;
   line-height: 1.2;
 }
-
-.strata-tile__content ::slotted(*) {
-  font: var(--strata-type-body-small) var(--strata-font-sans);
-  color: color-mix(in srgb, var(--strata-color-white) 82%, transparent);
+.strata-tile__category-link:hover {
+  background: color-mix(in srgb, var(--tile-ink) 16%, transparent);
+  border-color: var(--tile-ink);
 }
-
-a.strata-tile:focus-visible {
+.strata-tile__category-link:focus-visible {
   outline: 2px solid var(--strata-color-focus-ring);
   outline-offset: 2px;
+}
+
+.strata-tile__title,
+.strata-tile__title-link > * {
+  margin: 0;
+  color: var(--tile-ink);
+  font-family: var(--strata-font-serif);
+  overflow-wrap: anywhere;
+}
+
+.strata-tile__title-link {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  color: var(--tile-ink);
+  text-decoration: none;
+  border-radius: 0;
+  font: var(--strata-type-headline-medium) var(--strata-font-serif);
+}
+
+.strata-tile__title-link:hover {
+  color: var(--tile-ink);
+  text-decoration: none;
+}
+
+.strata-tile__title-link:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 4px;
+  text-decoration-color: currentColor;
+}
+
+.strata-tile__meta {
+  display: flex;
+  justify-content: var(--tile-meta-justify, flex-start);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  color: var(--tile-ink);
+  font: var(--strata-type-label-medium) var(--strata-font-mono);
+  line-height: 1.5;
+  list-style: none;
+}
+
+.strata-tile__meta-item {
+  min-width: 0;
+  color: var(--tile-ink);
+  opacity: 0.82;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.strata-tile__meta-item + .strata-tile__meta-item {
+  border-left: 1px solid color-mix(in srgb, var(--tile-ink) 45%, transparent);
+  padding-left: 10px;
+}
+
+@media (max-width: 768px) {
+  .strata-tile__content {
+    max-width: calc(100% - 2 * var(--strata-space-3));
+    margin: var(--strata-space-3);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strata-tile__title-link {
+    transition: text-decoration-color var(--strata-motion-fast)
+      var(--strata-ease-standard);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strata-tile *,
+  .strata-tile *::before,
+  .strata-tile *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.strata-tile--font-supplement .strata-tile__title,
+.strata-tile--font-sans .strata-tile__title,
+.strata-tile--font-supplement .strata-tile__title-link > *,
+.strata-tile--font-sans .strata-tile__title-link > * {
+  font-family: var(--strata-font-sans);
 }

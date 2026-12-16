@@ -37,7 +37,7 @@ ADR: [0002 — Wiki and media profiles](adr/0002-wiki-media-profiles.md).
 
 ### Extras
 
-Four components are opt-in Extras: `Tile`, `AuthCard`, `ThemeToggle` and `ViewerSettings`. They are always visible and documented in the catalog, but the main entrypoint neither registers nor bundles them. Each ships as an independent subpath export — `@strata-design-system/components/extras/tile`, `/extras/auth-card`, `/extras/theme-toggle` and `/extras/viewer-settings` (`src/extras/*.ts`, `dist/extras-*.js`) — so consumers import and register exactly what they need. `strata-overlay` was removed; `strata-tile` replaces its visual role (background image with an overlaid title).
+Eight components are opt-in Extras: `Tile`, `ThemeToggle`, `ViewerSettings`, `Logo`, `Grille`, `Carousel`, `Slideshow` and `Card`. They are always visible and documented in the catalog, but the main entrypoint neither registers nor bundles them. Each ships as an independent subpath export — `@strata-design-system/components/extras/<name>` for `tile`, `theme-toggle`, `viewer-settings`, `logo`, `grille`, `carousel`, `slideshow` and `card` (`src/extras/*.ts`, `dist/extras-*.js`) — so consumers import and register exactly what they need. `AuthCard` stays in Core. `strata-overlay` was removed; `strata-tile` is its faithful successor under the Tile identity (same structure, styles, API and behavior, renamed).
 
 ## Packages
 

@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/card.js";
+import "../src/extras/carousel.js";
+import "../src/extras/slideshow.js";
 
 describe("STRATA element registration", () => {
   const names = [
