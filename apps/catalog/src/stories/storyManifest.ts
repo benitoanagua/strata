@@ -132,6 +132,180 @@ const curated: Record<string, CatalogStory[]> = {
         "</table>",
     },
   ],
+  list: [
+    {
+      id: "leading-icons",
+      title: "Leading icons",
+      group: "Composition" as StoryGroup,
+      args: {},
+      slotHtml:
+        '<strata-list-item href="#/list-item">' +
+        '<iconify-icon slot="leading" icon="carbon:document"></iconify-icon>' +
+        '<span slot="title">Artículo publicado</span>' +
+        '<span slot="description">Ana Beltrán · 19 dic</span>' +
+        "</strata-list-item>" +
+        '<strata-list-item href="#/list-item">' +
+        '<iconify-icon slot="leading" icon="carbon:folder"></iconify-icon>' +
+        '<span slot="title">Informe archivado</span>' +
+        '<span slot="description">Carlos Méndez · 02 nov</span>' +
+        "</strata-list-item>" +
+        '<strata-list-item href="#/list-item">' +
+        '<iconify-icon slot="leading" icon="carbon:edit"></iconify-icon>' +
+        '<span slot="title">Borrador</span>' +
+        '<span slot="description">María Fernández · sin publicar</span>' +
+        "</strata-list-item>",
+    },
+    {
+      id: "avatars",
+      title: "Avatars",
+      group: "Composition" as StoryGroup,
+      args: {},
+      slotHtml:
+        "<strata-list-item>" +
+        '<strata-avatar slot="leading" variant="initials" size="small" label="Ana Beltrán"></strata-avatar>' +
+        '<span slot="title">Ana Beltrán</span>' +
+        '<span slot="description">Editora jefe</span>' +
+        '<strata-badge slot="trailing" tone="success" label="Activo"></strata-badge>' +
+        "</strata-list-item>" +
+        "<strata-list-item>" +
+        '<strata-avatar slot="leading" variant="initials" size="small" label="Carlos Méndez"></strata-avatar>' +
+        '<span slot="title">Carlos Méndez</span>' +
+        '<span slot="description">Corresponsal</span>' +
+        '<strata-badge slot="trailing" tone="warning" label="Vacaciones"></strata-badge>' +
+        "</strata-list-item>" +
+        "<strata-list-item>" +
+        '<strata-avatar slot="leading" variant="initials" size="small" label="María Fernández"></strata-avatar>' +
+        '<span slot="title">María Fernández</span>' +
+        '<span slot="description">Redactora</span>' +
+        '<strata-badge slot="trailing" tone="neutral" label="Nuevo"></strata-badge>' +
+        "</strata-list-item>",
+    },
+    {
+      id: "trailing-badges",
+      title: "Trailing badges",
+      group: "Composition" as StoryGroup,
+      args: {},
+      slotHtml:
+        '<strata-list-item title="Artículo publicado" description="Ana Beltrán · 19 dic">' +
+        '<strata-badge slot="trailing" tone="success" label="Publicado"></strata-badge>' +
+        "</strata-list-item>" +
+        '<strata-list-item title="Informe de auditoría" description="Carlos Méndez · 02 nov">' +
+        '<strata-badge slot="trailing" tone="warning" label="Revisión"></strata-badge>' +
+        "</strata-list-item>" +
+        '<strata-list-item title="Borrador" description="María Fernández · hoy">' +
+        '<strata-badge slot="trailing" tone="neutral" label="Borrador"></strata-badge>' +
+        "</strata-list-item>",
+    },
+    {
+      id: "metadata",
+      title: "Metadata",
+      group: "Composition" as StoryGroup,
+      args: {},
+      slotHtml:
+        '<strata-list-item title="Mercados de barrio" meta="Ana Beltrán · 19 dic · 6 min">' +
+        '<span slot="description">Un censo visual de los mercados municipales.</span>' +
+        "</strata-list-item>" +
+        '<strata-list-item title="El archivo del tranvía" meta="Carlos Méndez · 12 nov · 9 min">' +
+        '<span slot="description">Fotografías recuperadas del archivo municipal.</span>' +
+        "</strata-list-item>" +
+        '<strata-list-item title="Guía de fiscalización" meta="María Fernández · 03 dic · 4 min">' +
+        '<span slot="description">Cómo leer un presupuesto municipal.</span>' +
+        "</strata-list-item>",
+    },
+    {
+      id: "interactive",
+      title: "Interactive · links",
+      group: "States" as StoryGroup,
+      args: { divided: true },
+      slotHtml:
+        '<strata-list-item href="#/list-item">' +
+        '<span slot="title">Artículo publicado</span>' +
+        '<span slot="description">Ana Beltrán · 19 dic</span>' +
+        '<iconify-icon slot="trailing" icon="carbon:arrow-right"></iconify-icon>' +
+        "</strata-list-item>" +
+        '<strata-list-item href="#/list-item">' +
+        '<span slot="title">Informe archivado</span>' +
+        '<span slot="description">Carlos Méndez · 02 nov</span>' +
+        '<iconify-icon slot="trailing" icon="carbon:arrow-right"></iconify-icon>' +
+        "</strata-list-item>" +
+        '<strata-list-item href="#/list-item">' +
+        '<span slot="title">Guía de lectura</span>' +
+        '<span slot="description">María Fernández · 28 oct</span>' +
+        '<iconify-icon slot="trailing" icon="carbon:arrow-right"></iconify-icon>' +
+        "</strata-list-item>",
+    },
+    {
+      id: "actions",
+      title: "Actions",
+      group: "Composition" as StoryGroup,
+      args: { divided: true },
+      slotHtml:
+        '<strata-list-item title="Artículo publicado" description="Ana Beltrán · 19 dic">' +
+        '<strata-icon-button slot="actions" size="small" icon="carbon:edit" label="Editar"></strata-icon-button>' +
+        '<strata-icon-button slot="actions" size="small" icon="carbon:share" label="Compartir"></strata-icon-button>' +
+        '<strata-icon-button slot="actions" size="small" icon="carbon:document" label="Descargar"></strata-icon-button>' +
+        "</strata-list-item>" +
+        '<strata-list-item title="Informe de auditoría" description="Carlos Méndez · 02 nov">' +
+        '<strata-icon-button slot="actions" size="small" icon="carbon:edit" label="Editar"></strata-icon-button>' +
+        '<strata-icon-button slot="actions" size="small" icon="carbon:share" label="Compartir"></strata-icon-button>' +
+        '<strata-icon-button slot="actions" size="small" icon="carbon:document" label="Descargar"></strata-icon-button>' +
+        "</strata-list-item>" +
+        '<strata-list-item title="Borrador" description="María Fernández · hoy">' +
+        '<strata-icon-button slot="actions" size="small" icon="carbon:edit" label="Editar"></strata-icon-button>' +
+        '<strata-icon-button slot="actions" size="small" icon="carbon:close" label="Eliminar"></strata-icon-button>' +
+        "</strata-list-item>",
+    },
+    {
+      id: "compact-divided",
+      title: "Compact · divided",
+      group: "Appearance" as StoryGroup,
+      args: { density: "compact", divided: true },
+      slotHtml:
+        '<strata-list-item title="Artículo publicado" description="Ana Beltrán · 19 dic"></strata-list-item>' +
+        '<strata-list-item title="Informe de auditoría" description="Carlos Méndez · 02 nov"></strata-list-item>' +
+        '<strata-list-item title="Borrador" description="María Fernández · hoy"></strata-list-item>' +
+        '<strata-list-item title="Guía de lectura" description="María Fernández · 28 oct"></strata-list-item>',
+    },
+    {
+      id: "ordered",
+      title: "Ordered",
+      group: "States" as StoryGroup,
+      args: { ordered: true, divided: true },
+      slotHtml:
+        '<strata-list-item title="Recopilar fuentes primarias"></strata-list-item>' +
+        '<strata-list-item title="Verificar atribución y licencias"></strata-list-item>' +
+        '<strata-list-item title="Revisión editorial en dos rondas"></strata-list-item>' +
+        '<strata-list-item title="Publicación y archivado"></strata-list-item>',
+    },
+    {
+      id: "long-content",
+      title: "Long content",
+      group: "Responsive" as StoryGroup,
+      args: { divided: true },
+      slotHtml:
+        "<strata-list-item>" +
+        '<span slot="title">Artículo publicado tras dos rondas de revisión editorial y verificación de fuentes primarias</span>' +
+        '<span slot="description">Ana Beltrán · 19 dic · Una descripción deliberadamente larga que debe ajustarse en varias líneas sin desbordar el contenedor ni comprimir las regiones laterales.</span>' +
+        '<strata-badge slot="trailing" tone="success" label="Publicado"></strata-badge>' +
+        "</strata-list-item>" +
+        "<strata-list-item>" +
+        '<span slot="title">Borrador</span>' +
+        '<span slot="description">María Fernández · Documento en curso con una descripción extensa que explica el alcance de la pieza, las fuentes pendientes de verificar y las decisiones editoriales abiertas antes de la siguiente reunión de la redacción.</span>' +
+        '<strata-badge slot="trailing" tone="neutral" label="Borrador"></strata-badge>' +
+        "</strata-list-item>",
+    },
+    {
+      id: "disabled-selected",
+      title: "Disabled & selected",
+      group: "States" as StoryGroup,
+      args: { divided: true },
+      slotHtml:
+        '<strata-list-item selected title="Artículo actual" description="Ana Beltrán · 19 dic"></strata-list-item>' +
+        '<strata-list-item disabled title="Informe archivado" description="Carlos Méndez · 02 nov"></strata-list-item>' +
+        '<strata-list-item href="#/list-item" disabled title="Enlace deshabilitado" description="María Fernández · hoy"></strata-list-item>' +
+        '<strata-list-item title="Borrador" description="María Fernández · pendiente"></strata-list-item>',
+    },
+  ],
   "description-list": [
     {
       id: "vertical-divider-long-values",

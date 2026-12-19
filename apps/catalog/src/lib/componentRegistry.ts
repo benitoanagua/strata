@@ -1329,34 +1329,68 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Data & Content",
     tagName: "strata-list",
     description:
-      "Flexible list rows with surface, bordered and compact presentations.",
+      "Composable collection rows: leading, content, trailing and actions regions per item, with plain/surface/bordered surfaces, compact density, dividers and ordered numbering.",
     maturity: "stable",
     controls: [
       select("variant", "Variant", "plain", ["plain", "surface", "bordered"]),
       select("density", "Density", "comfortable", ["comfortable", "compact"]),
       num("columns", "Columns", 1),
       bool("divided", "Divided"),
+      bool("ordered", "Ordered"),
       text("label", "Label", "List"),
     ],
     slotHtml:
-      '<strata-list-item title="First item" description="Supporting text."></strata-list-item>' +
-      '<strata-list-item title="Second item" description="Supporting text."></strata-list-item>' +
-      '<strata-list-item title="Third item" description="Supporting text."></strata-list-item>',
+      '<strata-list-item href="#/list-item">' +
+      '<iconify-icon slot="leading" icon="carbon:document"></iconify-icon>' +
+      '<span slot="title">Artículo publicado</span>' +
+      '<span slot="description">Ana Beltrán · 19 dic</span>' +
+      '<strata-badge slot="trailing" tone="success" label="Publicado"></strata-badge>' +
+      "</strata-list-item>" +
+      '<strata-list-item title="Documento pendiente" description="Carlos Méndez · revisión"></strata-list-item>' +
+      '<strata-list-item title="Borrador" description="María Fernández · sin publicar"></strata-list-item>',
     slots: [{ name: "default", description: "strata-list-item children." }],
+    a11y: "role=list with labelled regions; rows render role=listitem with aria-posinset/aria-setsize; ordered lists expose visual ordinals and positions to assistive technology.",
   },
   {
     id: "list-item",
     name: "ListItem",
     category: "Data & Content",
     tagName: "strata-list-item",
-    description: "A titled row inside a list.",
+    description:
+      "One composable list row: leading, content (title/description/meta slots or props), trailing and actions regions; href turns the content into a native link.",
     maturity: "stable",
     controls: [
       text("title", "Title", "Item title"),
       text("description", "Description", "Supporting description."),
+      text("meta", "Meta", ""),
       text("href", "Href"),
+      text("highlight", "Highlight", ""),
+      bool("disabled", "Disabled"),
+      bool("selected", "Selected"),
     ],
-    a11y: "Renders as article role=listitem inside strata-list.",
+    slotHtml:
+      '<iconify-icon slot="leading" icon="carbon:user-avatar"></iconify-icon>' +
+      '<strata-badge slot="trailing" tone="info" label="Editor"></strata-badge>' +
+      '<strata-icon-button slot="actions" size="small" icon="carbon:menu" label="Acciones"></strata-icon-button>',
+    slots: [
+      { name: "leading", description: "Icon, avatar, thumbnail or status." },
+      { name: "title", description: "Primary text; overrides the title prop." },
+      {
+        name: "description",
+        description: "Secondary text; overrides the description prop.",
+      },
+      { name: "meta", description: "Metadata line; overrides the meta prop." },
+      { name: "trailing", description: "Badge, date, counter or chevron." },
+      {
+        name: "actions",
+        description: "Independent actions laid out outside the row link.",
+      },
+      {
+        name: "default",
+        description: "Custom content inside the content region.",
+      },
+    ],
+    a11y: "Renders role=listitem inside strata-list. With href the content region is a native link; actions sit outside it so controls never trigger navigation. selected exposes aria-current; disabled suppresses the link.",
   },
   {
     id: "accordion",

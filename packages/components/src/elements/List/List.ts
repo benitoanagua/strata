@@ -2,6 +2,17 @@ import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
+/**
+ * A lightweight collection of `strata-list-item` rows — documents, users,
+ * notifications, records. The list owns spacing, density, dividers and
+ * ordering; each item owns its own regions (leading, content, trailing,
+ * actions).
+ *
+ * `ordered` numbers the rows visually (each item reads its position from
+ * the list) and exposes `aria-posinset`/`aria-setsize` to assistive
+ * technology. `divided` draws a hairline between rows, `density="compact"`
+ * tightens vertical rhythm, and `variant` offers opt-in surface treatments.
+ */
 @customElement("strata-list")
 export class StrataList extends StrataElement {
   static styles = [
@@ -57,17 +68,31 @@ export class StrataList extends StrataElement {
     `,
   ];
   @property({ type: Boolean, reflect: true }) divided = false;
+  @property({ type: Boolean, reflect: true }) ordered = false;
   @property({ type: String, reflect: true }) variant:
     "plain" | "surface" | "bordered" = "plain";
   @property({ type: String, reflect: true }) density:
     "comfortable" | "compact" = "comfortable";
   @property({ type: Number }) columns = 1;
   @property({ type: String }) label = "";
+
+  private handleSlotChange = (event: Event) => {
+    const slot = event.target as HTMLSlotElement;
+    for (const el of slot.assignedElements({ flatten: true })) {
+      (el as { reindex?: () => void }).reindex?.();
+    }
+  };
+
   protected override updated() {
     const columns = Math.min(4, Math.max(1, Math.floor(this.columns) || 1));
     this.renderRoot
       .querySelector<HTMLElement>(".strata-list")
       ?.style.setProperty("--_cols", String(columns));
+    // `ordered` changes do not fire slotchange; refresh positions anyway.
+    this.renderRoot
+      .querySelector("slot")
+      ?.assignedElements({ flatten: true })
+      .forEach((el) => (el as { reindex?: () => void }).reindex?.());
   }
   render() {
     return html`<div
@@ -75,7 +100,7 @@ export class StrataList extends StrataElement {
       role="list"
       aria-label=${this.label || this.t("control.list")}
     >
-      <slot></slot>
+      <slot @slotchange=${this.handleSlotChange}></slot>
     </div>`;
   }
 }
