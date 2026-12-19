@@ -1,5 +1,13 @@
 # @strata-design-system/prose
 
+## 0.2.0-next.6
+
+### Patch Changes
+
+- Updated dependencies [1a22172]
+- Updated dependencies [6e9f0e5]
+  - @strata-design-system/tokens@0.2.0-next.6
+
 ## 0.2.0-next.5
 
 ### Minor Changes
