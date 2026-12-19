@@ -35,6 +35,12 @@ export class StrataList extends StrataElement {
       ::slotted(strata-list-item) {
         min-width: 0;
       }
+      /* Card variants already pad the item host; the row keeps zero
+         inline padding so hover surfaces and content share one edge. */
+      :host([variant="surface"]) ::slotted(strata-list-item),
+      :host([variant="bordered"]) ::slotted(strata-list-item) {
+        --_item-padding-x: 0px;
+      }
       :host([variant="surface"]) ::slotted(strata-list-item) {
         padding: var(--strata-space-3);
         border: 1px solid var(--strata-color-border-subtle);

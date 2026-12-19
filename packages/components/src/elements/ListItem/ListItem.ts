@@ -23,11 +23,14 @@ import { safeHref } from "../../utils/items.js";
  * properties (rendered as fallback content) or as named slots, which take
  * precedence. `href` turns the content region into a real link; `disabled`
  * suppresses it, and `selected` marks the current row (`aria-current`).
+ * `title` is content, not a tooltip: the attribute is consumed on connect
+ * and removed so the browser never shows a redundant native tooltip.
  *
  * The `actions` region is laid out outside the link, so action controls
  * (buttons, menus) never trigger row navigation. Inside an ordered
  * `strata-list` the row exposes `aria-posinset`/`aria-setsize` and a
- * visual ordinal via the `--_ordinal` custom property.
+ * visual ordinal via the `--_ordinal` custom property, rendered in a
+ * reserved gutter aligned with the first content line.
  */
 @customElement("strata-list-item")
 export class StrataListItem extends StrataElement {
@@ -44,8 +47,11 @@ export class StrataListItem extends StrataElement {
         align-items: center;
         gap: var(--strata-space-3);
         min-width: 0;
-        padding: var(--_item-padding, var(--strata-space-3)) 0;
+        padding: var(--_item-padding, var(--strata-space-3))
+          var(--_item-padding-x, var(--strata-space-3));
         border-radius: var(--strata-radius-small);
+        transition: background-color var(--strata-motion-fast)
+          var(--strata-ease-standard);
       }
       .region {
         display: flex;
@@ -78,12 +84,23 @@ export class StrataListItem extends StrataElement {
         font: var(--strata-type-body-medium) var(--strata-font-serif);
         color: var(--strata-color-text-primary);
       }
-      /* Ordered lists: strata-list writes --_ordinal on each item; the
-         pseudo box only exists while the property carries a value. */
-      .content::before {
+      /* Ordered rows reserve a gutter column inside the content grid; the
+         marker shares the first row with the leading content line, so it
+         stays aligned with the title across wrapped lines. strata-list
+         flags the item via data-ordered and writes --_ordinal. */
+      :host([data-ordered]) .content {
+        grid-template-columns: 3ch minmax(0, 1fr);
+        column-gap: var(--strata-space-3);
+      }
+      :host([data-ordered]) .content::before {
         content: var(--_ordinal, none);
+        align-self: start;
         font: var(--strata-type-label-medium) var(--strata-font-sans);
         color: var(--strata-color-text-secondary);
+        text-align: right;
+      }
+      :host([data-ordered]) .content > slot {
+        grid-column: 2;
       }
       .link {
         display: block;
@@ -122,11 +139,26 @@ export class StrataListItem extends StrataElement {
         text-decoration: underline;
         text-underline-offset: 3px;
       }
-      :host([href]:not([disabled])) .row:hover {
+      /* Interactive surface: hover/active only exist on real links, so
+         informational rows stay quiet. selected is a persistent surface
+         and wins over any transient state. */
+      :host([href]:not([href=""]):not([disabled]):not([selected])) .row:hover {
         background: var(--strata-color-surface-hover);
+      }
+      :host([href]:not([href=""]):not([disabled]):not([selected]))
+        .row:has(> .link:active) {
+        background: var(--strata-color-surface-selected);
       }
       :host([selected]) .row {
         background: var(--strata-color-surface-selected);
+      }
+      /* Keyboard focus rings the whole row instead of just the link box. */
+      .row:has(> .link:focus-visible) {
+        outline: 2px solid var(--strata-color-focus-ring);
+        outline-offset: -2px;
+      }
+      .link:focus-visible {
+        outline: none;
       }
       :host([disabled]) .content,
       :host([disabled]) ::slotted([slot="title"]),
@@ -157,6 +189,18 @@ export class StrataListItem extends StrataElement {
     trailing: false,
     actions: false,
   };
+
+  override connectedCallback() {
+    super.connectedCallback();
+    // Removing the attribute fires attributeChangedCallback, which would
+    // reset the property; restore it immediately so only the attribute —
+    // and therefore the native tooltip — goes away.
+    if (this.hasAttribute("title")) {
+      const title = this.title;
+      this.removeAttribute("title");
+      this.title = title;
+    }
+  }
 
   private mark(text: string): unknown {
     const term = this.highlight.trim();
@@ -204,7 +248,10 @@ export class StrataListItem extends StrataElement {
         )
       : [];
     const index = items.indexOf(this);
-    if (isListChild && index >= 0 && parent.hasAttribute("ordered")) {
+    const isOrdered =
+      isListChild && index >= 0 && parent.hasAttribute("ordered");
+    this.toggleAttribute("data-ordered", isOrdered);
+    if (isOrdered) {
       this.style.setProperty("--_ordinal", `"${index + 1}."`);
     } else {
       this.style.removeProperty("--_ordinal");

@@ -148,6 +148,18 @@ describe("strata-list-item", () => {
     expect(el.shadowRoot?.querySelector("a.link")).toBeNull();
   });
 
+  it("consumes the title attribute so no native tooltip appears", async () => {
+    const el = await mount(
+      `<strata-list-item title="Artículo publicado"></strata-list-item>`,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(el.hasAttribute("title")).toBe(false);
+    // The property value survives attribute removal.
+    expect(el.shadowRoot?.querySelector(".content")?.textContent).toContain(
+      "Artículo publicado",
+    );
+  });
+
   it("wraps the highlight term in mark inside prop-rendered text", async () => {
     const el = await mount(
       `<strata-list-item title="Guía de fiscalización" highlight="fiscalización"></strata-list-item>`,
@@ -189,6 +201,7 @@ describe("strata-list ordering and position", () => {
     >;
     expect(items[0].style.getPropertyValue("--_ordinal")).toBe('"1."');
     expect(items[1].style.getPropertyValue("--_ordinal")).toBe('"2."');
+    expect(items[0].hasAttribute("data-ordered")).toBe(true);
   });
 
   it("reindexes when the ordered attribute toggles", async () => {
