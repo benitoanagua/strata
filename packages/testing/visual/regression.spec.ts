@@ -29,7 +29,7 @@ test.describe("STRATA responsive layout", () => {
       .textContent();
     expect(count).toBe(Number(label?.match(/\d+/)?.[0]));
     expect(count).toBeGreaterThan(1);
-    const first = cards.first();
+    const first = cards.first().locator(".quick-view-card-select");
     await expect(first).toHaveAttribute("aria-pressed", "false");
     await first.click();
     await expect(first).toHaveAttribute("aria-pressed", "true");
@@ -51,7 +51,9 @@ test.describe("STRATA responsive layout", () => {
       await page.waitForTimeout(300);
       const cards = page.locator(".quick-view-card");
       await expect(cards.first()).toBeVisible();
-      const target = cards.nth(Math.min(1, (await cards.count()) - 1));
+      const target = cards
+        .nth(Math.min(1, (await cards.count()) - 1))
+        .locator(".quick-view-card-select");
       await target.click();
       await expect(target).toHaveAttribute("aria-pressed", "true");
       await expect(
@@ -113,7 +115,7 @@ test.describe("STRATA responsive layout", () => {
     });
     await expect(story).toBeVisible();
     await expect(story).toHaveClass(/wide/);
-    await story.click();
+    await story.locator(".quick-view-card-select").click();
 
     const carousel = page.locator(".preview-stage > strata-carousel");
     await expect(carousel).toBeAttached();
@@ -155,7 +157,7 @@ test.describe("STRATA responsive layout", () => {
       .locator(".quick-view-card")
       .filter({ hasText: "Gap · 0" });
     await expect(story).toHaveClass(/wide/);
-    await story.click();
+    await story.locator(".quick-view-card-select").click();
 
     const carousel = page.locator(".preview-stage > strata-carousel");
     await expect(carousel).toBeAttached();
@@ -180,7 +182,7 @@ test.describe("STRATA responsive layout", () => {
       .locator(".quick-view-card")
       .filter({ hasText: "Navigation · dots" });
     await expect(story).toHaveClass(/wide/);
-    await story.click();
+    await story.locator(".quick-view-card-select").click();
 
     // Playwright's CSS engine pierces shadow DOM by default.
     const dot = page
@@ -344,7 +346,11 @@ test.describe("STRATA responsive layout", () => {
   }) => {
     test.setTimeout(60_000);
     await page.goto("/#/grille");
-    await page.locator(".quick-view-card").first().click();
+    await page
+      .locator(".quick-view-card")
+      .first()
+      .locator(".quick-view-card-select")
+      .click();
     await expect(
       page.locator(".preview-stage strata-grille article").first(),
     ).toBeAttached();

@@ -12,6 +12,8 @@ export interface CatalogStory {
   slotContent?: string;
   /** Render the quick-view card at full gallery width. */
   wide?: boolean;
+  /** Claim two of the four quarter tracks (half width) in the gallery. */
+  span?: 1 | 2;
 }
 
 /**
@@ -26,6 +28,17 @@ export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
   // Popover quick-view cards mount the real closed trigger; an "Open · On"
   // thumbnail would float an open panel over the gallery.
   popover: ["open"],
+};
+
+/**
+ * Stories that need more than a quarter track to stay legible (two-column
+ * layouts, long wrapping values). Keyed by entry id, then story id.
+ */
+const QUICK_VIEW_SPANS: Record<string, Record<string, 1 | 2>> = {
+  "description-list": {
+    "orientation-vertical": 2,
+    "divider-on": 2,
+  },
 };
 
 const story = (
@@ -310,18 +323,17 @@ const curated: Record<string, CatalogStory[]> = {
   ],
   "description-list": [
     {
-      // Horizontal orientation only reveals its two columns once the
-      // container reaches 30rem; a full-width card is the honest way to
-      // show it next to the compact stacked variants.
-      id: "horizontal-divided-wide",
-      title: "Horizontal · dividers · wide",
-      group: "Appearance" as StoryGroup,
+      // Horizontal + dividers with values long enough to wrap inside the
+      // two-column grid — pairs with the compact "Dividers · On" card.
+      id: "horizontal-divided-long-values",
+      title: "Horizontal · dividers · long values",
+      group: "Composition" as StoryGroup,
       args: { orientation: "horizontal", divider: true, label: "Ficha" },
-      wide: true,
+      span: 2,
       slotHtml:
         "<div><dt>Autor</dt><dd>Ana Beltrán</dd></div>" +
         '<div><dt>Estado</dt><dd><strata-badge tone="success" label="Publicado"></strata-badge></dd></div>' +
-        "<div><dt>Licencia</dt><dd></dd></div>" +
+        "<div><dt>Licencia</dt><dd>Publicada bajo licencia Creative Commons BY-SA 4.0 con atribución obligatoria.</dd></div>" +
         '<div><dt>Enlace</dt><dd><a href="#/button">Ver artículo</a></dd></div>',
     },
     {
@@ -329,7 +341,7 @@ const curated: Record<string, CatalogStory[]> = {
       title: "Vertical · dividers · long values",
       group: "Composition" as StoryGroup,
       args: { orientation: "vertical", divider: true },
-      wide: true,
+      span: 2,
       slotHtml:
         "<div><dt>Autor</dt><dd>Ana Beltrán</dd></div>" +
         "<div><dt>Estado</dt><dd>Publicada tras dos rondas de revisión editorial y verificación de fuentes primarias.</dd></div>" +
@@ -428,6 +440,14 @@ export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
   }
 
   stories.push(...(curated[entry.id] ?? []));
+
+  const spans = QUICK_VIEW_SPANS[entry.id];
+  if (spans) {
+    for (const item of stories) {
+      const span = spans[item.id];
+      if (span !== undefined) item.span = span;
+    }
+  }
 
   // Grille's full editorial fixture is too dense for a compact thumbnail.
   // Keep the real component but use short cells so all column states remain legible.

@@ -621,6 +621,7 @@
                 slotContent={story.slotContent}
                 size={quickViewSize(entry.id)}
                 wide={story.wide || (entry.id === "carousel" && (story.id.startsWith("desktop-") || story.id.startsWith("gap-") || story.id.startsWith("navigation-")))}
+                span={story.span ?? 1}
                 selected={story.id === selectedStoryId}
                 onSelect={(storyId) => onStorySelect(storyId)}
               />

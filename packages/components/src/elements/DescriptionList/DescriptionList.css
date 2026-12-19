@@ -23,11 +23,25 @@ strata-description-list dd {
   color: var(--strata-color-text-primary);
 }
 
-/* Empty values get an accessible em dash (generated content is exposed to
- * assistive technology; paired with the visible dash, never color alone). */
+/* Empty values get an accessible em dash. Generated content is exposed to
+ * assistive technology, and the ::after carries a visually-hidden label so
+ * the dash is never mistaken for punctuation — consumers can localize it
+ * via --strata-description-list-empty-text. */
+strata-description-list dd:empty {
+  position: relative;
+}
 strata-description-list dd:empty::before {
   content: "—";
   color: var(--strata-color-text-secondary);
+}
+strata-description-list dd:empty::after {
+  content: var(--strata-description-list-empty-text, "Sin valor");
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Stacked rhythm (horizontal below 30rem, vertical at every width): a
