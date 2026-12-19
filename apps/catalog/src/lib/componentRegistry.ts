@@ -1277,9 +1277,13 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Data & Content",
     tagName: "strata-description-list",
     description:
-      "Entity ficha: native <dl>/<dt>/<dd> key-value rows from server-rendered light DOM. Horizontal from 720px, stacked on mobile; empty values show an accessible em dash.",
+      'Entity ficha: native <dl>/<dt>/<dd> key-value rows from server-rendered light DOM. Horizontal two columns from 720px (stacked on mobile), or variant="vertical" for term-above-value editorial lists; divider adds hairlines between records. Empty values show an accessible em dash.',
     maturity: "beta",
-    controls: [text("label", "Label", "Ficha del artículo")],
+    controls: [
+      text("label", "Label", "Ficha del artículo"),
+      select("variant", "Variant", "horizontal", ["horizontal", "vertical"]),
+      bool("divider", "Dividers"),
+    ],
     slotHtml:
       "<div><dt>Autor</dt><dd>Ana Beltrán</dd></div>" +
       '<div><dt>Estado</dt><dd><strata-badge tone="success" label="Publicado"></strata-badge></dd></div>' +

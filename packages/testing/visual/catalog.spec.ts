@@ -524,5 +524,8 @@ test("Tile preview renders the overlaid title scrim", async ({ page }) => {
   const article = tile.locator("article.strata-tile");
   await expect(article).toHaveClass(/strata-tile--fill-full/);
   await expect(article).toHaveClass(/strata-tile--has-image/);
-  await expect(article.locator(".strata-tile__title")).toHaveText("Tile title");
+  // With a URL set the title renders inside the linked heading wrapper.
+  await expect(
+    article.locator(".strata-tile__title-link .strata-title"),
+  ).toHaveText("Tile title");
 });

@@ -132,6 +132,19 @@ const curated: Record<string, CatalogStory[]> = {
         "</table>",
     },
   ],
+  "description-list": [
+    {
+      id: "vertical-divider-long-values",
+      title: "Vertical · dividers · long values",
+      group: "Composition" as StoryGroup,
+      args: { variant: "vertical", divider: true },
+      slotHtml:
+        "<div><dt>Autor</dt><dd>Ana Beltrán</dd></div>" +
+        "<div><dt>Estado</dt><dd>Publicada tras dos rondas de revisión editorial y verificación de fuentes primarias.</dd></div>" +
+        "<div><dt>Licencia</dt><dd></dd></div>" +
+        '<div><dt>Enlace</dt><dd><a href="#/button">Ver artículo</a></dd></div>',
+    },
+  ],
   tile: [],
   avatar: [
     story("initials", "Initials", "Base", { variant: "initials" }),
