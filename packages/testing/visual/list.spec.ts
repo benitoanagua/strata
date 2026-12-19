@@ -438,8 +438,9 @@ test.describe("strata-list / strata-list-item", () => {
           <span slot="title">Segundo</span>
         </strata-list-item>`,
     });
-    // Two-column content grid: fixed gutter + flexible content track.
-    expect(m.contentGridCols.split(" ")).toHaveLength(2);
+    // Single content column; the gutter is reserved by padding so every
+    // slotted line (display:contents grid items) stays in the text track.
+    expect(m.contentGridCols.trim().split(/\s+/)).toHaveLength(1);
     // The title slot starts after the gutter, consistently across rows.
     const offsets = await page.evaluate(() =>
       [...document.querySelectorAll("strata-list-item")].map((item) => {
@@ -470,5 +471,82 @@ test.describe("strata-list / strata-list-item", () => {
     const m = await mount(page, { listAttrs: "variant=surface" });
     expect(m.rowPaddingLeft).toBe("0px");
     expect(Math.abs(m.contentRect.left - m.rowRect.left)).toBeLessThan(2);
+  });
+
+  test("narrow ordered rows wrap trailing instead of crushing content", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const regions = (width: number) =>
+      page.evaluate(async (w) => {
+        document.body.innerHTML = "";
+        const host = document.createElement("strata-list");
+        host.setAttribute("ordered", "");
+        host.style.width = `${w}px`;
+        host.innerHTML = `
+          <strata-list-item>
+            <iconify-icon slot="leading" icon="carbon:document"></iconify-icon>
+            <span slot="title">Artículo publicado</span>
+            <span slot="description">Ana Beltrán · 19 dic</span>
+            <strata-badge slot="trailing" tone="success" label="Publicado"></strata-badge>
+          </strata-list-item>`;
+        document.body.appendChild(host);
+        await customElements.whenDefined("strata-list");
+        await new Promise((r) => setTimeout(r, 300));
+        const item = host.querySelector("strata-list-item")!;
+        const row = item.shadowRoot!.querySelector(".row")!;
+        const content = item.shadowRoot!.querySelector(".content")!;
+        const trailing = item.shadowRoot!.querySelector(".region.trailing")!;
+        const c = content.getBoundingClientRect();
+        const t = trailing.getBoundingClientRect();
+        return {
+          contentWidth: c.width,
+          contentTop: c.top,
+          trailingTop: t.top,
+          scrollOk: host.scrollWidth <= host.clientWidth + 1,
+        };
+      }, width);
+    const narrow = await regions(300);
+    // The badge drops to a second line; the text column keeps real width.
+    expect(narrow.trailingTop).toBeGreaterThan(narrow.contentTop + 8);
+    expect(narrow.contentWidth).toBeGreaterThan(130);
+    expect(narrow.scrollOk).toBe(true);
+    const wide = await regions(560);
+    // With room, everything stays on one line.
+    expect(Math.abs(wide.trailingTop - wide.contentTop)).toBeLessThan(30);
+    expect(wide.contentWidth).toBeGreaterThan(300);
+  });
+
+  test("multi-column cells wrap by their own width, not the list width", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const m = await page.evaluate(async () => {
+      document.body.innerHTML = "";
+      const host = document.createElement("strata-list");
+      host.setAttribute("columns", "2");
+      host.style.width = "640px";
+      host.innerHTML = `
+        <strata-list-item title="Artículo publicado"><span slot="description">Ana Beltrán</span><iconify-icon slot="leading" icon="carbon:document"></iconify-icon><strata-badge slot="trailing" tone="success" label="Publicado"></strata-badge></strata-list-item>
+        <strata-list-item title="Documento pendiente"><span slot="description">Carlos Méndez</span><iconify-icon slot="leading" icon="carbon:document"></iconify-icon><strata-badge slot="trailing" label="Pendiente"></strata-badge></strata-list-item>`;
+      document.body.appendChild(host);
+      await customElements.whenDefined("strata-list");
+      await new Promise((r) => setTimeout(r, 300));
+      const item = host.querySelector("strata-list-item")!;
+      const content = item.shadowRoot!.querySelector(".content")!;
+      const trailing = item.shadowRoot!.querySelector(".region.trailing")!;
+      return {
+        itemWidth: item.getBoundingClientRect().width,
+        contentWidth: content.getBoundingClientRect().width,
+        wrapped:
+          trailing.getBoundingClientRect().top >
+          content.getBoundingClientRect().top + 8,
+      };
+    });
+    // Each ~310px cell is below the 24rem wrap threshold even though the
+    // 640px list is not.
+    expect(m.itemWidth).toBeLessThan(384);
+    expect(m.wrapped).toBe(true);
+    expect(m.contentWidth).toBeGreaterThan(120);
   });
 });

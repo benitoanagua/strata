@@ -47,29 +47,29 @@ describe("strata-description-list", () => {
     );
   });
 
-  it("defaults to the horizontal variant without a divider", async () => {
+  it("defaults to the horizontal orientation without a divider", async () => {
     const el = (await mount(
       `<strata-description-list>${ROWS}</strata-description-list>`,
-    )) as unknown as HTMLElement & { variant: string; divider: boolean };
-    expect(el.variant).toBe("horizontal");
+    )) as unknown as HTMLElement & { orientation: string; divider: boolean };
+    expect(el.orientation).toBe("horizontal");
     expect(el.divider).toBe(false);
-    expect(el.getAttribute("variant")).toBe("horizontal");
+    expect(el.getAttribute("orientation")).toBe("horizontal");
     expect(el.hasAttribute("divider")).toBe(false);
   });
 
-  it("reflects variant and divider attributes for the light-DOM stylesheet", async () => {
+  it("reflects orientation and divider attributes for the light-DOM stylesheet", async () => {
     const el = (await mount(
-      `<strata-description-list variant="vertical" divider>${ROWS}</strata-description-list>`,
-    )) as unknown as HTMLElement & { variant: string; divider: boolean };
-    expect(el.variant).toBe("vertical");
+      `<strata-description-list orientation="vertical" divider>${ROWS}</strata-description-list>`,
+    )) as unknown as HTMLElement & { orientation: string; divider: boolean };
+    expect(el.orientation).toBe("vertical");
     expect(el.divider).toBe(true);
-    expect(el.getAttribute("variant")).toBe("vertical");
+    expect(el.getAttribute("orientation")).toBe("vertical");
     expect(el.hasAttribute("divider")).toBe(true);
   });
 
   it("keeps dt/dd semantics for bare rows without a wrapping div", async () => {
     const el = await mount(`
-      <strata-description-list variant="vertical">
+      <strata-description-list orientation="vertical">
         <dt>Autor</dt><dd>Ana Beltrán</dd>
         <dt>Estado</dt><dd>Publicado</dd>
       </strata-description-list>

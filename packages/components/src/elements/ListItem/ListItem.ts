@@ -41,6 +41,11 @@ export class StrataListItem extends StrataElement {
       :host {
         display: block;
         min-width: 0;
+        /* The item is its own query container, so the @container rules
+           below answer to the space this row actually gets — including
+           inside multi-column lists, where cells are narrower than the
+           list itself. */
+        container-type: inline-size;
       }
       .row {
         display: flex;
@@ -78,29 +83,31 @@ export class StrataListItem extends StrataElement {
         min-width: 0;
       }
       .content {
+        position: relative;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--strata-space-1);
         overflow-wrap: break-word;
         font: var(--strata-type-body-medium) var(--strata-font-serif);
         color: var(--strata-color-text-primary);
       }
-      /* Ordered rows reserve a gutter column inside the content grid; the
-         marker shares the first row with the leading content line, so it
-         stays aligned with the title across wrapped lines. strata-list
-         flags the item via data-ordered and writes --_ordinal. */
+      /* Ordered rows reserve a gutter via left padding; the marker is
+         absolutely positioned into it so it shares the first line with
+         the leading content and wrapped lines keep the text alignment.
+         (Slotted nodes are display:contents grid items, so a grid-column
+         rule on the slots cannot place them — padding is robust.) */
       :host([data-ordered]) .content {
-        grid-template-columns: 3ch minmax(0, 1fr);
-        column-gap: var(--strata-space-3);
+        padding-left: calc(3ch + var(--strata-space-3));
       }
       :host([data-ordered]) .content::before {
         content: var(--_ordinal, none);
-        align-self: start;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 3ch;
         font: var(--strata-type-label-medium) var(--strata-font-sans);
         color: var(--strata-color-text-secondary);
         text-align: right;
-      }
-      :host([data-ordered]) .content > slot {
-        grid-column: 2;
       }
       .link {
         display: block;
@@ -172,6 +179,29 @@ export class StrataListItem extends StrataElement {
       @container (max-width: 28rem) {
         .row {
           gap: var(--strata-space-2);
+        }
+      }
+      /* Narrow rows: content keeps a readable basis and trailing/actions
+         wrap to a second line instead of crushing the text column.
+         Leading stays on the first line with the content; the wrapped
+         regions right-align via auto margins. */
+      @container (max-width: 24rem) {
+        .row {
+          flex-wrap: wrap;
+          row-gap: var(--strata-space-2);
+        }
+        .content,
+        .link {
+          flex-basis: 11rem;
+        }
+        .region.trailing {
+          margin-left: auto;
+        }
+        .region.actions {
+          margin-left: var(--strata-space-2);
+        }
+        .row:not(:has(> .region.trailing:not([hidden]))) > .region.actions {
+          margin-left: auto;
         }
       }
     `,

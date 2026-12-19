@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { stubRemoteFonts } from "./font-stub";
 
 interface MountOptions {
-  variant?: "horizontal" | "vertical";
+  orientation?: "horizontal" | "vertical";
   divider?: boolean;
   width?: number;
 }
@@ -29,7 +29,7 @@ async function mount(page: Page, options: MountOptions = {}) {
     document.body.innerHTML = "";
     const host = document.createElement("strata-description-list");
     host.setAttribute("label", "Ficha del artículo");
-    if (opts.variant) host.setAttribute("variant", opts.variant);
+    if (opts.orientation) host.setAttribute("orientation", opts.orientation);
     if (opts.divider) host.setAttribute("divider", "");
     host.style.width = `${opts.width ?? 480}px`;
     host.innerHTML = `
@@ -109,14 +109,14 @@ test.describe("strata-description-list layout", () => {
   });
 
   test("fills its container instead of shrink-wrapping", async ({ page }) => {
-    const m = await mount(page, { variant: "vertical", width: 320 });
+    const m = await mount(page, { orientation: "vertical", width: 320 });
     expect(m.hostWidth).toBe(320);
   });
 
-  test("variant=vertical stacks term above value at desktop width", async ({
+  test("orientation=vertical stacks term above value at desktop width", async ({
     page,
   }) => {
-    const m = await mount(page, { variant: "vertical", width: 560 });
+    const m = await mount(page, { orientation: "vertical", width: 560 });
     expect(m.dlDisplay).toBe("block");
     expect(m.firstDd.top).toBeGreaterThan(m.firstDt.top);
     expect(Math.abs(m.firstDd.left - m.firstDt.left)).toBeLessThan(2);
