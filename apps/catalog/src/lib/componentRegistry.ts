@@ -1277,11 +1277,14 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Data & Content",
     tagName: "strata-description-list",
     description:
-      'Entity ficha: native <dl>/<dt>/<dd> key-value rows from server-rendered light DOM. Horizontal two columns from 720px (stacked on mobile), or variant="vertical" for term-above-value editorial lists; divider adds hairlines between records. Empty values show an accessible em dash.',
+      'Entity ficha: native <dl>/<dt>/<dd> key-value rows from server-rendered light DOM. orientation="horizontal" (default) puts the term left and the value right — two columns once the container reaches 30rem, stacked below that; orientation="vertical" always stacks term above value. divider adds hairlines between records. Empty values show an accessible em dash.',
     maturity: "beta",
     controls: [
       text("label", "Label", "Ficha del artículo"),
-      select("variant", "Variant", "horizontal", ["horizontal", "vertical"]),
+      select("orientation", "Orientation", "horizontal", [
+        "horizontal",
+        "vertical",
+      ]),
       bool("divider", "Dividers"),
     ],
     slotHtml:

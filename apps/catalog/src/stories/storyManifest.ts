@@ -10,6 +10,8 @@ export interface CatalogStory {
   args: Record<string, ControlValue>;
   slotHtml?: string;
   slotContent?: string;
+  /** Render the quick-view card at full gallery width. */
+  wide?: boolean;
 }
 
 /**
@@ -308,10 +310,26 @@ const curated: Record<string, CatalogStory[]> = {
   ],
   "description-list": [
     {
+      // Horizontal orientation only reveals its two columns once the
+      // container reaches 30rem; a full-width card is the honest way to
+      // show it next to the compact stacked variants.
+      id: "horizontal-divided-wide",
+      title: "Horizontal · dividers · wide",
+      group: "Appearance" as StoryGroup,
+      args: { orientation: "horizontal", divider: true, label: "Ficha" },
+      wide: true,
+      slotHtml:
+        "<div><dt>Autor</dt><dd>Ana Beltrán</dd></div>" +
+        '<div><dt>Estado</dt><dd><strata-badge tone="success" label="Publicado"></strata-badge></dd></div>' +
+        "<div><dt>Licencia</dt><dd></dd></div>" +
+        '<div><dt>Enlace</dt><dd><a href="#/button">Ver artículo</a></dd></div>',
+    },
+    {
       id: "vertical-divider-long-values",
       title: "Vertical · dividers · long values",
       group: "Composition" as StoryGroup,
-      args: { variant: "vertical", divider: true },
+      args: { orientation: "vertical", divider: true },
+      wide: true,
       slotHtml:
         "<div><dt>Autor</dt><dd>Ana Beltrán</dd></div>" +
         "<div><dt>Estado</dt><dd>Publicada tras dos rondas de revisión editorial y verificación de fuentes primarias.</dd></div>" +
@@ -344,6 +362,9 @@ const curated: Record<string, CatalogStory[]> = {
 /** Resolve a complete, deterministic story list before rendering the gallery. */
 export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
   const stories: CatalogStory[] = [story("default", "Default", "Base", {})];
+  // The default horizontal presentation only differs from vertical once
+  // the container is wide enough for two columns.
+  if (entry.id === "description-list") stories[0].wide = true;
 
   const excluded = QUICK_VIEW_EXCLUDED_CONTROLS[entry.id] ?? [];
   for (const control of entry.controls) {

@@ -1,4 +1,4 @@
-/* Light-DOM typography and variant layout for strata-description-list rows
+/* Light-DOM typography and orientation layout for strata-description-list rows
  * (dt/dd live in the host document, so they are styled from this global
  * sheet, like Button.css). The host is a CSS container, so every layout
  * decision below answers to the space actually available to the list —
@@ -39,7 +39,7 @@ strata-description-list dd:empty::before {
 strata-description-list dd {
   margin-top: var(--strata-space-1);
 }
-strata-description-list:not([variant="vertical"]) > dd {
+strata-description-list:not([orientation="vertical"]) > dd {
   margin-top: 0;
 }
 strata-description-list > div + div {
@@ -48,8 +48,8 @@ strata-description-list > div + div {
 strata-description-list > dd + dt {
   margin-top: var(--strata-space-3);
 }
-strata-description-list[variant="vertical"] > div + div,
-strata-description-list[variant="vertical"] > dd + dt {
+strata-description-list[orientation="vertical"] > div + div,
+strata-description-list[orientation="vertical"] > dd + dt {
   margin-top: var(--strata-space-4);
 }
 
@@ -57,9 +57,9 @@ strata-description-list[variant="vertical"] > dd + dt {
  * tracks, so term-to-value and record spacing come from the grid gaps in
  * DescriptionList.ts and none of the stacked margins may apply. */
 @container (min-width: 30rem) {
-  strata-description-list:not([variant="vertical"]) dd,
-  strata-description-list:not([variant="vertical"]) > dd + dt,
-  strata-description-list:not([variant="vertical"]) > div + div {
+  strata-description-list:not([orientation="vertical"]) dd,
+  strata-description-list:not([orientation="vertical"]) > dd + dt,
+  strata-description-list:not([orientation="vertical"]) > div + div {
     margin-top: 0;
   }
 }
@@ -77,12 +77,12 @@ strata-description-list[divider] dd {
 }
 
 @container (min-width: 30rem) {
-  strata-description-list[divider]:not([variant="vertical"]) dt {
+  strata-description-list[divider]:not([orientation="vertical"]) dt {
     padding-bottom: var(--strata-space-3);
     border-bottom: var(--strata-border-medium) solid
       var(--strata-color-border-subtle);
   }
-  strata-description-list[divider]:not([variant="vertical"]) dd {
+  strata-description-list[divider]:not([orientation="vertical"]) dd {
     padding-left: var(--strata-space-4);
   }
 }
