@@ -83,8 +83,33 @@ async function mount(page: Page, options: MountOptions = {}) {
         ? getComputedStyle(content, "::before").content
         : getComputedStyle(content, "::before").content,
       rowPaddingTop: getComputedStyle(firstRow).paddingTop,
+      rowPaddingLeft: getComputedStyle(firstRow).paddingLeft,
+      rowPaddingRight: getComputedStyle(firstRow).paddingRight,
+      rowBg: getComputedStyle(firstRow).backgroundColor,
+      contentGridCols: getComputedStyle(content).gridTemplateColumns,
+      titleSlotLeft: (() => {
+        const slot = firstItem.shadowRoot!.querySelector(
+          'slot[name="title"]',
+        ) as HTMLSlotElement;
+        const assigned = slot.assignedElements()[0];
+        if (!assigned) return null;
+        const c = content.getBoundingClientRect();
+        return assigned.getBoundingClientRect().left - c.left;
+      })(),
     };
   }, options);
+}
+
+/** Resolve a STRATA surface token to its computed color for assertions. */
+async function tokenColor(page: Page, token: string) {
+  return page.evaluate((name) => {
+    const probe = document.createElement("div");
+    probe.style.background = `var(${name})`;
+    document.body.appendChild(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  }, token);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -103,7 +128,7 @@ test.describe("strata-list / strata-list-item", () => {
     expect(m.firstRowSetsize).toBe("2");
   });
 
-  test("empty regions collapse: content starts at the row edge", async ({
+  test("empty regions collapse: content owns the padded row width", async ({
     page,
   }) => {
     const m = await mount(page, {
@@ -112,9 +137,14 @@ test.describe("strata-list / strata-list-item", () => {
     expect(m.leadingHidden).toBe(true);
     expect(m.trailingHidden).toBe(true);
     expect(m.actionsHidden).toBe(true);
-    // No phantom flex gaps: the content region owns the full row width.
-    expect(Math.abs(m.contentRect.left - m.rowRect.left)).toBeLessThan(2);
-    expect(m.contentRect.width).toBeGreaterThan(m.rowRect.width * 0.9);
+    // Horizontal padding is symmetric and shared by content and hover.
+    expect(m.rowPaddingLeft).toBe(m.rowPaddingRight);
+    expect(parseFloat(m.rowPaddingLeft)).toBeGreaterThan(0);
+    const inset = parseFloat(m.rowPaddingLeft);
+    expect(
+      Math.abs(m.contentRect.left - (m.rowRect.left + inset)),
+    ).toBeLessThan(2);
+    expect(m.contentRect.width).toBeGreaterThan(m.rowRect.width * 0.8);
   });
 
   test("leading, trailing and actions regions keep natural size", async ({
@@ -269,5 +299,176 @@ test.describe("strata-list / strata-list-item", () => {
         </strata-list-item>`,
     });
     expect(m.hostScrollWidth).toBeLessThanOrEqual(m.hostClientWidth + 1);
+  });
+
+  test("hover paints the interactive row without layout shift", async ({
+    page,
+  }) => {
+    const m = await mount(page, {
+      items: `<strata-list-item href="#doc" title="Vinculado"></strata-list-item>`,
+    });
+    const hover = await tokenColor(page, "--strata-color-surface-hover");
+    const before = await page.evaluate(() => {
+      const row = document
+        .querySelector("strata-list-item")!
+        .shadowRoot!.querySelector(".row")!;
+      const r = row.getBoundingClientRect();
+      return { top: r.top, left: r.left, width: r.width, height: r.height };
+    });
+    await page.hover("strata-list-item .row");
+    await page.waitForTimeout(50);
+    const after = await page.evaluate(() => {
+      const row = document
+        .querySelector("strata-list-item")!
+        .shadowRoot!.querySelector(".row")!;
+      const r = row.getBoundingClientRect();
+      return {
+        rect: { top: r.top, left: r.left, width: r.width, height: r.height },
+        bg: getComputedStyle(row).backgroundColor,
+      };
+    });
+    expect(after.bg).toBe(hover);
+    expect(after.rect).toEqual(before);
+  });
+
+  test("informational, disabled and selected rows handle hover correctly", async ({
+    page,
+  }) => {
+    await mount(page, {
+      items: `
+        <strata-list-item title="Informativo"></strata-list-item>
+        <strata-list-item href="#x" disabled title="Deshabilitado"></strata-list-item>
+        <strata-list-item href="#y" selected title="Seleccionado"></strata-list-item>`,
+    });
+    const hover = await tokenColor(page, "--strata-color-surface-hover");
+    const selected = await tokenColor(page, "--strata-color-surface-selected");
+    const bgAt = (index: number) =>
+      page.evaluate((i) => {
+        const row = document
+          .querySelectorAll("strata-list-item")
+          [i].shadowRoot!.querySelector(".row")!;
+        return getComputedStyle(row).backgroundColor;
+      }, index);
+    const items = page.locator("strata-list-item .row");
+    await items.nth(0).hover();
+    await page.waitForTimeout(50);
+    expect(await bgAt(0)).not.toBe(hover);
+    await items.nth(1).hover();
+    await page.waitForTimeout(50);
+    expect(await bgAt(1)).not.toBe(hover);
+    await items.nth(2).hover();
+    await page.waitForTimeout(50);
+    // Selected is a persistent surface: hover must not swap it.
+    expect(await bgAt(2)).toBe(selected);
+  });
+
+  test("pressing the link gives active feedback on the whole row", async ({
+    page,
+  }) => {
+    await mount(page, {
+      items: `<strata-list-item href="#doc" title="Vinculado"></strata-list-item>`,
+    });
+    const selected = await tokenColor(page, "--strata-color-surface-selected");
+    const link = page.locator("strata-list-item .link");
+    await link.hover();
+    await page.mouse.down();
+    await page.waitForTimeout(50);
+    const bg = await page.evaluate(() => {
+      const row = document
+        .querySelector("strata-list-item")!
+        .shadowRoot!.querySelector(".row")!;
+      return getComputedStyle(row).backgroundColor;
+    });
+    await page.mouse.up();
+    expect(bg).toBe(selected);
+  });
+
+  test("keyboard focus rings the whole row", async ({ page }) => {
+    await mount(page, {
+      items: `<strata-list-item href="#doc" title="Vinculado"></strata-list-item>`,
+    });
+    await page.locator("strata-list-item .link").focus();
+    // :focus-visible requires keyboard modality; emulate via keyboard.
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    const ring = await page.evaluate(() => {
+      const item = document.querySelector("strata-list-item")!;
+      const row = item.shadowRoot!.querySelector(".row")!;
+      const link = item.shadowRoot!.querySelector(".link")!;
+      const cs = getComputedStyle(row);
+      return {
+        active: document.activeElement === item || link.matches(":focus"),
+        outline: `${cs.outlineStyle} ${cs.outlineWidth}`,
+      };
+    });
+    expect(ring.active).toBe(true);
+    expect(ring.outline).toContain("solid");
+    expect(ring.outline).toContain("2px");
+  });
+
+  test("title attribute is consumed: no native tooltip remains", async ({
+    page,
+  }) => {
+    await mount(page, {
+      items: `<strata-list-item title="Artículo publicado"></strata-list-item>`,
+    });
+    const state = await page.evaluate(() => {
+      const item = document.querySelector("strata-list-item")!;
+      return {
+        hasTitleAttr: item.hasAttribute("title"),
+        text: item.shadowRoot!.querySelector(".content")!.textContent,
+      };
+    });
+    expect(state.hasTitleAttr).toBe(false);
+    expect(state.text).toContain("Artículo publicado");
+  });
+
+  test("ordered rows reserve a gutter aligned with the content column", async ({
+    page,
+  }) => {
+    const m = await mount(page, {
+      listAttrs: "ordered",
+      width: 480,
+      items: `
+        <strata-list-item>
+          <span slot="title">Primero</span>
+          <span slot="description">Descripción del primer elemento</span>
+        </strata-list-item>
+        <strata-list-item>
+          <span slot="title">Segundo</span>
+        </strata-list-item>`,
+    });
+    // Two-column content grid: fixed gutter + flexible content track.
+    expect(m.contentGridCols.split(" ")).toHaveLength(2);
+    // The title slot starts after the gutter, consistently across rows.
+    const offsets = await page.evaluate(() =>
+      [...document.querySelectorAll("strata-list-item")].map((item) => {
+        const content = item.shadowRoot!.querySelector(".content")!;
+        const slot = item.shadowRoot!.querySelector(
+          'slot[name="title"]',
+        ) as HTMLSlotElement;
+        const assigned = slot.assignedElements()[0]!;
+        const c = content.getBoundingClientRect();
+        const t = assigned.getBoundingClientRect();
+        return {
+          cols: getComputedStyle(content).gridTemplateColumns,
+          offset: t.left - c.left,
+          marker: getComputedStyle(content, "::before").content,
+        };
+      }),
+    );
+    expect(offsets[0].cols).toBe(offsets[1].cols);
+    expect(offsets[0].offset).toBeCloseTo(offsets[1].offset, 0);
+    expect(offsets[0].offset).toBeGreaterThan(20);
+    expect(offsets[0].marker).toContain("1");
+    expect(offsets[1].marker).toContain("2");
+  });
+
+  test("surface variant collapses row inline padding (no double inset)", async ({
+    page,
+  }) => {
+    const m = await mount(page, { listAttrs: "variant=surface" });
+    expect(m.rowPaddingLeft).toBe("0px");
+    expect(Math.abs(m.contentRect.left - m.rowRect.left)).toBeLessThan(2);
   });
 });
