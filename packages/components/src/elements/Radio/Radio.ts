@@ -6,6 +6,7 @@ import {
   StrataFormController,
   createUniqueId,
   renderErrorAlert,
+  strataChoiceControlStyles,
 } from "../../utils/formAssociated.js";
 
 @customElement("strata-radio")
@@ -14,34 +15,10 @@ export class StrataRadio extends StrataElement {
 
   static styles = [
     strataComponentStyles,
+    strataChoiceControlStyles,
     css`
       :host {
         display: inline-block;
-      }
-      label {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font: var(--strata-type-body-medium) var(--strata-font-sans);
-        cursor: pointer;
-      }
-      input {
-        accent-color: var(--strata-color-action-primary);
-        width: 16px;
-        height: 16px;
-        margin: 0;
-      }
-      input:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
-      }
-      input:disabled {
-        cursor: not-allowed;
-      }
-      :host([disabled]) label,
-      :host(:disabled) label {
-        opacity: 0.45;
-        cursor: not-allowed;
       }
     `,
   ];

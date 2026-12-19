@@ -47,6 +47,11 @@ const componentCatalogPath = path.join(
 const proseCssPath = path.join(repoRoot, "packages/prose/prose.css");
 const antiFoucCssPath = path.join(pkgRoot, "src/anti-fouc.css");
 const entryTsPath = path.join(pkgRoot, "src/entry.ts");
+const wikiEntryTsPath = path.join(pkgRoot, "src/wiki-entry.ts");
+const componentsWikiDistPath = path.join(
+  repoRoot,
+  "packages/components/dist/strata-wiki.es.js",
+);
 
 for (const required of [
   tokensCssPath,
@@ -59,6 +64,8 @@ for (const required of [
   proseCssPath,
   antiFoucCssPath,
   entryTsPath,
+  wikiEntryTsPath,
+  componentsWikiDistPath,
 ]) {
   if (!fs.existsSync(required)) {
     console.error(
@@ -110,6 +117,24 @@ function readCatalogElements() {
   const names = [...match[1].matchAll(/"([a-z0-9-]+)"/g)].map(
     (m) => `strata-${m[1]}`,
   );
+  return names.sort();
+}
+
+function readProfileElements(profile) {
+  const source = fs.readFileSync(componentCatalogPath, "utf8");
+  const match = source.match(
+    /STRATA_COMPONENT_PROFILES[^=]*=\s*\{([\s\S]*?)\}\s*;/,
+  );
+  if (!match) {
+    throw new Error("Could not parse STRATA_COMPONENT_PROFILES");
+  }
+  const names = [
+    ...match[1].matchAll(
+      /(?:"([a-z0-9-]+)"|([a-zA-Z][\w-]*))\s*:\s*"(wiki|media)"/g,
+    ),
+  ]
+    .filter((m) => m[3] === profile)
+    .map((m) => `strata-${m[1] ?? m[2]}`);
   return names.sort();
 }
 
@@ -188,11 +213,51 @@ await viteBuild({
   },
 });
 
+// 4b. Build self-contained strata-wiki.js — the ADR-0002 wiki profile bundle
+// (knowledge/navigation/forms/review/provenance/prose/dashboard primitives;
+// media-collection components are excluded).
+await viteBuild({
+  configFile: false,
+  logLevel: "silent",
+  mode: "production",
+  resolve: {
+    conditions: ["browser", "module", "import", "default"],
+  },
+  define: {
+    "process.env.NODE_ENV": '"production"',
+  },
+  build: {
+    target: "es2021",
+    outDir,
+    emptyOutDir: false,
+    minify: "esbuild",
+    sourcemap: false,
+    lib: {
+      entry: wikiEntryTsPath,
+      name: "StrataWebWiki",
+      fileName: () => "strata-wiki.js",
+      formats: ["es"],
+    },
+    rollupOptions: {
+      external: [],
+      output: {
+        inlineDynamicImports: true,
+        entryFileNames: "strata-wiki.js",
+      },
+    },
+  },
+});
+
 // 5. Generate manifest.json (excludes itself from `files`)
 const componentsPkg = JSON.parse(
   fs.readFileSync(componentsPkgJsonPath, "utf8"),
 );
-const assetFiles = ["strata-fonts.css", "strata.css", "strata.js"];
+const assetFiles = [
+  "strata-fonts.css",
+  "strata.css",
+  "strata.js",
+  "strata-wiki.js",
+];
 const fileEntries = assetFiles.map((relPath) => {
   const buf = fs.readFileSync(path.join(outDir, relPath));
   const sha256 = crypto.createHash("sha256").update(buf).digest("hex");
@@ -210,6 +275,12 @@ const manifest = {
   generatedAt: new Date().toISOString(),
   files: fileEntries,
   elements: readCatalogElements(),
+  profiles: {
+    wiki: {
+      file: "strata-wiki.js",
+      elements: readProfileElements("wiki"),
+    },
+  },
   fonts: {
     provider: "google-fonts",
     hosts: ["fonts.googleapis.com", "fonts.gstatic.com"],

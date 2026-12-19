@@ -13,6 +13,61 @@
       "import": "./dist/strata-components.es.js",
       "default": "./dist/strata-components.es.js"
     },
+    "./wiki": {
+      "types": "./dist/wiki.d.ts",
+      "import": "./dist/strata-wiki.es.js",
+      "default": "./dist/strata-wiki.es.js"
+    },
+    "./media": {
+      "types": "./dist/media.d.ts",
+      "import": "./dist/strata-media.es.js",
+      "default": "./dist/strata-media.es.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "import": "./dist/strata-catalog.es.js",
+      "default": "./dist/strata-catalog.es.js"
+    },
+    "./extras/tile": {
+      "types": "./dist/extras-tile.d.ts",
+      "import": "./dist/extras-tile.js",
+      "default": "./dist/extras-tile.js"
+    },
+    "./extras/theme-toggle": {
+      "types": "./dist/extras-theme-toggle.d.ts",
+      "import": "./dist/extras-theme-toggle.js",
+      "default": "./dist/extras-theme-toggle.js"
+    },
+    "./extras/viewer-settings": {
+      "types": "./dist/extras-viewer-settings.d.ts",
+      "import": "./dist/extras-viewer-settings.js",
+      "default": "./dist/extras-viewer-settings.js"
+    },
+    "./extras/logo": {
+      "types": "./dist/extras-logo.d.ts",
+      "import": "./dist/extras-logo.js",
+      "default": "./dist/extras-logo.js"
+    },
+    "./extras/grille": {
+      "types": "./dist/extras-grille.d.ts",
+      "import": "./dist/extras-grille.js",
+      "default": "./dist/extras-grille.js"
+    },
+    "./extras/carousel": {
+      "types": "./dist/extras-carousel.d.ts",
+      "import": "./dist/extras-carousel.js",
+      "default": "./dist/extras-carousel.js"
+    },
+    "./extras/slideshow": {
+      "types": "./dist/extras-slideshow.d.ts",
+      "import": "./dist/extras-slideshow.js",
+      "default": "./dist/extras-slideshow.js"
+    },
+    "./extras/card": {
+      "types": "./dist/extras-card.d.ts",
+      "import": "./dist/extras-card.js",
+      "default": "./dist/extras-card.js"
+    },
     "./styles.css": "./dist/components.css"
   },
   "files": [
@@ -63,7 +118,7 @@
   "sideEffects": [
     "**/*.css",
     "./src/iconify.ts",
-    "./dist/strata-components.es.js"
+    "./dist/*.js"
   ],
   "peerDependencies": {
     "lit": "^3.3.3"

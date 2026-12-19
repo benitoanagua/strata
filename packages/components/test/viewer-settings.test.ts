@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/viewer-settings.js";
 
 async function mount() {
   const el = document.createElement("strata-viewer-settings") as HTMLElement & {
@@ -41,7 +42,7 @@ describe("strata-viewer-settings", () => {
     const selects = el.shadowRoot?.querySelectorAll("strata-select");
     expect(selects).toHaveLength(4);
     for (const select of selects ?? []) {
-      const options = select.shadowRoot?.querySelectorAll("option");
+      const options = select.shadowRoot?.querySelectorAll('[role="option"]');
       expect(options?.length).toBeGreaterThan(0);
     }
     el.remove();

@@ -32,13 +32,14 @@ function readCatalogElements(): string[] {
 }
 
 describe("@strata/integration-aspnet artifact contract", () => {
-  it("builds exact 4-file dist/strata-web output with valid manifest and matching sha256 hashes", () => {
+  it("builds exact 5-file dist/strata-web output with valid manifest and matching sha256 hashes", () => {
     execFileSync(process.execPath, [buildScript], { stdio: "pipe" });
 
     const entries = fs.readdirSync(distDir).sort();
     expect(entries).toEqual([
       "manifest.json",
       "strata-fonts.css",
+      "strata-wiki.js",
       "strata.css",
       "strata.js",
     ]);
@@ -66,8 +67,19 @@ describe("@strata/integration-aspnet artifact contract", () => {
       hosts: ["fonts.googleapis.com", "fonts.gstatic.com"],
     });
 
-    expect(manifest.files.map((f: { path: string }) => f.path)).toEqual(
-      ["strata-fonts.css", "strata.css", "strata.js"].sort(),
+    expect(manifest.files.map((f: { path: string }) => f.path).sort()).toEqual(
+      ["strata-fonts.css", "strata.css", "strata.js", "strata-wiki.js"].sort(),
+    );
+
+    // Profile metadata: wiki bundle element list is a subset of the full
+    // catalog and every listed element is a real catalog element.
+    expect(manifest.profiles.wiki.file).toBe("strata-wiki.js");
+    const catalogElements = new Set(manifest.elements);
+    for (const el of manifest.profiles.wiki.elements) {
+      expect(catalogElements.has(el)).toBe(true);
+    }
+    expect(manifest.profiles.wiki.elements.length).toBeLessThan(
+      manifest.elements.length,
     );
 
     for (const fileEntry of manifest.files) {
@@ -155,5 +167,36 @@ describe("@strata/integration-aspnet artifact contract", () => {
 
     // Lit uses adoptedStyleSheets
     expect(js).toContain("adoptedStyleSheets");
+  });
+
+  it("strata-wiki.js registers only wiki-profile elements and excludes media components", () => {
+    const wikiJs = fs.readFileSync(
+      path.join(distDir, "strata-wiki.js"),
+      "utf8",
+    );
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(distDir, "manifest.json"), "utf8"),
+    );
+
+    // Same self-contained contract as strata.js.
+    expect(wikiJs).not.toMatch(/\bimport\s+[^;]*from\s*["'][^./]/);
+    expect(wikiJs).not.toMatch(/\beval\s*\(/);
+    expect(wikiJs).not.toMatch(/\bnew\s+Function\b/);
+    expect(wikiJs).toContain("adoptedStyleSheets");
+
+    // Media-profile elements must not be defined in the wiki bundle.
+    const mediaElements = manifest.elements.filter(
+      (el: string) => !manifest.profiles.wiki.elements.includes(el),
+    );
+    expect(mediaElements.length).toBeGreaterThan(0);
+    for (const el of mediaElements) {
+      expect(wikiJs).not.toContain(`customElements.define("${el}"`);
+      expect(wikiJs).not.toContain(`"${el}"`);
+    }
+
+    // Wiki elements must be present.
+    for (const el of manifest.profiles.wiki.elements.slice(0, 10)) {
+      expect(wikiJs).toContain(el);
+    }
   });
 });

@@ -25,3 +25,37 @@
     outline-offset: 2px;
   }
 }
+
+/*
+ * Server-rendered breadcrumb lists slotted into strata-breadcrumb.
+ * ::slotted() only reaches elements assigned directly to the slot, so a
+ * consumer-provided <ol><li><a> structure gets no rules from the shadow
+ * stylesheet. These light-DOM rules are scoped to the host element and
+ * mirror the ::slotted() contract; they apply before and after upgrade.
+ */
+strata-breadcrumb > ol {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  align-items: center;
+  flex-wrap: wrap;
+  font: var(--strata-type-label-medium) var(--strata-font-mono);
+}
+strata-breadcrumb > ol > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+strata-breadcrumb > ol a {
+  color: var(--strata-color-accent-link);
+  text-decoration: none;
+}
+strata-breadcrumb > ol a:hover {
+  text-decoration: underline;
+}
+strata-breadcrumb > ol [aria-current="page"] {
+  color: var(--strata-color-text-primary);
+  font-weight: 700;
+}

@@ -16,7 +16,7 @@ export class StrataBreadcrumb extends StrataElement {
     strataComponentStyles,
     css`
       a {
-        color: inherit;
+        color: var(--strata-color-accent-link);
       }
       a:hover {
         text-decoration: underline;
@@ -25,6 +25,12 @@ export class StrataBreadcrumb extends StrataElement {
         color: var(--strata-color-text-primary);
         font-weight: 700;
       }
+      /*
+       * The same layout applies to the shadow-rendered fallback <ol> (items
+       * property) and to server-rendered light DOM projected through the
+       * slot (SSR path). Separators stay presentational <span aria-hidden>.
+       */
+      ol,
       ::slotted(ol) {
         display: flex;
         gap: 8px;
@@ -35,13 +41,14 @@ export class StrataBreadcrumb extends StrataElement {
         flex-wrap: wrap;
         font: var(--strata-type-label-medium) var(--strata-font-mono);
       }
+      li,
       ::slotted(li) {
         display: flex;
         align-items: center;
         gap: 8px;
       }
       ::slotted(a) {
-        color: inherit;
+        color: var(--strata-color-accent-link);
         text-decoration: none;
       }
       ::slotted(a:hover) {

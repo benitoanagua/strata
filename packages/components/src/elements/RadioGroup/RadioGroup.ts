@@ -126,7 +126,9 @@ export class StrataRadioGroup extends StrataElement {
   }
 
   private childRadios(): StrataRadio[] {
-    return Array.from(this.querySelectorAll("strata-radio")) as StrataRadio[];
+    return (
+      Array.from(this.querySelectorAll("strata-radio")) as StrataRadio[]
+    ).filter((radio) => radio.closest("strata-radio-group") === this);
   }
 
   private notifyChildren() {
@@ -179,7 +181,8 @@ export class StrataRadioGroup extends StrataElement {
     const target = event.target;
     if (
       target instanceof HTMLElement &&
-      target.tagName.toLowerCase() === "strata-radio"
+      target.tagName.toLowerCase() === "strata-radio" &&
+      target.closest("strata-radio-group") === this
     ) {
       const detail = (event as CustomEvent<{ value?: string }>).detail;
       const nextValue =

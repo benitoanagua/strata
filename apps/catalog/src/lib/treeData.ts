@@ -15,6 +15,7 @@ const CATEGORY_ICONS: Record<string, string> = {
   "Data & Content": "carbon:document",
   Editorial: "carbon:quotes",
   "Article Navigation": "carbon:list-bulleted",
+  Extras: "carbon:apps",
 };
 
 function matches(entry: CatalogEntry, q: string): boolean {

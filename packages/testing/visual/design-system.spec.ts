@@ -50,9 +50,15 @@ test.describe("STRATA component contracts in the catalog", () => {
     await page.goto("/");
     await page.locator("strata-viewer-settings .vs-toggle").click();
     const panel = page.locator(".vs-panel");
-    await panel.getByLabel("Surface").selectOption("dark");
+    const choose = async (label: string, option: string) => {
+      await panel
+        .getByRole("combobox", { name: new RegExp(`^${label}`) })
+        .click();
+      await page.getByRole("option", { name: option, exact: true }).click();
+    };
+    await choose("Surface", "dark");
     await expect(page.locator(".canvas")).toHaveAttribute("data-theme", "dark");
-    await panel.getByLabel("Viewport").selectOption("mobile");
+    await choose("Viewport", "mobile");
     await expect(page.locator(".preview-viewport")).toHaveClass(
       /viewport-mobile/,
     );

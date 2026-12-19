@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { catalog } from "../src/lib/componentRegistry";
-import { createStoryManifest } from "../src/stories/storyManifest";
+import {
+  createStoryManifest,
+  QUICK_VIEW_EXCLUDED_CONTROLS,
+} from "../src/stories/storyManifest";
 
 function signature(args: Record<string, unknown>): string {
   return JSON.stringify(
@@ -29,6 +32,8 @@ describe("Quick view story manifest", () => {
       const stories = createStoryManifest(entry);
       for (const control of entry.controls) {
         if (control.type !== "select" || !control.options) continue;
+        if (QUICK_VIEW_EXCLUDED_CONTROLS[entry.id]?.includes(control.name))
+          continue;
         for (const option of control.options) {
           if (option === control.defaultValue) continue;
           expect(
@@ -45,6 +50,8 @@ describe("Quick view story manifest", () => {
       const stories = createStoryManifest(entry);
       for (const control of entry.controls) {
         if (control.type !== "boolean") continue;
+        if (QUICK_VIEW_EXCLUDED_CONTROLS[entry.id]?.includes(control.name))
+          continue;
         expect(
           stories.some(
             (item) =>
@@ -54,6 +61,20 @@ describe("Quick view story manifest", () => {
         ).toBe(true);
       }
     }
+  });
+
+  it("keeps behavior-driven alert modes out of static quick-view cards", () => {
+    const alert = catalog.find((entry) => entry.id === "alert")!;
+    const stories = createStoryManifest(alert);
+    // Snackbar is position:fixed and time-based: a thumbnail card cannot
+    // represent it, so mode/placement stay in the interactive demo instead.
+    expect(
+      stories.every(
+        (item) =>
+          item.args.mode === undefined && item.args.placement === undefined,
+      ),
+    ).toBe(true);
+    expect(stories.some((item) => item.id.includes("snackbar"))).toBe(false);
   });
 
   it("uses compact real content for Grille thumbnails", () => {

@@ -9,7 +9,7 @@
     "test": "vitest run src",
     "test:visual": "playwright test visual",
     "test:a11y": "playwright test visual/a11y.spec.ts",
-    "test:contracts": "vitest run src/**/*.test.ts",
+    "test:contracts": "vitest run src",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

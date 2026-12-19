@@ -30,7 +30,17 @@
 
     <!-- wwwroot is populated by pack-nuget.mjs before dotnet pack; do not commit it -->
     <StaticWebAssetsEnabled>true</StaticWebAssetsEnabled>
+
+    <!-- Tolerate environments whose .NET install lacks targeting-pack pruning
+         metadata (NETSDK1226); harmless when the data is present. -->
+    <AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
   </PropertyGroup>
+
+  <!-- ASP.NET Core shared framework: required for the STR-REQ-13 TagHelpers
+       (TagHelper base types, ModelExpression, ModelState). -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- Package readme (separate from repo README) -->

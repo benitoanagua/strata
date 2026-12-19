@@ -4,6 +4,7 @@
   import QuickPreview from "./lib/QuickPreview.svelte";
   import { createStoryManifest } from "./stories/storyManifest";
   import EdgeHandle from "./lib/EdgeHandle.svelte";
+  import AlertSnackbarDemo from "./lib/demos/AlertSnackbarDemo.svelte";
   import CodeExample from "./lib/CodeExample.svelte";
   import { deriveControls, type PropInfo } from "./lib/props";
   import {
@@ -111,7 +112,7 @@
   }
 
   const largeQuickViewIds = new Set([
-    "card", "modal", "drawer", "popover", "overlay", "data-table",
+    "card", "modal", "drawer", "popover", "tile", "data-table",
     "accordion", "carousel", "slideshow", "sticky", "grille", "author-box", "comment-thread", "article-header",
     "entry", "quote", "ticker", "gallery", "page-layout", "toc", "references",
     "article-nav", "tree", "ranked-list", "index-list", "list", "list-item",
@@ -239,7 +240,6 @@
       "strata-modal",
       "strata-drawer",
       "strata-message-bar",
-      "strata-popover",
     ].includes(entry.tagName);
 
     if (isFloatingSurface) {
@@ -385,6 +385,10 @@
         handle.element.style.flex = entry.id === "reading-progress" ? "0 0 100%" : "0 0 220px";
         if (entry.id === "heading-anchors") handle.element.style.display = "none";
         host.insertBefore(handle.element, article);
+      } else if (entry.fill) {
+        // Page-level components span the stage instead of shrink-wrapping
+        // centered inside the flex preview area.
+        handle.element.style.width = "100%";
       } else if (entry.id === "sticky") {
         const tail = document.createElement("div");
         tail.textContent = "END OF STICKY CONTAINER";
@@ -578,6 +582,27 @@
             <span class="canvas-footer">STRATA COMPONENT CATALOG</span>
           </div>
         </section>
+
+        {#if entry.id === "alert"}
+          <section class="preview-block" aria-labelledby="snackbar-demo-title">
+            <div class="section-toolbar">
+              <div class="section-heading">
+                <span class="section-mark">◈</span><h2 id="snackbar-demo-title">Interactive Snackbar</h2>
+                <span class="section-subtitle">Transient notification · fixed to the viewport</span>
+              </div>
+            </div>
+            <div class="canvas" class:canvas-grid={canvas.grid} data-theme={canvas.theme}>
+              <div class="preview-viewport viewport-{prefs.viewport}">
+                <div class="canvas-labels">
+                  <span>INTERACTIVE DEMO</span>
+                  <span>{prefs.viewport.toUpperCase()} / SNACKBAR</span>
+                </div>
+                <AlertSnackbarDemo />
+              </div>
+              <span class="canvas-footer">STRATA COMPONENT CATALOG</span>
+            </div>
+          </section>
+        {/if}
 
         <section class="quick-view-gallery" aria-label="Quick view story gallery">
           <header class="quick-view-gallery-heading">

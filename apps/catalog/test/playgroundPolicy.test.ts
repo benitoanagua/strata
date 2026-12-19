@@ -20,7 +20,7 @@ function control(id: string, name: string) {
 }
 
 describe("rich preview fixture policy", () => {
-  it.each(["card", "overlay", "grille"])(
+  it.each(["card", "tile", "grille"])(
     "%s receives a rich preview fixture",
     (id) => {
       expect(usesRichPreviewFixture(id)).toBe(true);
@@ -55,13 +55,13 @@ describe("rich preview fixture policy", () => {
     });
   });
 
-  it("seeds Overlay metadata while keeping reset values source-defaulted", () => {
-    expect(
-      initialPlaygroundValues("overlay", {
-        show_meta: false,
-        show_category: false,
-      }),
-    ).toEqual({ show_meta: true, show_category: true });
+  it("seeds Tile metadata and category in its rich preview", () => {
+    const defaults = { show_meta: false, show_category: false };
+    expect(initialPlaygroundValues("tile", defaults)).toEqual({
+      show_meta: true,
+      show_category: true,
+    });
+    expect(defaults).toEqual({ show_meta: false, show_category: false });
   });
 
   it("keeps Grille column counts integral and within the 1–6 contract", () => {
@@ -88,7 +88,6 @@ describe("catalog control filtering", () => {
     expect(allowsCatalogControl(entry("card"), "media_align")).toBe(true);
     expect(allowsCatalogControl(entry("card"), "density")).toBe(false);
     expect(allowsCatalogControl(entry("card"), "bordered")).toBe(false);
-    expect(allowsCatalogControl(entry("overlay"), "font_group")).toBe(false);
     expect(allowsCatalogControl(entry("grille"), "gap")).toBe(true);
     expect(allowsCatalogControl(entry("grille"), "debug")).toBe(false);
   });
@@ -148,56 +147,6 @@ describe("catalog registry: Card", () => {
     expect(control("card", "aspect_ratio").defaultValue).toBe("monitor");
     expect(control("card", "media_align").defaultValue).toBe("left");
     expect(control("card", "inline_mobile").defaultValue).toBe(false);
-  });
-});
-
-describe("catalog registry: Overlay", () => {
-  it("restricts controls to supported presentation and post fields", () => {
-    expect(entry("overlay").controlAllowlist).toEqual(
-      expect.arrayContaining([
-        "title",
-        "url",
-        "feature_image",
-        "image_alt",
-        "tag_name",
-        "tag_url",
-        "author_name",
-        "published_at",
-        "reading_time",
-        "aspect_ratio",
-        "monochrome",
-        "align",
-        "position",
-      ]),
-    );
-    // Theme colors always inherit the active design tokens; there is no
-    // theme/fill/is_dark control surface.
-    expect(entry("overlay").controlAllowlist).not.toEqual(
-      expect.arrayContaining(["theme", "box", "fill", "is_dark", "font_group"]),
-    );
-    expect(control("overlay", "monochrome").defaultValue).toBe(true);
-  });
-
-  it("preserves enum choices and defaults", () => {
-    expect(control("overlay", "align").options).toEqual([
-      "start",
-      "center",
-      "end",
-    ]);
-    expect(control("overlay", "position").options).toEqual([
-      "top",
-      "center",
-      "bottom",
-    ]);
-    expect(control("overlay", "aspect_ratio").options).toEqual([
-      "square",
-      "video",
-      "monitor",
-    ]);
-    expect(control("overlay", "heading").defaultValue).toBe(2);
-    expect(control("overlay", "aspect_ratio").defaultValue).toBe("monitor");
-    expect(control("overlay", "position").defaultValue).toBe("center");
-    expect(control("overlay", "align").defaultValue).toBe("center");
   });
 });
 

@@ -1,5 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/tile.js";
+import "../src/extras/card.js";
 
 async function mount<T extends HTMLElement>(tag: string): Promise<T> {
   const el = document.createElement(tag) as T;
@@ -67,36 +69,42 @@ describe("URL safety contract", () => {
     card.remove();
   });
 
-  it("strata-overlay strips javascript: URLs", async () => {
-    const overlay = (await mount("strata-overlay")) as HTMLElement & {
+  it("strata-tile strips javascript: urls and tag urls", async () => {
+    const tile = (await mount("strata-tile")) as HTMLElement & {
       title: string;
       url: string;
+      tag_name: string;
+      tag_url: string;
       updateComplete: Promise<unknown>;
     };
-    overlay.title = "Overlay";
-    overlay.url = "javascript:alert(1)";
-    await overlay.updateComplete;
-    const link = overlay.querySelector("a.strata-overlay__title-link");
-    expect(link?.getAttribute("href") ?? "").not.toMatch(/^\s*javascript:/i);
-    overlay.remove();
+    tile.title = "Tile";
+    tile.url = "javascript:alert(1)";
+    tile.tag_name = "Tag";
+    tile.tag_url = "javascript:alert(1)";
+    await tile.updateComplete;
+    expect(tile.querySelector("a.strata-tile__title-link")).toBeNull();
+    expect(tile.querySelector("a.strata-tile__category-link")).toBeNull();
+    expect(tile.querySelector(".strata-tile__category-label")).toBeTruthy();
+    tile.url = "https://example.test/x";
+    await tile.updateComplete;
+    expect(
+      tile.querySelector("a.strata-tile__title-link")?.getAttribute("href"),
+    ).toBe("https://example.test/x");
+    tile.remove();
   });
 
-  it("strata-overlay renders feature images as semantic images, not CSS backgrounds", async () => {
-    const overlay = (await mount("strata-overlay")) as HTMLElement & {
+  it("strata-tile renders the feature image as a semantic img", async () => {
+    const tile = (await mount("strata-tile")) as HTMLElement & {
       feature_image: string;
       updateComplete: Promise<unknown>;
     };
-    overlay.feature_image = 'x.jpg");position:fixed;top:0';
-    await overlay.updateComplete;
-    const image = overlay.querySelector<HTMLImageElement>(
-      ".strata-overlay__image",
+    tile.feature_image = "https://example.test/hero.jpg";
+    await tile.updateComplete;
+    const image = tile.querySelector<HTMLImageElement>(
+      "img.strata-tile__image",
     );
-    expect(image).toBeTruthy();
-    expect(image?.getAttribute("src")).toBe('x.jpg");position:fixed;top:0');
-    expect(
-      overlay.querySelector(".strata-overlay")?.getAttribute("style") ?? "",
-    ).not.toContain("background");
-    overlay.remove();
+    expect(image?.getAttribute("src")).toBe("https://example.test/hero.jpg");
+    tile.remove();
   });
 
   it("strata-button falls back to a native button for unsafe hrefs", async () => {

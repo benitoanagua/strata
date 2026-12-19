@@ -39,7 +39,7 @@ All STRATA form controls (`strata-text-field`, `strata-textarea`, `strata-search
 3. **Validation UI**: invalid reported states (via `reportValidity()`, form submission, or explicit `error`/`errorMessage`) render the message inside a `role="alert"` zone with `carbon:error`, setting `aria-invalid="true"` and `aria-describedby`.
 4. **Lifecycle callbacks**: every control implements `formResetCallback()`, `formDisabledCallback()`, and `formStateRestoreCallback()`.
 5. **Submit/Reset actions**: `strata-button` with `type="submit"` validates and submits its associated `<form>` via `form.requestSubmit(submitter)` (preserving `submitter`, `name`/`value`, `formaction`, `formmethod`, and `formnovalidate`, while preventing double submission); `type="reset"` calls `form.reset()`; `type="button"` never submits; `disabled` and `loading` block both. With any `confirm-title`/`confirm-message`/`confirm-label` attribute present, a submit click first opens an accessible `strata-modal` (focus trap, Escape cancels, focus returns to the button) and only the modal's confirm button continues with `requestSubmit` — no `window.confirm`.
-6. **SSR table markup**: `strata-data-table` slots a server-rendered light-DOM `<table>` when present (it wins over `columns`/`rows`); without JS it is a normal styled table.
+6. **SSR table markup**: `strata-data-table` slots a server-rendered light-DOM `<table>` when present (it wins over `columns`/`rows`/`footer`/`caption`); without JS it is a normal styled table. Variant attributes (`size`, `striped`, `hover`, `divider`, `vertical-align`, `responsive`) style both the slotted and prop-rendered paths; stacked layouts label cells via `data-label`.
 
 ## Internal text localization (i18n)
 

@@ -1,4 +1,4 @@
-import { LitElement, html, unsafeCSS } from "lit";
+import { LitElement, html, unsafeCSS, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Tab.css?inline";
@@ -10,6 +10,7 @@ export class StrataTabPanel extends LitElement implements TabPanelProps {
 
   @property({ type: Boolean, reflect: true }) active = false;
   @property({ type: String, attribute: "panel-id" }) panelId = "";
+  @property({ type: String, attribute: "tab-id" }) tabId = "";
 
   protected willUpdate(changedProperties: Map<string, unknown>) {
     if (changedProperties.has("active")) {
@@ -21,8 +22,9 @@ export class StrataTabPanel extends LitElement implements TabPanelProps {
     return html`
       <div
         class="strata-tab-panel__content"
-        id=${this.panelId || undefined}
+        id=${this.panelId || nothing}
         role="tabpanel"
+        tabindex="0"
         aria-hidden="${!this.active}"
       >
         <slot></slot>

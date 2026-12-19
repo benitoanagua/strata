@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/carousel.js";
 
 describe("Carousel", () => {
   it("supports zero gap and normalized item counts", async () => {

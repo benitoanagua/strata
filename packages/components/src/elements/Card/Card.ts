@@ -11,6 +11,11 @@ import type {
 } from "../../types/card.js";
 import { TitleRendererMixin } from "../../mixins/TitleRenderer.js";
 import { safeHref } from "../../utils/items.js";
+import { adoptLightDomStyles } from "../../utils/light-dom-styles.js";
+import "../Badge/Badge.js";
+import "../Avatar/Avatar.js";
+
+adoptLightDomStyles(componentCSS, "strata-card");
 
 // Aplicar el mixin a la clase base
 const BaseClass = TitleRendererMixin(LitElement);
@@ -179,25 +184,35 @@ export class StrataCard extends BaseClass {
           }
 
           <div class="strata-card__content">
-            ${this.tag_name ? html`<div class="strata-card__category">${tagUrl ? html`<a class="strata-card__category-link" href="${tagUrl}">${this.tag_name}</a>` : html`<span class="strata-card__category-label">${this.tag_name}</span>`}</div>` : ""}
             ${
-              this.author_name
+              this.tag_name || this.author_name
                 ? html`
-                    <div class="strata-card__author">
+                    <div class="strata-card__byline">
                       ${
-                        this.author_profile_image
-                          ? html`
-                              <img
-                                src="${this.author_profile_image}"
-                                alt="${this.author_name}"
-                                class="strata-card__author-image"
-                              />
-                            `
-                          : html`<span
-                              class="strata-card__author-bullet"
-                            ></span>`
+                        this.tag_name
+                          ? html`<strata-badge
+                              label=${this.tag_name}
+                              hue="auto"
+                              href=${tagUrl}
+                            ></strata-badge>`
+                          : ""
                       }
-                      ${authorUrl ? html`<a href="${authorUrl}" class="strata-card__author-link">${this.author_name}</a>` : html`<span class="strata-card__author-link">${this.author_name}</span>`}
+                      ${
+                        this.author_name
+                          ? html`
+                              <span class="strata-card__author">
+                                <strata-avatar
+                                  size="small"
+                                  variant="photo"
+                                  label=${this.author_name}
+                                  src=${this.author_profile_image}
+                                  aria-hidden="true"
+                                ></strata-avatar>
+                                ${authorUrl ? html`<a href="${authorUrl}" class="strata-card__author-link">${this.author_name}</a>` : html`<span class="strata-card__author-link">${this.author_name}</span>`}
+                              </span>
+                            `
+                          : ""
+                      }
                     </div>
                   `
                 : ""

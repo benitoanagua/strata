@@ -20,7 +20,6 @@
 }
 
 .strata-message-bar {
-  --message-accent: var(--strata-color-focus-ring);
   position: relative;
   display: flex;
   align-items: stretch;
@@ -29,14 +28,9 @@
   padding: var(--strata-space-3)
     max(var(--strata-space-4), env(safe-area-inset-right)) var(--strata-space-3)
     max(var(--strata-space-4), env(safe-area-inset-left));
-  color: var(--strata-color-text-primary);
-  background: color-mix(
-    in srgb,
-    var(--message-accent) 10%,
-    var(--strata-color-surface-raised)
-  );
-  border-block: var(--strata-border-medium) solid
-    var(--strata-color-border-subtle);
+  color: var(--strata-feedback-fg);
+  background: var(--strata-feedback-bg);
+  border-block: var(--strata-border-medium) solid var(--strata-feedback-border);
   transform: translateY(-100%);
   transition: transform 220ms var(--strata-ease-enter);
 }
@@ -49,26 +43,17 @@
   transform: translateY(0);
 }
 
-:host([tone="neutral"]) .strata-message-bar {
-  --message-accent: var(--strata-color-text-primary);
-}
-:host([tone="info"]) .strata-message-bar {
-  --message-accent: var(--strata-tag-blue-ink);
-}
-:host([tone="success"]) .strata-message-bar {
-  --message-accent: var(--strata-tag-green-ink);
-}
-:host([tone="warning"]) .strata-message-bar {
-  --message-accent: var(--strata-tag-yellow-ink);
-}
-:host([tone="error"]) .strata-message-bar {
-  --message-accent: var(--strata-tag-red-ink);
-}
-
 .strata-message-bar__accent {
   flex: 0 0 var(--strata-space-1);
   align-self: stretch;
-  background: var(--message-accent);
+  background: var(--strata-feedback-accent);
+}
+
+.strata-message-bar__icon {
+  flex: 0 0 auto;
+  align-self: center;
+  font-size: 18px;
+  line-height: 1;
 }
 
 .strata-message-bar__content {
@@ -82,13 +67,13 @@
 }
 
 .strata-message-bar__title {
-  color: var(--strata-color-text-primary);
+  color: var(--strata-feedback-fg);
   font: var(--strata-type-title-small) var(--strata-font-serif);
 }
 
 .strata-message-bar__message {
   margin: 0;
-  color: var(--strata-color-text-primary);
+  color: var(--strata-feedback-fg);
   font: var(--strata-type-body-medium) var(--strata-font-sans);
   overflow-wrap: anywhere;
 }

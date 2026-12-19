@@ -5,6 +5,7 @@ import {
   strataT,
 } from "@strata-design-system/core";
 import "../src/elements/index.js";
+import "../src/extras/theme-toggle.js";
 
 afterEach(() => {
   document.body.innerHTML = "";

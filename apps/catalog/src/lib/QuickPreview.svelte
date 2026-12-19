@@ -28,7 +28,7 @@
     onSelect?: (storyId: string) => void;
   } = $props();
 
-  const isFloating = $derived(["strata-modal", "strata-drawer", "strata-message-bar", "strata-popover"].includes(tagName));
+  const isFloating = $derived(["strata-modal", "strata-drawer", "strata-message-bar"].includes(tagName));
   let stage = $state<HTMLDivElement>();
   let handle: StrataMountHandle | undefined;
   let mounting = $state(false);

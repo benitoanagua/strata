@@ -5,7 +5,6 @@ declare module "*.css" {
 }
 
 declare module "*.css?inline" {
-  import { CSSResult } from "lit";
-  const content: CSSResult;
+  const content: string;
   export default content;
 }

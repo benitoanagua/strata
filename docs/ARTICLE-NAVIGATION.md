@@ -73,4 +73,3 @@ On narrow screens put the TOC inside `strata-drawer` or `strata-bottom-sheet` in
 - `target` is resolved in the host's own root, then the document; elements in a different shadow root are not reachable by selector.
 - Cites and references must live in the same root: numbering and back-links look up `strata-cite` within it. Back-links and cite→reference jumps are handled by script, because shadow DOM cannot resolve `#id` fragments across its boundary; native `href="#id"` remains as a fallback.
 - Rich HTML in references is supported through child `<li>` (cloned, not parsed from strings); `items` JSON accepts plain text with an optional `href`.
-- MediaWiki: point `target` at `.mw-parser-output`; its own `<sup class="reference">` markup keeps working with the prose styles, and `strata-reading-time` already skips `.mw-references-wrap`.

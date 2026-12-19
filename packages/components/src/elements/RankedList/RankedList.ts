@@ -2,6 +2,10 @@ import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { parseItems, safeHref } from "../../utils/items.js";
+import {
+  focusRingStyles,
+  listResetStyles,
+} from "../../utils/interaction-styles.js";
 
 /**
  * Numbered list with large tabular numerals ("Lo más leído", most-viewed or
@@ -11,13 +15,9 @@ import { parseItems, safeHref } from "../../utils/items.js";
 export class StrataRankedList extends StrataElement {
   static styles = [
     strataComponentStyles,
+    listResetStyles,
+    focusRingStyles,
     css`
-      ol,
-      ul {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-      }
       li {
         display: grid;
         grid-template-columns: 3ch 1fr;
@@ -49,10 +49,6 @@ export class StrataRankedList extends StrataElement {
       a:hover {
         text-decoration: underline;
         text-underline-offset: 3px;
-      }
-      a:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
       }
     `,
   ];

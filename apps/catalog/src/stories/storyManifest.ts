@@ -12,6 +12,20 @@ export interface CatalogStory {
   slotContent?: string;
 }
 
+/**
+ * Controls whose variants cannot be represented as static quick-view cards:
+ * modal surface options render through the floating preview launcher, and
+ * alert's mode/placement only manifest in the interactive snackbar demo —
+ * a fixed-position snackbar inside a thumbnail card renders as an empty box.
+ */
+export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
+  modal: ["size", "position", "variant", "animation"],
+  alert: ["mode", "placement"],
+  // Popover quick-view cards mount the real closed trigger; an "Open · On"
+  // thumbnail would float an open panel over the gallery.
+  popover: ["open"],
+};
+
 const story = (
   id: string,
   title: string,
@@ -67,7 +81,71 @@ const curated: Record<string, CatalogStory[]> = {
       mobile: 1,
     }),
   ],
-  overlay: [],
+  "data-table": [
+    story("column-options", "Column options", "Appearance", {
+      columns: JSON.stringify([
+        { label: "Artículo", width: "34%", truncate: true },
+        { label: "Categoría", width: "auto" },
+        { label: "Estado", align: "center", width: "12%" },
+        { label: "Palabras", numeric: true, width: "10%" },
+      ]),
+      rows: JSON.stringify([
+        [
+          "Cómo se construyó el archivo sonoro de una ciudad que ya no existe",
+          "Crónica",
+          "Publicado",
+          "12.480",
+        ],
+        [
+          "La última imprenta de barrio y el oficio que resiste",
+          "Oficios",
+          "Borrador",
+          "8.930",
+        ],
+        [
+          "Notas de campo: mercados de".replace("", "la"),
+          "Crónica",
+          "Revisión",
+          "4.120",
+        ],
+      ]),
+      caption: "Últimos artículos",
+      footer: "Total|8|3|5|1.284.930",
+    }),
+    story("striped-hover", "Striped + hover", "Appearance", {
+      striped: true,
+      hover: true,
+    }),
+    {
+      id: "rich-content",
+      title: "Rich content · slotted",
+      group: "Composition" as StoryGroup,
+      args: {},
+      slotHtml:
+        '<table><thead><tr><th scope="col">Artículo</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>' +
+        "<tbody>" +
+        '<tr><td data-label="Artículo"><a href="#/button">Guía de fiscalización ciudadana</a></td><td data-label="Estado"><strata-badge tone="success" label="Publicado"></strata-badge></td><td data-label="Acciones"><strata-button variant="text" size="small" label="Editar"></strata-button></td></tr>' +
+        '<tr><td data-label="Artículo"><a href="#/button">El archivo del tranvía número 7</a></td><td data-label="Estado"><strata-badge tone="warning" label="Revisión"></strata-badge></td><td data-label="Acciones"><strata-button variant="text" size="small" label="Editar"></strata-button></td></tr>' +
+        '<tr><td data-label="Artículo"><a href="#/button">Mercados de barrio: un censo visual</a></td><td data-label="Estado"><strata-badge tone="neutral" label="Borrador"></strata-badge></td><td data-label="Acciones"><strata-button variant="text" size="small" label="Editar"></strata-button></td></tr>' +
+        "</tbody>" +
+        '<tfoot><tr><td data-label="Artículo">3 artículos</td><td data-label="Estado"></td><td data-label="Acciones"></td></tr></tfoot>' +
+        "</table>",
+    },
+  ],
+  "description-list": [
+    {
+      id: "vertical-divider-long-values",
+      title: "Vertical · dividers · long values",
+      group: "Composition" as StoryGroup,
+      args: { variant: "vertical", divider: true },
+      slotHtml:
+        "<div><dt>Autor</dt><dd>Ana Beltrán</dd></div>" +
+        "<div><dt>Estado</dt><dd>Publicada tras dos rondas de revisión editorial y verificación de fuentes primarias.</dd></div>" +
+        "<div><dt>Licencia</dt><dd></dd></div>" +
+        '<div><dt>Enlace</dt><dd><a href="#/button">Ver artículo</a></dd></div>',
+    },
+  ],
+  tile: [],
   avatar: [
     story("initials", "Initials", "Base", { variant: "initials" }),
     story("photo", "Photo", "Composition", { variant: "photo" }),
@@ -93,12 +171,9 @@ const curated: Record<string, CatalogStory[]> = {
 export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
   const stories: CatalogStory[] = [story("default", "Default", "Base", {})];
 
+  const excluded = QUICK_VIEW_EXCLUDED_CONTROLS[entry.id] ?? [];
   for (const control of entry.controls) {
-    if (
-      entry.id === "modal" &&
-      ["size", "position", "variant", "animation"].includes(control.name)
-    )
-      continue;
+    if (excluded.includes(control.name)) continue;
     if (control.type === "select" && control.options?.length) {
       for (const option of control.options) {
         if (option === control.defaultValue) continue;

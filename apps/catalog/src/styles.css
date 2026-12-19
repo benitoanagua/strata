@@ -332,6 +332,9 @@ h1 {
   border-radius: var(--strata-radius-medium);
   overflow: hidden;
 }
+.preview-block + .preview-block {
+  margin-top: 14px;
+}
 .section-toolbar {
   min-height: 54px;
   display: flex;
@@ -389,6 +392,7 @@ h1 {
 .preview-viewport {
   width: 100%;
   max-width: 100%;
+  min-width: 0;
   min-height: 222px;
   border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
   background: color-mix(
@@ -611,12 +615,12 @@ h1 {
   justify-content: stretch;
 }
 .demo-roomy .demo-stage > strata-card,
-.demo-roomy .demo-stage > strata-overlay,
+.demo-roomy .demo-stage > strata-tile,
 .demo-roomy .demo-stage > strata-grille {
   display: block;
   width: 100%;
 }
-.demo-roomy .demo-stage > strata-overlay {
+.demo-roomy .demo-stage > strata-tile {
   min-height: 260px;
 }
 .demo-roomy .demo-stage > strata-grille {

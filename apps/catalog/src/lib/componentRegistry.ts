@@ -1,3 +1,22 @@
+import {
+  STRATA_COMPONENT_PROFILES,
+  type StrataComponentName,
+  type StrataProfile,
+} from "@strata-design-system/components/catalog";
+import { editorialWorkflow, knowledgeBase } from "./demo-data";
+
+const { articles, authors, sources } = knowledgeBase;
+const {
+  conversations,
+  timeline: articleTimeline,
+  provenanceItems,
+  reviewChecks,
+} = editorialWorkflow;
+
+const demoArticle = articles[0];
+const demoAuthor = authors[0];
+const demoComment = conversations[0];
+
 export type ControlType = "text" | "boolean" | "number" | "select" | "list";
 export type ControlValue = string | number | boolean;
 export type Maturity = "experimental" | "beta" | "stable";
@@ -33,6 +52,8 @@ export interface CatalogEntry {
   name: string;
   category: Category;
   tagName: string;
+  /** ADR-0002 bundle profile, derived from the canonical component catalog. */
+  profile: StrataProfile;
   description: string;
   maturity: Maturity;
   controls: readonly PropControl[];
@@ -40,6 +61,12 @@ export interface CatalogEntry {
   controlAllowlist?: readonly string[];
   slotContent?: string;
   slotHtml?: string;
+  /**
+   * Page-level components that are designed to span their container
+   * (headers, tables, timelines, editors). The preview mounts them at the
+   * full stage width instead of shrink-wrapping centered content.
+   */
+  fill?: boolean;
   events?: readonly EventDoc[];
   slots?: readonly SlotDoc[];
   a11y?: string;
@@ -55,6 +82,7 @@ export const CATEGORIES = [
   "Data & Content",
   "Editorial",
   "Article Navigation",
+  "Extras",
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -125,7 +153,15 @@ const VALUE_EVENTS: readonly EventDoc[] = [
   },
 ];
 
-export const catalog: readonly CatalogEntry[] = [
+/** Canonical ADR-0002 profile for a catalog tag (`strata-*` → catalog name). */
+export function strataProfileForTag(tagName: string): StrataProfile {
+  const name = tagName.replace(/^strata-/, "") as StrataComponentName;
+  return STRATA_COMPONENT_PROFILES[name] ?? "wiki";
+}
+
+type CatalogEntrySeed = Omit<CatalogEntry, "profile">;
+
+const catalogEntries: CatalogEntrySeed[] = [
   // ── Actions ────────────────────────────────────────────────────────────
   {
     id: "button",
@@ -345,7 +381,7 @@ export const catalog: readonly CatalogEntry[] = [
       text("errorMessage", "Error message", "Please fill out this field."),
     ],
     events: VALUE_EVENTS,
-    a11y: "Form-associated (`formAssociated = true`). Wrapping label names the input; decorative search icon is aria-hidden; validation errors render with role=alert.",
+    a11y: "Form-associated (`formAssociated = true`). The input is named by aria-label (label/placeholder/`field.search` fallback); the decorative search icon and the clear button's icon are aria-hidden, and the clear button carries a localized aria-label (`field.clearSearch`). Validation errors render with role=alert.",
   },
   {
     id: "number-field",
@@ -375,7 +411,8 @@ export const catalog: readonly CatalogEntry[] = [
     name: "DateField",
     category: "Forms",
     tagName: "strata-date-field",
-    description: "A form-associated native date input with min/max validation.",
+    description:
+      "A form-associated date field with a custom calendar popover, min/max constraints and localized month/weekday names.",
     maturity: "beta",
     controls: [
       text("label", "Label", "Date"),
@@ -389,7 +426,7 @@ export const catalog: readonly CatalogEntry[] = [
       text("errorMessage", "Error message", "Please choose a valid date."),
     ],
     events: VALUE_EVENTS,
-    a11y: "Form-associated (`formAssociated = true`). Supports native date constraints and accessible error reporting via role=alert.",
+    a11y: "Form-associated (`formAssociated = true`). The trigger is a button with aria-haspopup=dialog; the calendar is a keyboard-navigable grid (arrows, PageUp/PageDown, Home/End, Enter, Escape) with localized aria-labels. Supports min/max and accessible error reporting via role=alert.",
   },
   {
     id: "select",
@@ -413,7 +450,7 @@ export const catalog: readonly CatalogEntry[] = [
       '<option value="a">Option A</option><option value="b">Option B</option><option value="c">Option C</option>',
     slots: [{ name: "default", description: "<option> elements." }],
     events: VALUE_EVENTS,
-    a11y: "Form-associated (`formAssociated = true`). Wrapping label names the native <select>; validation errors use aria-invalid, aria-describedby and role=alert.",
+    a11y: "Form-associated (`formAssociated = true`). The trigger is a combobox button (aria-expanded, aria-activedescendant) controlling a listbox of options; arrows/Home/End/Enter/Space/Escape are supported and disabled options are skipped. Validation errors use aria-invalid, aria-describedby and role=alert.",
     notes:
       "`options` accepts an array of strings or { value, label, disabled } objects (JSON attribute or property); pipe/newline text works too. Slotted <option> children are mirrored when `options` is empty.",
   },
@@ -593,6 +630,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "nav",
+    fill: true,
     name: "Nav",
     category: "Navigation",
     tagName: "strata-nav",
@@ -631,6 +669,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "tabs",
+    fill: true,
     name: "Tabs",
     category: "Navigation",
     tagName: "strata-tabs",
@@ -689,6 +728,8 @@ export const catalog: readonly CatalogEntry[] = [
       text("label", "Label", "Breadcrumb"),
     ],
     a11y: "nav landmark; last item carries aria-current=page.",
+    notes:
+      'items accepts pipe-separated labels ("Inicio|Wiki") or a JSON array of {"label","href"} objects. The final item is always the current page — rendered as text with aria-current="page", never a link — and separators are presentational only.',
   },
   {
     id: "menu",
@@ -701,6 +742,7 @@ export const catalog: readonly CatalogEntry[] = [
     controls: [
       bool("open", "Open", true),
       text("label", "Label", "Sidebar navigation"),
+      select("variant", "Variant", "default", ["default", "plain"]),
     ],
     slotHtml:
       '<strata-menu-item label="Profile" href="/profile"></strata-menu-item>' +
@@ -709,7 +751,7 @@ export const catalog: readonly CatalogEntry[] = [
     slots: [{ name: "default", description: "strata-menu-item children." }],
     a11y: "Named navigation landmark with standard link/button tab order; not an ARIA command menu.",
     notes:
-      "Use Menu for sidebar navigation. Use Nav/NavItem for the primary responsive topbar.",
+      'Use Menu for sidebar navigation. Use Nav/NavItem for the primary responsive topbar. variant="plain" removes the card surface (background, border, radius, padding) so the menu integrates into a parent surface such as strata-drawer or the strata-app-shell sidebar; variant="default" keeps the standalone card and remains the default.',
   },
   {
     id: "menu-item",
@@ -731,6 +773,7 @@ export const catalog: readonly CatalogEntry[] = [
   // ── Feedback ───────────────────────────────────────────────────────────
   {
     id: "alert",
+    fill: true,
     name: "Alert",
     category: "Feedback",
     tagName: "strata-alert",
@@ -738,7 +781,13 @@ export const catalog: readonly CatalogEntry[] = [
       "A semantic feedback message with inline and transient notification modes.",
     maturity: "stable",
     controls: [
-      select("tone", "Tone", "info", ["error", "warning", "success", "info"]),
+      select("tone", "Tone", "info", [
+        "neutral",
+        "info",
+        "error",
+        "warning",
+        "success",
+      ]),
       select("mode", "Mode", "inline", ["inline", "snackbar"]),
       bool("open", "Open", true),
       text("message", "Message", "Changes saved successfully."),
@@ -761,9 +810,9 @@ export const catalog: readonly CatalogEntry[] = [
           "Fired when dismissed by the close button or snackbar timer.",
       },
     ],
-    a11y: "Status tone is paired with an icon. Error messages announce assertively; the optional close button is accessible.",
+    a11y: "Status tone is paired with a distinct icon and the shared semantic palette (foreground, tinted background, border and accent filete). Error messages announce assertively; the optional close button is accessible.",
     notes:
-      "Inline mode stays in document flow. Snackbar mode is fixed-position and auto-dismisses after duration (default 3000 ms); set duration to 0 to disable the timer. closable is opt-in.",
+      "Inline mode stays in document flow for persistent messages; snackbar mode is a transient, fixed-position notification relative to the viewport with six placements, auto-dismiss after duration (default 3000 ms; 0 disables the timer) and manual close via closable — try it in the Interactive Snackbar section below the preview. Use neutral for information that carries no status semantics; info/success/warning/error map to the centralized status tokens shared with MessageBar, Badge and NotificationItem (persistent ribbons and feed items, not transient toasts).",
   },
   {
     id: "badge",
@@ -805,6 +854,8 @@ export const catalog: readonly CatalogEntry[] = [
       },
     ],
     a11y: "Status tones include a distinct icon alongside text; taxonomy hues always retain the text label. Use tone for state and hue for category.",
+    notes:
+      "Semantic tones resolve the shared --strata-feedback-* palette (same status tokens as Alert, MessageBar and NotificationItem); the neutral fallback is a paper-like surface-raised chip with a border-subtle hairline, softened to 2 px corners. hue stays purely taxonomic via --strata-tag-* ink/tint and never borrows status colors. Interactive pressed state inverts onto --strata-feedback-strong for tones.",
   },
   {
     id: "empty-state",
@@ -891,31 +942,29 @@ export const catalog: readonly CatalogEntry[] = [
   // ── Surfaces ───────────────────────────────────────────────────────────
   {
     id: "surface",
+    fill: true,
     name: "Surface",
     category: "Surfaces",
     tagName: "strata-surface",
     description:
-      "A foundational container with print-inspired CSS surface treatments.",
+      "A structural surface primitive with semantic background roles: default, muted and ink.",
     maturity: "stable",
     controls: [
-      select("variant", "Surface", "paper", [
-        "paper",
-        "ink",
-        "halftone-am",
-        "stochastic-fm",
-        "line-screen-0",
-        "line-screen-45",
-        "crosshatch",
-        "frosted",
-      ]),
+      select("variant", "Variant", "default", ["default", "muted", "ink"]),
       bool("outlined", "Outlined"),
     ],
-    slotContent: "Surface content",
+    slotHtml:
+      '<h3 style="margin:0 0 8px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Guía de estilo editorial</h3>' +
+      '<p style="margin:0 0 12px;font:var(--strata-type-body-medium) var(--strata-font-sans)">Las superficies resuelven la jerarquía por tono antes que por borde.</p>' +
+      '<strata-badge tone="info">Borrador</strata-badge> ' +
+      '<a href="#" style="color:var(--strata-color-accent-link)">Leer más</a>',
+    notes:
+      'Surface is the structural background primitive, not a card or a floating layer. variant=default resolves surface-raised, muted resolves surface-subtle for quieter wells, and ink is the always-dark surface: it uses the monochrome black primitive and manages a data-theme="dark" context on the host, so every slotted descendant (text, links, badges, alerts, inputs) automatically resolves dark-theme tokens — an explicit data-theme on a descendant still wins. outlined adds the shared border-subtle hairline. There is no primary/brand role: the accent ink is reserved for links, focus and selection, and floating containers own their elevation via Modal, Drawer and Popover. For media-rich containers use Card.',
   },
   {
     id: "card",
     name: "Card",
-    category: "Surfaces",
+    category: "Extras",
     tagName: "strata-card",
     description:
       "An editorial card with feature media and metadata and responsive media placement.",
@@ -978,9 +1027,9 @@ export const catalog: readonly CatalogEntry[] = [
       bool("inline_mobile", "Inline on mobile"),
       bool("monochrome", "Monochrome images", true),
     ],
-    a11y: "Title renders as a configurable heading level (h1–h6). Media renders when a feature image is supplied and metadata and excerpt render when supplied; media width always reserves a visible image area when media is enabled.",
+    a11y: "Title renders as a configurable heading level (h1–h6). Media renders when a feature image is supplied and metadata and excerpt render when supplied; media width always reserves a visible image area when media is enabled. Category renders as a strata-badge inside a shared byline with the author; date and reading time render as a single separated meta line.",
     notes:
-      "Mirrors the Vue Card content API. Catalog-only monochrome image treatment defaults to grayscale; theme colors inherit the active design tokens. Elevation and font group remain component API options but are intentionally not playground controls.",
+      "Mirrors the Vue Card content API. Catalog-only monochrome image treatment defaults to grayscale; theme colors inherit the active design tokens. Elevation and font group remain component API options but are intentionally not playground controls. Category and author share one wrapping byline; secondary metadata (published date, reading time) form a compact unit with a middot separator that only appears when both values exist.",
   },
   {
     id: "modal",
@@ -1016,9 +1065,9 @@ export const catalog: readonly CatalogEntry[] = [
       },
       { name: "modal-close", description: "Fired after the modal closes." },
     ],
-    a11y: "role=dialog aria-modal; scroll lock, focus trap and Escape handling; focus restored on close.",
+    a11y: "role=dialog aria-modal; scroll lock, focus trap and Escape handling via the shared overlay stack (topmost surface wins); focus restored on close.",
     notes:
-      "Modal owns the backdrop, scroll lock and focus management. Use Drawer for edge-aligned panels.",
+      "Modal owns the backdrop, scroll lock and focus management through the same overlay utilities as strata-drawer; the exit animation settles on animationend (computed-duration fallback), never a fixed delay. Use Drawer for edge-aligned panels.",
   },
   {
     id: "drawer",
@@ -1035,10 +1084,11 @@ export const catalog: readonly CatalogEntry[] = [
       bool("closeOnOverlay", "Close on backdrop", true),
       bool("escClose", "Close on Escape", true),
     ],
-    slotContent: "Drawer body content.",
-    a11y: "Dialog landmark with a labelled title; modal semantics when backdrop is enabled. Escape and backdrop dismissal are configurable. Focus is moved into the panel, trapped while open, and restored on close. Reduced-motion preferences are respected.",
+    slotContent:
+      "Drawer body content. Any element inside with data-drawer-close closes the drawer.",
+    a11y: "Dialog landmark with a labelled title; modal semantics when backdrop is enabled. Escape and backdrop dismissal are configurable. Focus is moved into the panel, trapped while open, and restored only after the exit transition ends. Reduced-motion preferences are respected.",
     notes:
-      "Inspired by UIkit Off-canvas: edge-aligned slide-in panel, optional page-dimming backdrop, left/right placement and configurable dismissal. STRATA keeps its own token-based editorial surface and restrained motion; no framework dependency is introduced.",
+      'Inspired by UIkit Off-canvas: edge-aligned slide-in panel, optional page-dimming backdrop, left/right placement and configurable dismissal. STRATA keeps its own token-based editorial surface and restrained motion; no framework dependency is introduced. Panel and backdrop share the --strata-motion-slow duration and settle via transitionend. All close paths (Escape, backdrop, close button, data-drawer-close, programmatic open=false) go through one requestClose(reason) flow; lifecycle events: drawer-before-show/show/shown and drawer-before-hide/hide/hidden (drawer-open/drawer-close kept as aliases, close events carry detail.reason). For integrated navigation, place strata-menu variant="plain" in the default slot: the panel provides the surface and padding, the menu provides the landmark.',
   },
   {
     id: "message-bar",
@@ -1065,9 +1115,9 @@ export const catalog: readonly CatalogEntry[] = [
       text("actionHref", "Action URL", "/"),
     ],
     slotContent: "Additional message content.",
-    a11y: "Non-modal status or alert region with polite/assertive live announcements by tone. Dismiss control has an accessible label; no focus trap or page scroll lock. Reduced motion is respected.",
+    a11y: "Non-modal status or alert region with polite/assertive live announcements by tone. Each tone pairs the shared semantic palette and iconography with Alert, Badge and NotificationItem — severity is never carried by color alone. Dismiss control has an accessible label; no focus trap or page scroll lock. Reduced motion is respected.",
     notes:
-      "A full-width message ribbon, not a dialog or sheet. Position it at the top or bottom, choose a semantic tone, add a short title/message and optional action. The colored leading rail and tinted surface communicate the message category while keeping text contrast readable.",
+      "A full-width message ribbon, not a dialog or sheet. Position it at the top or bottom, choose a semantic tone, add a short title/message and optional action. The colored leading rail, tone icon and tinted surface resolve the same --strata-feedback-* roles as Alert in both light and dark themes — compare tones side by side with the Alert preview.",
   },
   {
     id: "popover",
@@ -1078,26 +1128,27 @@ export const catalog: readonly CatalogEntry[] = [
       "A floating panel anchored to its trigger; opens by click or hover and closes on outside interaction.",
     maturity: "experimental",
     controls: [
-      bool("open", "Open", true),
-      text("label", "Label", "Popover"),
+      bool("open", "Open", false),
+      text("label", "Label", ""),
       select("trigger", "Trigger", "click", ["click", "hover"]),
       text("triggerLabel", "Trigger label", "Open popover"),
-      bool("closeOnOutside", "Close on outside"),
+      bool("closeOnOutside", "Close on outside", true),
+      bool("closable", "Closable", false),
     ],
     slotContent: "Popover content.",
     slots: [
       { name: "trigger", description: "Custom trigger element." },
       { name: "default", description: "Popover panel content." },
     ],
-    a11y: "role=dialog with aria-label; Escape closes and refocuses the trigger. Positioning is anchored below the trigger; no collision flipping yet.",
+    a11y: "role=dialog with aria-label; the default trigger exposes aria-expanded/aria-controls. Escape closes (only when it is the topmost overlay) and refocuses the trigger; focus is never trapped since the popover is non-modal. The explicit close button is opt-in via closable — dismissal stays available through Escape, outside click and the trigger toggle.",
     notes:
-      'Set trigger="hover" for hover/focus opening; trigger="click" (default) toggles on click. Clicks inside the panel never close it.',
+      'Set trigger="hover" for hover/focus opening; trigger="click" (default) toggles on click. Clicks inside the panel never close it. The panel is position:fixed and tracks the trigger on scroll/resize, flipping above and shifting horizontally when the viewport lacks room — it cannot be clipped by preview containers. The header (title + optional close button) only renders when a label is set or closable is enabled; by default the content starts directly in the panel. While open the popover joins the shared overlay stack and emits popover-close.',
   },
   {
-    id: "overlay",
-    name: "Overlay",
-    category: "Surfaces",
-    tagName: "strata-overlay",
+    id: "tile",
+    name: "Tile",
+    category: "Extras",
+    tagName: "strata-tile",
     description: "Text and metadata layered over a background image.",
     maturity: "beta",
     controlAllowlist: [
@@ -1118,12 +1169,12 @@ export const catalog: readonly CatalogEntry[] = [
     ],
     controls: [
       num("heading", "Heading level", 2),
-      text("title", "Title", "Overlay title"),
+      text("title", "Title", "Tile title"),
       text("url", "Url", "/article"),
       text(
         "feature_image",
         "Feature image",
-        "https://picsum.photos/seed/strata-overlay/1200/900",
+        "https://picsum.photos/seed/strata-tile/1200/900",
       ),
       text("image_alt", "Image alt", ""),
       text("tag_name", "Tag", "Reportaje"),
@@ -1142,12 +1193,12 @@ export const catalog: readonly CatalogEntry[] = [
     ],
     a11y: "Article landmark with configurable heading; title is linked only when URL is safe and non-empty. Informative images accept image-alt; empty alt marks decorative imagery. Category and metadata fields render automatically when provided; title and metadata follow Card typography; the full image scrim preserves text contrast and theme colors inherit the active design tokens.",
     notes:
-      "Mirrors the Vue Overlay content API and Post field mappings. Monochrome is a Strata presentation extension (default true); theme always follows the active design tokens. Full applies a dark image scrim for readable contrast. Category links render as actions; unlinked categories render as badges. Use image-alt for informative images; leave empty for decorative imagery.",
+      "Successor of the removed strata-overlay component: identical presentation and API under the Tile identity. Monochrome is a Strata presentation extension (default true); theme always follows the active design tokens. Full applies a dark image scrim for readable contrast. Category links render as actions; unlinked categories render as badges. Use image-alt for informative images; leave empty for decorative imagery. Opt-in Extras component: import @strata-design-system/components/extras/tile.",
   },
   {
     id: "theme-toggle",
     name: "ThemeToggle",
-    category: "Surfaces",
+    category: "Extras",
     tagName: "strata-theme-toggle",
     description: "Switches between light and dark themes.",
     maturity: "stable",
@@ -1186,29 +1237,53 @@ export const catalog: readonly CatalogEntry[] = [
     name: "DataTable",
     category: "Data & Content",
     tagName: "strata-data-table",
-    description: "A semantic table for tabular data.",
+    description:
+      "Semantic table with density, striping, dividers, column options and responsive scroll/stack modes.",
     maturity: "beta",
+    fill: true,
     controls: [
-      list("columns", "Columns", "Región|Zona|Artículos"),
+      list("columns", "Columns", "Artículo|Categoría|Estado|Autor|Palabras"),
       list(
         "rows",
         "Rows",
-        "Altiplano|Oeste|42\nLitoral|Este|57\nChaco|Norte|33\nValles|Centro|21",
+        articles
+          .map((article) => {
+            const author = authors.find((a) => a.id === article.authorId);
+            return `${article.title}|${article.category}|${article.status}|${author?.name ?? ""}|${article.wordCount}`;
+          })
+          .join("\n"),
       ),
+      select("size", "Size", "default", ["small", "default", "large"]),
+      select("vertical_align", "Vertical align", "middle", [
+        "top",
+        "middle",
+        "bottom",
+      ]),
+      select("responsive", "Responsive", "scroll", ["scroll", "stack", "auto"]),
+      bool("striped", "Striped rows", false),
+      bool("hover", "Row hover", true),
+      bool("divider", "Row dividers", true),
+      text("caption", "Caption", ""),
+      list("footer", "Footer rows", ""),
     ],
-    a11y: 'Renders a native <table>; mark numeric columns with {"numeric":true} for mono/tabular figures.',
+    a11y: 'Renders a native <table> with <caption>, scope=col headers and an optional <tfoot>; mark numeric columns with {"numeric":true} for mono/tabular figures. Column JSON also supports align, width (sanitized CSS length), truncate (ellipsis + title tooltip) and nowrap. In responsive="stack"/"auto" narrow layouts each cell shows its column label via data-label; thead stays in the accessibility tree (visually hidden, not display:none). Slotted SSR tables need data-label on each <td> for stacked labels.',
     notes:
-      "Columns/rows accept JSON or pipe-delimited strings. Server-rendered <table> children are slotted instead and win when present (SSR support); they are styled by the light-DOM DataTable.css.",
+      "Columns/rows/footer accept JSON or pipe/newline-delimited strings; caption renders a real <caption>. Server-rendered <table> children are slotted instead and win when present (SSR support), styled by the light-DOM DataTable.css; variant attributes style both paths. responsive=scroll keeps horizontal scrolling (default); stack collapses rows into labelled cards below 40rem viewport; auto uses container queries on the table width and falls back to scroll. Rich cell content (links, badges, avatars, actions) goes through slotted markup — prop cells are plain text.",
   },
   {
     id: "description-list",
+    fill: true,
     name: "DescriptionList",
     category: "Data & Content",
     tagName: "strata-description-list",
     description:
-      "Entity ficha: native <dl>/<dt>/<dd> key-value rows from server-rendered light DOM. Horizontal from 720px, stacked on mobile; empty values show an accessible em dash.",
+      'Entity ficha: native <dl>/<dt>/<dd> key-value rows from server-rendered light DOM. Horizontal two columns from 720px (stacked on mobile), or variant="vertical" for term-above-value editorial lists; divider adds hairlines between records. Empty values show an accessible em dash.',
     maturity: "beta",
-    controls: [text("label", "Label", "Ficha del artículo")],
+    controls: [
+      text("label", "Label", "Ficha del artículo"),
+      select("variant", "Variant", "horizontal", ["horizontal", "vertical"]),
+      bool("divider", "Dividers"),
+    ],
     slotHtml:
       "<div><dt>Autor</dt><dd>Ana Beltrán</dd></div>" +
       '<div><dt>Estado</dt><dd><strata-badge tone="success" label="Publicado"></strata-badge></dd></div>' +
@@ -1228,24 +1303,28 @@ export const catalog: readonly CatalogEntry[] = [
     name: "Pagination",
     category: "Data & Content",
     tagName: "strata-pagination",
-    description: "Navigates between pages of content (up to 7 buttons).",
+    description:
+      "Numbered pagination for collections with a known page count: previous/next controls plus a windowed page list with ellipsis.",
     maturity: "beta",
     controls: [
-      num("page", "Page", 1),
-      num("pages", "Pages", 5),
+      num("page", "Page", 6),
+      num("pages", "Pages", 12),
       text("label", "Label", "Pagination"),
     ],
     events: [
       {
         name: "pagination-change",
         detail: "{ page, pages }",
-        description: "Fired when a page button is activated.",
+        description: "Fired when a page control is activated.",
       },
     ],
-    a11y: "nav landmark; current page carries aria-current=page.",
+    a11y: "nav landmark; current page carries aria-current=page; previous/next are labelled icon buttons.",
+    notes:
+      "Use when the total page count is known. For server-driven cursor navigation without a total, use CursorPagination instead — they are not interchangeable. The host owns the data slice; the component only reports the requested page.",
   },
   {
     id: "list",
+    fill: true,
     name: "List",
     category: "Data & Content",
     tagName: "strata-list",
@@ -1281,6 +1360,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "accordion",
+    fill: true,
     name: "Accordion",
     category: "Data & Content",
     tagName: "strata-accordion",
@@ -1306,7 +1386,7 @@ export const catalog: readonly CatalogEntry[] = [
   {
     id: "carousel",
     name: "Carousel",
-    category: "Data & Content",
+    category: "Extras",
     tagName: "strata-carousel",
     description:
       "A responsive horizontal track for browsing multiple content items.",
@@ -1351,8 +1431,9 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "slideshow",
+    fill: true,
     name: "Slideshow",
-    category: "Data & Content",
+    category: "Extras",
     tagName: "strata-slideshow",
     description:
       "A single active slide with editorial navigation and optional transitions.",
@@ -1393,8 +1474,9 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "grille",
+    fill: true,
     name: "Grille",
-    category: "Data & Content",
+    category: "Extras",
     tagName: "strata-grille",
     description:
       "A responsive content grid with source-style spacing and divider tones.",
@@ -1440,11 +1522,13 @@ export const catalog: readonly CatalogEntry[] = [
     maturity: "stable",
     controls: [
       select("variant", "Variant", "initials", ["initials", "photo"]),
+      select("size", "Size", "medium", ["small", "medium", "large"]),
       text("label", "Label", "Ada Lovelace"),
+      text("initials", "Initials override", ""),
       text("alt", "Alt", "Portrait of Ada Lovelace"),
       text("src", "Photo URL", AVATAR_PHOTO),
     ],
-    a11y: "role=img with aria-label, or presentation when unnamed.",
+    a11y: "role=img with aria-label, or presentation when unnamed. Without src (or on photo error) the avatar renders initials derived from label — or the explicit initials override — as text, never an artificial image.",
   },
   {
     id: "divider",
@@ -1460,7 +1544,7 @@ export const catalog: readonly CatalogEntry[] = [
   {
     id: "logo",
     name: "Logo",
-    category: "Data & Content",
+    category: "Extras",
     tagName: "strata-logo",
     description: "The STRATA brand mark.",
     maturity: "stable",
@@ -1468,6 +1552,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "prose",
+    fill: true,
     name: "Prose",
     category: "Data & Content",
     tagName: "strata-prose",
@@ -1500,13 +1585,14 @@ export const catalog: readonly CatalogEntry[] = [
       list(
         "items",
         "Items (JSON or pipe)",
-        "21 nov 2026|Ciencia|Ana Ríos|4 min",
+        `${demoArticle.updatedAt}|${demoArticle.category}|${demoAuthor.name}|${demoArticle.readingMinutes} min`,
       ),
       text("label", "Label", "Article metadata"),
     ],
   },
   {
     id: "section-header",
+    fill: true,
     name: "SectionHeader",
     category: "Editorial",
     tagName: "strata-section-header",
@@ -1529,19 +1615,18 @@ export const catalog: readonly CatalogEntry[] = [
       "Contributor card: avatar, name, role line, bio and links slot.",
     maturity: "beta",
     controls: [
-      text("name", "Name", "Ana Ríos"),
-      text("avatar", "Avatar label", "AR"),
+      text("name", "Name", demoAuthor.name),
+      text("avatar", "Avatar label", demoAuthor.initials),
       text("eyebrow", "Eyebrow", "Autora"),
-      text("meta", "Meta", "Editora|Desde 2021|128 artículos"),
       text(
-        "description",
-        "Description",
-        "Escribe sobre ciencia y cultura en los Andes.",
+        "meta",
+        "Meta",
+        `Editora|Desde 2021|${demoAuthor.articleCount} artículos`,
       ),
-      text("href", "Href", "/autores/ana-rios"),
+      text("description", "Description", demoAuthor.bio),
+      text("href", "Href", `/autores/${demoAuthor.id}`),
     ],
-    slotHtml:
-      '<strata-share slot="links" networks="x|linkedin|email" text="Ana Ríos" url="https://example.org"></strata-share>',
+    slotHtml: `<strata-share slot="links" networks="x|linkedin|email" text="${demoAuthor.name}" url="https://example.org"></strata-share>`,
     slots: [{ name: "links", description: "Share links or profile actions." }],
   },
   {
@@ -1574,18 +1659,18 @@ export const catalog: readonly CatalogEntry[] = [
       "A comment or talk-page message with role badge, permalink, reply action and nested replies.",
     maturity: "beta",
     controls: [
-      text("author", "Author", "Luis Mamani"),
-      text("avatar", "Avatar", "LM"),
-      text("date", "Date", "21 nov 2026"),
-      text("dateTime", "Datetime", "2026-11-21"),
+      text("author", "Author", demoComment.author.name),
+      text("avatar", "Avatar", demoComment.author.initials),
+      text("date", "Date", demoComment.date),
+      text("dateTime", "Datetime", "2026-12-09T10:00:00.000Z"),
       text("role", "Role", "Moderador"),
       text("href", "Permalink", "#c1"),
       text("replyLabel", "Reply label", "Responder"),
       bool("replyable", "Replyable", true),
     ],
     slotHtml:
-      "<p>Buen resumen. Falta citar la fuente del segundo párrafo.</p>" +
-      '<strata-comment slot="replies" author="Ana Ríos" date="21 nov 2026" role-label="Autor"><p>Gracias, lo corrijo.</p></strata-comment>',
+      `<p>${demoComment.body}</p>` +
+      `<strata-comment slot="replies" author="${authors[0].name}" date="hace 1 h" role-label="Autora"><p>La referencia quedó vinculada a su fuente y a la revisión correspondiente.</p></strata-comment>`,
     slots: [
       { name: "default", description: "Comment body (prose HTML)." },
       { name: "replies", description: "Nested strata-comment children." },
@@ -1604,13 +1689,19 @@ export const catalog: readonly CatalogEntry[] = [
     tagName: "strata-comment-thread",
     description: "Titled region holding comments, with a form slot.",
     maturity: "beta",
+    fill: true,
     controls: [
       text("heading", "Heading", "Discusión"),
-      num("count", "Count", 2),
+      num("count", "Count", conversations.length),
     ],
     slotHtml:
-      '<strata-comment author="Luis Mamani" date="hoy"><p>Primer comentario.</p></strata-comment>' +
-      '<strata-comment author="Ana Ríos" date="hoy"><p>Segundo comentario.</p></strata-comment>',
+      conversations
+        .map(
+          (comment) =>
+            `<strata-comment author="${comment.author.name}" avatar="${comment.author.initials}" date="${comment.date}"><p>${comment.body}</p></strata-comment>`,
+        )
+        .join("") +
+      '<div slot="form" style="display:grid;gap:10px;max-width:28rem"><strata-text-field label="Comentario" placeholder="Escribe tu comentario"></strata-text-field><strata-button variant="filled" size="small" label="Publicar comentario" aria-label="Publicar comentario"></strata-button></div>',
     slots: [
       { name: "default", description: "strata-comment children." },
       { name: "form", description: "Comment submission form." },
@@ -1618,6 +1709,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "article-header",
+    fill: true,
     name: "ArticleHeader",
     category: "Editorial",
     tagName: "strata-article-header",
@@ -1625,16 +1717,16 @@ export const catalog: readonly CatalogEntry[] = [
       "Kicker, headline, deck, byline meta, share slot and optional lead figure.",
     maturity: "beta",
     controls: [
-      text("heading", "Heading", "El río que cambió de rumbo"),
+      text("heading", "Heading", demoArticle.title),
+      text("deck", "Deck", demoArticle.summary),
+      text("category", "Category", demoArticle.category),
+      text("author", "Author", demoAuthor.name),
+      text("date", "Date", demoArticle.updatedAt),
       text(
-        "deck",
-        "Deck",
-        "Una cronología de tres siglos de cartografía fluvial.",
+        "meta",
+        "Meta",
+        `${demoAuthor.role} · ${demoArticle.readingMinutes} min de lectura`,
       ),
-      text("category", "Category", "Geografía"),
-      text("author", "Author", "Ana Ríos"),
-      text("date", "Date", "21 nov 2026"),
-      text("meta", "Meta", ""),
       text("imageAlt", "Image alt", ""),
       text("caption", "Caption", ""),
     ],
@@ -1652,16 +1744,13 @@ export const catalog: readonly CatalogEntry[] = [
       "Listing row for articles, search results and recent changes; categories and tags render as Badge.",
     maturity: "beta",
     controls: [
-      text("heading", "Heading", "Crónica de una cuenca"),
+      text("heading", "Heading", demoArticle.title),
       text("href", "Href", "/articulo"),
-      text(
-        "excerpt",
-        "Excerpt",
-        "Cómo se organizó el agua en el valle durante el siglo XIX.",
-      ),
-      text("category", "Category", "Historia"),
+      text("excerpt", "Excerpt", demoArticle.summary),
+      text("highlight", "Search highlight", "agua"),
+      text("category", "Category", demoArticle.category),
       text("author", "Author", "Ana Ríos"),
-      text("date", "Date", "20 nov 2026"),
+      text("date", "Date", demoArticle.updatedAt),
       list("tags", "Tags", "Agua|Valles"),
       select("layout", "Layout", "stacked", ["stacked", "inline"]),
       bool("mediaEnd", "Media end"),
@@ -1686,6 +1775,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "ticker",
+    fill: true,
     name: "Ticker",
     category: "Editorial",
     tagName: "strata-ticker",
@@ -1704,6 +1794,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "filters",
+    fill: true,
     name: "Filters",
     category: "Editorial",
     tagName: "strata-filters",
@@ -1739,6 +1830,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "index-list",
+    fill: true,
     name: "IndexList",
     category: "Editorial",
     tagName: "strata-index-list",
@@ -1756,6 +1848,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "ranked-list",
+    fill: true,
     name: "RankedList",
     category: "Editorial",
     tagName: "strata-ranked-list",
@@ -1775,6 +1868,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "gallery",
+    fill: true,
     name: "Gallery",
     category: "Editorial",
     tagName: "strata-gallery",
@@ -1812,6 +1906,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "sortable",
+    fill: true,
     name: "Sortable",
     category: "Data & Content",
     tagName: "strata-sortable",
@@ -1869,6 +1964,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "page-layout",
+    fill: true,
     name: "PageLayout",
     category: "Editorial",
     tagName: "strata-page-layout",
@@ -1910,7 +2006,12 @@ export const catalog: readonly CatalogEntry[] = [
       list(
         "items",
         "Manual items (JSON)",
-        '[{"label":"Introducción","level":2},{"label":"Historia","level":2},{"label":"Orígenes","level":3}]',
+        JSON.stringify(
+          demoArticle.sections.map((section) => ({
+            label: section.heading,
+            level: 2,
+          })),
+        ),
       ),
     ],
     a11y: "nav landmark; current section marked with aria-current=location.",
@@ -1983,6 +2084,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "references",
+    fill: true,
     name: "References",
     category: "Article Navigation",
     tagName: "strata-references",
@@ -1994,13 +2096,19 @@ export const catalog: readonly CatalogEntry[] = [
       list(
         "items",
         "Items (JSON)",
-        '[{"id":"r1","label":"Ríos, A. (2021). Cartografía andina. La Paz: Editorial Andes."},{"id":"r2","label":"Servicio Geográfico Militar. Atlas de Bolivia.","href":"https://example.org/atlas"}]',
+        JSON.stringify(
+          sources.slice(0, 2).map((source, index) => ({
+            id: `r${index + 1}`,
+            label: `${source.title}. ${source.reference}. ${source.status}.`,
+          })),
+        ),
       ),
     ],
     slots: [{ name: "default", description: "Fallback manual entries." }],
   },
   {
     id: "hatnote",
+    fill: true,
     name: "Hatnote",
     category: "Article Navigation",
     tagName: "strata-hatnote",
@@ -2018,6 +2126,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "article-nav",
+    fill: true,
     name: "ArticleNav",
     category: "Article Navigation",
     tagName: "strata-article-nav",
@@ -2052,6 +2161,7 @@ export const catalog: readonly CatalogEntry[] = [
   },
   {
     id: "tree",
+    fill: true,
     name: "Tree",
     category: "Navigation",
     tagName: "strata-tree",
@@ -2094,7 +2204,7 @@ export const catalog: readonly CatalogEntry[] = [
   {
     id: "viewer-settings",
     name: "ViewerSettings",
-    category: "Surfaces",
+    category: "Extras",
     tagName: "strata-viewer-settings",
     description:
       "Disclosure panel with theme, surface, viewport and motion preferences for viewers and playgrounds.",
@@ -2129,22 +2239,28 @@ export const catalog: readonly CatalogEntry[] = [
     category: "Navigation",
     tagName: "strata-app-shell",
     description:
-      "Application shell: banner header, collapsible sidebar and main content; SSR-readable single column.",
+      "Application shell: responsive banner, collapsible sidebar and main content; SSR-readable single column.",
     maturity: "beta",
     controls: [
       select("collapsible", "Collapsible", "auto", ["auto", "never"]),
       text("label", "Nav label"),
     ],
     slotHtml:
-      '<header slot="header"><strata-page-header heading="Panel" subheading="Vista general"></strata-page-header></header>' +
-      '<nav slot="sidebar"><strata-menu><strata-menu-item href="#">Inicio</strata-menu-item><strata-menu-item href="#">Ajustes</strata-menu-item></strata-menu></nav>' +
+      '<div slot="header"><strata-page-header heading="Panel" subheading="Vista general"></strata-page-header></div>' +
+      '<strata-menu slot="sidebar" variant="plain" label="Navegación del panel"><strata-menu-item href="#">Inicio</strata-menu-item><strata-menu-item href="#">Ajustes</strata-menu-item></strata-menu>' +
       "<strata-prose><p>Contenido principal de la aplicación.</p></strata-prose>",
     slots: [
-      { name: "header", description: "Banner / top bar." },
+      {
+        name: "header",
+        description: "Banner contents; the shell provides the banner landmark.",
+      },
       { name: "sidebar", description: "Navigation sidebar." },
+      { name: "skip", description: "Optional custom skip link." },
       { name: "default", description: "Main content." },
     ],
-    a11y: "banner/navigation/main landmarks, skip link, Escape closes the mobile drawer, aria-expanded on the toggle.",
+    a11y: "Banner/navigation/main landmarks, a keyboard-visible skip link, focus moves into the mobile navigation and returns to its toggle on close, and Escape closes the drawer. The mobile drawer is a real strata-drawer (backdrop, scroll lock, focus trap and dismissal included); wide layouts keep the integrated sidebar rail. When the sidebar slot contains a strata-menu, the menu provides the single navigation landmark and the shell renders a plain container instead of a nested nav.",
+    notes:
+      'Below the 56.25rem container breakpoint with collapsible=auto the sidebar slot is projected into an internal strata-drawer; at wider sizes it renders as the persistent rail. The shell mirrors the drawer\'s open state and keeps the background inert while it is open. Compose navigation as strata-menu variant="plain" + strata-menu-item inside the sidebar slot: the menu fills the drawer/rail surface without a nested card, and the shell avoids a duplicate nav landmark.',
   },
   {
     id: "page-header",
@@ -2154,14 +2270,17 @@ export const catalog: readonly CatalogEntry[] = [
     description:
       "Page title with optional breadcrumb, subheading, meta and actions slots; real h1 by default.",
     maturity: "beta",
+    fill: true,
     controls: [
-      text("heading", "Heading", "Biblioteca"),
-      text("subheading", "Subheading", "Explora el catálogo"),
+      text("heading", "Heading", demoArticle.title),
+      text("subheading", "Subheading", demoArticle.summary),
       num("level", "Heading level", 1),
+      select("size", "Hierarchy", "large", ["large", "small", "micro"]),
     ],
     slotHtml:
-      '<strata-breadcrumb slot="breadcrumb" items="Inicio|/wiki"></strata-breadcrumb>' +
-      '<strata-button slot="actions" variant="filled" label="Nuevo" aria-label="Nuevo"></strata-button>',
+      `<strata-breadcrumb slot="breadcrumb" items='[{"label":"Inicio","href":"/"},{"label":"Biblioteca","href":"/biblioteca"},{"label":"Artículo"}]'></strata-breadcrumb>` +
+      `<strata-meta slot="meta" items="${demoAuthor.name}|${demoAuthor.organization}|Actualizado ${demoArticle.updatedAt}"></strata-meta>` +
+      '<strata-button slot="actions" variant="filled" label="Nuevo artículo" aria-label="Nuevo artículo"></strata-button>',
     slots: [
       { name: "breadcrumb", description: "Optional breadcrumb trail." },
       { name: "meta", description: "Metadata line under the title." },
@@ -2186,7 +2305,407 @@ export const catalog: readonly CatalogEntry[] = [
     slots: [{ name: "default", description: "Primary action buttons." }],
     a11y: "Real h1; reading-width column; content readable without JS.",
   },
+
+  {
+    id: "copy-field",
+    name: "CopyField",
+    category: "Data & Content",
+    tagName: "strata-copy-field",
+    description: "Read-only identifier or hash with an explicit copy action.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "SHA-256"),
+      text("value", "Value", "a4c2…"),
+      bool("disabled", "Disabled"),
+    ],
+    events: [
+      {
+        name: "strata-copy",
+        detail: "{ value }",
+        description: "Fired after the full value is copied.",
+      },
+      {
+        name: "strata-copy-error",
+        description: "Fired when clipboard access fails.",
+      },
+    ],
+    a11y: "Copy button has a visible label; result is announced through a polite live region. Clipboard access begins only after user activation.",
+  },
+  {
+    id: "timeline",
+    name: "Timeline",
+    category: "Data & Content",
+    tagName: "strata-timeline",
+    description: "Ordered, read-only history of versions and editorial events.",
+    maturity: "beta",
+    fill: true,
+    controls: [
+      text("label", "Label", "Historial"),
+      list("events", "Events (JSON)", JSON.stringify(articleTimeline)),
+    ],
+    a11y: "Ordered list with textual event headings, dates and actors. Host supplies canonical order.",
+    notes:
+      "Assign the typed events array as a property; server owns history and authorization.",
+  },
+  {
+    id: "diff",
+    fill: true,
+    name: "Diff",
+    category: "Data & Content",
+    tagName: "strata-diff",
+    description:
+      "Plain-text line/word comparison with hunks, context and change summary.",
+    maturity: "beta",
+    controls: [
+      text("old", "Before", "Texto anterior"),
+      text("newText", "After", "Texto actualizado"),
+      select("mode", "Mode", "side-by-side", ["side-by-side", "unified"]),
+      select("granularity", "Granularity", "line", ["line", "word", "none"]),
+      num("context", "Context lines", 3),
+    ],
+    a11y: "Rows expose line numbers, +/- signs and text marks — never color alone; both sides have explicit headings.",
+    notes:
+      "Text only; markup is never parsed. Inputs over 5,000 lines degrade to the unmodified two-block view with a notice (ADR-0002).",
+  },
+  {
+    id: "provenance",
+    name: "Provenance",
+    category: "Data & Content",
+    tagName: "strata-provenance",
+    description:
+      "Read-only source and derivative chain for an asset or knowledge item.",
+    maturity: "beta",
+    fill: true,
+    controls: [
+      text("label", "Label", "Procedencia"),
+      list("items", "Items (JSON)", JSON.stringify(provenanceItems)),
+    ],
+    a11y: "Ordered list; links are restricted to safe URL protocols.",
+    notes:
+      "Only pass authorized provenance records; assign items as a typed property.",
+  },
+  {
+    id: "review-checklist",
+    name: "ReviewChecklist",
+    category: "Data & Content",
+    tagName: "strata-review-checklist",
+    description:
+      "Displays server-authoritative review criteria and blocking states.",
+    maturity: "beta",
+    fill: true,
+    controls: [
+      text("label", "Label", "Lista de revisión"),
+      list("items", "Items (JSON)", JSON.stringify(reviewChecks)),
+    ],
+    a11y: "Textual status labels accompany marks; read-only by design.",
+    notes: "Does not approve, publish or mutate review state.",
+  },
+
+  {
+    id: "annotation",
+    name: "Annotation",
+    category: "Editorial",
+    tagName: "strata-annotation",
+    description:
+      "Editorial note anchored to a stable content fragment; the host owns anchoring and permissions.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Nota editorial"),
+      text("author", "Author", "Equipo editorial"),
+      text("date", "Date", "2026-12-09"),
+      text("status", "Status", "Pendiente"),
+      text("href", "Anchor URL", "#section-2"),
+    ],
+    slotContent: "Verificar la atribución de esta fuente antes de publicar.",
+    a11y: "Named aside with optional author, date and a link to the host-provided anchor.",
+    notes:
+      "Does not create, resolve or persist annotations; anchor IDs and access checks belong to the host.",
+  },
+  {
+    id: "upload-queue",
+    fill: true,
+    name: "UploadQueue",
+    category: "Forms",
+    tagName: "strata-upload-queue",
+    description:
+      "Read-only queue presentation for host-managed upload, processing and quarantine states.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Cola de archivos"),
+      list(
+        "items",
+        "Items (JSON)",
+        '[{"id":"a1","name":"fuente.pdf","size":"2.4 MB","status":"uploading","progress":62},{"id":"a2","name":"imagen.png","status":"quarantined","message":"Pendiente de análisis"}]',
+      ),
+    ],
+    a11y: "Semantic list with textual states and native progress elements.",
+    notes:
+      "Compose with strata-file-upload in the upload slot. No storage, scanner, cancellation or retry engine is included.",
+  },
+  {
+    id: "relationship-graph",
+    fill: true,
+    name: "RelationshipGraph",
+    category: "Data & Content",
+    tagName: "strata-relationship-graph",
+    description:
+      "Accessible list of authorized relationships around a current entity.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Relaciones"),
+      text("currentId", "Current node ID", "article-1"),
+      list(
+        "nodes",
+        "Nodes (JSON)",
+        '[{"id":"article-1","label":"Artículo principal"},{"id":"source-1","label":"Fuente primaria","kind":"Fuente","href":"/fuentes/1"},{"id":"case-1","label":"Caso relacionado","kind":"Caso"}]',
+      ),
+      list(
+        "relationships",
+        "Relationships (JSON)",
+        '[{"id":"r1","from":"article-1","to":"source-1","label":"Citado por"},{"id":"r2","from":"article-1","to":"case-1","label":"Relacionado con"}]',
+      ),
+    ],
+    a11y: "Semantic list of labelled relationships; links are server-supplied and unsafe URL schemes are rejected.",
+    notes:
+      "The host supplies only authorized nodes and edges. This is a navigable relationship list, not an interactive force-directed graph.",
+  },
+
+  {
+    id: "facet-panel",
+    fill: true,
+    name: "FacetPanel",
+    category: "Data & Content",
+    tagName: "strata-facet-panel",
+    description:
+      "Server-backed filter facets with native GET form submission and selected values.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Filtrar resultados"),
+      list(
+        "facets",
+        "Facets (JSON)",
+        '[{"name":"type","label":"Tipo","options":[{"label":"Artículo","value":"article","count":12},{"label":"Fuente","value":"source","count":4}]}]',
+      ),
+      list("selected", "Selected (JSON)", '{"type":["article"]}'),
+      text("submitLabel", "Submit label", "Aplicar filtros"),
+    ],
+    a11y: "Native fieldsets, legends and checkboxes; works as a regular form without JavaScript.",
+    notes:
+      "Facet options and counts must be authorization-filtered by the host. GET/POST and action are host-owned.",
+  },
+  {
+    id: "search-result",
+    name: "SearchResult",
+    category: "Data & Content",
+    tagName: "strata-search-result",
+    description:
+      "A focused search hit with safe title link, excerpt, metadata and plain-text highlighting.",
+    maturity: "beta",
+    controls: [
+      text("title", "Title", "Procedimiento de revisión"),
+      text("href", "URL", "/wiki/revision"),
+      text(
+        "excerpt",
+        "Excerpt",
+        "La revisión editorial verifica la procedencia.",
+      ),
+      text("highlight", "Highlight", "procedencia"),
+      text("category", "Category", "Artículo"),
+      text("metadata", "Metadata", "Actualizado · 9 dic 2026"),
+    ],
+    a11y: "Semantic article and heading; matched text is marked without parsing user HTML.",
+    notes: "The server owns result ranking, snippets and authorization.",
+  },
+  {
+    id: "context-switcher",
+    name: "ContextSwitcher",
+    category: "Navigation",
+    tagName: "strata-context-switcher",
+    description:
+      "Context picker for switching the active organization, workspace or case context; composes strata-select.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Espacio de trabajo"),
+      text("value", "Value", "wiki"),
+      text("name", "Name", "context"),
+      list(
+        "options",
+        "Options (JSON)",
+        '[{"label":"Wiki","value":"wiki"},{"label":"Investigaciones","value":"research"}]',
+      ),
+    ],
+    events: [
+      {
+        name: "strata-change",
+        detail: "{ value }",
+        description: "Emitted when the selected context changes.",
+      },
+    ],
+    a11y: "Delegates to strata-select: combobox + listbox, full keyboard support, labelled trigger.",
+    notes:
+      "Composes strata-select for all selection behavior; selection emits strata-change (and strata-input) which bubble to the host. The host must validate membership and perform navigation or context changes.",
+  },
+  {
+    id: "notification-item",
+    name: "NotificationItem",
+    category: "Feedback",
+    tagName: "strata-notification-item",
+    description:
+      "Read-only notification row with read state, severity, timestamp and optional destination.",
+    maturity: "beta",
+    controls: [
+      text("title", "Title", "Una propuesta requiere revisión"),
+      text("message", "Message", "Hay una nueva propuesta en tu espacio."),
+      text("date", "Date", "Hace 5 minutos"),
+      select("level", "Level", "info", ["info", "success", "warning", "error"]),
+      bool("read", "Read"),
+    ],
+    a11y: "Semantic article with explicit title, message and time; unread state has a non-color marker.",
+    notes:
+      "Read/unread state and permissions are supplied by the host; this component does not mark notifications read or dismiss them.",
+  },
+  {
+    id: "audit-event",
+    name: "AuditEvent",
+    category: "Data & Content",
+    tagName: "strata-audit-event",
+    description:
+      "Immutable audit record with actor, action, target, timestamp and correlation identifiers.",
+    maturity: "beta",
+    controls: [
+      text("actor", "Actor", "Ana Pérez"),
+      text("action", "Action", "Actualizó"),
+      text("target", "Target", "Artículo 42"),
+      text("date", "Date", "9 dic 2026, 14:32"),
+      text("details", "Details", "Se modificó la clasificación."),
+      text("eventId", "Event ID", "evt_123"),
+      text("correlationId", "Correlation ID", "corr_456"),
+    ],
+    a11y: "Semantic article with readable event description and machine identifiers.",
+    notes:
+      "Audit data is immutable and server-authoritative; never pass records the current viewer is not authorized to inspect.",
+  },
+  {
+    id: "cursor-pagination",
+    name: "CursorPagination",
+    category: "Navigation",
+    tagName: "strata-cursor-pagination",
+    description:
+      "Server-driven previous/next navigation using opaque cursor URLs; no total page count is assumed.",
+    maturity: "beta",
+    controls: [
+      text("label", "Navigation label", "Pagination"),
+      text("range", "Visible range", "21–40"),
+      text("previousHref", "Previous URL", "/search?q=wiki&cursor=before"),
+      text("nextHref", "Next URL", "/search?q=wiki&cursor=after"),
+      text("previousLabel", "Previous label", "Anterior"),
+      text("nextLabel", "Next label", "Siguiente"),
+    ],
+    a11y: "Native GET links with rel=prev/next, visible focus and a labelled navigation landmark.",
+    notes:
+      "Use when the host paginates with opaque server cursors and no total count is known; clear previousHref or nextHref to show one-sided navigation. For numbered pages with a known total, use Pagination instead — they are not interchangeable. The host owns opaque cursors, authorization and preservation of active filters. Unsafe URL schemes are rejected.",
+  },
+  {
+    id: "code-block",
+    fill: true,
+    name: "CodeBlock",
+    category: "Data & Content",
+    tagName: "strata-code-block",
+    description:
+      "Read-only code snippet with optional filename/language label and clipboard copy.",
+    maturity: "beta",
+    controls: [
+      text("code", "Code", "const answer = 42;"),
+      text("language", "Language", "ts"),
+      text("filename", "Filename", "answer.ts"),
+      bool("copyable", "Copyable", true),
+    ],
+    a11y: "Code is rendered as inert text inside a labelled, focusable pre; copy status is announced via role=status.",
+    notes:
+      "Never parses markup inside code; the host owns syntax highlighting and sanitization upstream.",
+  },
+  {
+    id: "correction",
+    fill: true,
+    name: "Correction",
+    category: "Editorial",
+    tagName: "strata-correction",
+    description:
+      "Editorial correction notice with optional date/author metadata and slotted body.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", ""),
+      text("date", "Date", "10 dic 2026"),
+      text("author", "Author", "Redacción"),
+      text("href", "Link", ""),
+    ],
+    slotHtml: "<p>Se corrigió la fecha de publicación del artículo.</p>",
+    a11y: "Rendered as an aside landmark with a visible heading; status uses a warning filete plus text, never color alone.",
+    notes:
+      "Body content is trusted host markup supplied through the default slot.",
+  },
+  {
+    id: "stat",
+    name: "Stat",
+    category: "Data & Content",
+    tagName: "strata-stat",
+    description:
+      "Single dashboard metric: large mono value, label and optional detail; optionally linked.",
+    maturity: "beta",
+    controls: [
+      text("label", "Label", "Páginas pendientes"),
+      text("value", "Value", "37"),
+      text("detail", "Detail", "3 urgentes"),
+      text("href", "Href", ""),
+    ],
+    a11y: "Value uses tabular mono figures; when linked the whole card is a single focusable anchor.",
+    notes:
+      "Host owns the metric semantics and data freshness; unsafe href schemes are rejected.",
+  },
+  {
+    id: "stat-group",
+    fill: true,
+    name: "StatGroup",
+    category: "Data & Content",
+    tagName: "strata-stat-group",
+    description:
+      "Responsive grid container for strata-stat items with optional group heading.",
+    maturity: "beta",
+    controls: [
+      text("label", "Aria label", "Resumen"),
+      text("heading", "Heading", "Resumen editorial"),
+    ],
+    slotHtml:
+      '<strata-stat label="Pendientes" value="37"></strata-stat><strata-stat label="Publicadas" value="1.204"></strata-stat>',
+    a11y: "Group is a labelled section; the optional heading is a real h2.",
+    notes: "Layout-only container; no domain logic lives here.",
+  },
+  {
+    id: "editor-frame",
+    fill: true,
+    name: "EditorFrame",
+    category: "Forms",
+    tagName: "strata-editor-frame",
+    description:
+      "Chrome frame for host-owned editors: title, text status (dirty/saving) and action slot.",
+    maturity: "beta",
+    controls: [
+      text("title", "Title", "Editar artículo"),
+      bool("dirty", "Dirty", true),
+      bool("saving", "Saving", false),
+    ],
+    slotHtml:
+      '<strata-button slot="actions" variant="filled" color="primary" label="Guardar" type="button"></strata-button><p>Editor del host aquí.</p>',
+    a11y: "Status is exposed as text (never color alone) inside a labelled section landmark.",
+    notes:
+      "Owns no persistence, authorization or save logic — the host wires everything through slots. Actions should use strata-button; a native <button> still receives the filled/primary compat style.",
+  },
 ];
+
+export const catalog: readonly CatalogEntry[] = catalogEntries.map((entry) => ({
+  ...entry,
+  profile: strataProfileForTag(entry.tagName),
+}));
 
 export const categories: readonly Category[] = CATEGORIES;
 

@@ -13,10 +13,13 @@ export function safeHref(value: unknown): string {
 }
 
 function normalize(entry: unknown): ListItem | null {
-  if (typeof entry === "string") return entry ? { label: entry } : null;
+  if (typeof entry === "string") {
+    const label = entry.trim();
+    return label ? { label } : null;
+  }
   if (entry && typeof entry === "object") {
     const e = entry as Record<string, unknown>;
-    const label = String(e.label ?? e.title ?? "");
+    const label = String(e.label ?? e.title ?? "").trim();
     if (!label) return null;
     const href = safeHref(e.href ?? e.url);
     return href ? { label, href } : { label };

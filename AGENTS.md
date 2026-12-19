@@ -26,7 +26,7 @@ Rules for agents working in this repository.
 ## Verification
 
 - `pnpm check` must be green before considering a task done.
-- If something cannot be verified (Playwright browsers, Docker, MediaWiki),
+- If something cannot be verified (Playwright browsers, Docker, .NET SDK),
   say so explicitly instead of claiming it passed.
 
 ## Releases

@@ -1,4 +1,4 @@
-import { css, html } from "lit";
+import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { safeHref } from "../../utils/items.js";
@@ -65,7 +65,7 @@ export class StrataQuote extends StrataElement {
   render() {
     const source = safeHref(this.source);
     return html`<figure>
-      <blockquote cite=${source || undefined}><slot></slot></blockquote>
+      <blockquote cite=${source || nothing}><slot></slot></blockquote>
       ${
         this.cite
           ? html`<figcaption>

@@ -1,5 +1,12 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/theme-toggle.js";
+import "../src/extras/viewer-settings.js";
+import "../src/extras/card.js";
+import "../src/extras/carousel.js";
+import "../src/extras/slideshow.js";
+import "../src/extras/grille.js";
+import "../src/extras/logo.js";
 
 async function mount<T extends HTMLElement>(tag: string): Promise<T> {
   const el = document.createElement(tag) as T;
@@ -25,8 +32,8 @@ describe("strata-select", () => {
     };
     el.options = "alpha|beta|gamma";
     await el.updateComplete;
-    const options = el.shadowRoot?.querySelectorAll("option");
-    expect([...options!].map((o) => o.textContent)).toEqual([
+    const options = el.shadowRoot?.querySelectorAll('[role="option"]');
+    expect([...options!].map((o) => o.textContent?.trim())).toEqual([
       "alpha",
       "beta",
       "gamma",
@@ -41,9 +48,9 @@ describe("strata-select", () => {
     document.body.appendChild(el);
     await (el as unknown as { updateComplete: Promise<unknown> })
       .updateComplete;
-    const options = el.shadowRoot?.querySelectorAll("option");
+    const options = el.shadowRoot?.querySelectorAll('[role="option"]');
     expect(options).toHaveLength(2);
-    expect(options?.[1].disabled).toBe(true);
+    expect(options?.[1].getAttribute("aria-disabled")).toBe("true");
     el.remove();
   });
 
@@ -56,16 +63,24 @@ describe("strata-select", () => {
     el.options = ["one", "two"];
     el.value = "two";
     await el.updateComplete;
-    const select = el.shadowRoot?.querySelector("select")!;
-    expect(select.value).toBe("two");
+    const trigger = el.shadowRoot?.querySelector(
+      ".strata-select__trigger",
+    ) as HTMLButtonElement;
+    expect(
+      el.shadowRoot
+        ?.querySelector(".strata-select__value")
+        ?.textContent?.trim(),
+    ).toBe("two");
     const events: string[] = [];
     el.addEventListener("strata-change", (e) =>
       events.push(String((e as CustomEvent).detail?.value)),
     );
-    select.value = "one";
-    select.dispatchEvent(new Event("input", { bubbles: true }));
-    select.dispatchEvent(new Event("change", { bubbles: true }));
+    trigger.click();
     await el.updateComplete;
+    const options = el.shadowRoot?.querySelectorAll('[role="option"]');
+    (options?.[0] as HTMLElement).click();
+    await el.updateComplete;
+    expect(el.value).toBe("one");
     expect(events).toEqual(["one"]);
     el.remove();
   });
@@ -177,7 +192,11 @@ describe("strata-popover", () => {
     await el.updateComplete;
     expect(el.open).toBe(true);
     anchor.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        composed: true,
+      }),
     );
     await el.updateComplete;
     expect(el.open).toBe(false);
@@ -370,7 +389,7 @@ describe("semantic tone scale", () => {
       el.tone = tone;
       await el.updateComplete;
       expect(
-        el.shadowRoot?.querySelector(`.strata-alert--${tone}`),
+        el.shadowRoot?.querySelector(`.strata-feedback-tone--${tone}`),
       ).toBeTruthy();
     }
     el.remove();
@@ -1004,6 +1023,25 @@ describe("responsive navigation and shared close", () => {
     menu.remove();
   });
 
+  it("reflects variant=plain for integrated surfaces and keeps the nav landmark", async () => {
+    const menu = (await mount("strata-menu")) as HTMLElement & {
+      variant: string;
+      updateComplete: Promise<unknown>;
+    };
+    // The standalone card presentation stays the default.
+    expect(menu.variant).toBe("default");
+    expect(menu.getAttribute("variant")).toBe("default");
+    menu.variant = "plain";
+    await menu.updateComplete;
+    expect(menu.getAttribute("variant")).toBe("plain");
+    // Both variants keep the same semantic nav + slot structure.
+    const nav = menu.shadowRoot?.querySelector("nav.strata-menu")!;
+    expect(nav).toBeTruthy();
+    expect(nav.getAttribute("aria-label")).toBeTruthy();
+    expect(nav.querySelector("slot")).toBeTruthy();
+    menu.remove();
+  });
+
   it("emits the shared close event from an accessible control", async () => {
     const close = (await mount("strata-close-button")) as HTMLElement & {
       updateComplete: Promise<unknown>;
@@ -1039,13 +1077,16 @@ describe("floating surface close composition", () => {
     modal.remove();
   });
 
-  it("uses the shared close element in Modal, Drawer and Popover", async () => {
+  it("uses the shared close element in Modal, Drawer and opt-in Popover", async () => {
     const tags = ["strata-modal", "strata-drawer", "strata-popover"];
     for (const tag of tags) {
       const el = (await mount(tag)) as HTMLElement & {
         open: boolean;
+        closable?: boolean;
         updateComplete: Promise<unknown>;
       };
+      // Popover's explicit close is opt-in; Modal and Drawer always show it.
+      if (tag === "strata-popover") el.closable = true;
       el.open = true;
       await el.updateComplete;
       await flush();
@@ -1086,27 +1127,6 @@ describe("source parity: Card, Overlay and Grille", () => {
     await card.updateComplete;
     expect(card.querySelector(".strata-card__figure")).toBeNull();
     card.remove();
-  });
-
-  it("Overlay exposes font groups and always keeps the full contrast scrim", async () => {
-    const overlay = (await mount("strata-overlay")) as HTMLElement & {
-      font_group: string;
-      align: string;
-      position: string;
-      updateComplete: Promise<unknown>;
-    };
-    overlay.font_group = "supplement";
-    overlay.align = "start";
-    overlay.position = "top";
-    await overlay.updateComplete;
-    const root = overlay.querySelector(".strata-overlay");
-    expect(root?.classList.contains("strata-overlay--font-supplement")).toBe(
-      true,
-    );
-    expect(root?.classList.contains("strata-overlay--fill-full")).toBe(true);
-    // Theme colors always inherit the active design tokens.
-    expect(root?.className).not.toContain("theme-");
-    overlay.remove();
   });
 
   it("Grille recalculates internal dividers and restores consumer styles on removal", async () => {
@@ -1183,11 +1203,16 @@ describe("Strata value-add components", () => {
     bar.addEventListener("strata-change", (event) =>
       changes.push((event as CustomEvent).detail.value),
     );
-    const input = bar.shadowRoot?.querySelector<HTMLInputElement>(
-      'input[type="search"]',
+    const searchField = bar.shadowRoot?.querySelector<HTMLElement>(
+      "strata-search-field",
     )!;
-    input.value = "system";
-    input.dispatchEvent(new Event("input", { bubbles: true }));
+    searchField.dispatchEvent(
+      new CustomEvent("strata-input", {
+        bubbles: true,
+        composed: true,
+        detail: { value: "system" },
+      }),
+    );
     const select = bar.shadowRoot?.querySelector("select") as HTMLSelectElement;
     select.value = "Published";
     select.dispatchEvent(new Event("change", { bubbles: true }));

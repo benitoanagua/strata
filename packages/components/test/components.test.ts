@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/card.js";
+import "../src/extras/carousel.js";
+import "../src/extras/slideshow.js";
 
 describe("STRATA element registration", () => {
   const names = [
@@ -98,6 +101,10 @@ describe("STRATA accessibility contracts", () => {
     expect(title?.id).toBeTruthy();
     expect(content?.getAttribute("aria-labelledby")).toBe(title?.id);
     modal.open = false;
+    // Focus returns when the exit transition settles, not on open=false.
+    await modal.updateComplete;
+    await modal.updateComplete;
+    await new Promise((resolve) => setTimeout(resolve, 0));
     await modal.updateComplete;
     expect(document.activeElement).toBe(trigger);
     modal.remove();

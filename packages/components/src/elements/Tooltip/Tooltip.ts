@@ -1,16 +1,24 @@
-import { html } from "lit";
+import { css, html } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { StrataElement } from "../StrataBase.js";
+import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
 @customElement("strata-tooltip")
 export class StrataTooltip extends StrataElement {
+  static styles = [
+    strataComponentStyles,
+    css`\n    .strata-tooltip { position: relative; display: inline-flex; }\n    .strata-tooltip [role="tooltip"] { position: absolute; z-index: 10; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 6px 8px; background: var(--strata-color-black); color: var(--strata-color-white); border-radius: var(--strata-radius-micro); white-space: nowrap; opacity: 0; pointer-events: none; }\n    .strata-tooltip[data-open="true"] [role="tooltip"] { opacity: 1; }\n  `,
+  ];
   @property({ type: String }) text = "";
   @state() private visible = false;
 
   private show = () => (this.visible = true);
   private hide = () => (this.visible = false);
   private handleKeydown = (event: KeyboardEvent) => {
-    if (event.key === "Escape") this.visible = false;
+    if (event.key === "Escape" && this.visible) {
+      this.visible = false;
+      // The tooltip consumed the key: do not also dismiss an overlay below.
+      event.stopPropagation();
+    }
   };
 
   render() {

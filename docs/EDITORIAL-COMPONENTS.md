@@ -21,7 +21,7 @@ Ported from the Vue 3 / Tailwind _UI Components Library_ (a Spanish-language new
 | `strata-page-layout`                                                     | Sidebar / Content / LayoutGrid  | TOC · article · infobox                                |
 | prose: `.strata-dropcap`, `cite`, `mark`, `.strata-zebra`, `.strata-u-*` | Style stories                   | Article body                                           |
 
-Already covered by existing STRATA components (not duplicated): Alert boxes → `strata-alert`, Pagination, Breadcrumbs, Tabs, Modal/Overlay, Carousel/Slideshow, Search, Forms, Tables.
+Already covered by existing STRATA components (not duplicated): Alert boxes → `strata-alert`, Pagination, Breadcrumbs, Tabs, Modal, Carousel/Slideshow, Search, Forms, Tables.
 
 ## Rainbow taxonomy hues
 

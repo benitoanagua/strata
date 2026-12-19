@@ -1,8 +1,14 @@
 import { LitElement, css } from "lit";
 import { property } from "lit/decorators.js";
 import { strataLangFor, strataT } from "../i18n.js";
+import {
+  strataFieldErrorStyles,
+  strataFieldLayoutStyles,
+} from "../utils/formAssociated.js";
 
 export const strataComponentStyles = css`
+  ${strataFieldLayoutStyles}
+  ${strataFieldErrorStyles}
   :host {
     display: block;
     min-width: 0;
@@ -69,21 +75,6 @@ export const strataComponentStyles = css`
   .strata-title--level-6 {
     font: var(--strata-type-title-small) var(--strata-font-serif);
   }
-  .strata-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--strata-radius-small);
-    overflow: hidden;
-    display: grid;
-    place-items: center;
-    background: var(--strata-color-surface-subtle);
-    font-weight: 700;
-  }
-  .strata-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
   nav ol {
     display: flex;
     gap: 8px;
@@ -101,125 +92,6 @@ export const strataComponentStyles = css`
   }
   :host([orientation="vertical"]) .strata-control-group {
     flex-direction: column;
-  }
-  .strata-menu {
-    min-width: 180px;
-    padding: 4px;
-    border-radius: var(--strata-component-radius);
-    background: var(--strata-color-surface-raised);
-  }
-  .strata-menu button {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    border-radius: var(--strata-radius-small);
-  }
-  .strata-menu button:hover {
-    background: var(--strata-color-surface-subtle);
-  }
-  .strata-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  fieldset {
-    border: 0;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 8px;
-  }
-  input[type="range"] {
-    width: 100%;
-    accent-color: var(--strata-color-action-primary);
-  }
-  .strata-field {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border: 1px solid var(--strata-color-border-subtle);
-    border-radius: var(--strata-radius-small);
-    background: var(--strata-color-surface-default);
-  }
-  .strata-field[data-density="compact"] {
-    min-height: 36px;
-    padding: 5px 10px;
-  }
-  .strata-field[data-density="compact"] input {
-    font: var(--strata-type-label-medium) var(--strata-font-sans);
-  }
-  :host([disabled]) .strata-field,
-  :host(:disabled) .strata-field {
-    opacity: 0.45;
-  }
-  .strata-field-wrapper {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-  /* VIS-04: breathing room between stacked fields (labels, hints, errors). */
-  .strata-field-stack,
-  form .strata-field-wrapper + .strata-field-wrapper {
-    margin-top: var(--strata-space-3);
-  }
-  .strata-field-error {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0;
-    font: var(--strata-type-label-medium) var(--strata-font-sans);
-    color: var(--strata-color-status-error);
-  }
-  .strata-field-error iconify-icon {
-    font-size: 1em;
-    flex: 0 0 auto;
-  }
-  .strata-field[data-invalid="true"],
-  .strata-field input[aria-invalid="true"],
-  .strata-field select[aria-invalid="true"] {
-    border-color: var(--strata-color-status-error);
-  }
-  .strata-field input {
-    border: 0;
-    outline: 0;
-    min-width: 0;
-    flex: 1;
-    background: transparent;
-    color: inherit;
-  }
-  .strata-tooltip {
-    position: relative;
-    display: inline-flex;
-  }
-  .strata-tooltip [role="tooltip"] {
-    position: absolute;
-    z-index: 10;
-    bottom: calc(100% + 6px);
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 6px 8px;
-    background: var(--strata-color-black);
-    color: var(--strata-color-white);
-    border-radius: var(--strata-radius-micro);
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .strata-tooltip[data-open="true"] [role="tooltip"] {
-    opacity: 1;
   }
   .strata-popover {
     padding: 12px;
@@ -279,8 +151,7 @@ export const strataComponentStyles = css`
   .strata-bottom-sheet header button iconify-icon {
     font-size: 16px;
   }
-  .strata-tag button,
-  .strata-stepper button {
+  .strata-tag button {
     border: 0;
     background: transparent;
     color: inherit;
@@ -309,15 +180,6 @@ export const strataComponentStyles = css`
   .strata-list-item span {
     color: var(--strata-color-text-secondary);
   }
-  .strata-spinner {
-    display: inline-block;
-    width: 20px;
-    height: 20px;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: 50%;
-    animation: strata-spin 0.7s linear infinite;
-  }
   .strata-file-upload {
     min-height: 100px;
     border: 1px dashed var(--strata-color-border-subtle);
@@ -330,33 +192,6 @@ export const strataComponentStyles = css`
     width: 1px;
     height: 1px;
     opacity: 0;
-  }
-  .strata-stepper {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    border: 1px solid var(--strata-color-border-subtle);
-    border-radius: var(--strata-radius-small);
-    padding: 4px;
-  }
-  .strata-stepper button {
-    width: 32px;
-    height: 32px;
-  }
-  .strata-stepper__value {
-    min-width: 2ch;
-    text-align: center;
-    font: var(--strata-type-numeric-small) var(--strata-font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-  .strata-number-field__input {
-    font-family: var(--strata-font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-  @keyframes strata-spin {
-    to {
-      transform: rotate(360deg);
-    }
   }
 `;
 

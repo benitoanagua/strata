@@ -1,15 +1,29 @@
-import { css, html } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { css, html, nothing } from "lit";
+import { customElement, property, query } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { focusRingStyles } from "../../utils/interaction-styles.js";
+import { createUniqueId } from "../../utils/formAssociated.js";
+import {
+  isTopOverlay,
+  pushOverlay,
+  removeOverlay,
+} from "../../utils/overlay.js";
+import { positionAnchoredPanel } from "../../utils/anchored-panel.js";
 
 /**
  * Floating content associated with an optional trigger. Opens by click or
  * hover/focus, and can also be controlled through the `open` property.
+ *
+ * The panel uses `position: fixed` and is repositioned from the trigger's
+ * viewport rect, so ancestor `overflow` containers cannot clip it. It prefers
+ * to open below the trigger, end-aligned, and flips above or shifts
+ * horizontally when the viewport lacks room.
  */
 @customElement("strata-popover")
 export class StrataPopover extends StrataElement {
   static styles = [
     strataComponentStyles,
+    focusRingStyles,
     css`
       :host {
         display: inline-block;
@@ -19,12 +33,15 @@ export class StrataPopover extends StrataElement {
         display: inline-block;
       }
       .strata-popover {
-        position: absolute;
-        top: calc(100% + 8px);
-        right: 0;
+        position: fixed;
+        top: 0;
+        left: 0;
         z-index: 80;
+        width: max-content;
         min-width: 220px;
-        max-width: min(360px, 90vw);
+        max-width: min(360px, calc(100vw - 16px));
+        max-height: min(480px, calc(100vh - 16px));
+        overflow-y: auto;
         border: 1px solid var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-medium);
         background: var(--strata-color-surface-raised);
@@ -50,16 +67,16 @@ export class StrataPopover extends StrataElement {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        padding: 10px 12px;
+        gap: var(--strata-space-3);
+        padding: var(--strata-space-3) var(--strata-space-4);
         border-bottom: 1px solid var(--strata-color-border-subtle);
       }
       .strata-popover__body {
-        padding: 12px;
+        padding: var(--strata-space-4);
       }
       .strata-popover__trigger {
         min-height: 36px;
-        padding: 7px 12px;
+        padding: var(--strata-space-2) var(--strata-space-3);
         border: 1px solid var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-small);
         background: var(--strata-color-surface-page);
@@ -68,10 +85,6 @@ export class StrataPopover extends StrataElement {
       }
       .strata-popover__trigger:hover {
         background: var(--strata-color-surface-hover);
-      }
-      .strata-popover__trigger:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
       }
     `,
   ];
@@ -83,16 +96,108 @@ export class StrataPopover extends StrataElement {
   @property({ type: String, attribute: "trigger-label" }) triggerLabel = "";
   @property({ type: Boolean, attribute: "close-on-outside" }) closeOnOutside =
     true;
+  /** Show an explicit close button in the header. Off by default: Escape,
+   * outside click and trigger toggle are the conventional dismissals. */
+  @property({ type: Boolean, reflect: true }) closable = false;
+
+  @query(".strata-popover__trigger") private triggerEl?: HTMLButtonElement;
+  @query(".strata-popover") private panelEl?: HTMLElement;
+
+  private readonly panelId = createUniqueId("strata-popover-panel");
+  private wasOpen = false;
+  private boundReposition = () => this.reposition();
+  private repositionFrame: number | undefined;
 
   connectedCallback() {
     super.connectedCallback();
     document.addEventListener("pointerdown", this.handleOutside, true);
+    document.addEventListener("keydown", this.handleKeydown);
   }
 
   disconnectedCallback() {
     document.removeEventListener("pointerdown", this.handleOutside, true);
+    document.removeEventListener("keydown", this.handleKeydown);
+    this.removeRepositionListeners();
+    if (this.repositionFrame !== undefined) {
+      cancelAnimationFrame(this.repositionFrame);
+      this.repositionFrame = undefined;
+    }
+    removeOverlay(this);
     if (this.hoverCloseTimer) clearTimeout(this.hoverCloseTimer);
     super.disconnectedCallback();
+  }
+
+  protected updated(changed: Map<string, unknown>) {
+    if (changed.has("open")) {
+      if (this.open) {
+        // Register on the shared overlay stack while open so Escape only
+        // reaches the topmost surface (a popover above a drawer/modal, or
+        // vice versa), and track scroll/resize to keep the panel anchored.
+        pushOverlay(this);
+        this.addRepositionListeners();
+      } else {
+        removeOverlay(this);
+        this.removeRepositionListeners();
+        if (this.wasOpen) this.emitClose();
+      }
+      this.wasOpen = this.open;
+    }
+    if (this.open) {
+      this.reposition();
+      // The first measurement can run before surrounding layout settles
+      // (fonts, sibling sections); re-check on the next frame.
+      if (this.repositionFrame !== undefined)
+        cancelAnimationFrame(this.repositionFrame);
+      this.repositionFrame = requestAnimationFrame(() => {
+        this.repositionFrame = undefined;
+        if (this.open) this.reposition();
+      });
+    }
+  }
+
+  private addRepositionListeners() {
+    if (typeof window === "undefined") return;
+    window.addEventListener("scroll", this.boundReposition, true);
+    window.addEventListener("resize", this.boundReposition);
+  }
+
+  private removeRepositionListeners() {
+    if (typeof window === "undefined") return;
+    window.removeEventListener("scroll", this.boundReposition, true);
+    window.removeEventListener("resize", this.boundReposition);
+  }
+
+  private emitClose() {
+    this.dispatchEvent(
+      new CustomEvent("popover-close", { bubbles: true, composed: true }),
+    );
+  }
+
+  /** The element that opened the popover: slotted trigger or default button. */
+  private triggerElement(): HTMLElement | null {
+    const slot = this.renderRoot.querySelector<HTMLSlotElement>(
+      'slot[name="trigger"]',
+    );
+    const assigned = slot?.assignedElements({ flatten: true })[0];
+    if (assigned instanceof HTMLElement) return assigned;
+    return this.triggerEl ?? null;
+  }
+
+  /**
+   * The panel uses `position: fixed` so ancestor `overflow` containers cannot
+   * clip it; coordinates come from the trigger's viewport rect and are
+   * recomputed on scroll/resize while open.
+   */
+  private reposition() {
+    const panel = this.panelEl;
+    const trigger = this.triggerElement();
+    if (!this.open || !panel || !trigger || typeof window === "undefined")
+      return;
+    positionAnchoredPanel(trigger.getBoundingClientRect(), panel, {
+      gap: 8,
+      margin: 8,
+      align: "end",
+    });
   }
 
   private toggle = () => {
@@ -105,12 +210,17 @@ export class StrataPopover extends StrataElement {
   };
 
   private handleKeydown = (event: KeyboardEvent) => {
-    if (event.key !== "Escape" || !this.open) return;
+    if (event.key !== "Escape" || !this.open || !isTopOverlay(this)) return;
+    event.preventDefault();
     this.open = false;
-    this.renderRoot
-      .querySelector<HTMLElement>(".strata-popover__trigger")
-      ?.focus();
+    this.triggerElement()?.focus();
   };
+
+  private isFocusWithin(): boolean {
+    const active = this.ownerDocument.activeElement;
+    if (active && this.contains(active)) return true;
+    return (this.renderRoot as ShadowRoot).activeElement != null;
+  }
 
   private openOnHover = () => {
     if (this.trigger !== "hover") return;
@@ -121,6 +231,9 @@ export class StrataPopover extends StrataElement {
     if (this.trigger !== "hover") return;
     if (this.hoverCloseTimer) clearTimeout(this.hoverCloseTimer);
     this.hoverCloseTimer = setTimeout(() => {
+      // Focus may have moved from the trigger into the panel (or hover may
+      // still cover it): only close once neither applies.
+      if (this.matches(":hover") || this.isFocusWithin()) return;
       this.open = false;
     }, 140);
   };
@@ -128,7 +241,6 @@ export class StrataPopover extends StrataElement {
   render() {
     return html`<div
       class="strata-popover-anchor"
-      @keydown=${this.handleKeydown}
       @click=${this.trigger === "click" ? this.toggle : undefined}
       @mouseenter=${this.openOnHover}
       @mouseleave=${this.closeOnHover}
@@ -141,28 +253,33 @@ export class StrataPopover extends StrataElement {
           type="button"
           aria-haspopup="dialog"
           aria-expanded=${this.open}
+          aria-controls=${this.panelId}
         >
           ${this.triggerLabel || this.t("control.openPopover")}
         </button>
       </slot>
       <div
+        id=${this.panelId}
         class="strata-popover"
         role="dialog"
         aria-label=${this.label || this.t("control.popover")}
         @click=${(event: Event) => event.stopPropagation()}
         @strata-close=${() => (this.open = false)}
-        @mouseenter=${this.openOnHover}
-        @mouseleave=${this.closeOnHover}
-        @focusin=${this.openOnHover}
-        @focusout=${this.closeOnHover}
         ?hidden=${!this.open}
       >
-        <header class="strata-popover__header">
-          <strong>${this.label || this.t("control.popover")}</strong
-          ><strata-close-button
-            label=${this.t("overlay.closePopover")}
-          ></strata-close-button>
-        </header>
+        ${
+          this.closable || this.label
+            ? html`<header class="strata-popover__header">
+                <strong>${this.label || this.t("control.popover")}</strong>${
+                  this.closable
+                    ? html`<strata-close-button
+                        label=${this.t("overlay.closePopover")}
+                      ></strata-close-button>`
+                    : nothing
+                }
+              </header>`
+            : nothing
+        }
         <div class="strata-popover__body"><slot></slot></div>
       </div>
     </div>`;

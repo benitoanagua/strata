@@ -1,3 +1,8 @@
+/*
+ * Visibility flips instantly; the transient `closing` attribute (set from JS
+ * until the panel's transitionend) keeps the host visible while the exit
+ * transition runs — no fixed CSS transition-delay on the host.
+ */
 :host {
   position: fixed;
   inset: 0;
@@ -5,15 +10,14 @@
   display: block;
   visibility: hidden;
   pointer-events: none;
-  transition: visibility 280ms;
-  transition-delay: 280ms;
 }
 
-:host([open]) {
+:host([open]),
+:host([closing]) {
   visibility: visible;
-  transition-delay: 0s;
 }
 
+/* Backdrop and panel share the same duration so they start and end together. */
 .strata-drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -21,7 +25,7 @@
   background: color-mix(in srgb, var(--strata-color-black) 24%, transparent);
   opacity: 0;
   pointer-events: auto;
-  transition: opacity 240ms var(--strata-ease-standard);
+  transition: opacity var(--strata-motion-slow) var(--strata-ease-standard);
 }
 
 :host([open]) .strata-drawer-backdrop {
@@ -44,10 +48,14 @@
   border: 0;
   border-left: 1px solid var(--strata-color-border-strong);
   border-radius: 0;
+  box-shadow: var(--strata-shadow-modal);
+  /* Resting (closed) state: off-canvas. The exit curve applies while sliding
+     back out; the open state below overrides it with the enter curve. */
   transform: translateX(100%);
   pointer-events: auto;
-  transition: transform var(--strata-motion-slow) var(--strata-ease-enter);
-  will-change: transform;
+  transition:
+    transform var(--strata-motion-slow) var(--strata-ease-exit),
+    box-shadow var(--strata-motion-slow) var(--strata-ease-exit);
 }
 
 :host([position="left"]) .strata-drawer {
@@ -58,8 +66,16 @@
 }
 
 :host([open]) .strata-drawer {
-  box-shadow: var(--strata-shadow-modal);
   transform: translateX(0);
+  transition:
+    transform var(--strata-motion-slow) var(--strata-ease-enter),
+    box-shadow var(--strata-motion-slow) var(--strata-ease-enter);
+}
+
+/* will-change only while a transition can actually run. */
+:host([open]) .strata-drawer,
+:host([closing]) .strata-drawer {
+  will-change: transform;
 }
 
 .strata-drawer__header {

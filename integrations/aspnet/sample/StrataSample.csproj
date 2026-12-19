@@ -9,7 +9,7 @@
   <ItemGroup>
     <!-- Consume STRATA from the local artifacts folder. In a real project this
          would be a versioned reference to the published NuGet package. -->
-    <PackageReference Include="StrataDesignSystem.Web" Version="0.2.0-next.1" />
+    <PackageReference Include="StrataDesignSystem.Web" Version="0.2.0-next.5" />
   </ItemGroup>
 
 </Project>

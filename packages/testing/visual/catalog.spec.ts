@@ -7,7 +7,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 const LIBRARY_ENTRIES = catalog.length;
-const SCENARIOS = 6;
+// Mirrors apps/catalog/src/lib/scenarios.ts — kept as a literal because
+// importing that module would pull .svelte components into the test runner.
+const SCENARIOS = 7;
 
 /**
  * The sidebar tree runs in `expand-mode="single"`, so entries are only in
@@ -400,13 +402,19 @@ test("viewer settings control theme, surface and viewport", async ({
   await page.goto("/#/button");
   await page.locator("strata-viewer-settings .vs-toggle").click();
   const panel = page.locator(".vs-panel");
-  await panel.getByLabel("Theme").selectOption("dark");
+  const choose = async (label: string, option: string) => {
+    await panel
+      .getByRole("combobox", { name: new RegExp(`^${label}`) })
+      .click();
+    await page.getByRole("option", { name: option, exact: true }).click();
+  };
+  await choose("Theme", "dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await panel.getByLabel("Surface").selectOption("light");
+  await choose("Surface", "light");
   await expect(page.locator(".canvas")).toHaveAttribute("data-theme", "light");
-  await panel.getByLabel("Surface").selectOption("grid");
+  await choose("Surface", "grid");
   await expect(page.locator(".canvas")).toHaveClass(/canvas-grid/);
-  await panel.getByLabel("Viewport").selectOption("mobile");
+  await choose("Viewport", "mobile");
   await expect(page.locator(".preview-viewport")).toHaveClass(
     /viewport-mobile/,
   );
@@ -457,7 +465,7 @@ test("single-line form controls share one control height", async ({ page }) => {
       .first()
       .evaluate((host) => {
         const inner = host.shadowRoot?.querySelector(
-          "input, select, .strata-field",
+          "input, select, .strata-field, .strata-select__trigger",
         );
         return inner ? inner.getBoundingClientRect().height : 0;
       });
@@ -509,23 +517,15 @@ test("global playground keeps a compact, persistent properties popover", async (
   await expect(popover).toHaveCount(0);
 });
 
-test("Overlay playground exposes monochrome scrim instead of dark image treatment", async ({
-  page,
-}) => {
-  await page.goto("/#/overlay");
-  const root = page.locator(".preview-stage > strata-overlay .strata-overlay");
-  await expect(root).toHaveClass(/strata-overlay--monochrome/);
-  // Theme colors always inherit the active design tokens (full scrim).
-  await expect(root).toHaveClass(/strata-overlay--fill-full/);
-  await expect(root).not.toHaveClass(/strata-overlay--theme-/);
-  await page.getByRole("button", { name: "Open Playground" }).click();
-  const popover = page.getByRole("dialog", { name: "Playground properties" });
+test("Tile preview renders the overlaid title scrim", async ({ page }) => {
+  await page.goto("/#/tile");
+  const tile = page.locator(".preview-stage > strata-tile");
+  await expect(tile).toBeAttached();
+  const article = tile.locator("article.strata-tile");
+  await expect(article).toHaveClass(/strata-tile--fill-full/);
+  await expect(article).toHaveClass(/strata-tile--has-image/);
+  // With a URL set the title renders inside the linked heading wrapper.
   await expect(
-    popover.getByText("Monochrome images", { exact: true }),
-  ).toBeVisible();
-  // The removed theme/dark-treatment controls must not resurface.
-  await expect(popover.getByRole("combobox", { name: "Theme" })).toHaveCount(0);
-  await expect(
-    popover.getByText("Dark image treatment", { exact: true }),
-  ).toHaveCount(0);
+    article.locator(".strata-tile__title-link .strata-title"),
+  ).toHaveText("Tile title");
 });

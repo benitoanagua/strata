@@ -1,15 +1,12 @@
 import { html, css } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement } from "../StrataBase.js";
+import {
+  feedbackToneIcons,
+  feedbackToneStyles,
+} from "../../utils/feedback-styles.js";
 
-const ALERT_ICONS = {
-  error: "carbon:error",
-  warning: "carbon:warning-alt",
-  success: "carbon:checkmark",
-  info: "carbon:information",
-} as const;
-
-type AlertTone = keyof typeof ALERT_ICONS;
+type AlertTone = keyof typeof feedbackToneIcons;
 type AlertMode = "inline" | "snackbar";
 type AlertPlacement =
   | "top-start"
@@ -23,6 +20,7 @@ type AlertPlacement =
 @customElement("strata-alert")
 export class StrataAlert extends StrataElement {
   static styles = [
+    feedbackToneStyles,
     css`
       :host {
         display: block;
@@ -59,17 +57,17 @@ export class StrataAlert extends StrataElement {
         align-items: flex-start;
         gap: 12px;
         padding: 12px 14px;
-        border: 1px solid var(--strata-color-border-subtle);
-        border-left: var(--strata-border-large) solid currentColor;
+        border: 1px solid var(--strata-feedback-border);
+        border-left: var(--strata-border-large) solid
+          var(--strata-feedback-accent);
         border-radius: var(--strata-radius-small);
-        background: var(--strata-color-surface-raised);
-        color: var(--strata-color-text-primary);
+        background: var(--strata-feedback-bg);
+        color: var(--strata-feedback-fg);
         font: var(--strata-type-reading-body) var(--strata-font-serif);
       }
       :host([mode="snackbar"]) .strata-alert {
         align-items: center;
         padding: 12px 16px;
-        background: var(--strata-color-surface-raised);
         border-radius: var(--strata-radius-medium);
         box-shadow: var(--strata-shadow-popover);
         pointer-events: auto;
@@ -85,34 +83,6 @@ export class StrataAlert extends StrataElement {
       }
       .strata-alert__message {
         overflow-wrap: anywhere;
-      }
-      .strata-alert--error {
-        color: var(--strata-color-status-error);
-        background: color-mix(
-          in srgb,
-          var(--strata-color-status-error) 8%,
-          var(--strata-color-surface-raised)
-        );
-      }
-      .strata-alert--warning {
-        color: var(--strata-color-status-warning);
-        background: color-mix(
-          in srgb,
-          var(--strata-color-status-warning) 9%,
-          var(--strata-color-surface-raised)
-        );
-      }
-      .strata-alert--success {
-        color: var(--strata-color-status-success);
-        background: color-mix(
-          in srgb,
-          var(--strata-color-status-success) 9%,
-          var(--strata-color-surface-raised)
-        );
-      }
-      .strata-alert--info {
-        color: var(--strata-color-text-primary);
-        background: var(--strata-color-surface-subtle);
       }
       .strata-alert__close {
         display: inline-grid;
@@ -151,19 +121,14 @@ export class StrataAlert extends StrataElement {
   private dismissTimer?: ReturnType<typeof setTimeout>;
 
   protected updated(changed: Map<string, unknown>) {
-    if (
-      !changed.has("open") &&
-      !changed.has("mode") &&
-      !changed.has("duration")
-    )
-      return;
-    this.clearDismissTimer();
-    if (this.open && this.mode === "snackbar" && this.duration > 0) {
-      this.dismissTimer = setTimeout(
-        () => this.dismiss("timeout"),
-        this.duration,
-      );
+    if (changed.has("open") || changed.has("mode") || changed.has("duration")) {
+      this.scheduleDismissTimer();
     }
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.scheduleDismissTimer();
   }
 
   disconnectedCallback() {
@@ -174,6 +139,21 @@ export class StrataAlert extends StrataElement {
   private clearDismissTimer() {
     if (this.dismissTimer) clearTimeout(this.dismissTimer);
     this.dismissTimer = undefined;
+  }
+
+  private scheduleDismissTimer() {
+    this.clearDismissTimer();
+    if (
+      this.isConnected &&
+      this.open &&
+      this.mode === "snackbar" &&
+      this.duration > 0
+    ) {
+      this.dismissTimer = setTimeout(
+        () => this.dismiss("timeout"),
+        this.duration,
+      );
+    }
   }
 
   private dismiss(reason: "manual" | "timeout") {
@@ -190,11 +170,12 @@ export class StrataAlert extends StrataElement {
   }
 
   render() {
-    const icon = ALERT_ICONS[this.tone] ?? ALERT_ICONS.info;
+    const icon = feedbackToneIcons[this.tone] ?? feedbackToneIcons.info;
+    const isError = this.tone === "error";
     return html`<div
-      class="strata-alert strata-alert--${this.tone} strata-alert--${this.mode}"
-      role="status"
-      aria-live=${this.tone === "error" ? "assertive" : "polite"}
+      class="strata-alert strata-feedback-tone--${this.tone} strata-alert--${this.mode}"
+      role=${isError ? "alert" : "status"}
+      aria-live=${isError ? "assertive" : "polite"}
       aria-atomic="true"
       ?hidden=${!this.open}
     >

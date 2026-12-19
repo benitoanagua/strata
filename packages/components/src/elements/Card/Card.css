@@ -25,16 +25,10 @@
 }
 .strata-card__content {
   flex: 1 1 0;
-  padding: 0;
   min-width: 0;
-}
-.strata-card--size-small .strata-card__content {
-  padding: 0;
-}
-.strata-card--size-large .strata-card__content {
-  padding: 0;
-}
-.strata-card--size-hero .strata-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--strata-space-3);
   padding: 0;
 }
 .strata-card__title-link {
@@ -43,57 +37,39 @@
   text-decoration: none;
   font: var(--strata-type-headline-medium) var(--strata-font-serif);
 }
+.strata-card__title-link > :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font: inherit;
+}
 .strata-card--size-large .strata-card__title-link,
 .strata-card--size-hero .strata-card__title-link {
   font: var(--strata-type-headline-large) var(--strata-font-serif);
 }
-.strata-card__category {
+.strata-card__byline {
   display: flex;
-  width: fit-content;
-  max-width: 100%;
-  margin-bottom: 0;
-  color: var(--strata-color-text-primary);
-  font: var(--strata-type-label-medium) var(--strata-font-sans);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.strata-card__category-link,
-.strata-card__category-label {
-  display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  max-width: 100%;
-  padding: 4px 8px;
-  border: 1px solid var(--strata-color-border-subtle);
-  border-radius: var(--strata-radius-small);
-  color: inherit;
-  background: transparent;
-  text-decoration: none;
-  line-height: 1.2;
-}
-.strata-card__category-link:hover {
-  border-color: var(--strata-color-border-strong);
-  background: var(--strata-color-surface-hover);
-}
-.strata-card__category-link:focus-visible {
-  outline: 2px solid var(--strata-color-focus-ring);
-  outline-offset: 2px;
+  gap: var(--strata-space-2) var(--strata-space-3);
+  min-width: 0;
 }
 .strata-card__excerpt {
   margin: 0;
+  max-inline-size: var(--strata-editorial-measure);
   color: var(--strata-color-text-secondary);
   font: var(--strata-type-reading-body) var(--strata-font-serif);
 }
 .strata-card__meta {
   display: flex;
-  gap: 10px;
   flex-wrap: wrap;
-  margin-top: 0;
+  align-items: baseline;
+  gap: var(--strata-space-1) var(--strata-space-2);
+  margin: 0;
   font: var(--strata-type-label-medium) var(--strata-font-mono);
   color: var(--strata-color-text-secondary);
 }
-.strata-card__meta > span + span {
-  border-left: 1px solid var(--strata-color-border-subtle);
-  padding-left: 10px;
+.strata-card__meta-item + .strata-card__meta-item::before {
+  content: "·";
+  margin-right: var(--strata-space-2);
 }
 .strata-card__tag {
   color: var(--strata-color-text-primary);
@@ -101,25 +77,27 @@
   text-underline-offset: 2px;
 }
 .strata-card__author {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 0;
+  gap: var(--strata-space-2);
+  margin: 0;
+  min-width: 0;
   font: var(--strata-type-label-medium) var(--strata-font-sans);
 }
-.strata-card__author-image,
-.strata-card__author-bullet {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-.strata-card__author-bullet {
-  background: transparent;
+.strata-card__author strata-avatar {
+  flex: none;
 }
 .strata-card__author-link {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--strata-color-text-secondary);
   text-decoration: none;
+}
+a.strata-card__author-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .strata-card__figure {
   margin: 0;
@@ -137,9 +115,6 @@
 @media (max-width: 768px) {
   .strata-card__container {
     flex-direction: column;
-  }
-  .strata-card__content {
-    padding: 0;
   }
 }
 
@@ -327,22 +302,10 @@
   flex: 0 0 auto;
   width: 100%;
 }
-.strata-card--density-compact .strata-card__content {
-  padding: 0;
-}
+.strata-card--size-small .strata-card__content,
+.strata-card--density-compact .strata-card__content,
 .strata-card--density-minimal .strata-card__content {
-  padding: 0;
-}
-.strata-card--density-compact .strata-card__excerpt,
-.strata-card--density-minimal .strata-card__excerpt {
-  margin-top: 0;
-}
-.strata-card--density-minimal .strata-card__meta {
-  margin-top: var(--strata-space-2);
   gap: var(--strata-space-2);
-}
-.strata-card--density-minimal .strata-card__category {
-  margin-bottom: 0;
 }
 @media (max-width: 768px) {
   .strata-card__container--responsive-row,

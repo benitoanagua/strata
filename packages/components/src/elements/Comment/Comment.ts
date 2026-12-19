@@ -127,6 +127,7 @@ export class StrataComment extends StrataElement {
         .label=${this.author}
         .src=${this.avatar}
         .alt=${this.author}
+        variant="photo"
       ></strata-avatar>
       <div>
         <header>

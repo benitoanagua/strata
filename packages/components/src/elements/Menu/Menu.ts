@@ -21,10 +21,26 @@ export class StrataMenu extends StrataElement {
       .strata-menu[hidden] {
         display: none;
       }
+      /*
+       * The plain variant drops the card chrome so the menu can live inside
+       * another surface (drawer panel, app-shell sidebar) without a nested
+       * card. Items keep their own padding, states and focus treatment.
+       */
+      :host([variant="plain"]) .strata-menu {
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+      }
     `,
   ];
   @property({ type: Boolean, reflect: true }) open = true;
   @property() label = "";
+  /** `default` renders the standalone card surface; `plain` integrates into a parent surface. */
+  @property({ type: String, reflect: true }) variant: "default" | "plain" =
+    "default";
   render() {
     return html`<nav
       class="strata-menu"

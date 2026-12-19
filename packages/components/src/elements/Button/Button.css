@@ -58,36 +58,24 @@ strata-button[full-width] {
 }
 
 .strata-button--color-error {
-  --btn-fill: var(--strata-color-status-error);
+  --btn-fill: var(--strata-color-status-error-strong);
   --btn-on-fill: var(--strata-color-surface-page);
   --btn-accent: var(--strata-color-status-error);
-  --btn-line: color-mix(
-    in srgb,
-    var(--strata-color-status-error) 55%,
-    transparent
-  );
+  --btn-line: var(--strata-color-status-error-accent);
 }
 
 .strata-button--color-success {
-  --btn-fill: var(--strata-color-status-success);
+  --btn-fill: var(--strata-color-status-success-strong);
   --btn-on-fill: var(--strata-color-surface-page);
   --btn-accent: var(--strata-color-status-success);
-  --btn-line: color-mix(
-    in srgb,
-    var(--strata-color-status-success) 55%,
-    transparent
-  );
+  --btn-line: var(--strata-color-status-success-accent);
 }
 
 .strata-button--color-warning {
-  --btn-fill: var(--strata-color-status-warning);
+  --btn-fill: var(--strata-color-status-warning-strong);
   --btn-on-fill: var(--strata-color-surface-page);
   --btn-accent: var(--strata-color-status-warning);
-  --btn-line: color-mix(
-    in srgb,
-    var(--strata-color-status-warning) 55%,
-    transparent
-  );
+  --btn-line: var(--strata-color-status-warning-accent);
 }
 
 .strata-button--variant-filled {
@@ -156,21 +144,18 @@ strata-button[full-width] {
 .strata-button--size-small {
   min-height: 32px;
   padding: 6px 12px;
-  border-radius: var(--strata-radius-small);
   border-width: var(--strata-border-small);
   font: var(--strata-type-label-medium) var(--strata-font-sans);
 }
 
 .strata-button--size-medium {
   min-height: 40px;
-  border-radius: var(--strata-radius-medium);
   border-width: var(--strata-border-medium);
 }
 
 .strata-button--size-large {
   min-height: 48px;
   padding: 10px 20px;
-  border-radius: var(--strata-radius-large);
   border-width: var(--strata-border-large);
   font: var(--strata-type-title-medium) var(--strata-font-sans);
 }
@@ -232,26 +217,12 @@ strata-button[full-width] {
 }
 
 .strata-button__spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid currentColor;
-  border-top-color: transparent;
-  border-radius: 50%;
-  animation: strata-spin 0.7s linear infinite;
-}
-
-@keyframes strata-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  display: inline-flex;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .strata-button {
     transition: none;
-  }
-  .strata-button__spinner {
-    animation: none;
   }
   .strata-button__ripple-effect {
     animation: none;

@@ -63,6 +63,88 @@ export function attachFormInternals(
   }
 }
 
+/** Shared checkbox/radio choice-control anatomy; behavior remains component-owned. */
+export const strataChoiceControlStyles = css`
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: var(--strata-type-body-medium) var(--strata-font-sans);
+    cursor: pointer;
+  }
+  input {
+    accent-color: var(--strata-color-action-primary);
+    width: 16px;
+    height: 16px;
+    margin: 0;
+  }
+  input:focus-visible {
+    outline: 2px solid var(--strata-color-focus-ring);
+    outline-offset: 2px;
+  }
+  input:disabled {
+    cursor: not-allowed;
+  }
+  :host([disabled]) label,
+  :host(:disabled) label {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+`;
+
+/** Shared anatomy for form controls rendered inside STRATA shadow roots. */
+export const strataFieldLayoutStyles = css`
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--strata-color-action-primary);
+  }
+  .strata-field {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--strata-color-border-subtle);
+    border-radius: var(--strata-radius-small);
+    background: var(--strata-color-surface-default);
+  }
+  .strata-field[data-density="compact"] {
+    min-height: 36px;
+    padding: 5px 10px;
+  }
+  .strata-field[data-density="compact"] input {
+    font: var(--strata-type-label-medium) var(--strata-font-sans);
+  }
+  :host([disabled]) .strata-field,
+  :host(:disabled) .strata-field {
+    opacity: 0.45;
+  }
+  .strata-field input {
+    border: 0;
+    outline: 0;
+    min-width: 0;
+    flex: 1;
+    background: transparent;
+    color: inherit;
+  }
+  .strata-field-stack,
+  form .strata-field-wrapper + .strata-field-wrapper {
+    margin-top: var(--strata-space-3);
+  }
+`;
+
 export const strataFieldErrorStyles = css`
   .strata-field-wrapper {
     display: grid;
@@ -82,7 +164,9 @@ export const strataFieldErrorStyles = css`
     flex: 0 0 auto;
   }
   .strata-field[data-invalid="true"],
-  [aria-invalid="true"] {
+  .strata-field input[aria-invalid="true"],
+  .strata-field select[aria-invalid="true"],
+  .strata-field-wrapper [aria-invalid="true"] {
     border-color: var(--strata-color-status-error);
   }
 `;
@@ -510,3 +594,37 @@ export class StrataFormController {
     return null;
   }
 }
+
+/** Shared single- and multiline text-entry surface; sizing and resize stay local. */
+export const strataTextEntryStyles = css`
+  label {
+    font: var(--strata-type-label-medium) var(--strata-font-sans);
+  }
+  input,
+  textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 12px;
+    border: var(--strata-border-small) solid var(--strata-color-border-subtle);
+    border-radius: var(--strata-radius-small);
+    background: var(--strata-color-surface-page);
+    color: var(--strata-color-text-primary);
+    font: var(--strata-type-body-medium) var(--strata-font-sans);
+  }
+  input:disabled,
+  textarea:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  input:focus,
+  textarea:focus {
+    border-color: var(--strata-color-focus-ring);
+    outline: 2px solid
+      color-mix(in srgb, var(--strata-color-focus-ring) 25%, transparent);
+    outline-offset: 1px;
+  }
+  input[aria-invalid="true"],
+  textarea[aria-invalid="true"] {
+    border-color: var(--strata-color-status-error);
+  }
+`;
