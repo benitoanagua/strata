@@ -1,19 +1,24 @@
 /* Light-DOM typography and variant layout for strata-description-list rows
  * (dt/dd live in the host document, so they are styled from this global
- * sheet, like Button.css). Tokens only; no raw colors, no box-shadow,
- * radii within the 0-2px scale. */
+ * sheet, like Button.css). The host is a CSS container, so every layout
+ * decision below answers to the space actually available to the list —
+ * matching the @container rules in DescriptionList.ts. Tokens only; no
+ * raw colors, no box-shadow, radii within the 0-2px scale. */
 
 strata-description-list dt {
   font: var(--strata-type-label-medium) var(--strata-font-sans);
   color: var(--strata-color-text-secondary);
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 strata-description-list dd {
   margin: 0;
   min-width: 0;
-  overflow-wrap: anywhere;
+  /* break-word (not anywhere): long values still wrap, but intrinsic
+     sizes stay honest so badges, links and nested components keep their
+     natural width instead of shattering character by character. */
+  overflow-wrap: break-word;
   font: var(--strata-type-body-medium) var(--strata-font-serif);
   color: var(--strata-color-text-primary);
 }
@@ -25,52 +30,54 @@ strata-description-list dd:empty::before {
   color: var(--strata-color-text-secondary);
 }
 
-/* Vertical variant: term stacked above description. Row wrappers are plain
- * block boxes, so spacing hangs off the records themselves — a small gap
- * between term and value, a larger gap between records, and nothing
- * trailing after the last one. Bare <dt>/<dd> children (no row <div>) get
- * the same rhythm through the dd + dt fallback. */
-strata-description-list[variant="vertical"] dd {
+/* Stacked rhythm (horizontal below 30rem, vertical at every width): a
+ * small gap between term and value, a larger gap between records, and
+ * nothing trailing after the last one. Row wrappers are block boxes in
+ * flow, so spacing hangs off the records themselves; bare <dt>/<dd>
+ * children (no row <div>) are grid items of the single-column dl and get
+ * the same rhythm through the > dd / > dd + dt fallbacks. */
+strata-description-list dd {
   margin-top: var(--strata-space-1);
 }
-strata-description-list[variant="vertical"] > div + div {
-  margin-top: var(--strata-space-4);
+strata-description-list:not([variant="vertical"]) > dd {
+  margin-top: 0;
 }
+strata-description-list > div + div {
+  margin-top: var(--strata-space-3);
+}
+strata-description-list > dd + dt {
+  margin-top: var(--strata-space-3);
+}
+strata-description-list[variant="vertical"] > div + div,
 strata-description-list[variant="vertical"] > dd + dt {
   margin-top: var(--strata-space-4);
 }
 
-/* Stacked horizontal (below 720px): the row <div> is the record box, so the
- * description needs a small offset from its term. */
-@media (max-width: 719px) {
-  strata-description-list:not([variant="vertical"]) dd {
-    margin-top: var(--strata-space-1);
+/* Two columns: rows become display:contents grid items sharing the dl
+ * tracks, so term-to-value and record spacing come from the grid gaps in
+ * DescriptionList.ts and none of the stacked margins may apply. */
+@container (min-width: 30rem) {
+  strata-description-list:not([variant="vertical"]) dd,
+  strata-description-list:not([variant="vertical"]) > dd + dt,
+  strata-description-list:not([variant="vertical"]) > div + div {
+    margin-top: 0;
   }
 }
 
-/* Dividers: a hairline under each record, never after the last. In the
- * horizontal desktop grid both cells carry the rule and the column gap is
+/* Dividers: a hairline under each record, never after the last. Wherever
+ * the description spans the full record width (stacked horizontal and
+ * vertical at any size) the rule sits under the dd alone. In the
+ * two-column grid both cells carry the rule and the column gap is
  * collapsed (see DescriptionList.ts), so the description's padding keeps
- * the text offset while the borders stay contiguous. Everywhere else the
- * rule sits under the description only, which already spans the full
- * width of its record. */
-strata-description-list[divider][variant="vertical"] dd {
+ * the text offset while the borders stay contiguous. */
+strata-description-list[divider] dd {
   padding-bottom: var(--strata-space-3);
   border-bottom: var(--strata-border-medium) solid
     var(--strata-color-border-subtle);
 }
 
-@media (max-width: 719px) {
-  strata-description-list[divider]:not([variant="vertical"]) dd {
-    padding-bottom: var(--strata-space-3);
-    border-bottom: var(--strata-border-medium) solid
-      var(--strata-color-border-subtle);
-  }
-}
-
-@media (min-width: 720px) {
-  strata-description-list[divider]:not([variant="vertical"]) dt,
-  strata-description-list[divider]:not([variant="vertical"]) dd {
+@container (min-width: 30rem) {
+  strata-description-list[divider]:not([variant="vertical"]) dt {
     padding-bottom: var(--strata-space-3);
     border-bottom: var(--strata-border-medium) solid
       var(--strata-color-border-subtle);
