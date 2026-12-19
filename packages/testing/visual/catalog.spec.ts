@@ -577,6 +577,53 @@ test("quick view stage interactions never select the story", async ({
   await expect(select).toHaveAttribute("aria-pressed", "true");
 });
 
+test("ListItem preview spans the stage and keeps its regions distributed", async ({
+  page,
+}) => {
+  await page.goto("/#/list-item");
+  const stage = page.locator(".preview-stage");
+  const host = stage.locator(":scope > strata-list-item");
+  await expect(host).toBeAttached();
+  const metrics = await host.evaluate((element) => {
+    const hostRect = element.getBoundingClientRect();
+    const stageEl = element.parentElement!;
+    const shadow = element.shadowRoot!;
+    const rect = (selector: string) => {
+      const el = shadow.querySelector(selector);
+      return el ? el.getBoundingClientRect() : null;
+    };
+    const row = rect(".row")!;
+    return {
+      stageContentWidth:
+        stageEl.clientWidth -
+        Number.parseFloat(getComputedStyle(stageEl).paddingLeft) -
+        Number.parseFloat(getComputedStyle(stageEl).paddingRight),
+      hostWidth: hostRect.width,
+      rowWidth: row.width,
+      rowHeight: row.height,
+      leadingWidth: rect(".region.leading")?.width ?? 0,
+      contentWidth: rect(".content")?.width ?? 0,
+      trailingWidth: rect(".region.trailing")?.width ?? 0,
+      actionsWidth: rect(".region.actions")?.width ?? 0,
+    };
+  });
+  // The row component must fill the stage instead of shrink-wrapping into a
+  // narrow centered column (inline-size containment collapses intrinsic
+  // sizing, so the host needs an explicit fill width).
+  expect(metrics.hostWidth).toBeCloseTo(metrics.stageContentWidth, 0);
+  expect(metrics.rowWidth).toBeCloseTo(metrics.hostWidth, 0);
+  // Regions keep their natural distribution: content takes the flexible
+  // remainder while leading/trailing/actions stay compact.
+  expect(metrics.leadingWidth).toBeGreaterThan(0);
+  expect(metrics.trailingWidth).toBeGreaterThan(0);
+  expect(metrics.actionsWidth).toBeGreaterThan(0);
+  expect(metrics.contentWidth).toBeGreaterThan(
+    metrics.leadingWidth + metrics.trailingWidth + metrics.actionsWidth,
+  );
+  // A filled single-line row, not a character-per-line column.
+  expect(metrics.rowHeight).toBeLessThan(120);
+});
+
 test("quick view select is keyboard operable with a visible focus ring", async ({
   page,
 }) => {

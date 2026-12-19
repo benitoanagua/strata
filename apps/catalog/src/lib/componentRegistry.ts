@@ -1356,6 +1356,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   },
   {
     id: "list-item",
+    fill: true,
     name: "ListItem",
     category: "Data & Content",
     tagName: "strata-list-item",
