@@ -40,6 +40,11 @@ export class StrataListItem extends StrataElement {
     css`
       :host {
         display: block;
+        /* A row always spans its container. The explicit width also keeps
+           the host definite in shrink-to-fit contexts (flex items, floats),
+           where inline-size containment below would otherwise collapse the
+           intrinsic size to zero. */
+        width: 100%;
         min-width: 0;
         /* The item is its own query container, so the @container rules
            below answer to the space this row actually gets — including
