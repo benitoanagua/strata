@@ -347,9 +347,10 @@ test("component pages use one global Playground and a compact Quick view", async
   await expect(page.locator(".quick-view-gallery")).toBeVisible();
   const cards = page.locator(".quick-view-card");
   expect(await cards.count()).toBeGreaterThan(1);
-  await expect(cards.first()).toHaveAttribute("aria-pressed", "false");
-  await cards.nth(1).click();
-  await expect(cards.nth(1)).toHaveAttribute("aria-pressed", "true");
+  const selects = page.locator(".quick-view-card-select");
+  await expect(selects.first()).toHaveAttribute("aria-pressed", "false");
+  await selects.nth(1).click();
+  await expect(selects.nth(1)).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".preview-stage > strata-button")).toBeAttached();
 
   await globalTrigger.click();
@@ -450,7 +451,10 @@ test("quick view preset updates the shared live preview", async ({ page }) => {
   await page.goto("/#/button");
   const host = page.locator(".preview-stage > strata-button");
   await expect(host).toHaveJSProperty("variant", "outlined");
-  await page.locator(".quick-view-card", { hasText: "filled" }).click();
+  await page
+    .locator(".quick-view-card", { hasText: "filled" })
+    .locator(".quick-view-card-select")
+    .click();
   await expect(host).toHaveJSProperty("variant", "filled");
   // Global viewer preferences remain available regardless of component type.
   await page.locator("strata-viewer-settings .vs-toggle").click();
@@ -500,7 +504,11 @@ test("global playground keeps a compact, persistent properties popover", async (
   ).toBeVisible();
 
   // Quick view cards live outside the popover; using them must not close it.
-  await page.locator(".quick-view-card").first().click();
+  await page
+    .locator(".quick-view-card")
+    .first()
+    .locator(".quick-view-card-select")
+    .click();
   await expect(popover).toBeVisible();
   // Card seeds a rich media fixture, so the shared preview keeps is_media=true.
   await expect(page.locator(".preview-stage > strata-card")).toHaveJSProperty(
@@ -528,4 +536,60 @@ test("Tile preview renders the overlaid title scrim", async ({ page }) => {
   await expect(
     article.locator(".strata-tile__title-link .strata-title"),
   ).toHaveText("Tile title");
+});
+
+test("quick view selection uses a native button, not a button-wrapped card", async ({
+  page,
+}) => {
+  await page.goto("/#/button");
+  const card = page.locator(".quick-view-card").first();
+  // The card is a plain container: no button semantics, no tabindex.
+  await expect(card).not.toHaveAttribute("role", "button");
+  await expect(card).not.toHaveAttribute("tabindex", /.*/);
+  const select = card.locator(".quick-view-card-select");
+  await expect(select).toHaveJSProperty("tagName", "BUTTON");
+  await expect(select).toHaveAttribute("type", "button");
+  await expect(select).toHaveAttribute("aria-pressed", "false");
+});
+
+test("quick view stage interactions never select the story", async ({
+  page,
+}) => {
+  await page.goto("/#/checkbox");
+  const card = page.locator(".quick-view-card").first();
+  const select = card.locator(".quick-view-card-select");
+  const input = card.locator("strata-checkbox input").first();
+  await expect(select).toHaveAttribute("aria-pressed", "false");
+  // Toggling the real component inside the stage must not select the card.
+  await input.click();
+  await expect(card.locator("strata-checkbox")).toHaveJSProperty(
+    "checked",
+    true,
+  );
+  await expect(select).toHaveAttribute("aria-pressed", "false");
+  // Clicking dead space in the stage does not select either.
+  await card
+    .locator(".quick-view-card-stage")
+    .click({ position: { x: 2, y: 2 } });
+  await expect(select).toHaveAttribute("aria-pressed", "false");
+  // Only the dedicated control selects the story.
+  await select.click();
+  await expect(select).toHaveAttribute("aria-pressed", "true");
+});
+
+test("quick view select is keyboard operable with a visible focus ring", async ({
+  page,
+}) => {
+  await page.goto("/#/button");
+  const select = page.locator(".quick-view-card-select").nth(1);
+  // Keyboard activation (Enter) selects, like a native button.
+  await select.press("Enter");
+  await expect(select).toHaveAttribute("aria-pressed", "true");
+  await expect(select).toHaveJSProperty("tagName", "BUTTON");
+  const focused = await select.evaluate((el) => ({
+    focusVisible: el.matches(":focus-visible"),
+    outline: getComputedStyle(el).outlineStyle,
+  }));
+  expect(focused.focusVisible).toBe(true);
+  expect(focused.outline).toBe("solid");
 });

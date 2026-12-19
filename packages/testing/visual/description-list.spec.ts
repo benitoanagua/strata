@@ -19,6 +19,9 @@ interface Measurements {
   firstDdBorderBottom: string;
   firstDtBorderBottom: string;
   emptyDash: string;
+  emptyLabel: string;
+  termCount: number;
+  uniqueTerms: number;
   hostScrollWidth: number;
   hostClientWidth: number;
 }
@@ -69,6 +72,9 @@ async function mount(page: Page, options: MountOptions = {}) {
       firstDdBorderBottom: getComputedStyle(dds[0]).borderBottomWidth,
       firstDtBorderBottom: getComputedStyle(dts[0]).borderBottomWidth,
       emptyDash: emptyDd ? getComputedStyle(emptyDd, "::before").content : "",
+      emptyLabel: emptyDd ? getComputedStyle(emptyDd, "::after").content : "",
+      termCount: dts.length,
+      uniqueTerms: new Set(dts.map((dt) => dt.textContent)).size,
       hostScrollWidth: host.scrollWidth,
       hostClientWidth: host.clientWidth,
     } satisfies Measurements;
@@ -143,6 +149,34 @@ test.describe("strata-description-list layout", () => {
   test("empty values render an accessible em dash", async ({ page }) => {
     const m = await mount(page, { width: 560 });
     expect(m.emptyDash).toContain("—");
+  });
+
+  test("empty values carry a visually-hidden label for screen readers", async ({
+    page,
+  }) => {
+    const m = await mount(page, { width: 560 });
+    expect(m.emptyLabel).toContain("Sin valor");
+  });
+
+  test("each term renders exactly once inside its own row", async ({
+    page,
+  }) => {
+    const m = await mount(page, { divider: true, width: 560 });
+    expect(m.termCount).toBe(4);
+    expect(m.uniqueTerms).toBe(4);
+    const rows = await page.evaluate(() =>
+      [...document.querySelectorAll("strata-description-list > div")].map(
+        (row) => ({
+          dts: row.querySelectorAll(":scope > dt").length,
+          dds: row.querySelectorAll(":scope > dd").length,
+        }),
+      ),
+    );
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      expect(row.dts).toBe(1);
+      expect(row.dds).toBe(1);
+    }
   });
 
   test("long values wrap without horizontal overflow", async ({ page }) => {

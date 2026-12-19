@@ -12,6 +12,7 @@
     slotContent,
     size = "small",
     wide = false,
+    span = 1,
     selected = false,
     onSelect,
   }: {
@@ -24,6 +25,8 @@
     slotContent?: string;
     size?: "small" | "large";
     wide?: boolean;
+    /** Grid span in quarter-track units: 1 = one column, 2 = two columns. */
+    span?: 1 | 2;
     selected?: boolean;
     onSelect?: (storyId: string) => void;
   } = $props();
@@ -128,18 +131,21 @@
 </script>
 
 <div
-  role="button"
-  tabindex="0"
   class="quick-view-card"
   class:large={size === "large"}
   class:wide={wide}
   class:selected={selected}
-  aria-pressed={selected}
-  onclick={handleClick}
-  onkeydown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); handleClick(); } }}
+  data-span={span}
 >
   <header class="quick-view-card-heading">
-    <span class="quick-view-card-title">{label}</span>
+    <button
+      type="button"
+      class="quick-view-card-select"
+      aria-pressed={selected}
+      onclick={handleClick}
+    >
+      {label}
+    </button>
   </header>
   {#if isFloating}
     <button class="quick-preview-open" type="button" onclick={(event) => { event.stopPropagation(); void openPreview(); }} disabled={mounting}>

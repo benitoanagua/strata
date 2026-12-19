@@ -78,4 +78,25 @@ describe("strata-description-list", () => {
     expect(el.querySelectorAll(":scope > dd").length).toBe(2);
     expect(el.shadowRoot?.querySelector("dl")).toBeTruthy();
   });
+
+  it("renders each term exactly once, paired with a single value", async () => {
+    const el = await mount(`
+      <strata-description-list divider>
+        ${ROWS}
+        <div><dt>Enlace</dt><dd><a href="#/button">Ver artículo</a></dd></div>
+      </strata-description-list>
+    `);
+    const terms = [...el.querySelectorAll("dt")].map((dt) => dt.textContent);
+    expect(terms).toEqual(["Autor", "Estado", "Licencia", "Enlace"]);
+    // Every dt is immediately followed by its dd inside the same row div.
+    for (const row of el.querySelectorAll(":scope > div")) {
+      expect(row.querySelectorAll(":scope > dt")).toHaveLength(1);
+      expect(row.querySelectorAll(":scope > dd")).toHaveLength(1);
+    }
+    // The shadow tree adds no extra rows: one slot inside one dl.
+    expect(el.shadowRoot?.querySelectorAll("dl")).toHaveLength(1);
+    expect(el.shadowRoot?.querySelectorAll("slot")).toHaveLength(1);
+    const slot = el.shadowRoot!.querySelector("slot")!;
+    expect(slot.assignedElements()).toHaveLength(4);
+  });
 });

@@ -1277,7 +1277,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Data & Content",
     tagName: "strata-description-list",
     description:
-      'Entity ficha: native <dl>/<dt>/<dd> key-value rows from server-rendered light DOM. orientation="horizontal" (default) puts the term left and the value right — two columns once the container reaches 30rem, stacked below that; orientation="vertical" always stacks term above value. divider adds hairlines between records. Empty values show an accessible em dash.',
+      'Entity ficha: native <dl>/<dt>/<dd> key-value rows from server-rendered light DOM. orientation="horizontal" (default) puts the term left and the value right — two columns once the container reaches 30rem, stacked below that; orientation="vertical" always stacks term above value and never promotes to columns. Orientation is explicit; the 30rem collapse is automatic responsiveness — the two are independent. divider adds hairlines between records. Empty values show an accessible em dash announced as "Sin valor" (override via --strata-description-list-empty-text).',
     maturity: "beta",
     controls: [
       text("label", "Label", "Ficha del artículo"),
@@ -1299,7 +1299,7 @@ const catalogEntries: CatalogEntrySeed[] = [
           "Rows as <div><dt>Term</dt><dd>Value</dd></div> (native dl semantics).",
       },
     ],
-    a11y: "Native description-list semantics; empty <dd> renders an em dash via generated content; values wrap (overflow-wrap) and may contain links or badges.",
+    a11y: "Native dl/dt/dd semantics — each term stays associated with its single value. Empty <dd> renders an em dash plus a visually-hidden label (generated content, localizable via --strata-description-list-empty-text); values wrap (overflow-wrap) and may contain links or badges.",
   },
   {
     id: "pagination",
