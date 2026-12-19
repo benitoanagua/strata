@@ -1,5 +1,37 @@
 # @strata-design-system/core
 
+## 0.2.0-next.6
+
+### Minor Changes
+
+- d0da5e9: feat: ampliar STRATA para los flujos editoriales y de procedencia de MamayaWiki.
+
+  - Añade `strata-copy-field` para copiar valores completos, con fallback y anuncios accesibles.
+  - Añade `strata-timeline` para historial ordenado de versiones y eventos.
+  - Añade `strata-diff` para comparación de texto en modos lado a lado y unificado.
+  - Añade `strata-provenance` para mostrar fuentes y derivados autorizados.
+  - Añade `strata-review-checklist` de solo lectura con criterios y bloqueos calculados por el servidor.
+  - Amplía el diccionario integrado `en` / `es` con los textos de estos componentes.
+
+### Patch Changes
+
+- 907c021: Improve AppShell responsive navigation, focus handling, localization, and strict-CSP icon delivery.
+- b23709e: Complete Release B with FacetPanel, SearchResult, ContextSwitcher, NotificationItem and AuditEvent.
+- 5c4539c: Replace the native visual interfaces of `strata-date-field` and `strata-select` with custom STRATA controls. `strata-date-field` now opens a localized calendar popover (month/year navigation, min/max-disabled days, full keyboard support) instead of the browser date picker, and `strata-select` renders a combobox trigger with a listbox popup (arrow/Home/End/Enter/Space/Escape navigation, disabled-option skipping, Carbon checkmark for the selected option). Public APIs, `StrataFormController` form association, `YYYY-MM-DD` values and `strata-input`/`strata-change` events are unchanged. Core gains the new `field.chooseDate`, `date.*` and `control.select` i18n strings (en/es).
+- 5c4539c: `strata-search-field` replaces the browser-native search cancel control with
+  a STRATA clear button (`carbon:close`, `type="button"`, localized
+  `field.clearSearch` aria-label). The button appears only when the field has a
+  value; activating it clears the value, syncs form-associated state and
+  validation, emits `strata-input` and `strata-change`, returns focus to the
+  input and never submits the parent form. WebKit search decorations
+  (`::-webkit-search-cancel-button` and friends) are suppressed via
+  `appearance: none`. New i18n key `field.clearSearch` (en/es) in core.
+- 3002409: `strata-diff` now runs a real Myers/LCS comparator (`utils/diff.ts`) instead of rendering two static panes: `old`/`new` produce unified hunks with configurable `context`, per-line or per-word `granularity`, insertions/deletions/modifications, a change summary (`diff.summary` i18n keys, en+es), large-input guard (`DIFF_MAX_LINES`) and empty/identical/unicode handling. `mode="side-by-side"` pairs rows; `granularity="none"` keeps the historical two-pane rendering.
+- 7b69141: Wiki/media component profiles and new editorial components. `STRATA_COMPONENT_PROFILES` marks every catalog tag as `wiki` or `media`; new subpath exports `@strata-design-system/components/wiki` and `/media` ship profile-scoped entry points. New components: `strata-code-block` (syntax-highlighted, text-safe), `strata-correction`, `strata-stat`, `strata-stat-group` and `strata-editor-frame`.
+- Updated dependencies [1a22172]
+- Updated dependencies [6e9f0e5]
+  - @strata-design-system/tokens@0.2.0-next.6
+
 ## 0.2.0-next.5
 
 ### Minor Changes

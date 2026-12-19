@@ -1,5 +1,14 @@
 # @strata-design-system/tokens
 
+## 0.2.0-next.6
+
+### Patch Changes
+
+- 1a22172: Shift the light neutral ramp from warm sepia toward clean ivory paper. `surfacePage`/`surfaceDefault` move `#FAF8F3` → `#FBFAF6`, `surfaceRaised` `#F3F0E8` → `#F4F2EC`, `surfaceSubtle` `#EEEAE0` → `#F0EEE8`, `surfaceHover` `#E8E3D7` → `#EAE7DE`, `surfaceSelected` `#DDD7C8` → `#E2DED4` and `borderSubtle` `#CFC9BB` → `#D2CDC1`; the light end of the `monochrome` ramp (`white`, `gray50`–`gray300`) and the `monochromeStatus` light backgrounds follow the same desaturation. Ink, mid and dark grays are unchanged, the dark theme is untouched, and the contrast/monotone validators still pass — the family keeps its single warm hue at lower chroma.
+- 6e9f0e5: Expand the functional color system into a centralized semantic palette. `tokens.json` now defines a five-role family per status — foreground, `Background`, `Border`, `Accent` and `Strong` — for `error`, `warning`, `success` and the new `statusInfo`, with independently designed light and dark values; `monochromeStatus` covers every role so `strictMonochrome` keeps working. Token validators now enforce the full contrast contract (text roles ≥4.5:1 on all surfaces and their own tint, accent ≥3:1, border ≥2:1).
+
+  In components, `feedback-styles.ts` now resolves each tone (`neutral`, `info`, `success`, `warning`, `error`) to `--strata-feedback-fg/bg/border/accent/strong`, and Alert, MessageBar, Badge and NotificationItem consume those shared variables instead of per-component `color-mix` palettes. Alert gains a `neutral` tone, keeps its semantic tint in snackbar mode (previously reset to a neutral surface), and `info` is now chromatic rather than monochrome. Badge keeps taxonomy hues strictly separate from status tones. Diff rows, ReviewChecklist marks, Correction and EditorFrame filetes now use the `-background`/`-accent` roles, and Button semantic colors use `-strong` fills and `-accent` outlines. Also fixes five components referencing the never-emitted `--strata-color-border` variable.
+
 ## 0.2.0-next.5
 
 ### Minor Changes

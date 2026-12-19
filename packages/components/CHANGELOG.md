@@ -1,5 +1,248 @@
 # @strata-design-system/components
 
+## 0.2.0-next.6
+
+### Minor Changes
+
+- 731d5db: Add server-driven cursor pagination and safe text highlighting to Entry.
+- 8dcdb73: Add annotation, upload queue presentation and accessible relationship list components.
+- b23709e: Complete Release B with FacetPanel, SearchResult, ContextSwitcher, NotificationItem and AuditEvent.
+- 02e8b40: Enhance `strata-data-table` with configurable presentation and responsive modes.
+
+  - New variant attributes (reflected, styling both the prop renderer and
+    slotted SSR tables): `size` (`small`/`default`/`large` density via CSS
+    variables), `striped`, `hover` (pointer devices only), `divider`
+    (row separators, on by default), `vertical-align`
+    (`top`/`middle`/`bottom`) and `responsive` (`scroll`/`stack`/`auto`).
+  - `responsive="stack"` collapses rows into labelled cards below 40rem;
+    `auto` uses container queries on the table's own width and falls back
+    to horizontal scrolling. Prop-rendered cells carry `data-label`
+    automatically; slotted tables add it per `<td>`.
+  - New props: `caption` (real `<caption>`), `footer` (`<tfoot>` rows) and
+    extended column JSON (`align`, `width` — sanitized `<col>` widths,
+    `truncate` — ellipsis with `title` fallback, `nowrap`). Headers now
+    render `scope="col"`.
+  - Row hover moved behind the `hover` variant and respects
+    `prefers-reduced-motion`-safe transitions; striped rows and dividers
+    use semantic surface/border tokens for light and dark themes.
+  - Prop-rendered cells remain plain text (XSS-safe); rich content
+    (links, badges, actions) continues through slotted markup.
+
+- d67bfeb: Enhance `strata-description-list` with layout orientations and record
+  dividers.
+
+  - New reflected `orientation` property: `horizontal` (default) switches to
+    a two-column grid once the component's own container reaches 30rem
+    (container queries, not the viewport) and stacks term above value
+    below it; `vertical` stacks term above description at every width for
+    long editorial values, with record spacing owned by each row wrapper.
+  - The host now fills its parent (`width: 100%`) and acts as a CSS
+    container, so narrow embeds such as catalog quick-view cards get the
+    stacked layout instead of a crushed two-column grid; `overflow-wrap`
+    uses `break-word` so badges, links and nested components keep their
+    natural width instead of shattering character by character.
+  - New reflected `divider` boolean adds hairline separators between
+    records using the border-subtle token — under both cells in the
+    horizontal grid (column gap collapses so the rule stays contiguous)
+    and under the description elsewhere — never after the last record.
+  - Terms and values now wrap long unbroken strings (`overflow-wrap`)
+    without horizontal overflow; stacked rows gain a small term-to-value
+    offset. Empty `<dd>` keeps rendering the accessible em dash, and bare
+    `<dt>`/`<dd>` children without a row `<div>` still get vertical
+    rhythm.
+  - Catalog gains orientation/divider controls, wide quick-view stories
+    that make the horizontal and vertical axes visually distinct, and a
+    curated long-form example.
+
+- 593d519: Reorganize opt-in Extras and replace `strata-overlay` with `strata-tile`.
+
+  - `strata-tile` is the faithful successor of the removed `strata-overlay`:
+    identical structure, styles, API and behavior under the Tile identity
+    (recovered from `main`). `strata-overlay`, its types and styles are gone.
+  - Extras now contains exactly eight opt-in components: `Tile`,
+    `ThemeToggle`, `ViewerSettings`, `Logo`, `Grille`, `Carousel`,
+    `Slideshow` and `Card`. Each is importable individually via
+    `@strata-design-system/components/extras/<name>`; importing Core
+    registers none of them.
+  - `AuthCard` returns to Core and is registered by the main entrypoint.
+  - Light-DOM Extras (`tile`, `card`, `logo`) adopt their styles through
+    constructable stylesheets, so their CSS no longer ships in the core
+    stylesheet; shadow-DOM Extras keep their styles in their shadow roots.
+  - Type exports for the moved elements remain available from the main
+    entrypoint.
+
+- 22d796d: Rework `strata-list` / `strata-list-item` into a compositional collection
+  family inspired by UIkit/Material list patterns, distinct from
+  `strata-description-list` (properties) — lists represent collections of
+  related items.
+
+  - `strata-list-item` gains named slots for four independent regions:
+    `leading` (icon, avatar, thumbnail, status), `title`, `description`,
+    `meta`, `trailing` (badge, date, counter, chevron) and `actions`
+    (buttons, menus). Slots take precedence over the existing `title`,
+    `description`, `meta` and `highlight` properties, which remain as
+    fallbacks.
+  - Rows are now flex compositions: empty regions collapse completely (no
+    phantom gaps), content takes the remaining width with natural wrapping,
+    and trailing/actions keep intrinsic size inside narrow containers.
+  - `href` turns the content region into a real link; the `actions` region
+    is laid out outside the anchor so action controls can never trigger row
+    navigation. New reflected `disabled` (suppresses the link) and
+    `selected` (`aria-current`, selected surface) states.
+  - `strata-list` gains an `ordered` property: rows show visual ordinals
+    and expose `aria-posinset`/`aria-setsize` to assistive technology.
+    Position is recomputed on slot changes, so dynamic inserts and reorders
+    stay correct.
+  - Catalog gains an `ordered` control, region slot documentation and ten
+    curated editorial stories (icons, avatars, badges, metadata, links,
+    actions, compact+divided, ordered, long content, disabled/selected).
+
+- d0da5e9: feat: ampliar STRATA para los flujos editoriales y de procedencia de MamayaWiki.
+
+  - Añade `strata-copy-field` para copiar valores completos, con fallback y anuncios accesibles.
+  - Añade `strata-timeline` para historial ordenado de versiones y eventos.
+  - Añade `strata-diff` para comparación de texto en modos lado a lado y unificado.
+  - Añade `strata-provenance` para mostrar fuentes y derivados autorizados.
+  - Añade `strata-review-checklist` de solo lectura con criterios y bloqueos calculados por el servidor.
+  - Amplía el diccionario integrado `en` / `es` con los textos de estos componentes.
+
+- e5d9b83: Extract shared overlay accessibility primitives for reference-counted body scroll locking, focus restoration, and keyboard focus trapping. Reuse them in Modal and Drawer without changing their public attributes or events. Add regression coverage and document Atomic Design dependency boundaries.
+- 3002409: `strata-diff` now runs a real Myers/LCS comparator (`utils/diff.ts`) instead of rendering two static panes: `old`/`new` produce unified hunks with configurable `context`, per-line or per-word `granularity`, insertions/deletions/modifications, a change summary (`diff.summary` i18n keys, en+es), large-input guard (`DIFF_MAX_LINES`) and empty/identical/unicode handling. `mode="side-by-side"` pairs rows; `granularity="none"` keeps the historical two-pane rendering.
+- 8826150: Rework `strata-surface` into a semantic background primitive inspired by UIkit's background roles, adapted to STRATA tokens. `variant` is now `default` (shared `surface-raised`), `muted` (shared `surface-subtle`) or `ink`; `paper` is renamed to `default`.
+
+  `ink` is now an always-dark surface: it paints `--strata-color-black` (a theme-independent primitive, so it stays dark in both themes) and manages a `data-theme="dark"` context on the host while active, so every slotted descendant — text, links, badges, alerts, inputs — automatically resolves dark-theme tokens. An explicit `data-theme` set by the consumer on the element is never overridden or removed, and a descendant can still re-scope its own theme. `outlined` remains the optional `border-subtle` hairline.
+
+- 3519822: Simplify `strata-surface` into a structural container primitive. The print-treatment variants (`halftone-am`, `stochastic-fm`, `line-screen-0`, `line-screen-45`, `crosshatch`, `frosted`) are removed from the public API — they were decorative textures with no consumers, and decorative treatments do not belong on default surfaces. `variant` now accepts only `paper` (default, shared `surface-raised`) and `ink` (semantic inverse: `text-primary` surface with paper text). `ink` also sets the inverse color on the host so slotted light-DOM content inherits it — previously the section color did not cross the slot boundary and ink content could render dark-on-dark. `outlined` remains the optional `border-subtle` hairline.
+- 7b69141: Wiki/media component profiles and new editorial components. `STRATA_COMPONENT_PROFILES` marks every catalog tag as `wiki` or `media`; new subpath exports `@strata-design-system/components/wiki` and `/media` ship profile-scoped entry points. New components: `strata-code-block` (syntax-highlighted, text-safe), `strata-correction`, `strata-stat`, `strata-stat-group` and `strata-editor-frame`.
+
+### Patch Changes
+
+- 907c021: Improve AppShell responsive navigation, focus handling, localization, and strict-CSP icon delivery.
+- b668e72: Move avatar presentation styles into the avatar component and render supplied author/comment avatar photos.
+- 9089aa7: Refine `strata-badge` into a more compact chip. Padding drops to `2px 6px`, corners soften from `radius-micro` to `radius-small`, and the neutral/hue fallback surface moves from `surface-subtle` to `surface-raised` — a lighter paper tone in both themes instead of the heavier beige. Neutral badges now get a `border-subtle` hairline instead of a transparent edge, and semantic tone borders are softened to 60% of the shared `--strata-feedback-border` mixed into the badge tint. Interactive badges gain a hover border (feedback accent / hue ink / border-strong) and the pressed state now inverts onto `--strata-feedback-strong` for semantic tones instead of always falling back to near-black.
+
+  No color semantics changed: tone badges keep resolving the centralized `--strata-feedback-*` variables shared with Alert, MessageBar and NotificationItem, and `hue` remains the taxonomy path (`--strata-tag-*` ink/tint). Public API is unchanged.
+
+- 620c602: Fix `strata-breadcrumb` presentation and data handling: the `items`-property fallback `<ol>` now receives the same flat flex layout as the SSR slotted path (previously it rendered with default decimal markers), whitespace-only labels are filtered during item normalization, and unsafe href schemes continue to be stripped. `strata-page-header` now hides its breadcrumb/meta/actions wrappers while the corresponding slots are empty, removing phantom spacing, and composes `strata-breadcrumb` through its slot without duplicating separators.
+- c3e2e6a: STR-REQ-20: links inside a slotted `strata-breadcrumb` list now inherit the semantic link color and both themes. `::slotted()` cannot select descendants of the assigned element, so the rules live in `main.css` scoped to `strata-breadcrumb` light DOM — no global CSS, no JS.
+- 0722c44: Add regression coverage and document the shared focus treatment across Button, IconButton, and CloseButton without merging their distinct contracts.
+- ba0b3b0: `strata-button` now uses a single border radius (`--strata-radius-medium`) for
+  every size, variant, semantic color and state. Size classes no longer override
+  `border-radius`; they still control dimensions, padding, border width and
+  typography. Ripple clipping (`border-radius: inherit`) and the circular loading
+  spinner are unchanged.
+- 45a8562: `strata-avatar` gains a `size` variant (`small` 24px, `medium` 40px default, `large` 64px) with proportional initials type, and an `initials` property that overrides the label-derived fallback. `strata-card` now renders the author through `strata-avatar` (`size="small"`, `variant="photo"`, decorative `aria-hidden`) instead of a bespoke image/bullet pair — photo when `author-profile-image` is set, initials otherwise, with automatic initials fallback if the photo fails. The invisible `strata-card__author-bullet` placeholder is removed; the byline keeps Badge + Avatar + name on one compact wrapping line, and long author names truncate with an ellipsis. Public API is unchanged for Card; Avatar only gains optional properties.
+- b2b9608: Refine `strata-card` composition and density. Category and author now share a single wrapping byline (`.strata-card__byline`) instead of stacking as two separate lines, and the category renders through `strata-badge` (`hue="auto"`, optional `href` from `tag-url`) rather than card-local pill styles — Badge remains the single implementation for compact labels. Secondary metadata (`published-at`, `reading-time`) stays a compact flex unit but separators are now a discreet middot via `::before` instead of a heavier left border, and the whole content column uses a tokenized flex gap so optional blocks never leave artificial whitespace. Heading elements inside the title link get an explicit margin/font reset, removing the user-agent heading margins that created the excessive vertical space above titles. `size="small"`, `density="compact"` and `density="minimal"` tighten the content gap. The excerpt gains `max-inline-size: var(--strata-editorial-measure)` for a readable measure on large cards. Public API is unchanged.
+- 9e05ea9: Refactor `strata-context-switcher` to compose `strata-select` instead of rendering a native `<select>`: the context picker now uses the shared popup, keyboard navigation, form value handling and combobox/listbox accessibility of Select. The public contract (`label`, `value`, `name`, `options` with `label`/`value`/`disabled`, and the `strata-change` event with `{ value }`) is unchanged; Select's `strata-input` event now also bubbles through the switcher.
+- 9f1f54b: CSP hardening: the last `styleMap` usages (Progress bar width, ReadingProgress scale, Skeleton dimensions) now write through CSSOM/custom properties, so no STRATA component sets the `style` attribute from its template. Strict `style-src` without `style-src-attr 'unsafe-inline'` works for every component; covered by `packages/testing/visual/csp.spec.ts`.
+- 5c4539c: Replace the native visual interfaces of `strata-date-field` and `strata-select` with custom STRATA controls. `strata-date-field` now opens a localized calendar popover (month/year navigation, min/max-disabled days, full keyboard support) instead of the browser date picker, and `strata-select` renders a combobox trigger with a listbox popup (arrow/Home/End/Enter/Space/Escape navigation, disabled-option skipping, Carbon checkmark for the selected option). Public APIs, `StrataFormController` form association, `YYYY-MM-DD` values and `strata-input`/`strata-change` events are unchanged. Core gains the new `field.chooseDate`, `date.*` and `control.select` i18n strings (en/es).
+- e8378ec: Deduplicate DataTable presentation styles across its shadow-rendered and server-rendered table paths.
+- 6345262: Make empty `strata-description-list` values accessible.
+
+  - An empty `<dd>` now renders the em dash together with a visually
+    hidden "Sin valor" label (localizable through the new
+    `--strata-description-list-empty-text` custom property), so screen
+    readers announce an explicit empty value instead of a bare dash.
+  - `dd:empty` is `position: relative` so the generated content anchors
+    reliably across engines.
+
+- 1607851: Drawer: coordinated backdrop/panel transitions driven by the motion tokens and settled via `transitionend` (no fixed visibility delay, no permanent `will-change`, reduced-motion settles instantly), a single `requestClose(reason)` flow shared by Escape, backdrop, close button, `data-drawer-close` controls and programmatic close, topmost-overlay-only Escape handling, focus restored only after the exit transition, and typed lifecycle events (`drawer-before-show/show/shown`, `drawer-before-hide/hide/hidden`; `drawer-open`/`drawer-close` kept as aliases with `detail.reason`). AppShell navigation drawer joins the same overlay stack.
+- c1e2cea: Refine application and reading layouts for editorial and knowledge-workspace use while preserving existing slots and public contracts.
+- d070db9: Reuse the shared visible focus-ring primitive across linked editorial list components without changing their public APIs or list semantics.
+- 39e59a6: Use assertive announcements only for error feedback, restart snackbar dismissal timers after reconnection, and make MessageBar close events idempotent.
+- 06468cc: Fix nested `strata-radio-group` value isolation, `strata-context-switcher` event payload shape, empty ARIA attributes rendered as empty strings, and shared focus/list/navigation style composition across elements.
+- 91259d9: Polish List and ListItem interaction: symmetric row padding shared by content and hover surfaces, hover/active feedback restricted to real links, persistent selected surface, whole-row keyboard focus ring, ordered markers aligned in a reserved gutter, and removal of the redundant native tooltip produced by the `title` attribute.
+- 79eadcb: Fix `strata-list-item` collapsing to zero width in shrink-to-fit contexts.
+
+  - The host is a CSS container (`container-type: inline-size`) so its
+    internal container queries answer to the row's own width; size
+    containment also zeroes the intrinsic inline size, which collapsed
+    the element inside flex/centered mounts (e.g. catalog previews).
+  - `:host` now declares `width: 100%`, matching the row contract — a
+    list item always spans its container — so leading, content, trailing
+    and actions keep their natural distribution at any host width.
+
+- 9418dcd: Fix `strata-list-item` ordered layout and narrow-container behavior.
+
+  - Ordered markers now reserve their gutter via content padding with an
+    absolutely positioned ordinal, so slotted title/description lines
+    (display:contents grid items) can no longer fall into the marker
+    column and shatter character by character; wrapped lines keep the
+    text alignment and `ol`/`li` semantics are unchanged.
+  - Each `strata-list-item` is now its own inline-size query container, so
+    the row's gap and wrap rules answer to the width the item actually
+    receives — including inside multi-column lists — instead of the list
+    width. Narrow rows wrap trailing/actions to a second line with a
+    readable content basis rather than crushing the text column.
+
+- 2d63f74: Respect reduced-motion preferences in Spinner, bound circle Skeleton dimensions, and support accessible indeterminate Progress with finite value normalization.
+- d5ac6de: Add `variant="plain"` to `strata-menu` for integration into parent surfaces: it removes the card chrome (background, border, radius, padding) while keeping the navigation landmark, item styles and states. `strata-app-shell` now detects a `strata-menu` in its sidebar slot and renders a plain container instead of a nested `<nav>`, so AppShell → Drawer → Menu → MenuItem composes without duplicate landmarks or a card inside the drawer; arbitrary sidebar content keeps the shell's labelled `<nav>`.
+- 4ec5885: `strata-message-bar` now pairs every semantic tone with the shared `feedbackToneIcons` glyph — the same iconography Alert, Badge and NotificationItem resolve — so severity is never carried by color alone. Colors were already unified through `feedbackToneStyles`/`--strata-feedback-*`; this closes the remaining gap where the ribbon showed tint and rail but no iconic marker. Layout, tones, live-region behavior and the public API are unchanged.
+- c6aefb2: Consolidate overlay management: `strata-app-shell` now delegates its mobile navigation drawer to a real `strata-drawer` (single backdrop, scroll lock, focus trap and dismissal), `strata-modal` uses the shared overlay stack with topmost-only Escape and settles its exit on `animationend` instead of a fixed 300 ms timeout, and `strata-popover` joins the same stack so nested overlays dismiss in LIFO order. Select, DateField, Tooltip and ViewerSettings keep their specialized popup behaviors; Tooltip now stops Escape propagation when it consumes the key.
+- 8da5b78: Fix Modal and Drawer focus trapping when the active control is inside a shadow root or supplied through a slot.
+- 921b006: Rework `strata-pagination` for collections with a known page count: it now extends `StrataElement` (shared i18n and base styles), adds labelled previous/next controls, renders a windowed page list with ellipsis that always keeps both extremes for collections over seven pages, clamps out-of-range `page`/`pages` values, and marks only the current page with `aria-current="page"`. `strata-cursor-pagination` now shares the common `focusRingStyles` primitive instead of duplicating the focus rule; its contract is unchanged.
+- b451374: Anchor `strata-popover` to its trigger with collision-aware positioning
+
+  The popover panel now uses `position: fixed` driven by the trigger's viewport
+  rect through the new shared `positionAnchoredPanel` utility (also adopted by
+  Select and DateField), so it flips above the trigger, shifts horizontally and
+  stays inside the viewport instead of being clipped by `overflow` containers.
+  It repositions on scroll/resize while open. The default trigger gains
+  `aria-controls`, Escape and `popover-close` now restore focus to slotted
+  triggers as well, and hover mode no longer closes while focus is inside the
+  panel.
+
+- 25c6201: Make the popover close button opt-in and drop the redundant header
+
+  `strata-popover` no longer renders a header or `strata-close-button` by
+  default — the panel starts directly with its content and dismissal stays
+  conventional (Escape, outside click, trigger toggle). Set `closable` to show
+  the header with an explicit close button, or `label` for a titled header
+  without one. The catalog quick-view cards now mount the real closed trigger
+  instead of an "Abrir" launcher, so every story has a single open mechanism.
+
+- e0311f1: Reuse the shared focus-ring primitive in Popover and preserve its non-modal Escape and focus-restoration behavior.
+- 75d75c4: Prevent parent RadioGroup instances from including radios owned by nested RadioGroup instances.
+- 9c05295: Move Spinner, Stepper, NumberField input, and Tooltip styles from the shared base stylesheet into their owning components while preserving shared base styles.
+- 5c4539c: `strata-search-field` replaces the browser-native search cancel control with
+  a STRATA clear button (`carbon:close`, `type="button"`, localized
+  `field.clearSearch` aria-label). The button appears only when the field has a
+  value; activating it clears the value, syncs form-associated state and
+  validation, emits `strata-input` and `strata-change`, returns focus to the
+  input and never submits the parent form. WebKit search decorations
+  (`::-webkit-search-cancel-button` and friends) are suppressed via
+  `appearance: none`. New i18n key `field.clearSearch` (en/es) in core.
+- cd1438a: Give the Select popup listbox an explicit accessible name linked to its field label or displayed value.
+- 7531611: Document and test the shared anatomy boundaries for Checkbox, Radio, RadioGroup, Switch, and ThemeToggle without changing their public contracts.
+- 6e9f0e5: Expand the functional color system into a centralized semantic palette. `tokens.json` now defines a five-role family per status — foreground, `Background`, `Border`, `Accent` and `Strong` — for `error`, `warning`, `success` and the new `statusInfo`, with independently designed light and dark values; `monochromeStatus` covers every role so `strictMonochrome` keeps working. Token validators now enforce the full contrast contract (text roles ≥4.5:1 on all surfaces and their own tint, accent ≥3:1, border ≥2:1).
+
+  In components, `feedback-styles.ts` now resolves each tone (`neutral`, `info`, `success`, `warning`, `error`) to `--strata-feedback-fg/bg/border/accent/strong`, and Alert, MessageBar, Badge and NotificationItem consume those shared variables instead of per-component `color-mix` palettes. Alert gains a `neutral` tone, keeps its semantic tint in snackbar mode (previously reset to a neutral surface), and `info` is now chromatic rather than monochrome. Badge keeps taxonomy hues strictly separate from status tones. Diff rows, ReviewChecklist marks, Correction and EditorFrame filetes now use the `-background`/`-accent` roles, and Button semantic colors use `-strong` fills and `-accent` outlines. Also fixes five components referencing the never-emitted `--strata-color-border` variable.
+
+- 06468cc: Array props (`events`, `items`, `nodes`, `relationships`, `facets`, `options`)
+  now accept JSON-serialized strings in addition to arrays, matching the
+  Select/DataTable contract. Serialized catalog `list` controls no longer
+  crash `render`.
+- 4754082: Share semantic feedback tone tokens and status icon mapping across Alert, MessageBar, and NotificationItem while preserving their distinct behavior and accessibility contracts.
+- 34d82c5: Reuse the shared focus-ring primitive across search results, context switching, notifications, and audit events without changing their public APIs or semantics.
+- 0f932ac: Centralize shared form layout, validation, and choice-control styles without changing form component contracts or behavior.
+- 86815b4: Reuse internal focus-ring and list-reset styles across specialized components without changing their public APIs.
+- eae342f: Share navigation and sidebar-menu item styles while preserving component-specific semantics, layout, and keyboard behavior.
+- 1dda80b: Compose the shared SearchField in FilterBar's interactive search mode while preserving the existing filter-state event contract and FacetPanel's multi-select API.
+- 3b50882: Allow Spinner to render decorative and sized variants, and reuse it in loading Button states to avoid duplicated spinner visuals and announcements.
+- 738a8cd: Share the common text-entry surface styles between TextField and Textarea while preserving their component-specific sizing and multiline behavior.
+- 0882b1c: Improve Tabs accessibility relationships, slot updates, and disabled-tab keyboard navigation.
+- Updated dependencies [907c021]
+- Updated dependencies [b23709e]
+- Updated dependencies [5c4539c]
+- Updated dependencies [1a22172]
+- Updated dependencies [d0da5e9]
+- Updated dependencies [5c4539c]
+- Updated dependencies [6e9f0e5]
+- Updated dependencies [3002409]
+- Updated dependencies [7b69141]
+  - @strata-design-system/core@0.2.0-next.6
+  - @strata-design-system/tokens@0.2.0-next.6
+
 ## 0.2.0-next.5
 
 ### Minor Changes
