@@ -50,7 +50,7 @@ describe("strata-badge refinement", () => {
     // Pressed interactive badges invert onto --strata-feedback-strong when a
     // tone is present, falling back to the taxonomy ink or action primary.
     expect(badgeCss).toContain("--strata-feedback-strong");
-    expect(badgeCss).toContain("--strata-color-surface-page");
+    expect(badgeCss).toContain("--strata-color-action-foreground");
   });
 
   it("preserves the taxonomy hue path for non-semantic categories", () => {

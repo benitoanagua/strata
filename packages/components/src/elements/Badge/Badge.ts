@@ -100,7 +100,7 @@ export class StrataBadge extends StrataElement {
           --strata-feedback-strong,
           var(--_ink, var(--strata-color-action-primary))
         );
-        color: var(--strata-color-surface-page);
+        color: var(--strata-color-action-foreground);
         font-weight: 700;
       }
       .strata-badge--interactive:focus-visible {

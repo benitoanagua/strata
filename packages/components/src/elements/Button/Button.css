@@ -24,8 +24,8 @@ strata-button[full-width] {
      --btn-fill/--btn-on-fill drive the solid treatment, --btn-accent is the
      semantic ink for text-like variants, --btn-line the outlined filete. */
   --btn-fill: var(--strata-color-action-primary);
-  --btn-on-fill: var(--strata-color-surface-page);
-  --btn-accent: var(--strata-color-action-primary);
+  --btn-on-fill: var(--strata-color-action-foreground);
+  --btn-accent: var(--strata-color-action-hover);
   --btn-line: var(--strata-color-border-subtle);
 
   position: relative;
@@ -52,8 +52,8 @@ strata-button[full-width] {
 
 .strata-button--color-primary {
   --btn-fill: var(--strata-color-action-primary);
-  --btn-on-fill: var(--strata-color-surface-page);
-  --btn-accent: var(--strata-color-action-primary);
+  --btn-on-fill: var(--strata-color-action-foreground);
+  --btn-accent: var(--strata-color-action-hover);
   --btn-line: var(--strata-color-border-subtle);
 }
 

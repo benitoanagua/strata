@@ -34,7 +34,7 @@ export class StrataAnnotation extends StrataElement {
         margin: 0;
       }
       a {
-        color: var(--strata-color-action-primary);
+        color: var(--strata-color-action-hover);
       }
     `,
   ];

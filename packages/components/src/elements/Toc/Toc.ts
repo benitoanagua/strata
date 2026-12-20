@@ -129,7 +129,6 @@ export class StrataToc extends StrataElement {
         flex: none;
         font: var(--strata-type-numeric-small) var(--strata-font-mono);
         font-variant-numeric: tabular-nums;
-        opacity: 0.8;
       }
       .toggle {
         flex: none;
