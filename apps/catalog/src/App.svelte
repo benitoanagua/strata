@@ -116,7 +116,7 @@
   let values = $state<Record<string, ControlValue>>({});
 
   const treeNodes = $derived(buildTreeNodes(search));
-  const selectedNodeId = $derived(nodeIdForRoute(route));
+  const selectedNodeId = $derived(route.kind === "foundations" ? "" : nodeIdForRoute(route));
 
   function defaults() {
     return Object.fromEntries(
