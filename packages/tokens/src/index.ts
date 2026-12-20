@@ -17,4 +17,4 @@ export const tokens = tokenSource as unknown as ResolveTokenRefs<
   typeof tokenSource
 >;
 export type StrataSize = keyof typeof tokens.scale;
-export type StrataStatus = "error" | "warning" | "success";
+export type StrataStatus = "error" | "warning" | "success" | "info";

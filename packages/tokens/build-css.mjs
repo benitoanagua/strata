@@ -152,11 +152,19 @@ const themeVars = (theme) => {
     ([key, value]) =>
       "--strata-color-syntax-" + kebab(key) + ": " + resolveColor(value) + ";",
   );
+  const syntaxDocs = Object.entries(tokens.syntaxDocs?.[theme] ?? {}).map(
+    ([key, value]) =>
+      "--strata-color-syntax-docs-" +
+      kebab(key) +
+      ": " +
+      resolveColor(value) +
+      ";",
+  );
   const shadows = Object.entries(tokens.shadow?.[theme] ?? {}).map(
     ([key, value]) => "--strata-shadow-" + kebab(key) + ": " + value + ";",
   );
 
-  return [...semantic, ...syntax, ...shadows];
+  return [...semantic, ...syntax, ...syntaxDocs, ...shadows];
 };
 
 const accentVars = (theme) =>
