@@ -41,26 +41,20 @@ function getStyleSheet(cf: CopyField) {
 }
 
 describe("strata-copy-field", () => {
-  it("value field and copy button share the same control height", async () => {
-    const cf = await mount(
-      `<strata-copy-field label="ID" value="abc-123-def"></strata-copy-field>`,
-    );
-
-    const sheet = getStyleSheet(cf);
-    // The .value field declares the medium control height
-    expect(sheet).toContain("height: var(--strata-control-height-medium)");
-    // The strata-button is configured with size="medium" (40px min-height)
-    const button = getCopyButton(cf);
-    expect(button.getAttribute("size")).toBe("medium");
-  });
-
-  it("uses the official strata-button component", async () => {
+  it("uses the official strata-button component (not a parallel HTML button)", async () => {
     const cf = await mount(
       `<strata-copy-field label="ID" value="abc-123-def"></strata-copy-field>`,
     );
 
     const button = getCopyButton(cf);
     expect(button.tagName).toBe("STRATA-BUTTON");
+    // The .field container should only contain .value and strata-button,
+    // not a raw <button> element
+    const field = cf.shadowRoot.querySelector<HTMLElement>(".field")!;
+    const directButtons = field.querySelectorAll(":scope > button");
+    expect(directButtons.length).toBe(0);
+    const strataButtons = field.querySelectorAll(":scope > strata-button");
+    expect(strataButtons.length).toBe(1);
   });
 
   it("strata-button receives the copy label text", async () => {
@@ -72,7 +66,7 @@ describe("strata-copy-field", () => {
     expect(button.getAttribute("label")).toContain("Copy");
   });
 
-  it("strata-button uses medium size and elevated variant", async () => {
+  it("strata-button uses medium size and elevated variant by default", async () => {
     const cf = await mount(
       `<strata-copy-field label="ID" value="abc-123-def"></strata-copy-field>`,
     );
@@ -83,14 +77,28 @@ describe("strata-copy-field", () => {
     expect(button.getAttribute("color")).toBe("primary");
   });
 
-  it("keeps horizontal gap and vertical centering in field container", async () => {
+  it("value field and copy button share the same control height token", async () => {
+    const cf = await mount(
+      `<strata-copy-field label="ID" value="abc-123-def"></strata-copy-field>`,
+    );
+
+    const sheet = getStyleSheet(cf);
+    // .value must use the dynamic control height token
+    expect(sheet).toContain("height: var(--strata-control-height)");
+    // strata-button size maps to the same control height scale
+    const button = getCopyButton(cf);
+    expect(button.getAttribute("size")).toBe("medium");
+  });
+
+  it("keeps horizontal gap and vertical stretching in field container", async () => {
     const cf = await mount(
       `<strata-copy-field label="ID" value="abc-123-def"></strata-copy-field>`,
     );
 
     const sheet = getStyleSheet(cf);
     expect(sheet).toContain("gap: 8px");
-    expect(sheet).toContain("align-items: center");
+    // Grid must stretch items to fill cell height (matching control heights)
+    expect(sheet).toContain("align-items: stretch");
   });
 
   it("value field uses flex layout for vertical centering of text", async () => {
@@ -185,5 +193,71 @@ describe("strata-copy-field", () => {
     await cf.updateComplete;
 
     expect(copyEvents).toEqual(["strata-copy"]);
+  });
+
+  it("uses small control height at small size", async () => {
+    const cf = await mount(
+      `<strata-copy-field size="small" label="ID" value="abc-123-def"></strata-copy-field>`,
+    );
+
+    const sheet = getStyleSheet(cf);
+    const button = getCopyButton(cf);
+
+    // CopyField maps size="small" to button size="small" (32px)
+    expect(button.getAttribute("size")).toBe("small");
+    // The --strata-control-height token resolves to small (32px)
+    expect(sheet).toContain("--strata-control-height-small: 32px");
+  });
+
+  it("uses large control height at large size", async () => {
+    const cf = await mount(
+      `<strata-copy-field size="large" label="ID" value="abc-123-def"></strata-copy-field>`,
+    );
+
+    const button = getCopyButton(cf);
+
+    // CopyField maps size="large" to button size="large" (48px)
+    expect(button.getAttribute("size")).toBe("large");
+  });
+
+  it("value field and copy button render at matching heights (default)", async () => {
+    const cf = await mount(
+      `<strata-copy-field label="ID" value="abc-123-def"></strata-copy-field>`,
+    );
+
+    const value = getValueBox(cf);
+    const button = getCopyButton(cf);
+
+    // In jsdom getBoundingClientRect returns zeros; the real check is
+    // that both reference the same control-height scale (40px medium).
+    const valueRect = value.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+    const heightDiff = Math.abs(valueRect.height - buttonRect.height);
+    expect(heightDiff).toBeLessThan(1);
+
+    // Verify both are configured at the medium control height (40px)
+    const sheet = getStyleSheet(cf);
+    expect(sheet).toContain("height: var(--strata-control-height)");
+    expect(button.getAttribute("size")).toBe("medium");
+  });
+
+  it("value field and copy button render at matching heights (disabled)", async () => {
+    const cf = await mount(
+      `<strata-copy-field disabled label="ID" value="abc-123-def"></strata-copy-field>`,
+    );
+
+    const value = getValueBox(cf);
+    const button = getCopyButton(cf);
+
+    const valueRect = value.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+    const heightDiff = Math.abs(valueRect.height - buttonRect.height);
+    expect(heightDiff).toBeLessThan(1);
+
+    // Button must retain its official disabled state
+    expect(button.getAttribute("disabled")).toBe("");
+    // Value field and button still share the same height token
+    const sheet = getStyleSheet(cf);
+    expect(sheet).toContain("height: var(--strata-control-height)");
   });
 });

@@ -16,11 +16,11 @@ export class StrataCopyField extends StrataElement {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         gap: 8px;
-        align-items: center;
+        align-items: stretch;
       }
       .value {
         min-width: 0;
-        height: var(--strata-control-height-medium);
+        height: var(--strata-control-height);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -49,6 +49,19 @@ export class StrataCopyField extends StrataElement {
 
   private get buttonDisabled(): boolean {
     return this.disabled || !this.value;
+  }
+
+  private get buttonSize(): "small" | "medium" | "large" {
+    switch (this.size) {
+      case "micro":
+      case "small":
+        return "small";
+      case "large":
+      case "hero":
+        return "large";
+      default:
+        return "medium";
+    }
   }
 
   private async copy() {
@@ -101,7 +114,7 @@ export class StrataCopyField extends StrataElement {
         </code>
         <strata-button
           variant="elevated"
-          size="medium"
+          size=${this.buttonSize}
           color="primary"
           ?disabled=${this.buttonDisabled}
           label=${this.copyLabel || this.t("common.copy")}
