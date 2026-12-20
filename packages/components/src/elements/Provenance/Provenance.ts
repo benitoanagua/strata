@@ -2,6 +2,7 @@ import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { arrayProp } from "../../utils/array-prop.js";
+import { resolveHue, tagHueStyles, type TagHueInput } from "../../utils/hue.js";
 
 export interface StrataProvenanceItem {
   id?: string;
@@ -13,6 +14,7 @@ export interface StrataProvenanceItem {
   relation?: string;
   status?: string;
   href?: string;
+  hue?: TagHueInput;
 }
 
 /** Read-only provenance chain; the host supplies authorized records only. */
@@ -20,6 +22,7 @@ export interface StrataProvenanceItem {
 export class StrataProvenance extends StrataElement {
   static styles = [
     strataComponentStyles,
+    tagHueStyles,
     css`
       ol {
         display: grid;
@@ -29,14 +32,29 @@ export class StrataProvenance extends StrataElement {
       }
       li {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 8px 12px;
-        padding: 10px 0;
+        grid-template-columns: 10px minmax(0, 1fr) auto;
+        gap: 4px 12px;
+        padding: 10px 8px;
+        margin: 0 -8px;
         border-bottom: 1px solid var(--strata-color-border-subtle);
+        border-radius: var(--strata-radius-small);
+      }
+      li:last-child {
+        border-bottom: 0;
+      }
+      li:hover {
+        background: var(--strata-color-surface-hover);
+      }
+      .marker {
+        width: 8px;
+        height: 8px;
+        margin-top: 5px;
+        border-radius: 50%;
+        background: var(--_ink, var(--strata-color-text-secondary));
       }
       h3 {
         margin: 0;
-        font: var(--strata-type-title-small) var(--strata-font-sans);
+        font: var(--strata-type-title-small) var(--strata-font-serif);
       }
       a {
         color: var(--strata-color-accent-link);
@@ -52,13 +70,14 @@ export class StrataProvenance extends StrataElement {
       }
       .relation {
         align-self: start;
-        color: var(--strata-color-text-secondary);
+        color: var(--_ink, var(--strata-color-text-secondary));
         font: var(--strata-type-label-small) var(--strata-font-sans);
       }
     `,
   ];
 
   @property({ type: String }) label = "";
+  @property({ type: String }) hue: TagHueInput = "auto";
   @property({ attribute: false }) items: StrataProvenanceItem[] = [];
 
   private safeHref(value?: string) {
@@ -82,8 +101,13 @@ export class StrataProvenance extends StrataElement {
                 <ol>
                   ${items.map((item) => {
                     const href = this.safeHref(item.href);
+                    const hue = resolveHue(
+                      item.hue ?? this.hue,
+                      item.relation || item.kind || item.title,
+                    );
                     return html`
-                      <li>
+                      <li class=${`strata-hue--${hue}`}>
+                        <span class="marker" aria-hidden="true"></span>
                         <div>
                           <h3>
                             ${
