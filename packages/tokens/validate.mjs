@@ -119,6 +119,7 @@ for (const family of tokens.radix.families) {
 const requiredSemanticRoles = [
   "textPrimary",
   "textSecondary",
+  "textDisabled",
   "surfacePage",
   "surfaceDefault",
   "surfaceRaised",
@@ -184,6 +185,14 @@ for (const theme of ["light", "dark"]) {
     contrast(resolve(semantic.focusRing), resolve(semantic.surfacePage)) < 3
   ) {
     throw new Error(theme + " focus ring fails 3:1 contrast");
+  }
+
+  for (const surface of ["surfacePage", "surfaceDefault"]) {
+    if (
+      contrast(resolve(semantic.borderStrong), resolve(semantic[surface])) < 3
+    ) {
+      throw new Error(theme + " borderStrong fails 3:1 contrast on " + surface);
+    }
   }
 
   for (const role of [

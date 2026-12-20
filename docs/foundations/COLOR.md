@@ -27,7 +27,7 @@ Defined for both `light` and `dark`; every pair is contrast-validated.
 
 | Group    | Roles                                                                                                                |
 | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| Text     | `textPrimary`, `textSecondary`                                                                                       |
+| Text     | `textPrimary`, `textSecondary`, `textDisabled` (muted, non-text role)                                                |     |
 | Surfaces | `surfacePage`, `surfaceDefault`, `surfaceRaised`, `surfaceSubtle`, `surfaceHover`, `surfaceSelected` (accent-tinted) |
 | Actions  | `actionPrimary`, `actionHover`, `actionForeground`                                                                   |
 | Borders  | `borderSubtle`, `borderStrong`                                                                                       |
@@ -48,6 +48,17 @@ themes — a scrim stays dark over dark UI, and inverse ink stays light.
 tint (`teal.4` light / `tealDark.4` dark) so selected navigation, tabs,
 options and rows read as accent states rather than another neutral step.
 Hover stays neutral — selection, not emphasis, carries the hue.
+
+`textDisabled` (`sand.9`/`sandDark.9`) exists for clearly inactive text; it is
+exempt from AA because disabled controls are exempt, and components
+additionally reduce opacity where needed.
+
+Borders follow a two-step contract: `borderSubtle` (`sand.6`) is for
+hairline separators and quiet container edges; `borderStrong` (`sand.10`)
+is the perceptible boundary for interactive controls (inputs, selects,
+field chrome, steppers) and must hold ~3:1 against page and default
+surfaces — it is validator-enforced. Never use `borderSubtle` where a
+control boundary is required to identify the control.
 
 ## Light and dark
 
