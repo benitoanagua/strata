@@ -34,11 +34,15 @@ export class StrataCopyField extends StrataElement {
       }
       /* strata-button renders into light DOM; its host element has no
          explicit height, so force it to fill the grid cell to match the
-         value field's control height exactly. */
-      strata-button {
+         value field's control height exactly. The descendant selector keeps
+         this layout rule ahead of the button's own host styles, which the
+         button adopts into this shadow root when composed here. Flex makes
+         the inner control a stretched flex item so its real height — not a
+         line-box strut — determines the painted button box. */
+      .field > strata-button {
+        display: flex;
         height: 100%;
         width: 100%;
-        display: block;
         contain: content;
       }
       .status {

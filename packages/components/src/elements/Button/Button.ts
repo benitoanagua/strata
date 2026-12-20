@@ -11,8 +11,18 @@ import type {
 } from "../../types/button.js";
 import { safeHref } from "../../utils/items.js";
 import { attachFormInternals } from "../../utils/formAssociated.js";
+import { adoptLightDomStylesInShadow } from "../../utils/light-dom-styles.js";
 import { strataTranslate } from "../../i18n.js";
 import "../Spinner/Spinner.js";
+
+// The button renders into light DOM, so `static styles` never applies: at
+// document level components.css provides the rules, but inside another
+// component's shadow root nothing reaches the inner control. Adopting the
+// same sheet onto the containing shadow root keeps the official styling —
+// sizes, variants, states and focus ring — wherever the button is composed.
+// Only componentCSS is adopted: component-base.css starts with an @import,
+// which constructable stylesheets cannot resolve.
+const shadowFallbackCSS = componentCSS;
 
 @customElement("strata-button")
 export class StrataButton extends LitElement {
@@ -84,6 +94,11 @@ export class StrataButton extends LitElement {
 
   protected createRenderRoot() {
     return this;
+  }
+
+  override connectedCallback() {
+    super.connectedCallback();
+    adoptLightDomStylesInShadow(this, shadowFallbackCSS, "strata-button");
   }
 
   private get isEffectivelyDisabled(): boolean {
