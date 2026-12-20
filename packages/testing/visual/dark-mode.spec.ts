@@ -72,8 +72,8 @@ test.describe("dark mode", () => {
         light[key],
       );
     }
-    // Semantic dark surfaces: sidebar #191918, page #111110.
-    expect(dark.sidebar).toBe("rgb(25, 25, 24)");
+    // Semantic dark surfaces: sidebar #222221 (surface-default), page #111110.
+    expect(dark.sidebar).toBe("rgb(34, 34, 33)");
     expect(dark.body).toBe("rgb(17, 17, 16)");
     // No chrome surface may stay light in dark mode.
     for (const [key, value] of Object.entries(dark)) {
@@ -93,10 +93,10 @@ test.describe("dark mode", () => {
       { theme: "dark", surface: "dark" },
       { theme: "light", surface: "light" },
     ] as const;
-    // .canvas uses surface-raised: #F1F0EF light, #222221 dark.
+    // .canvas uses surface-raised: #E9E8E6 light, #2A2A28 dark.
     const expectedCanvasBg: Record<string, string> = {
-      light: "rgb(241, 240, 239)",
-      dark: "rgb(34, 34, 33)",
+      light: "rgb(233, 232, 230)",
+      dark: "rgb(42, 42, 40)",
     };
     await page.goto("/#/button");
     for (const combo of combos) {
@@ -115,7 +115,7 @@ test.describe("dark mode", () => {
       // Chrome stays on the app theme regardless of the canvas surface.
       const sidebarBg = await bg(page, ".sidebar");
       expect(
-        sidebarBg === "rgb(25, 25, 24)",
+        sidebarBg === "rgb(34, 34, 33)",
         `sidebar should be dark only when theme=dark (${combo.theme}/${combo.surface})`,
       ).toBe(combo.theme === "dark");
     }
@@ -182,7 +182,7 @@ test.describe("dark mode", () => {
     await page.locator(".nav-toggle").click();
     await expect(page.locator(".app-shell")).toHaveClass(/sidebar-open/);
     await expect(page.locator(".sidebar-scrim")).toBeVisible();
-    expect(await bg(page, ".sidebar")).toBe("rgb(25, 25, 24)");
+    expect(await bg(page, ".sidebar")).toBe("rgb(34, 34, 33)");
     await page
       .locator(".sidebar-scrim")
       .click({ position: { x: 370, y: 400 } });
@@ -224,7 +224,7 @@ test.describe("system theme", () => {
     // System mode removes the explicit attribute and lets the media query
     // drive the tokens.
     await expect(page.locator("html")).not.toHaveAttribute("data-theme");
-    expect(await bg(page, ".sidebar")).toBe("rgb(25, 25, 24)");
+    expect(await bg(page, ".sidebar")).toBe("rgb(34, 34, 33)");
     expect(await bg(page, "body")).toBe("rgb(17, 17, 16)");
   });
 });
@@ -239,7 +239,7 @@ test.describe("system theme (light preference)", () => {
     await seedPrefs(page, { theme: "system", surface: "auto" });
     await page.goto("/#/button");
     await expect(page.locator("html")).not.toHaveAttribute("data-theme");
-    expect(await bg(page, ".sidebar")).toBe("rgb(249, 249, 248)");
+    expect(await bg(page, ".sidebar")).toBe("rgb(241, 240, 239)");
     expect(await bg(page, "body")).toBe("rgb(253, 253, 252)");
   });
 });
