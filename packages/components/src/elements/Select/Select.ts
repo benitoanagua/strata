@@ -59,7 +59,7 @@ export class StrataSelect extends StrataElement {
         gap: 8px;
         width: 100%;
         min-width: 0;
-        min-height: 44px;
+        min-height: var(--strata-control-height-medium);
         padding: 9px 12px;
         border: var(--strata-border-small) solid
           var(--strata-color-border-strong);

@@ -68,7 +68,7 @@ export class StrataPagination extends StrataElement {
         align-items: center;
         justify-content: center;
         min-width: 32px;
-        height: 32px;
+        height: var(--strata-control-height-small);
         padding: 0 8px;
         border: 0;
         border-radius: var(--strata-radius-medium);
@@ -93,7 +93,7 @@ export class StrataPagination extends StrataElement {
         align-items: center;
         justify-content: center;
         min-width: 24px;
-        height: 32px;
+        height: var(--strata-control-height-small);
         color: var(--strata-color-text-secondary);
         font: var(--strata-type-label-medium) var(--strata-font-mono);
         user-select: none;

@@ -32,7 +32,7 @@ export class StrataBackToTop extends StrataElement {
         align-items: center;
         gap: 8px;
         min-width: 44px;
-        min-height: 44px;
+        min-height: var(--strata-control-height-medium);
         padding: 0 12px;
         justify-content: center;
         border: var(--strata-border-medium) solid

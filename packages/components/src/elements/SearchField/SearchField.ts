@@ -30,15 +30,15 @@ export class StrataSearchField extends StrataElement {
       .strata-search-field {
         cursor: text;
       }
-      /* 24px fits inside the field's inner height at both densities
-         (default: 44px - 16px padding - 2px border = 26px; compact: 24px)
+      /* 22px fits inside the field's inner height at both densities
+         (default: 40px - 12px padding - 2px border = 26px; compact: 22px)
          without growing the control. */
       .strata-search-field__clear {
         display: inline-grid;
         place-items: center;
         flex: 0 0 auto;
-        width: 24px;
-        height: 24px;
+        width: 22px;
+        height: 22px;
         padding: 0;
         border: 0;
         border-radius: var(--strata-radius-small);

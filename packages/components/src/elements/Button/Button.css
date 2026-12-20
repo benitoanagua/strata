@@ -26,13 +26,13 @@ strata-button[full-width] {
   --btn-fill: var(--strata-color-action-primary);
   --btn-on-fill: var(--strata-color-action-foreground);
   --btn-accent: var(--strata-color-action-hover);
-  --btn-line: var(--strata-color-border-subtle);
+  --btn-line: var(--strata-color-border-strong);
 
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: var(--strata-control-height-medium);
   padding: 8px 16px;
   gap: 8px;
   border: 0;
@@ -54,7 +54,7 @@ strata-button[full-width] {
   --btn-fill: var(--strata-color-action-primary);
   --btn-on-fill: var(--strata-color-action-foreground);
   --btn-accent: var(--strata-color-action-hover);
-  --btn-line: var(--strata-color-border-subtle);
+  --btn-line: var(--strata-color-border-strong);
 }
 
 .strata-button--color-error {
@@ -113,7 +113,7 @@ strata-button[full-width] {
 .strata-button--variant-elevated {
   background: var(--strata-color-surface-raised);
   color: var(--btn-accent);
-  border: var(--strata-border-medium) solid var(--strata-color-border-subtle);
+  border: var(--strata-border-medium) solid var(--strata-color-border-strong);
 }
 
 .strata-button--variant-elevated:hover {
@@ -142,19 +142,19 @@ strata-button[full-width] {
 }
 
 .strata-button--size-small {
-  min-height: 32px;
+  min-height: var(--strata-control-height-small);
   padding: 6px 12px;
   border-width: var(--strata-border-small);
   font: var(--strata-type-label-medium) var(--strata-font-sans);
 }
 
 .strata-button--size-medium {
-  min-height: 40px;
+  min-height: var(--strata-control-height-medium);
   border-width: var(--strata-border-medium);
 }
 
 .strata-button--size-large {
-  min-height: 48px;
+  min-height: var(--strata-control-height-large);
   padding: 10px 20px;
   border-width: var(--strata-border-large);
   font: var(--strata-type-title-medium) var(--strata-font-sans);

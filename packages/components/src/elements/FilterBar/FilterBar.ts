@@ -93,7 +93,7 @@ export class StrataFilterBar extends StrataElement {
         max-width: 16rem;
       }
       select {
-        min-height: 2.25rem;
+        min-height: var(--strata-control-height-medium);
         max-width: 100%;
         padding-inline: var(--strata-space-3);
         border: 1px solid var(--strata-color-border-strong);
