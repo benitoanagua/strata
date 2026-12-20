@@ -1340,8 +1340,6 @@ h1 {
   }
 }
 
-
-
 /* Foundations catalog — rendered from the published STRATA token contract. */
 .foundations-link {
   display: flex;
@@ -1455,11 +1453,8 @@ h1 {
 .foundation-swatch-chip {
   height: 34px;
   margin-bottom: 5px;
-  border: 1px solid color-mix(
-    in srgb,
-    var(--strata-color-border-subtle) 55%,
-    transparent
-  );
+  border: 1px solid
+    color-mix(in srgb, var(--strata-color-border-subtle) 55%, transparent);
   border-radius: var(--strata-radius-small);
 }
 

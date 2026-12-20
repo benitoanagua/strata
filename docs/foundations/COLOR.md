@@ -66,8 +66,7 @@ Components never mix status colors themselves. The shared utility
 
 Alert, MessageBar, Badge and NotificationItem all compose
 `feedbackToneStyles` and apply the `strata-feedback-tone--<tone>` class, so a
-tone looks identical everywhere and `strictMonochrome` keeps working through
-the same variables. `neutral` deliberately resolves to editorial neutrals —
+tone looks identical everywhere. `neutral` deliberately resolves to editorial neutrals —
 use it for notices that carry no status semantics; do not confuse it with
 `info`.
 
@@ -127,13 +126,14 @@ reach 4.5:1 on its tint and on both surfaces (enforced by
 never borrows a taxonomy hue. `<html data-tag-hues="mono">` (or
 `tagHue.enabled: false`) collapses them to the ink ramp.
 
-## Strict monochrome
+## Monochrome ramp
 
-Setting `strictMonochrome: true` in `tokens.json` replaces the whole status
-family — all five roles for all four statuses — with the grayscale ramp in
-`monochromeStatus`, still satisfying the same contrast contract (verified by
-`packages/testing/src/strict-monochrome.test.ts` and the token validators).
-The non-color cues above are what keep statuses distinguishable in that mode.
+The `monochrome` ramp in `tokens.json` is the neutral scale behind
+text-grade surfaces and the `data-tag-hues="mono"` opt-out. The retired
+`strictMonochrome` status mode was removed with the Radix foundations
+contract: statuses are always the chromatic five-role family above, and the
+non-color cues (icons, `aria-invalid`, text labels) are what keep them
+distinguishable regardless of palette.
 
 ## Accent (on by default)
 

@@ -129,11 +129,7 @@ for (const [key, value] of Object.entries(tokens.typography ?? {})) {
       "px;",
   );
   vars.push(
-    "--strata-type-" +
-      name +
-      "-tracking: " +
-      value.letterSpacing +
-      "px;",
+    "--strata-type-" + name + "-tracking: " + value.letterSpacing + "px;",
   );
 }
 
@@ -174,7 +170,11 @@ const accentVars = (theme) =>
   tokens.accent?.enabled
     ? Object.entries(tokens.accent[theme] ?? {}).map(
         ([key, value]) =>
-          "--strata-color-accent-" + kebab(key) + ": " + resolveColor(value) + ";",
+          "--strata-color-accent-" +
+          kebab(key) +
+          ": " +
+          resolveColor(value) +
+          ";",
       )
     : [];
 
@@ -257,7 +257,7 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   fontsFile,
-  "/* STRATA fonts are loaded from Google Fonts, never bundled. */\n@import url(\"" +
+  '/* STRATA fonts are loaded from Google Fonts, never bundled. */\n@import url("' +
     tokens.fontsUrl +
-    "\");\n",
+    '");\n',
 );

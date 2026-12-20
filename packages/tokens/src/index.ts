@@ -1,7 +1,7 @@
 import tokenSource from "./tokens.json" with { type: "json" };
 
 /** Resolve Radix source references to public CSS color strings at build time. */
-type ResolveTokenRefs<T> = T extends \`@\${string}\`
+type ResolveTokenRefs<T> = T extends `@${string}`
   ? string
   : T extends readonly unknown[]
     ? { [K in keyof T]: ResolveTokenRefs<T[K]> }

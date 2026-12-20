@@ -63,14 +63,10 @@ const luminance = (hex) => {
   const color = hex.replace("#", "");
   const channel = (index) => {
     const value = parseInt(color.slice(index, index + 2), 16) / 255;
-    return value <= 0.04045
-      ? value / 12.92
-      : ((value + 0.055) / 1.055) ** 2.4;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   };
 
-  return (
-    0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4)
-  );
+  return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
 };
 
 const contrast = (a, b) => {
@@ -146,9 +142,7 @@ for (const theme of ["light", "dark"]) {
       contrast(resolve(semantic.actionForeground), resolve(semantic[role])) <
       4.5
     ) {
-      throw new Error(
-        theme + " action foreground fails contrast on " + role,
-      );
+      throw new Error(theme + " action foreground fails contrast on " + role);
     }
   }
 
