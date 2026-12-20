@@ -76,7 +76,7 @@ export class StrataAppShell extends StrataElement {
         position: absolute;
         left: -9999px;
         top: 0;
-        z-index: 100;
+        z-index: var(--strata-z-overlay-panel);
         padding: var(--strata-space-2) var(--strata-space-3);
         background: var(--strata-color-surface-raised);
         color: var(--strata-color-text-primary);

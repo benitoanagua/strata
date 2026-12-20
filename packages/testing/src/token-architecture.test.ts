@@ -113,6 +113,18 @@ describe("z-index layer tokens", () => {
       ).toBeGreaterThanOrEqual(z[order[i - 1]]);
   });
 
+  it("design-rules lint guards the same contracts", () => {
+    const lint = fs.readFileSync(
+      path.join(root, "tooling/lint/design-rules.mjs"),
+      "utf8",
+    );
+    expect(lint).toContain("deprecatedColorToken");
+    expect(lint).toContain("primitiveColorToken");
+    expect(lint).toContain("literalZIndex");
+    expect(lint).toMatch(/--strata-color-\(\?:black\|white\|gray/);
+    expect(lint).toMatch(/--strata-primitive-/);
+  });
+
   it("floating layers reference z tokens instead of literals", () => {
     const floating = [
       "elements/ReadingProgress/ReadingProgress.ts",

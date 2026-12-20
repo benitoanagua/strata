@@ -58,6 +58,16 @@ const allowedBorderWidth =
 const rawColor = /#[0-9a-fA-F]{3,8}\b|\brgb\(|\brgba\(|\bhsl\(|\bhsla\(/;
 const removedColorToken =
   /--strata-color-(?:red|orange|yellow|green|blue|indigo|violet)\b|--strata-color-status-(?:caution|context|special)\b/;
+// Deprecated monochrome aliases: --strata-color-black/white remain emitted for
+// external compatibility only; components must use overlay roles instead. The
+// gray* ramp was retired and must never reappear.
+const deprecatedColorToken = /--strata-color-(?:black|white|gray(?:-\d+)?)\b/;
+// Components consume semantic roles, never Radix primitive scales; primitive
+// vars exist solely for the Foundations inspection page in apps/catalog.
+const primitiveColorToken = /--strata-primitive-[\w-]+/;
+// Page-level stacking uses --strata-z-* tokens; literals below 20 are allowed
+// for intra-component stacking contexts only.
+const literalZIndex = /z-index\s*:\s*(?:[2-9]\d|\d{3,})/;
 
 // Generated artifacts synced from @strata-design-system/tokens / @strata-design-system/prose.
 const GENERATED = /^strata-(tokens|fonts|prose)\.css$/;
@@ -99,6 +109,18 @@ function checkFile(file) {
     if (removedColorToken.test(line))
       violations.push(
         `${file}:${n} removed spectrum/status token; use semantic or status-* tokens`,
+      );
+    if (deprecatedColorToken.test(line))
+      violations.push(
+        `${file}:${n} deprecated monochrome alias; use --strata-color-overlay* or a semantic role`,
+      );
+    if (primitiveColorToken.test(line))
+      violations.push(
+        `${file}:${n} Radix primitive token; components must consume semantic roles`,
+      );
+    if (literalZIndex.test(line))
+      violations.push(
+        `${file}:${n} literal page-level z-index; use a --strata-z-* token (locals < 20 are exempt)`,
       );
     const shadow = line.match(/box-shadow\s*:\s*([^;]+)/);
     if (shadow) {
