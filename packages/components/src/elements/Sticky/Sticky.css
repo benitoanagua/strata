@@ -2,11 +2,11 @@
   display: block;
   min-width: 0;
   position: sticky;
-  z-index: var(--strata-z-sticky, 20);
+  z-index: var(--strata-z-sticky);
   --sticky-offset: 0px;
 }
 :host([data-sticky-active]) {
-  z-index: var(--strata-z-sticky-active, 30);
+  z-index: var(--strata-z-sticky-active);
 }
 :host([data-sticky-active][data-sticky-position="top"]) {
   top: var(--sticky-offset);

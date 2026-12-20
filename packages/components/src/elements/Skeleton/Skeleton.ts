@@ -24,7 +24,7 @@ export class StrataSkeleton extends LitElement {
       display: block;
       width: var(--sk-w, 100%);
       height: var(--sk-h, var(--strata-space-4));
-      background: var(--strata-color-gray-200);
+      background: var(--strata-color-surface-hover);
       animation: strata-skeleton-pulse 1.2s ease-in-out infinite;
     }
 

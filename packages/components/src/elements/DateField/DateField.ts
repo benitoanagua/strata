@@ -106,7 +106,7 @@ export class StrataDateField extends StrataElement {
       }
       .strata-date-field__popover {
         position: fixed;
-        z-index: 80;
+        z-index: var(--strata-z-popover);
         top: 0;
         left: 0;
         width: min(304px, calc(100vw - 24px));

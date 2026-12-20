@@ -37,7 +37,7 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  z-index: 40;
+  z-index: var(--strata-z-floating-control);
   display: grid;
   gap: 10px;
   min-width: 210px;

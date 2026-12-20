@@ -36,7 +36,7 @@ export class StrataPopover extends StrataElement {
         position: fixed;
         top: 0;
         left: 0;
-        z-index: 80;
+        z-index: var(--strata-z-popover);
         width: max-content;
         min-width: 220px;
         max-width: min(360px, calc(100vw - 16px));

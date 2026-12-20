@@ -28,7 +28,7 @@ export class StrataAlert extends StrataElement {
       }
       :host([mode="snackbar"]) {
         position: fixed;
-        z-index: 1000;
+        z-index: var(--strata-z-alert);
         width: min(480px, calc(100vw - 32px));
         max-width: calc(100vw - 32px);
         pointer-events: none;

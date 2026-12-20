@@ -22,7 +22,7 @@ export class StrataBackToTop extends StrataElement {
         position: fixed;
         right: 16px;
         bottom: 16px;
-        z-index: 40;
+        z-index: var(--strata-z-floating-control);
       }
       :host([variant="inline"]) {
         display: inline-block;

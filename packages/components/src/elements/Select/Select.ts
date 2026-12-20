@@ -103,7 +103,7 @@ export class StrataSelect extends StrataElement {
       }
       .strata-select__popup {
         position: fixed;
-        z-index: 80;
+        z-index: var(--strata-z-popover);
         top: 0;
         left: 0;
         max-height: min(320px, 50vh);

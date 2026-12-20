@@ -79,10 +79,10 @@
   height: 2.75rem;
   transform: translateY(-50%);
   border: 1px solid
-    color-mix(in srgb, var(--strata-color-white) 55%, transparent);
+    color-mix(in srgb, var(--strata-color-overlay-foreground) 55%, transparent);
   border-radius: var(--strata-radius-small);
-  background: color-mix(in srgb, var(--strata-color-black) 34%, transparent);
-  color: var(--strata-color-white);
+  background: color-mix(in srgb, var(--strata-color-overlay) 34%, transparent);
+  color: var(--strata-color-overlay-foreground);
   font: inherit;
   font-size: 1.25rem;
   cursor: pointer;
@@ -93,7 +93,7 @@
 }
 
 .arrow:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--strata-color-black) 65%, transparent);
+  background: color-mix(in srgb, var(--strata-color-overlay) 65%, transparent);
 }
 
 .arrow:disabled {

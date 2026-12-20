@@ -95,7 +95,7 @@ export class StrataGallery extends StrataElement {
         gap: var(--strata-space-3);
       }
       dialog::backdrop {
-        background: var(--strata-color-black);
+        background: var(--strata-color-overlay);
         opacity: 0.88;
       }
       .bar {

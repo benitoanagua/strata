@@ -6,7 +6,7 @@
 :host {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: var(--strata-z-drawer);
   display: block;
   visibility: hidden;
   pointer-events: none;
@@ -22,7 +22,7 @@
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: color-mix(in srgb, var(--strata-color-black) 24%, transparent);
+  background: color-mix(in srgb, var(--strata-color-overlay) 24%, transparent);
   opacity: 0;
   pointer-events: auto;
   transition: opacity var(--strata-motion-slow) var(--strata-ease-standard);

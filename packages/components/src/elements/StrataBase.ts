@@ -117,12 +117,12 @@ export const strataComponentStyles = css`
     position: fixed;
     inset: 0 auto 0 0;
     width: min(88vw, 360px);
-    z-index: 100;
+    z-index: var(--strata-z-overlay-panel);
   }
   .strata-bottom-sheet {
     position: fixed;
     inset: auto 0 0;
-    z-index: 100;
+    z-index: var(--strata-z-overlay-panel);
     border-radius: var(--strata-radius-large) var(--strata-radius-large) 0 0;
   }
   .strata-drawer header,

@@ -16,7 +16,7 @@ export class StrataProgress extends LitElement {
 
     .strata-progress__track {
       height: 6px;
-      background: var(--strata-color-gray-200);
+      background: var(--strata-color-surface-hover);
       overflow: hidden;
     }
 
