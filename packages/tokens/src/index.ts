@@ -13,6 +13,8 @@ type ResolveTokenRefs<T> = T extends \`@\${string}\`
  * Public token values are resolved by build-css.mjs and emitted to dist/tokens.json.
  * This mapped type keeps source references out of the consumer-facing TypeScript API.
  */
-export const tokens = tokenSource as unknown as ResolveTokenRefs<typeof tokenSource>;
+export const tokens = tokenSource as unknown as ResolveTokenRefs<
+  typeof tokenSource
+>;
 export type StrataSize = keyof typeof tokens.scale;
 export type StrataStatus = "error" | "warning" | "success";
