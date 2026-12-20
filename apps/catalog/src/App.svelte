@@ -131,12 +131,21 @@
 
   const quickViewStories = $derived.by(() => {
     if (!selectedEntry) return [];
-    return createStoryManifest(selectedEntry).map((story) => ({
-      ...story,
-      props: presetProps(story.args),
-      slotHtml: story.slotHtml ?? selectedEntry.slotHtml,
-      slotContent: story.slotContent ?? selectedEntry.slotContent,
-    }));
+    return createStoryManifest(selectedEntry).map((story) => {
+      // Composition stories may provide raw preview HTML (multiple elements)
+      // instead of mounting a single custom element instance.
+      const previewHtml = story.previewHtml;
+      return {
+        ...story,
+        previewTagName: selectedEntry.tagName,
+        previewHtml,
+        props: previewHtml ? {} : presetProps(story.args),
+        slotHtml: previewHtml ? undefined : (story.slotHtml ?? selectedEntry.slotHtml),
+        slotContent: previewHtml
+          ? undefined
+          : (story.slotContent ?? selectedEntry.slotContent),
+      };
+    });
   });
 
   function presetProps(preset: Record<string, ControlValue>) {
@@ -219,11 +228,13 @@
     const storyProps: Record<string, unknown> = {};
     let storySlotHtml = entry.slotHtml;
     let storySlotContent = entry.slotContent;
+    let storyPreviewHtml: string | undefined;
     const selectedStory = quickViewStories.find((s) => s.id === selectedStoryId);
     if (selectedStory) {
       Object.assign(storyProps, selectedStory.props);
       storySlotHtml = selectedStory.slotHtml ?? entry.slotHtml;
       storySlotContent = selectedStory.slotContent ?? entry.slotContent;
+      storyPreviewHtml = selectedStory.previewHtml;
     } else {
       for (const control of controls) {
         const value = values[control.name];
@@ -366,6 +377,14 @@
 
     mountedTag = entry.tagName;
     mountedStoryId = storyId;
+
+    // Composition stories may render raw HTML (multiple elements) rather than
+    // mounting a single custom element.
+    if (storyPreviewHtml) {
+      host.innerHTML = storyPreviewHtml;
+      return;
+    }
+
     // Mount into the real preview host so layout-dependent components
     // (ResizeObserver, container queries and percentage sizing) measure their
     // actual dimensions on first render. A stale async mount removes only its
@@ -615,10 +634,11 @@
                 id={story.id}
                 label={story.title}
                 group={story.group}
-                tagName={entry.tagName}
+                tagName={story.previewTagName}
                 props={story.props}
                 slotHtml={story.slotHtml}
                 slotContent={story.slotContent}
+                previewHtml={story.previewHtml}
                 size={quickViewSize(entry.id)}
                 wide={story.wide || (entry.id === "carousel" && (story.id.startsWith("desktop-") || story.id.startsWith("gap-") || story.id.startsWith("navigation-")))}
                 span={story.span ?? 1}

@@ -11,6 +11,8 @@ export interface CatalogStory {
   args: Record<string, ControlValue>;
   slotHtml?: string;
   slotContent?: string;
+  /** Raw HTML mounted directly into the preview stage (composition stories). */
+  previewHtml?: string;
   /** Render the quick-view card at full gallery width. */
   wide?: boolean;
   /** Claim two of the four quarter tracks (half width) in the gallery. */
@@ -29,6 +31,9 @@ export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
   // Popover quick-view cards mount the real closed trigger; an "Open · On"
   // thumbnail would float an open panel over the gallery.
   popover: ["open"],
+  // Avatar's behavior is explained through curated resolution stories; the
+  // raw variant/size option matrix would duplicate them.
+  avatar: ["variant", "size"],
 };
 
 /**
@@ -352,22 +357,38 @@ const curated: Record<string, CatalogStory[]> = {
   ],
   tile: [],
   avatar: [
-    // The three situations of the automatic resolution, side by side:
-    // no URL → initials, valid URL → photo, failed URL → initials fallback.
-    story("auto-initials", "Auto · initials", "Base", {
+    // Automatic resolution with a valid image source.
+    story("auto-photo", "Auto · photo", "Composition", {
       label: "Ana Beltrán",
-      src: "",
+      src: AVATAR_PHOTO,
       alt: "Ana Beltrán",
     }),
-    story("auto-photo", "Auto · photo", "Composition", {
-      label: "Carlos Méndez",
-      src: AVATAR_PHOTO,
-      alt: "Carlos Méndez",
-    }),
-    story("auto-fallback", "Auto · broken image", "States", {
+    // Automatic fallback when the image source fails to load.
+    story("auto-fallback", "Auto · fallback", "States", {
       label: "María Fernández",
       src: AVATAR_PHOTO_MISSING,
       alt: "María Fernández",
+    }),
+    // Size scale shown together for quick comparison.
+    {
+      id: "sizes",
+      title: "Sizes",
+      group: "Appearance",
+      args: {},
+      wide: true,
+      previewHtml:
+        '<div style="display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:8px 0">' +
+        '<div style="display:grid;gap:8px;justify-items:center"><strata-avatar size="small" label="Ana Beltrán"></strata-avatar><span style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">SMALL</span></div>' +
+        '<div style="display:grid;gap:8px;justify-items:center"><strata-avatar size="medium" label="Ana Beltrán"></strata-avatar><span style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">MEDIUM</span></div>' +
+        '<div style="display:grid;gap:8px;justify-items:center"><strata-avatar size="large" label="Ana Beltrán"></strata-avatar><span style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">LARGE</span></div>' +
+        "</div>",
+    },
+    // Explicit initials override (real contract: `initials` property).
+    story("initials-override", "Initials · override", "Composition", {
+      label: "Ada Lovelace",
+      initials: "ADA",
+      src: "",
+      alt: "Ada Lovelace",
     }),
   ],
   modal: [
@@ -389,7 +410,8 @@ const curated: Record<string, CatalogStory[]> = {
 
 /** Resolve a complete, deterministic story list before rendering the gallery. */
 export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
-  const stories: CatalogStory[] = [story("default", "Default", "Base", {})];
+  const defaultTitle = entry.id === "avatar" ? "Default · initials" : "Default";
+  const stories: CatalogStory[] = [story("default", defaultTitle, "Base", {})];
   // The default horizontal presentation only differs from vertical once
   // the container is wide enough for two columns.
   if (entry.id === "description-list") stories[0].wide = true;
@@ -487,7 +509,13 @@ export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
     const normalized = Object.fromEntries(
       Object.entries(item.args).sort(([a], [b]) => a.localeCompare(b)),
     );
-    const signature = JSON.stringify(normalized);
+    // Composition stories may intentionally share empty args (e.g. a size
+    // matrix) while rendering custom markup; key them by id.
+    const signature =
+      (item.slotHtml || item.previewHtml) &&
+      Object.keys(normalized).length === 0
+        ? `composition:${item.id}`
+        : JSON.stringify(normalized);
     if (seen.has(signature)) return false;
     seen.add(signature);
     return true;

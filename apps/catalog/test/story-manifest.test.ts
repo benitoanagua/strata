@@ -22,7 +22,11 @@ describe("Quick view story manifest", () => {
       expect(new Set(stories.map((item) => item.id)).size, entry.id).toBe(
         stories.length,
       );
-      const signatures = stories.map((item) => signature(item.args));
+      const signatures = stories.map((item) =>
+        item.slotHtml || item.previewHtml
+          ? `composition:${item.id}:${signature(item.args)}`
+          : signature(item.args),
+      );
       expect(new Set(signatures).size, entry.id).toBe(signatures.length);
     }
   });

@@ -10,6 +10,7 @@
     props,
     slotHtml,
     slotContent,
+    previewHtml,
     size = "small",
     wide = false,
     span = 1,
@@ -23,6 +24,8 @@
     props: Record<string, unknown>;
     slotHtml?: string;
     slotContent?: string;
+    /** Raw HTML preview (no custom element mount). Used for composition stories. */
+    previewHtml?: string;
     size?: "small" | "large";
     wide?: boolean;
     /** Grid span in quarter-track units: 1 = one column, 2 = two columns. */
@@ -97,6 +100,12 @@
       };
     }
     if (!stage) return;
+    if (previewHtml) {
+      stage.innerHTML = previewHtml;
+      return () => {
+        active = false;
+      };
+    }
     if (tagName === "strata-sticky") {
       stage.style.cssText = "display:block;height:180px;overflow:auto;overscroll-behavior:contain;padding:0;";
       const leadIn = document.createElement("div");

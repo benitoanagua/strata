@@ -1561,19 +1561,19 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Data & Content",
     tagName: "strata-avatar",
     description:
-      "Represents a user: photograph when src resolves, initials otherwise — with automatic fallback.",
+      "Represents a user with an automatically resolved avatar. Displays a photograph when a valid image source is provided, otherwise generates initials from the user's label.",
     maturity: "stable",
     controls: [
       select("variant", "Variant", "auto", ["auto", "initials", "photo"]),
       select("size", "Size", "medium", ["small", "medium", "large"]),
-      text("label", "Label", "Ada Lovelace"),
+      text("label", "Label", "Ana Beltrán"),
       text("initials", "Initials override", ""),
-      text("src", "Photo URL", AVATAR_PHOTO),
-      text("alt", "Alt", "Portrait of Ada Lovelace"),
+      text("src", "Photo URL", ""),
+      text("alt", "Alt", "Ana Beltrán"),
     ],
     a11y: 'role=img with aria-label (alt, or label) when the person is identified; the inner photo carries alt="" so the name is announced once, and the initials are visual text inside the labelled box. Unnamed avatars render role=presentation with the placeholder glyph hidden from assistive technology.',
     notes:
-      "Variant auto (default) resolves the representation automatically: photo when src loads, initials derived from label (first + last name, max two characters, uppercased) when src is absent or fails; the initials property overrides the derivation. Variant initials always shows initials; variant photo keeps the explicit photo intent with the same error fallback. There is no tone property by design: STRATA reserves the accent ink for links, focus and selection (DESIGN-LAWS), so avatars stay monotone.",
+      "Variant auto (default) resolves the representation automatically: photo when src loads, initials derived from label (first + last name, max two characters, uppercased) when src is absent or fails. The initials property overrides the derivation. Variants initials and photo remain available as explicit overrides. There is no tone property by design: STRATA reserves the accent ink for links, focus and selection (DESIGN-LAWS), so avatars stay monotone.",
   },
   {
     id: "divider",
