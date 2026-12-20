@@ -6,8 +6,8 @@ import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 @customElement("strata-copy-field")
 export class StrataCopyField extends StrataElement {
   static styles = [
-    strataComponentStyles,
     css`
+      ${strataComponentStyles}
       :host {
         display: block;
       }
@@ -19,17 +19,20 @@ export class StrataCopyField extends StrataElement {
       }
       .value {
         min-width: 0;
+        height: var(--strata-control-height-medium);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        padding: 9px 10px;
+        padding: 11px 10px;
         border: 1px solid var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-small);
         background: var(--strata-color-surface-subtle);
         font: var(--strata-type-label-medium) var(--strata-font-mono);
+        display: flex;
+        align-items: center;
       }
       button {
-        min-height: 40px;
+        height: var(--strata-control-height-medium);
         padding: 8px 12px;
         border: 1px solid var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-small);
