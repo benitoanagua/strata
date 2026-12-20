@@ -142,6 +142,10 @@ for (const [key, value] of Object.entries(tokens.icon)) {
   vars.push("--strata-icon-" + kebab(key) + ": " + value + "px;");
 }
 
+for (const [key, value] of Object.entries(tokens.controlHeight ?? {})) {
+  vars.push("--strata-control-height-" + kebab(key) + ": " + value + "px;");
+}
+
 const themeVars = (theme) => {
   const semantic = Object.entries(tokens.semantic[theme]).map(
     ([key, value]) =>

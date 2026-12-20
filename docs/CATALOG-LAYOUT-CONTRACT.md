@@ -44,7 +44,8 @@ semantics live in `COMPONENT-UX-CONTRACT.md`; sizing rules in
 
 - no `.controls-panel` descendant escapes the panel horizontally;
 - the `Full width` button demo fills its stage (host and inner control);
-- single-line field controls render the shared 44px height.
+- single-line field controls render the shared control height
+  (`--strata-control-height-medium` = 40px).
 
 Run `pnpm --filter @strata/testing exec playwright test visual/catalog.spec.ts`
 against `pnpm --filter @strata/catalog preview`.

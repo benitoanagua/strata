@@ -22,12 +22,15 @@ export class StrataAuthCard extends StrataElement {
         display: grid;
         gap: var(--strata-space-3);
         width: 100%;
-        max-width: 26rem;
-        padding: var(--strata-space-4);
-        border: var(--strata-border-small) solid
-          var(--strata-color-border-subtle);
-        border-radius: var(--strata-radius-medium);
+        max-width: 28rem;
+        margin: 0 auto;
+        padding: var(--strata-space-6);
+        border: var(--strata-border-medium) solid
+          var(--strata-color-border-strong);
+        border-radius: var(--strata-radius-large);
         background: var(--strata-color-surface-raised);
+        /* Sin elevación en reposo: la jerarquía se da por la superficie y el filete. */
+        box-shadow: none;
       }
       .strata-auth-card__title {
         margin: 0;
