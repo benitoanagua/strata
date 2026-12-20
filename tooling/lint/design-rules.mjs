@@ -36,9 +36,8 @@ const allowedRadiusSelectors = [
   { files: ["EditorFrame.ts"], selectors: [".status::before"] },
 ];
 
-// Elevation law: resting components never cast a shadow. Only floating layers
-// (popover, modal, drawer, snackbar) may use the shadow tokens, and only
-// through var(--strata-shadow-*): no literal shadows anywhere.
+// Balanced elevation law: cards may use the semantic card shadow; floating
+// layers may use popover/modal shadows. No literal shadows are permitted.
 const allowedShadow = /^none$/;
 const shadowToken = /^var\(--strata-shadow-(card|popover|modal)\)$/;
 const floatingLayerFiles = [

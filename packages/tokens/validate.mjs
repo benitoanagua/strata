@@ -64,10 +64,17 @@ for (const theme of ["light", "dark"]) {
     if (contrast(border, background) < 2) throw new Error(theme + " " + role + " border contrast fails");
   }
   for (const value of Object.values(tokens.syntax[theme])) if (contrast(resolve(value), resolve(semantic.surfaceSubtle)) < 4.5) throw new Error(theme + " syntax contrast fails");
+  for (const value of Object.values(tokens.syntaxDocs?.[theme] ?? {})) if (contrast(resolve(value), resolve(semantic.surfaceSubtle)) < 4.5) throw new Error(theme + " documentation syntax contrast fails");
   for (const [name, value] of Object.entries(tokens.accent[theme])) {
     const color = resolve(value);
     if (name === "link") for (const surface of surfaces) if (contrast(color, surface) < 4.5) throw new Error(theme + " accent link contrast fails");
     if (name === "focus" && contrast(color, resolve(semantic.surfacePage)) < 3) throw new Error(theme + " accent focus contrast fails");
+  }
+  if (tokens.tagHue?.enabled) {
+    for (const [hue, value] of Object.entries(tokens.tagHue[theme])) {
+      if (contrast(value.ink, value.tint) < 4.5) throw new Error(theme + " taxonomy hue " + hue + " fails ink/tint contrast");
+      for (const surface of surfaces) if (contrast(value.ink, surface) < 4.5) throw new Error(theme + " taxonomy hue " + hue + " fails surface contrast");
+    }
   }
   const shadowKeys = Object.keys(tokens.shadow[theme]).sort().join(",");
   if (shadowKeys !== "card,modal,popover") throw new Error("Elevation tokens must define card, popover and modal for " + theme);

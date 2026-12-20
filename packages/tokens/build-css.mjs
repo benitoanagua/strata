@@ -92,5 +92,5 @@ const cssLines = [
   "}",
 ];
 fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(outFile, [...vars.map((value) => ":root { " + value + " }"), ...cssLines].join("\n"));
+fs.writeFileSync(outFile, [":root {", ...vars.map((value) => "  " + value), "}", ...cssLines].join("\n"));
 fs.writeFileSync(fontsFile, "/* STRATA fonts are loaded from Google Fonts, never bundled. */\n@import url(\"" + tokens.fontsUrl + "\");\n");
