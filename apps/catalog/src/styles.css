@@ -1039,9 +1039,13 @@ h1 {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 40;
+    z-index: var(--strata-z-floating-control);
     border: 0;
-    background: color-mix(in srgb, var(--strata-color-black) 40%, transparent);
+    background: color-mix(
+      in srgb,
+      var(--strata-color-overlay) 40%,
+      transparent
+    );
     cursor: pointer;
   }
   .nav-toggle {
@@ -1718,6 +1722,40 @@ h1 {
   text-align: right;
 }
 
+.foundation-icon-list,
+.foundation-control-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.foundation-icon-row {
+  display: grid;
+  grid-template-columns: 220px 90px 50px;
+  align-items: center;
+  gap: 14px;
+}
+
+.foundation-icon-glyph {
+  display: block;
+  border-radius: var(--strata-radius-micro);
+  background: var(--strata-color-action-primary);
+}
+
+.foundation-control-row {
+  display: grid;
+  grid-template-columns: 220px 90px 50px;
+  align-items: center;
+  gap: 14px;
+}
+
+.foundation-control-bar {
+  display: block;
+  width: 120px;
+  border-radius: var(--strata-radius-small);
+  background: var(--strata-color-action-primary);
+}
+
 .foundation-motion-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1803,6 +1841,12 @@ h1 {
   }
 
   .foundation-space-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .foundation-icon-row,
+  .foundation-control-row {
     grid-template-columns: 1fr;
     gap: 4px;
   }

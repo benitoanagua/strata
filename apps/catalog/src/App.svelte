@@ -119,6 +119,8 @@
   );
   const foundationMotionDurations = Object.entries(tokens.motion);
   const foundationMotionEasings = Object.entries(tokens.ease);
+  const foundationIconSizes = Object.entries(tokens.icon);
+  const foundationControlHeights = Object.entries(tokens.controlHeight);
   const foundationSemanticSwatches = [
     { label: "Page", role: "surface-page" },
     { label: "Raised", role: "surface-raised" },
@@ -902,6 +904,69 @@
                 <span class="foundation-motion-easing"
                   >var(--strata-ease-{name})</span
                 >
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-icon-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">08 / ICONOGRAPHY</p>
+              <h2 id="foundation-icon-title">Icon sizes</h2>
+            </div>
+            <p>
+              Glyph sizes follow the component scale; touchTarget keeps a 48 px
+              hit area.
+            </p>
+          </div>
+
+          <div class="foundation-icon-list">
+            {#each foundationIconSizes as [name, px]}
+              <div class="foundation-icon-row">
+                <span
+                  class="foundation-icon-glyph"
+                  style={"width: var(--strata-icon-" +
+                    name +
+                    "); height: var(--strata-icon-" +
+                    name +
+                    ");"}
+                  aria-hidden="true"
+                ></span>
+                <span class="foundation-space-name">icon-{name}</span>
+                <span class="foundation-space-px">{px}px</span>
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-control-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">09 / CONTROL HEIGHTS</p>
+              <h2 id="foundation-control-title">Shared control heights</h2>
+            </div>
+            <p>
+              Buttons, fields and pickers share the same effective heights per
+              size.
+            </p>
+          </div>
+
+          <div class="foundation-control-list">
+            {#each foundationControlHeights as [name, px]}
+              <div class="foundation-control-row">
+                <span
+                  class="foundation-control-bar"
+                  style={"height: var(--strata-control-height-" + name + ")"}
+                ></span>
+                <span class="foundation-space-name">{name}</span>
+                <span class="foundation-space-px">{px}px</span>
               </div>
             {/each}
           </div>
