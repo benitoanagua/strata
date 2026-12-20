@@ -123,11 +123,11 @@ export class StrataComment extends StrataElement {
     return html`<article
       aria-label=${this.author ? this.t("editorial.commentBy", { author: this.author }) : this.t("editorial.comment")}
     >
+      <!-- Auto resolution: photo when the avatar URL is set, initials otherwise. -->
       <strata-avatar
         .label=${this.author}
         .src=${this.avatar}
         .alt=${this.author}
-        variant="photo"
       ></strata-avatar>
       <div>
         <header>

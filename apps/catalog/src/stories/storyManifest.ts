@@ -1,4 +1,5 @@
 import type { CatalogEntry, ControlValue } from "../lib/componentRegistry";
+import { AVATAR_PHOTO, AVATAR_PHOTO_MISSING } from "../lib/componentRegistry";
 
 export type StoryGroup =
   "Base" | "Appearance" | "States" | "Composition" | "Responsive";
@@ -351,8 +352,23 @@ const curated: Record<string, CatalogStory[]> = {
   ],
   tile: [],
   avatar: [
-    story("initials", "Initials", "Base", { variant: "initials" }),
-    story("photo", "Photo", "Composition", { variant: "photo" }),
+    // The three situations of the automatic resolution, side by side:
+    // no URL → initials, valid URL → photo, failed URL → initials fallback.
+    story("auto-initials", "Auto · initials", "Base", {
+      label: "Ana Beltrán",
+      src: "",
+      alt: "Ana Beltrán",
+    }),
+    story("auto-photo", "Auto · photo", "Composition", {
+      label: "Carlos Méndez",
+      src: AVATAR_PHOTO,
+      alt: "Carlos Méndez",
+    }),
+    story("auto-fallback", "Auto · broken image", "States", {
+      label: "María Fernández",
+      src: AVATAR_PHOTO_MISSING,
+      alt: "María Fernández",
+    }),
   ],
   modal: [
     story("compact-confirmation", "Compact confirmation", "Composition", {

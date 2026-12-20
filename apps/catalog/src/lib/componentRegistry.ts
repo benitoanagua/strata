@@ -137,8 +137,12 @@ const list = (name: string, label: string, defaultValue = ""): PropControl => ({
 
 // Self-contained demo portrait (grayscale silhouette) so the Avatar photo
 // variant never depends on an external image service.
-const AVATAR_PHOTO =
+export const AVATAR_PHOTO =
   "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%3E%3Crect%20width%3D%2296%22%20height%3D%2296%22%20fill%3D%22%23DBDBDB%22/%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2235%22%20r%3D%2217%22%20fill%3D%22%238F8F8F%22/%3E%3Cpath%20d%3D%22M14%2092c2-22%2016-32%2034-32s32%2010%2034%2032z%22%20fill%3D%22%238F8F8F%22/%3E%3C/svg%3E";
+
+// A path that always 404s: demos the automatic initials fallback when a
+// photograph fails to load, without depending on an external image service.
+export const AVATAR_PHOTO_MISSING = "/retratos/maria-fernandez.jpg";
 
 const VALUE_EVENTS: readonly EventDoc[] = [
   {
@@ -1556,17 +1560,20 @@ const catalogEntries: CatalogEntrySeed[] = [
     name: "Avatar",
     category: "Data & Content",
     tagName: "strata-avatar",
-    description: "Represents a user with initials or an image.",
+    description:
+      "Represents a user: photograph when src resolves, initials otherwise — with automatic fallback.",
     maturity: "stable",
     controls: [
-      select("variant", "Variant", "initials", ["initials", "photo"]),
+      select("variant", "Variant", "auto", ["auto", "initials", "photo"]),
       select("size", "Size", "medium", ["small", "medium", "large"]),
       text("label", "Label", "Ada Lovelace"),
       text("initials", "Initials override", ""),
-      text("alt", "Alt", "Portrait of Ada Lovelace"),
       text("src", "Photo URL", AVATAR_PHOTO),
+      text("alt", "Alt", "Portrait of Ada Lovelace"),
     ],
-    a11y: "role=img with aria-label, or presentation when unnamed. Without src (or on photo error) the avatar renders initials derived from label — or the explicit initials override — as text, never an artificial image.",
+    a11y: 'role=img with aria-label (alt, or label) when the person is identified; the inner photo carries alt="" so the name is announced once, and the initials are visual text inside the labelled box. Unnamed avatars render role=presentation with the placeholder glyph hidden from assistive technology.',
+    notes:
+      "Variant auto (default) resolves the representation automatically: photo when src loads, initials derived from label (first + last name, max two characters, uppercased) when src is absent or fails; the initials property overrides the derivation. Variant initials always shows initials; variant photo keeps the explicit photo intent with the same error fallback. There is no tone property by design: STRATA reserves the accent ink for links, focus and selection (DESIGN-LAWS), so avatars stay monotone.",
   },
   {
     id: "divider",

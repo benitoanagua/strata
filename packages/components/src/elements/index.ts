@@ -108,7 +108,11 @@ export {
 export { StrataNotificationItem } from "./NotificationItem/NotificationItem.js";
 export { StrataAuditEvent } from "./AuditEvent/AuditEvent.js";
 
-export { StrataAvatar } from "./Avatar/Avatar.js";
+export {
+  StrataAvatar,
+  type StrataAvatarSize,
+  type StrataAvatarVariant,
+} from "./Avatar/Avatar.js";
 export { StrataBreadcrumb } from "./Breadcrumb/Breadcrumb.js";
 export { StrataMenu } from "./Menu/Menu.js";
 export { StrataMenuItem } from "./MenuItem/MenuItem.js";

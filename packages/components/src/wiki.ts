@@ -43,7 +43,11 @@ export { StrataFieldset } from "./elements/Fieldset/Fieldset.js";
 export { StrataFormRow } from "./elements/FormRow/FormRow.js";
 export { StrataFormActions } from "./elements/FormActions/FormActions.js";
 export { StrataPagination } from "./elements/Pagination/Pagination.js";
-export { StrataAvatar } from "./elements/Avatar/Avatar.js";
+export {
+  StrataAvatar,
+  type StrataAvatarSize,
+  type StrataAvatarVariant,
+} from "./elements/Avatar/Avatar.js";
 export { StrataBreadcrumb } from "./elements/Breadcrumb/Breadcrumb.js";
 export { StrataMenu } from "./elements/Menu/Menu.js";
 export { StrataMenuItem } from "./elements/MenuItem/MenuItem.js";
