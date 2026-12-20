@@ -34,6 +34,9 @@ export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
   // Avatar's behavior is explained through curated resolution stories; the
   // raw variant/size option matrix would duplicate them.
   avatar: ["variant", "size"],
+  // Accordion: show the four authored states (default/multiple/bordered/separated)
+  // as explicit stories so each variant/state is visibly distinct.
+  accordion: ["multiple", "variant"],
 };
 
 /**
@@ -71,6 +74,20 @@ const QUICK_VIEW_GRILLE = ["A", "B", "C", "D", "E", "F"]
   .join("");
 
 const curated: Record<string, CatalogStory[]> = {
+  accordion: [
+    {
+      id: "multiple-open",
+      title: "Multiple open",
+      group: "States" as StoryGroup,
+      args: { multiple: true },
+      slotHtml:
+        '<strata-accordion-item open><span slot="header">Section one</span>Content for the first section.</strata-accordion-item>' +
+        '<strata-accordion-item open><span slot="header">Section two</span>Content for the second section.</strata-accordion-item>' +
+        '<strata-accordion-item><span slot="header">Section three</span>Content for the third section.</strata-accordion-item>',
+    },
+    story("bordered", "Bordered", "Appearance", { variant: "bordered" }),
+    story("separated", "Separated", "Appearance", { variant: "separated" }),
+  ],
   button: [
     story("icon-leading", "Leading icon", "Composition", {
       icon: "carbon:add",
