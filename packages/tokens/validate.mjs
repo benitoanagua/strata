@@ -48,7 +48,7 @@ const resolve = (value) => {
 
   const family = match[1];
   const radixKey = family.endsWith("Dark")
-    ? family.slice(0, -4) + match[2] + "Dark"
+    ? family.slice(0, -4) + match[2]
     : family + match[2];
   const color = palettes[family]?.[radixKey];
 
