@@ -27,7 +27,8 @@ Hierarchy is carried by tone, size and weight — almost never by hue.
 - `--strata-color-border-subtle|strong` — hairlines and emphasis borders.
 - `--strata-color-focus-ring` — focus indicator (the accent ink).
 - `--strata-color-accent-link|focus` — the single accent: links, focus, selection.
-- `--strata-color-gray-*` — the primitive (warm) ramp for one-off surfaces.
+- `--strata-color-overlay` / `overlay-foreground` — scrims and inverse ink for media, modals and tooltips (theme-independent).
+- `--strata-color-black` / `--strata-color-white` — **deprecated** compatibility aliases resolving to the same values as `overlay` / `overlay-foreground`; new code must use the semantic roles.
 - `--strata-shadow-popover|modal` — paper shadows for floating layers only.
 
 ## Semantic status palette
@@ -126,14 +127,18 @@ reach 4.5:1 on its tint and on both surfaces (enforced by
 never borrows a taxonomy hue. `<html data-tag-hues="mono">` (or
 `tagHue.enabled: false`) collapses them to the ink ramp.
 
-## Monochrome ramp
+## Monochrome aliases (deprecated)
 
-The `monochrome` ramp in `tokens.json` is the neutral scale behind
-text-grade surfaces and the `data-tag-hues="mono"` opt-out. The retired
-`strictMonochrome` status mode was removed with the Radix foundations
-contract: statuses are always the chromatic five-role family above, and the
-non-color cues (icons, `aria-invalid`, text labels) are what keep them
-distinguishable regardless of palette.
+The `monochrome` section of `tokens.json` is retained only as a compatibility
+shim: `black` and `white` keep emitting `--strata-color-black` /
+`--strata-color-white` for external consumers, but they are aliases of the
+semantic `overlay` / `overlay-foreground` roles and new code must not use
+them. The former `gray*` ramp was removed — it had no consumers and duplicated
+the Sand primitive scale. The retired `strictMonochrome` status mode was
+removed with the Radix foundations contract: statuses are always the
+chromatic five-role family above, and the non-color cues (icons,
+`aria-invalid`, text labels) are what keep them distinguishable regardless of
+palette.
 
 ## Accent (on by default)
 

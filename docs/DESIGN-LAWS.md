@@ -56,6 +56,12 @@ Use whitespace, columns, metadata and simple dividers before adding another cont
 
 Durations are \`--strata-motion-fast|normal|slow\` and curves are \`--strata-ease-standard\`, \`--strata-ease-enter\` and \`--strata-ease-exit\`. Components use these tokens rather than literal curves. Under \`prefers-reduced-motion: reduce\`, motion durations collapse to zero and non-essential animations are disabled.
 
-## 9. Theming
+## 9. Layering
+
+**Page-level stacking uses named z-index tokens; local stacking stays inside the component.**
+
+Floating and fixed layers consume `--strata-z-*` variables published from `tokens.json → zIndex` (`sticky`, `stickyActive`, `floatingControl`, `progress`, `modal`, `modalContent`, `drawer`, `messageBar`, `popover`, `overlayPanel`, `alert`, `dragOverlay`). Literal z-index values are only acceptable for stacking _inside_ a component's own context (values 0–2 and negative decorative layers). The order is contract-checked by the token validator: sticky < floating controls < progress/modal < drawer < message bar < popovers < overlay panels < alerts < drag overlays.
+
+## 10. Theming
 
 Light, Dark and Auto are first-class modes. Components consume the same semantic variables in every theme. Theme changes must not require component-specific overrides, flash an incorrect theme on first paint, or change component APIs.
