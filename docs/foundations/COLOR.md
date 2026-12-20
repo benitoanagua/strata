@@ -47,7 +47,10 @@ themes — a scrim stays dark over dark UI, and inverse ink stays light.
 `surfaceSelected` is the chromatic interaction surface: it resolves to a Teal
 tint (`teal.4` light / `tealDark.4` dark) so selected navigation, tabs,
 options and rows read as accent states rather than another neutral step.
-Hover stays neutral — selection, not emphasis, carries the hue.
+`surfaceHover` carries a light Teal tint (`teal.3`/`tealDark.3`) so
+interactive hover states participate in the same chromatic language as
+selection without competing with it — hover is the faintest accent step,
+`surfaceSelected` (`teal.4`) the strongest.
 
 `textDisabled` (`sand.9`/`sandDark.9`) exists for clearly inactive text; it is
 exempt from AA because disabled controls are exempt, and components
