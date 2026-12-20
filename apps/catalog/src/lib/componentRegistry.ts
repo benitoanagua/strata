@@ -1585,6 +1585,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     controls: [
       select("variant", "Variant", "solid", ["solid", "double", "dashed"]),
     ],
+    a11y: "Renders a native <hr> with role=separator. The distinction between solid, double and dashed is visual structure, not meaning.",
   },
   {
     id: "logo",
