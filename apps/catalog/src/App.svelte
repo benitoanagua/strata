@@ -100,7 +100,10 @@
     { name: "Green", family: "green", role: "Success" },
     { name: "Blue", family: "blue", role: "Information" },
   ];
-  const foundationSteps = Array.from({ length: 12 }, (_, index) => index + 1);
+  const foundationSteps = Array.from(
+    { length: 12 },
+    (_, index) => index + 1,
+  );
   const foundationThemes = ["light", "dark"];
 
   let selectedEntry = $derived(
@@ -543,33 +546,71 @@
   <main class="main-content">
     {#if route.kind === "foundations"}
       <header class="topbar">
-        <div class="breadcrumbs"><span>Library</span><span class="breadcrumb-divider">/</span><strong>Foundations</strong></div>
+        <div class="breadcrumbs">
+          <span>Library</span>
+          <span class="breadcrumb-divider">/</span>
+          <strong>Foundations</strong>
+        </div>
         <div class="topbar-meta">
-          <strata-viewer-settings theme={prefs.theme} surface={prefs.surface} viewport={prefs.viewport} motion={prefs.motion} onstrata-change={onViewerChange}></strata-viewer-settings>
+          <strata-viewer-settings
+            theme={prefs.theme}
+            surface={prefs.surface}
+            viewport={prefs.viewport}
+            motion={prefs.motion}
+            onstrata-change={onViewerChange}
+          ></strata-viewer-settings>
           <span class="maturity maturity-beta">foundation</span>
         </div>
       </header>
+
       <div class="page-content foundations-page">
         <section class="page-heading">
           <div>
-            <p class="eyebrow">DESIGN SYSTEM <span class="eyebrow-separator">/</span> FOUNDATIONS</p>
+            <p class="eyebrow">
+              DESIGN SYSTEM
+              <span class="eyebrow-separator">/</span>
+              FOUNDATIONS
+            </p>
             <h1>Foundations<span class="heading-period">.</span></h1>
-            <p class="lead">The visual language behind STRATA: warm neutrals, teal interaction, semantic color and balanced depth.</p>
+            <p class="lead">
+              The visual language behind STRATA: warm neutrals, teal interaction,
+              semantic color and balanced depth.
+            </p>
           </div>
           <code class="element-tag">Sand · Teal</code>
         </section>
 
-        <section class="foundation-section" aria-labelledby="foundation-colors-title">
-          <div class="foundation-section-heading"><div><p class="eyebrow">01 / COLOR PRIMITIVES</p><h2 id="foundation-colors-title">Radix color scales</h2></div><p>Radix Colors 3.0.0 · 12 steps · Light and Dark</p></div>
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-colors-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">01 / COLOR PRIMITIVES</p>
+              <h2 id="foundation-colors-title">Radix color scales</h2>
+            </div>
+            <p>Radix Colors 3.0.0 · 12 steps · Light and Dark</p>
+          </div>
+
           <div class="foundation-palette-grid">
             {#each foundationPalettes as palette}
               {#each foundationThemes as theme}
                 <article class="foundation-palette-card">
-                  <header><div><h3>{palette.name}{theme === "dark" ? " Dark" : ""}</h3><p>{palette.role}</p></div><span class="foundation-theme-label">{theme}</span></header>
+                  <header>
+                    <div>
+                      <h3>{palette.name}{theme === "dark" ? " Dark" : ""}</h3>
+                      <p>{palette.role}</p>
+                    </div>
+                    <span class="foundation-theme-label">{theme}</span>
+                  </header>
+
                   <div class="foundation-swatches">
                     {#each foundationSteps as step}
                       <div class="foundation-swatch">
-                        <div class="foundation-swatch-chip" style={`background: var(--strata-primitive-${palette.family}${theme === "dark" ? "-dark" : ""}-${step})`}></div>
+                        <div
+                          class="foundation-swatch-chip"
+                          style={"background: var(--strata-primitive-" + palette.family + (theme === "dark" ? "-dark" : "") + "-" + step + ")"}
+                        ></div>
                         <span>{String(step).padStart(2, "0")}</span>
                       </div>
                     {/each}
@@ -580,51 +621,149 @@
           </div>
         </section>
 
-        <section class="foundation-section" aria-labelledby="foundation-semantic-title">
-          <div class="foundation-section-heading"><div><p class="eyebrow">02 / SEMANTIC TOKENS</p><h2 id="foundation-semantic-title">Surfaces and actions</h2></div><p>Change Viewer settings to compare themes.</p></div>
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-semantic-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">02 / SEMANTIC TOKENS</p>
+              <h2 id="foundation-semantic-title">Surfaces and actions</h2>
+            </div>
+            <p>Change Viewer settings to compare themes.</p>
+          </div>
+
           <div class="foundation-semantic-grid">
-            <article class="foundation-semantic-card" style="background:var(--strata-color-surface-page);color:var(--strata-color-text-primary)">
-              <span class="foundation-token-label">SURFACE PAGE</span><h3>Reading surface</h3><p>Primary content canvas with high-contrast text and a warm neutral base.</p>
-              <div class="foundation-semantic-inset" style="background:var(--strata-color-surface-raised);border:1px solid var(--strata-color-border-subtle)">Raised surface</div>
+            <article
+              class="foundation-semantic-card"
+              style="background: var(--strata-color-surface-page); color: var(--strata-color-text-primary)"
+            >
+              <span class="foundation-token-label">SURFACE PAGE</span>
+              <h3>Reading surface</h3>
+              <p>
+                Primary content canvas with high-contrast text and a warm neutral
+                base.
+              </p>
+              <div
+                class="foundation-semantic-inset"
+                style="background: var(--strata-color-surface-raised); border: 1px solid var(--strata-color-border-subtle)"
+              >
+                Raised surface
+              </div>
             </article>
-            <article class="foundation-semantic-card" style="background:var(--strata-color-surface-default);color:var(--strata-color-text-primary);border:1px solid var(--strata-color-border-subtle)">
-              <span class="foundation-token-label">ACTION PRIMARY</span><h3>Teal interaction</h3><p>Use the accent for primary actions, links and meaningful active states.</p>
+
+            <article
+              class="foundation-semantic-card"
+              style="background: var(--strata-color-surface-default); color: var(--strata-color-text-primary); border: 1px solid var(--strata-color-border-subtle)"
+            >
+              <span class="foundation-token-label">ACTION PRIMARY</span>
+              <h3>Teal interaction</h3>
+              <p>
+                Use the accent for primary actions, links and meaningful active
+                states.
+              </p>
               <button class="foundation-action">Primary action</button>
             </article>
-            <article class="foundation-semantic-card" style="background:var(--strata-color-surface-default);color:var(--strata-color-text-primary);border:1px solid var(--strata-color-border-subtle)">
-              <span class="foundation-token-label">FOCUS RING</span><h3>Keyboard clarity</h3><p>Focus is visible without overwhelming the selected component.</p>
+
+            <article
+              class="foundation-semantic-card"
+              style="background: var(--strata-color-surface-default); color: var(--strata-color-text-primary); border: 1px solid var(--strata-color-border-subtle)"
+            >
+              <span class="foundation-token-label">FOCUS RING</span>
+              <h3>Keyboard clarity</h3>
+              <p>
+                Focus is visible without overwhelming the selected component.
+              </p>
               <button class="foundation-focus-demo">Focus treatment</button>
             </article>
           </div>
         </section>
 
-        <section class="foundation-section" aria-labelledby="foundation-status-title">
-          <div class="foundation-section-heading"><div><p class="eyebrow">03 / FEEDBACK</p><h2 id="foundation-status-title">Functional status colors</h2></div><p>Color is paired with explicit meaning.</p></div>
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-status-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">03 / FEEDBACK</p>
+              <h2 id="foundation-status-title">Functional status colors</h2>
+            </div>
+            <p>Color is paired with explicit meaning.</p>
+          </div>
+
           <div class="foundation-status-grid">
-            {#each [{name:"Error",key:"error"},{name:"Warning",key:"warning"},{name:"Success",key:"success"},{name:"Information",key:"info"}] as status}
-              <article class="foundation-status-card" style={`background:var(--strata-color-status-${status.key}-background);border:1px solid var(--strata-color-status-${status.key}-border);color:var(--strata-color-status-${status.key})`}>
-                <span class="foundation-token-label">{status.name.toUpperCase()}</span><strong>{status.name}</strong><span>Semantic feedback state</span>
+            {#each [
+              { name: "Error", key: "error" },
+              { name: "Warning", key: "warning" },
+              { name: "Success", key: "success" },
+              { name: "Information", key: "info" },
+            ] as status}
+              <article
+                class="foundation-status-card"
+                style={"background: var(--strata-color-status-" + status.key + "-background); border: 1px solid var(--strata-color-status-" + status.key + "-border); color: var(--strata-color-status-" + status.key + ")"}
+              >
+                <span class="foundation-token-label">
+                  {status.name.toUpperCase()}
+                </span>
+                <strong>{status.name}</strong>
+                <span>Semantic feedback state</span>
               </article>
             {/each}
           </div>
         </section>
 
-        <section class="foundation-section" aria-labelledby="foundation-depth-title">
-          <div class="foundation-section-heading"><div><p class="eyebrow">04 / DEPTH AND GEOMETRY</p><h2 id="foundation-depth-title">Balanced surfaces</h2></div><p>Depth supports spatial hierarchy, not decoration.</p></div>
-          <div class="foundation-depth-grid">
-            <article class="foundation-depth-card"><span class="foundation-token-label">ELEVATION 0</span><strong>Page</strong><p>Flat editorial canvas.</p></article>
-            <article class="foundation-depth-card foundation-depth-card-raised"><span class="foundation-token-label">ELEVATION 1</span><strong>Card</strong><p>Subtle resting separation.</p></article>
-            <article class="foundation-depth-card foundation-depth-popover"><span class="foundation-token-label">ELEVATION 2</span><strong>Popover</strong><p>Floating interactive layer.</p></article>
-            <article class="foundation-depth-card foundation-depth-modal"><span class="foundation-token-label">ELEVATION 3</span><strong>Modal</strong><p>Highest surface priority.</p></article>
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-depth-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">04 / DEPTH AND GEOMETRY</p>
+              <h2 id="foundation-depth-title">Balanced surfaces</h2>
+            </div>
+            <p>Depth supports spatial hierarchy, not decoration.</p>
           </div>
+
+          <div class="foundation-depth-grid">
+            <article class="foundation-depth-card">
+              <span class="foundation-token-label">ELEVATION 0</span>
+              <strong>Page</strong>
+              <p>Flat editorial canvas.</p>
+            </article>
+            <article class="foundation-depth-card foundation-depth-card-raised">
+              <span class="foundation-token-label">ELEVATION 1</span>
+              <strong>Card</strong>
+              <p>Subtle resting separation.</p>
+            </article>
+            <article class="foundation-depth-card foundation-depth-popover">
+              <span class="foundation-token-label">ELEVATION 2</span>
+              <strong>Popover</strong>
+              <p>Floating interactive layer.</p>
+            </article>
+            <article class="foundation-depth-card foundation-depth-modal">
+              <span class="foundation-token-label">ELEVATION 3</span>
+              <strong>Modal</strong>
+              <p>Highest surface priority.</p>
+            </article>
+          </div>
+
           <div class="foundation-radius-row">
-            {#each ["micro","small","medium","large","hero"] as size}
-              <div><div class="foundation-radius-sample" style={`border-radius:var(--strata-radius-${size})`}></div><span>{size}</span></div>
+            {#each ["micro", "small", "medium", "large", "hero"] as size}
+              <div>
+                <div
+                  class="foundation-radius-sample"
+                  style={"border-radius: var(--strata-radius-" + size + ")"}
+                ></div>
+                <span>{size}</span>
+              </div>
             {/each}
           </div>
         </section>
 
-        <footer class="page-footer"><span>STRATA DESIGN SYSTEM</span><span>SAND · TEAL · SEMANTIC COLOR · BALANCED DEPTH</span></footer>
+        <footer class="page-footer">
+          <span>STRATA DESIGN SYSTEM</span>
+          <span>SAND · TEAL · SEMANTIC COLOR · BALANCED DEPTH</span>
+        </footer>
       </div>
     {:else if selectedEntry}
       {@const entry = selectedEntry}
