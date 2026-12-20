@@ -116,8 +116,8 @@ export const strataFieldLayoutStyles = css`
     align-items: center;
     gap: 8px;
     padding: 8px 10px;
-    border: 1px solid var(--strata-color-border-subtle);
-    border-radius: var(--strata-radius-small);
+    border: 1px solid var(--strata-color-border-strong);
+    border-radius: var(--strata-radius-medium);
     background: var(--strata-color-surface-default);
   }
   .strata-field[data-density="compact"] {
@@ -605,8 +605,8 @@ export const strataTextEntryStyles = css`
     width: 100%;
     min-width: 0;
     padding: 9px 12px;
-    border: var(--strata-border-small) solid var(--strata-color-border-subtle);
-    border-radius: var(--strata-radius-small);
+    border: var(--strata-border-small) solid var(--strata-color-border-strong);
+    border-radius: var(--strata-radius-medium);
     background: var(--strata-color-surface-page);
     color: var(--strata-color-text-primary);
     font: var(--strata-type-body-medium) var(--strata-font-sans);

@@ -39,7 +39,7 @@ export class StrataRelationshipGraph extends StrataElement {
         border-bottom: 1px solid var(--strata-color-border-subtle);
       }
       a {
-        color: var(--strata-color-action-hover);
+        color: var(--strata-color-accent-link);
         text-underline-offset: 3px;
       }
       .kind,

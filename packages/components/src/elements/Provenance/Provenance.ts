@@ -39,7 +39,7 @@ export class StrataProvenance extends StrataElement {
         font: var(--strata-type-title-small) var(--strata-font-sans);
       }
       a {
-        color: var(--strata-color-action-hover);
+        color: var(--strata-color-accent-link);
         text-underline-offset: 3px;
       }
       .meta {

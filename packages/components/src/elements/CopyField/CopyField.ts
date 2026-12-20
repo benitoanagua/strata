@@ -25,8 +25,8 @@ export class StrataCopyField extends StrataElement {
         text-overflow: ellipsis;
         white-space: nowrap;
         padding: 11px 10px;
-        border: 1px solid var(--strata-color-border-subtle);
-        border-radius: var(--strata-radius-small);
+        border: 1px solid var(--strata-color-border-strong);
+        border-radius: var(--strata-radius-medium);
         background: var(--strata-color-surface-subtle);
         font: var(--strata-type-label-medium) var(--strata-font-mono);
         display: flex;

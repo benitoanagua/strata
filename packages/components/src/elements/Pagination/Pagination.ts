@@ -71,7 +71,7 @@ export class StrataPagination extends StrataElement {
         height: 32px;
         padding: 0 8px;
         border: 0;
-        border-radius: var(--strata-radius-small);
+        border-radius: var(--strata-radius-medium);
         background: transparent;
         color: var(--strata-color-text-primary);
         font: var(--strata-type-label-medium) var(--strata-font-mono);
