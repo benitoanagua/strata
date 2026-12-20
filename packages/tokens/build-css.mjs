@@ -93,4 +93,11 @@ const cssLines = [
 ];
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(outFile, [":root {", ...vars.map((value) => "  " + value), "}", ...cssLines].join("\n"));
+const resolveTree = (value) => {
+  if (typeof value === "string") return value.startsWith("@") ? resolveColor(value) : value;
+  if (Array.isArray(value)) return value.map(resolveTree);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, resolveTree(item)]));
+  return value;
+};
+fs.writeFileSync(new URL("./tokens.json", outDir), JSON.stringify(resolveTree(tokens), null, 2) + "\n");
 fs.writeFileSync(fontsFile, "/* STRATA fonts are loaded from Google Fonts, never bundled. */\n@import url(\"" + tokens.fontsUrl + "\");\n");

@@ -10,7 +10,7 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./tokens.json": "./src/tokens.json",
+    "./tokens.json": "./dist/tokens.json",
     "./fonts.css": "./dist/fonts.css"
   },
   "files": [
