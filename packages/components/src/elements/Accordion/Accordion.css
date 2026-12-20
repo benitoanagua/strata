@@ -23,7 +23,7 @@
 }
 
 :host([open]) .strata-accordion-item {
-  background-color: var(--strata-color-surface-subtle);
+  background-color: transparent;
 }
 
 .strata-accordion-item__header {
@@ -44,7 +44,6 @@
   justify-content: space-between;
   gap: var(--strata-space-4);
   outline: none;
-  border-left: var(--strata-border-large) solid transparent;
   border-radius: var(--strata-radius-small);
 }
 
@@ -60,10 +59,8 @@
 
 :host([open]) .strata-accordion-item__header {
   color: var(--strata-color-text-primary);
-  background-color: transparent;
-  border-left-color: var(--strata-color-border-strong);
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
+  background-color: var(--strata-color-surface-hover);
+  border-radius: var(--strata-radius-small);
 }
 
 :host([open]) .strata-accordion-item__header:hover {
@@ -73,7 +70,6 @@
 .strata-accordion-item__header:disabled {
   cursor: not-allowed;
   opacity: 0.45;
-  border-left-color: transparent;
 }
 
 .strata-accordion-item__label {
@@ -125,7 +121,7 @@
 
 .strata-accordion-item__content {
   padding: var(--strata-space-3) var(--strata-space-4) var(--strata-space-4);
-  padding-left: calc(var(--strata-space-4) + var(--strata-border-large));
+  padding-left: var(--strata-space-4);
   color: var(--strata-color-text-secondary);
   font: var(--strata-type-body-medium) var(--strata-font-serif);
 }
@@ -164,7 +160,7 @@
 }
 
 .strata-accordion--separated ::slotted(strata-accordion-item[open]) {
-  border-color: var(--strata-color-border-strong);
+  border-color: var(--strata-color-border-subtle);
 }
 
 /* Default: separators between items. */
@@ -193,7 +189,7 @@
 
   .strata-accordion-item__content {
     padding: var(--strata-space-2) var(--strata-space-3) var(--strata-space-3);
-    padding-left: calc(var(--strata-space-3) + var(--strata-border-large));
+    padding-left: var(--strata-space-3);
   }
 
   .strata-accordion-item__icon {
