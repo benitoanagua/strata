@@ -2,9 +2,6 @@
 
 :root {
   --catalog-playground-width: min(420px, calc(100vw - 16px));
-  --catalog-shadow-1: 0 2px 8px rgb(0 0 0 / 8%);
-  --catalog-shadow-2: 0 8px 24px rgb(0 0 0 / 12%);
-  --catalog-shadow-3: 0 18px 48px rgb(0 0 0 / 18%);
   font-family: var(--strata-font-serif);
   color: var(--strata-color-text-primary);
   background: var(--strata-color-surface-page);
@@ -47,7 +44,7 @@ select:focus-visible {
   grid-template-columns: 244px minmax(0, 1fr);
 }
 .sidebar {
-  background: var(--strata-color-surface-subtle);
+  background: var(--strata-color-surface-default);
   border-right: 1px solid var(--strata-color-border-subtle);
   padding: 24px 16px 16px;
   display: flex;
@@ -185,7 +182,7 @@ select:focus-visible {
   border-radius: var(--strata-radius-medium) 0 0 0;
   background: var(--strata-color-surface-raised);
   color: var(--strata-color-text-primary);
-  box-shadow: var(--catalog-shadow-3);
+  box-shadow: var(--strata-shadow-popover);
   overscroll-behavior: contain;
   animation: playground-enter 180ms ease-out both;
 }
@@ -331,6 +328,7 @@ h1 {
   border: 1px solid var(--strata-color-border-subtle);
   border-radius: var(--strata-radius-medium);
   overflow: hidden;
+  box-shadow: var(--strata-shadow-card);
 }
 .preview-block + .preview-block {
   margin-top: 14px;
@@ -394,12 +392,8 @@ h1 {
   max-width: 100%;
   min-width: 0;
   min-height: 222px;
-  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-  background: color-mix(
-    in srgb,
-    var(--strata-color-surface-page) 94%,
-    transparent
-  );
+  border: 1px solid var(--strata-color-border-subtle);
+  background: var(--strata-color-surface-default);
   padding: 14px;
   transition: max-width var(--strata-motion-normal);
 }
@@ -1248,6 +1242,7 @@ h1 {
 }
 .quick-view-card.selected {
   border-color: var(--strata-color-border-strong);
+  background: var(--strata-color-surface-selected);
 }
 .quick-view-card-stage {
   display: flex;
