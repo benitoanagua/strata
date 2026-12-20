@@ -60,7 +60,7 @@ Durations are \`--strata-motion-fast|normal|slow\` and curves are \`--strata-eas
 
 **Page-level stacking uses named z-index tokens; local stacking stays inside the component.**
 
-Floating and fixed layers consume `--strata-z-*` variables published from `tokens.json → zIndex` (`sticky`, `stickyActive`, `floatingControl`, `progress`, `modal`, `modalContent`, `drawer`, `messageBar`, `popover`, `overlayPanel`, `alert`, `dragOverlay`). Literal z-index values are only acceptable for stacking _inside_ a component's own context (values 0–2 and negative decorative layers). The order is contract-checked by the token validator: sticky < floating controls < progress/modal < drawer < message bar < popovers < overlay panels < alerts < drag overlays.
+Floating and fixed layers consume `--strata-z-*` variables published from `tokens.json → zIndex` (`sticky`, `stickyActive`, `floatingControl`, `progress`, `modal`, `modalContent`, `drawer`, `messageBar`, `popover`, `overlayPanel`, `alert`, `dragOverlay`). Literal z-index values below 20 are only acceptable for stacking _inside_ a component's own context (inset decorations, local overlays); the design-rules lint rejects page-level literals. The order is contract-checked by the token validator: sticky < floating controls < progress/modal < drawer < message bar < popovers < overlay panels < alerts < drag overlays.
 
 ## 10. Theming
 

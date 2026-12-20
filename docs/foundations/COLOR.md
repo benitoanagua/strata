@@ -1,41 +1,62 @@
 # STRATA Color
 
-STRATA is monotone first: ink on paper. The neutrals share one warm hue at very
-low chroma: `ink #1B1915`, `mid #3A3731`, `soft #6B665C`, `pale #9A9487` and
-`divisor #D2CDC1` on ivory paper `#FBFAF6`, mirrored for dark surfaces (page
-`#15130F`, text `#EDE8DC`). One accent — the second ink, fountain-pen blue —
-marks links, focus and selection.
+STRATA color is built on **Radix Colors** primitives resolved at build time.
+Sand provides the warm neutral ramp (surfaces, borders, text), Teal is the
+single accent, and Red/Amber/Green/Blue carry functional status. STRATA defines
+the semantic roles; components consume only those roles — never primitive Radix
+steps, never literal colors.
 
-Color works in two layers:
+> Radix provides the palette. STRATA defines the language. Components express
+> the system.
 
-- **Layer A — visual identity.** Neutrals, paper/ink surfaces, borders,
-  typography, primary actions and the editorial accent. This layer carries
-  reading, structure, hierarchy and navigation.
-- **Layer B — functional communication.** The semantic status family
-  (error, warning, success, info). This layer carries state: validation,
-  availability, priority and feedback. It is never decoration and never a
-  substitute for the accent.
+Color works in three layers:
 
-## Monotone
+- **Primitives** — the twelve-step Radix scales (`sand`, `sandDark`, `teal`,
+  `tealDark`, `red`, `redDark`, `amber`, `amberDark`, `green`, `greenDark`,
+  `blue`, `blueDark`), published as `--strata-primitive-<family>-<step>` for
+  inspection tooling only.
+- **Semantic roles** — the stable contract components consume, defined per
+  theme in `tokens.json → semantic.<theme>` and emitted as
+  `--strata-color-*`.
+- **Special palettes** — `syntax`, `syntaxDocs` and `tagHue`, justified
+  exceptions documented below.
 
-The ink/paper family establishes structure, hierarchy and reading order.
-Hierarchy is carried by tone, size and weight — almost never by hue.
+## Semantic roles
 
-- `--strata-color-text-primary` / `text-secondary` — body and supporting text.
-- `--strata-color-surface-page|default|raised|subtle|hover|selected` — paper, card and interactive-state surfaces.
-- `--strata-color-action-primary` — primary actions (ink on paper, paper on ink).
-- `--strata-color-border-subtle|strong` — hairlines and emphasis borders.
-- `--strata-color-focus-ring` — focus indicator (the accent ink).
-- `--strata-color-accent-link|focus` — the single accent: links, focus, selection.
-- `--strata-color-overlay` / `overlay-foreground` — scrims and inverse ink for media, modals and tooltips (theme-independent).
-- `--strata-color-black` / `--strata-color-white` — **deprecated** compatibility aliases resolving to the same values as `overlay` / `overlay-foreground`; new code must use the semantic roles.
-- `--strata-shadow-popover|modal` — paper shadows for floating layers only.
+Defined for both `light` and `dark`; every pair is contrast-validated.
+
+| Group    | Roles                                                                                                                |
+| -------- | -------------------------------------------------------------------------------------------------------------------- |
+| Text     | `textPrimary`, `textSecondary`                                                                                       |
+| Surfaces | `surfacePage`, `surfaceDefault`, `surfaceRaised`, `surfaceSubtle`, `surfaceHover`, `surfaceSelected`                 |
+| Actions  | `actionPrimary`, `actionHover`, `actionForeground`                                                                   |
+| Borders  | `borderSubtle`, `borderStrong`                                                                                       |
+| Focus    | `focusRing`                                                                                                          |
+| Overlay  | `overlay`, `overlayForeground` (theme-independent scrim and inverse ink)                                             |
+| Accent   | `accentLink`, `accentFocus` (emitted only when `accent.enabled`)                                                     |
+| Status   | `statusError`, `statusWarning`, `statusSuccess`, `statusInfo` — each with `Background`, `Border`, `Accent`, `Strong` |
+
+There is intentionally **no `textMuted` role**: the next Sand step below
+`textSecondary` (`sand.10`) drops to ~2.7–3.8:1 on tinted surfaces, below WCAG
+AA. `textSecondary` is the floor for readable supporting text; weaker emphasis
+is carried by size, weight and spacing, not by a third ink.
+
+`overlay`/`overlayForeground` resolve to fixed dark/light values in both
+themes — a scrim stays dark over dark UI, and inverse ink stays light.
+
+## Light and dark
+
+Each theme resolves its own Sand/SandDark (and status family) steps; palettes
+are designed independently, never by inversion. `data-theme="light|dark"` on
+`<html>` selects the theme; `auto` removes the attribute so
+`prefers-color-scheme` applies. The `strata-theme` cookie lets servers emit
+`data-theme` before first paint (no FOUC); `localStorage` is the client
+fallback.
 
 ## Semantic status palette
 
-Four functional statuses exist — `error`, `warning`, `success`, `info` — and
-each ships a coherent family of five roles, defined per theme in
-`tokens.json → semantic.<theme>`:
+Four functional statuses — `error`, `warning`, `success`, `info` — each ship a
+coherent family of five roles in `tokens.json → semantic.<theme>`:
 
 | Role       | Token suffix               | Use                                                      |
 | ---------- | -------------------------- | -------------------------------------------------------- |
@@ -48,9 +69,7 @@ each ships a coherent family of five roles, defined per theme in
 Example: `--strata-color-status-error`, `--strata-color-status-error-background`,
 `--strata-color-status-error-border`, `--strata-color-status-error-accent`,
 `--strata-color-status-error-strong` (and the same for `warning`, `success`,
-`info`).
-
-CSS names are kebab-cased: `statusErrorBackground` →
+`info`). CSS names are kebab-cased: `statusErrorBackground` →
 `--strata-color-status-error-background`.
 
 ### How components consume the palette
@@ -67,9 +86,9 @@ Components never mix status colors themselves. The shared utility
 
 Alert, MessageBar, Badge and NotificationItem all compose
 `feedbackToneStyles` and apply the `strata-feedback-tone--<tone>` class, so a
-tone looks identical everywhere. `neutral` deliberately resolves to editorial neutrals —
-use it for notices that carry no status semantics; do not confuse it with
-`info`.
+tone looks identical everywhere. `neutral` deliberately resolves to editorial
+neutrals — use it for notices that carry no status semantics; do not confuse it
+with `info`.
 
 Non-feedback components (Diff rows, ReviewChecklist marks, form validation
 borders, Button semantic colors) reference the `status*` tokens directly —
@@ -99,65 +118,74 @@ Light and dark palettes are designed independently: light uses soft tinted
 surfaces with deep legible inks; dark uses dark tinted surfaces with luminous
 inks — never an inversion of the light values.
 
+## Accent (on by default)
+
+A single accent — Radix Teal — lives in `tokens.json` under `accent` and ships
+**enabled**: `--strata-color-accent-link` and `--strata-color-accent-focus` are
+emitted for links, focus and selection, and must satisfy the contrast contract
+below. Setting `accent.enabled` to `false` removes the accent tokens;
+components degrade to ink-on-paper semantics. Components never reference accent
+tokens directly; consumers opt in. Disabling the accent never disables the
+semantic status palette — functional color is not the accent.
+
+## Special palettes (justified exceptions)
+
+These palettes are governed by `tokens.json` and the validator; they are not a
+second interface palette.
+
+- **`syntax` / `syntaxDocs`** — code and documentation highlighting. `syntax`
+  reuses Sand steps for component code blocks; `syntaxDocs` holds a curated
+  light/dark hex set for catalog documentation code, chosen for legibility on
+  `surfaceSubtle` (≥ 4.5:1 enforced). Consumed only via
+  `--strata-color-syntax-*` variables.
+- **`tagHue`** — taxonomy hues (red, orange, yellow, green, blue, indigo,
+  violet) emitted as `--strata-tag-<hue>-ink` / `-tint`, consumed only by
+  tag-like components. A hue never carries status meaning; a status never
+  borrows a taxonomy hue. `<html data-tag-hues="mono">` (or
+  `tagHue.enabled: false`) collapses them to the ink ramp.
+
+## Compatibility aliases (deprecated)
+
+The `monochrome` section of `tokens.json` is retained only as a compatibility
+shim: `black` and `white` keep emitting `--strata-color-black` /
+`--strata-color-white` for external consumers, but they resolve to the same
+values as `overlay` / `overlay-foreground` and new code must not use them. The
+former `gray*` ramp was removed — it had no consumers and duplicated the Sand
+primitive scale; the design-rules lint and the architecture tests prevent its
+return.
+
 ## Contrast contract
 
-Both `packages/tokens/validate.mjs` and `tooling/token-validator/check.mjs`
-enforce WCAG contrast on the token pairs:
+`packages/tokens/validate.mjs` (single source; `tooling/token-validator` is a
+delegating shim) enforces WCAG contrast on the real token pairs, in both
+themes:
 
+- Required semantic roles must exist and resolve for every theme.
 - Text (`textPrimary`, `textSecondary`) on every surface: **≥ 4.5:1**.
+- `overlayForeground` on `overlay`: **≥ 4.5:1**.
 - Status foreground and strong roles on every surface **and** on their own
   background: **≥ 4.5:1**.
 - Status accent on its background and on surfaces: **≥ 3:1**.
 - Status border on its background: **≥ 2:1**.
 - `focusRing` on `surfacePage`: **≥ 3:1** (also on default, raised, subtle).
-- Label text on `actionPrimary`: **≥ 4.5:1**.
+- Label text on `actionPrimary`/`actionHover`: **≥ 4.5:1**.
+- `accentLink` on all surfaces: **≥ 4.5:1**; `accentFocus` on `surfacePage`:
+  **≥ 3:1**.
+- `syntax` and `syntaxDocs` inks on `surfaceSubtle`: **≥ 4.5:1**.
+- `tagHue` ink on its tint and on every surface: **≥ 4.5:1**.
 
-`focusRing` must also reach **≥ 3:1** on the default, raised and subtle
-surfaces. When the accent is enabled (the default), `accent.*.link` must reach
-**≥ 4.5:1** on all surfaces and `accent.*.focus` **≥ 3:1** on the page surface.
-
-## Taxonomy hues (independent of status)
-
-`tokens.tagHue` is the only other chromatic family: seven hues (red, orange,
-yellow, green, blue, indigo, violet) plus `neutral`, exposed as
-`--strata-tag-<hue>-ink` / `-tint`. They exist solely to tell tags, categories
-and labels apart and are consumed only by tag-like components. Every ink must
-reach 4.5:1 on its tint and on both surfaces (enforced by
-`tooling/token-validator`). A hue never carries status meaning and a status
-never borrows a taxonomy hue. `<html data-tag-hues="mono">` (or
-`tagHue.enabled: false`) collapses them to the ink ramp.
-
-## Monochrome aliases (deprecated)
-
-The `monochrome` section of `tokens.json` is retained only as a compatibility
-shim: `black` and `white` keep emitting `--strata-color-black` /
-`--strata-color-white` for external consumers, but they are aliases of the
-semantic `overlay` / `overlay-foreground` roles and new code must not use
-them. The former `gray*` ramp was removed — it had no consumers and duplicated
-the Sand primitive scale. The retired `strictMonochrome` status mode was
-removed with the Radix foundations contract: statuses are always the
-chromatic five-role family above, and the non-color cues (icons,
-`aria-invalid`, text labels) are what keep them distinguishable regardless of
-palette.
-
-## Accent (on by default)
-
-A single accent — the second ink, fountain-pen blue — lives in `tokens.json`
-under `accent` and ships **enabled**: `--strata-color-accent-link` and
-`--strata-color-accent-focus` are emitted for links, focus and selection, and
-must satisfy the contrast contract above. Setting `accent.enabled` to `false`
-removes the accent tokens; components degrade to ink-on-paper. Components
-never reference accent tokens directly; consumers opt in. Disabling the accent
-never disables the semantic status palette — functional color is not the
-accent.
+Borders (`borderSubtle`/`borderStrong`) are hairlines, not sole component
+identifiers — focus rings, labels and status borders carry the identification
+role, so they are not held to the 3:1 non-text threshold.
 
 ## Hardcoded colors
 
 Functional and interface colors must come from the token system. Literal hex,
-`rgb()`/`rgba()` or per-component `color-mix()` palettes for status colors are
-not allowed. The only justified exceptions are self-contained scales with
-their own meaning (data visualizations, syntax palettes already tokenized in
-`syntax`/`syntaxDocs`, external brand assets).
+`rgb()`/`rgba()`/`hsl()` values and per-component palettes are forbidden in
+`packages/components` and `integrations/aspnet/src` (enforced by
+`tooling/lint/design-rules.mjs`). The only justified exceptions are
+self-contained scales with their own meaning (data visualizations) and the
+token-governed `syntax`/`syntaxDocs`/`tagHue` palettes above.
 
-**If a screen stays coherent with every non-gray pixel removed, it is behaving
-correctly.**
+**If a screen stays coherent with every non-neutral pixel removed, it is
+behaving correctly.**
