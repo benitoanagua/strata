@@ -28,7 +28,7 @@ Defined for both `light` and `dark`; every pair is contrast-validated.
 | Group    | Roles                                                                                                                |
 | -------- | -------------------------------------------------------------------------------------------------------------------- |
 | Text     | `textPrimary`, `textSecondary`                                                                                       |
-| Surfaces | `surfacePage`, `surfaceDefault`, `surfaceRaised`, `surfaceSubtle`, `surfaceHover`, `surfaceSelected`                 |
+| Surfaces | `surfacePage`, `surfaceDefault`, `surfaceRaised`, `surfaceSubtle`, `surfaceHover`, `surfaceSelected` (accent-tinted) |
 | Actions  | `actionPrimary`, `actionHover`, `actionForeground`                                                                   |
 | Borders  | `borderSubtle`, `borderStrong`                                                                                       |
 | Focus    | `focusRing`                                                                                                          |
@@ -43,6 +43,11 @@ is carried by size, weight and spacing, not by a third ink.
 
 `overlay`/`overlayForeground` resolve to fixed dark/light values in both
 themes — a scrim stays dark over dark UI, and inverse ink stays light.
+
+`surfaceSelected` is the chromatic interaction surface: it resolves to a Teal
+tint (`teal.4` light / `tealDark.4` dark) so selected navigation, tabs,
+options and rows read as accent states rather than another neutral step.
+Hover stays neutral — selection, not emphasis, carries the hue.
 
 ## Light and dark
 
