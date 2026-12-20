@@ -42,7 +42,10 @@ const resolveColor = (value) => {
 
   const family = match[1];
   const step = match[2];
-  const color = palettes[family]?.[family + step];
+  const radixKey = family.endsWith("Dark")
+    ? family.slice(0, -4) + step + "Dark"
+    : family + step;
+  const color = palettes[family]?.[radixKey];
 
   if (!color) {
     throw new Error("Unknown Radix color reference: " + value);
