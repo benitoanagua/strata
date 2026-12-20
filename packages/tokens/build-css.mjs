@@ -84,19 +84,7 @@ for (const [key, value] of Object.entries(tokens.font)) {
 for (const [key, value] of Object.entries(tokens.scale)) {
   vars.push("--strata-radius-" + key + ": " + value.radius + "px;");
   vars.push("--strata-border-" + key + ": " + value.border + "px;");
-  vars.push(
-    "--strata-elevation-" +
-      key +
-      ": " +
-      (value.elevation
-        ? "0 " +
-          Math.max(1, value.elevation / 2) +
-          "px " +
-          Math.max(2, value.elevation * 4) +
-          "px rgba(0,0,0,0.14)"
-        : "none") +
-      ";",
-  );
+  vars.push("--strata-elevation-" + key + ": none;");
 }
 
 for (const [key, value] of Object.entries(tokens.monochrome ?? {})) {
@@ -144,6 +132,10 @@ for (const [key, value] of Object.entries(tokens.icon)) {
 
 for (const [key, value] of Object.entries(tokens.controlHeight ?? {})) {
   vars.push("--strata-control-height-" + kebab(key) + ": " + value + "px;");
+}
+
+for (const [key, value] of Object.entries(tokens.zIndex ?? {})) {
+  vars.push("--strata-z-" + kebab(key) + ": " + value + ";");
 }
 
 const themeVars = (theme) => {

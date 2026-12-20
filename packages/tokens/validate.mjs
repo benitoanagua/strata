@@ -116,8 +116,42 @@ for (const family of tokens.radix.families) {
   }
 }
 
+const requiredSemanticRoles = [
+  "textPrimary",
+  "textSecondary",
+  "surfacePage",
+  "surfaceDefault",
+  "surfaceRaised",
+  "surfaceSubtle",
+  "surfaceHover",
+  "surfaceSelected",
+  "actionPrimary",
+  "actionHover",
+  "actionForeground",
+  "borderSubtle",
+  "borderStrong",
+  "focusRing",
+  "overlay",
+  "overlayForeground",
+];
+
 for (const theme of ["light", "dark"]) {
   const semantic = tokens.semantic[theme];
+
+  for (const role of requiredSemanticRoles) {
+    if (typeof semantic?.[role] !== "string") {
+      throw new Error(theme + " is missing required semantic role: " + role);
+    }
+    resolve(semantic[role]);
+  }
+
+  if (
+    contrast(resolve(semantic.overlayForeground), resolve(semantic.overlay)) <
+    4.5
+  ) {
+    throw new Error(theme + " overlay foreground fails contrast on overlay");
+  }
+
   const surfaces = [
     "surfacePage",
     "surfaceDefault",
@@ -244,6 +278,27 @@ for (const theme of ["light", "dark"]) {
   if (shadowKeys !== "card,modal,popover") {
     throw new Error(
       "Elevation tokens must define card, popover and modal for " + theme,
+    );
+  }
+}
+
+const zOrder = [
+  ["sticky", "stickyActive"],
+  ["stickyActive", "floatingControl"],
+  ["floatingControl", "progress"],
+  ["modal", "modalContent"],
+  ["modalContent", "drawer"],
+  ["drawer", "messageBar"],
+  ["messageBar", "popover"],
+  ["popover", "overlayPanel"],
+  ["overlayPanel", "alert"],
+  ["alert", "dragOverlay"],
+];
+
+for (const [lower, upper] of zOrder) {
+  if (!(tokens.zIndex?.[lower] < tokens.zIndex?.[upper])) {
+    throw new Error(
+      "z-index contract failed: " + lower + " must sit below " + upper,
     );
   }
 }
