@@ -31,6 +31,7 @@
     mountStrataElement,
     type StrataMountHandle,
   } from "./lib/renderer";
+  import tokens from "@strata-design-system/tokens/tokens.json";
 
   type Route =
     | { kind: "component"; id: string }
@@ -102,6 +103,32 @@
   ];
   const foundationSteps = Array.from({ length: 12 }, (_, index) => index + 1);
   const foundationThemes = ["light", "dark"];
+
+  const kebab = (name: string) =>
+    name.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+
+  const foundationTypeScale = Object.entries(tokens.typography).map(
+    ([name, spec]) => ({
+      cssName: kebab(name),
+      label: name,
+      ...spec,
+    }),
+  );
+  const foundationSpacing = Object.entries(tokens.spacing).map(
+    ([name, px]) => ({ name, px }),
+  );
+  const foundationMotionDurations = Object.entries(tokens.motion);
+  const foundationMotionEasings = Object.entries(tokens.ease);
+  const foundationSemanticSwatches = [
+    { label: "Page", role: "surface-page" },
+    { label: "Raised", role: "surface-raised" },
+    { label: "Subtle", role: "surface-subtle" },
+    { label: "Hover", role: "surface-hover" },
+    { label: "Selected", role: "surface-selected" },
+    { label: "Action", role: "action-primary" },
+    { label: "Border", role: "border-subtle" },
+    { label: "Focus", role: "focus-ring" },
+  ];
 
   let selectedEntry = $derived(
     route.kind === "component" ? entryById(route.id) : undefined,
@@ -674,6 +701,31 @@
               <button class="foundation-focus-demo">Focus treatment</button>
             </article>
           </div>
+
+          <div class="foundation-theme-compare">
+            {#each foundationThemes as theme}
+              <article class="foundation-theme-panel" data-theme={theme}>
+                <header>
+                  <span class="foundation-token-label"
+                    >{theme.toUpperCase()}</span
+                  >
+                  <strong>{theme === "light" ? "Paper" : "Ink"}</strong>
+                </header>
+                <div class="foundation-theme-swatches">
+                  {#each foundationSemanticSwatches as swatch}
+                    <div
+                      class="foundation-theme-swatch"
+                      style={"background: var(--strata-color-" +
+                        swatch.role +
+                        "); border: 1px solid var(--strata-color-border-subtle)"}
+                    >
+                      <span>{swatch.label}</span>
+                    </div>
+                  {/each}
+                </div>
+              </article>
+            {/each}
+          </div>
         </section>
 
         <section
@@ -752,6 +804,104 @@
                   style={"border-radius: var(--strata-radius-" + size + ")"}
                 ></div>
                 <span>{size}</span>
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-type-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">05 / TYPOGRAPHY</p>
+              <h2 id="foundation-type-title">Type scale</h2>
+            </div>
+            <p>Hierarchy carried by size, weight and tracking.</p>
+          </div>
+
+          <div class="foundation-type-list">
+            {#each foundationTypeScale as spec}
+              <div class="foundation-type-row">
+                <span class="foundation-type-name">{spec.label}</span>
+                <span
+                  class="foundation-type-specimen"
+                  style={"font: var(--strata-type-" +
+                    spec.cssName +
+                    ") var(--strata-font-sans); letter-spacing: var(--strata-type-" +
+                    spec.cssName +
+                    "-tracking)"}
+                  >Ag</span
+                >
+                <span class="foundation-type-meta"
+                  >{spec.size}px / {spec.lineHeight}px · {spec.weight} ·
+                  {spec.letterSpacing}px</span
+                >
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-space-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">06 / SPACING</p>
+              <h2 id="foundation-space-title">Space scale</h2>
+            </div>
+            <p>Rhythm in 4 px increments on a perceptual ramp.</p>
+          </div>
+
+          <div class="foundation-space-list">
+            {#each foundationSpacing as step}
+              <div class="foundation-space-row">
+                <span
+                  class="foundation-space-bar"
+                  style={"width: var(--strata-space-" + step.name + ")"}
+                ></span>
+                <span class="foundation-space-name">space-{step.name}</span>
+                <span class="foundation-space-px">{step.px}px</span>
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-motion-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">07 / MOTION</p>
+              <h2 id="foundation-motion-title">Durations and easing</h2>
+            </div>
+            <p>Short, purposeful transitions; reduced motion is respected.</p>
+          </div>
+
+          <div class="foundation-motion-grid">
+            {#each foundationMotionDurations as [name, ms]}
+              <div class="foundation-motion-card">
+                <span class="foundation-token-label"
+                  >{name.toUpperCase()}</span
+                >
+                <strong>{ms}ms</strong>
+                <span class="foundation-motion-easing"
+                  >var(--strata-motion-{name})</span
+                >
+              </div>
+            {/each}
+            {#each foundationMotionEasings as [name, curve]}
+              <div class="foundation-motion-card">
+                <span class="foundation-token-label"
+                  >{name.toUpperCase()} EASE</span
+                >
+                <strong class="foundation-motion-curve">{curve}</strong>
+                <span class="foundation-motion-easing"
+                  >var(--strata-ease-{name})</span
+                >
               </div>
             {/each}
           </div>
