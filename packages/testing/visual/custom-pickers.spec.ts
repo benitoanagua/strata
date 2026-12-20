@@ -16,7 +16,7 @@ test.describe("strata-select custom picker", () => {
 
     const trigger = host.locator(".strata-select__trigger");
     const box = await trigger.boundingBox();
-    expect(Math.round(box!.height)).toBe(44);
+    expect(Math.round(box!.height)).toBe(40);
     const chevron = host.locator(
       '.strata-select__trigger iconify-icon[icon="carbon:chevron-down"]',
     );
@@ -110,7 +110,7 @@ test.describe("strata-date-field custom calendar", () => {
 
     const field = host.locator(".strata-field");
     const box = await field.boundingBox();
-    expect(Math.round(box!.height)).toBe(44);
+    expect(Math.round(box!.height)).toBe(40);
     const trigger = host.locator(".strata-date-field__trigger");
     await expect(
       trigger.locator('iconify-icon[icon="carbon:calendar"]'),
