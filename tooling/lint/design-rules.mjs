@@ -40,8 +40,9 @@ const allowedRadiusSelectors = [
 // (popover, modal, drawer, snackbar) may use the shadow tokens, and only
 // through var(--strata-shadow-*): no literal shadows anywhere.
 const allowedShadow = /^none$/;
-const shadowToken = /^var\(--strata-shadow-(popover|modal)\)$/;
+const shadowToken = /^var\(--strata-shadow-(card|popover|modal)\)$/;
 const floatingLayerFiles = [
+  "Card.css",
   "Popover.ts",
   "Modal.css",
   "Drawer.css",
@@ -111,7 +112,7 @@ function checkFile(file) {
           );
       } else if (!allowedShadow.test(value))
         violations.push(
-          `${file}:${n} box-shadow must be "none" or var(--strata-shadow-popover|modal) on a floating layer`,
+          `${file}:${n} box-shadow must be "none" or a semantic card/popover/modal shadow token on an approved surface`,
         );
     }
     const radius = line.match(/border-radius\s*:\s*([^;]+)/);
