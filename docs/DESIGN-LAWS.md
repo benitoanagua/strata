@@ -1,60 +1,61 @@
 # STRATA Design Laws
 
-## 1. Scale Law
+## 1. Scale and geometry
 
-**Physical scale determines structural weight — through filetes, space and a gentle radius, never resting elevation.**
+**Physical scale determines structural weight through spacing, filetes and a gentle radius; semantic elevation describes actual spatial layering.**
 
-`micro → small → medium → large → hero`
+\`micro → small → medium → large → hero\`
 
-Radius grows monotonically with physical size: `0 / 2 / 4 / 8 / 12 px`. It is **affordance, not decoration**: things you touch or open (controls, overlays, cards, modals) soften; editorial structure (filetes, tables, prose blocks, full-bleed bands) stays at `micro` (0). Nested radii follow _inner = outer − padding_ and never exceed the parent. Borders are filetes of 0, 0.5 or 1 px, also monotonic. **Resting elevation is 0**: `--strata-elevation-*` always resolves to `none`, and separation comes from hairlines, whitespace and tonal surfaces, in the manner of the LaTeX CVs. Circular shapes are allowed only where geometry demands it, via an explicit allowlist enforced by `tooling/lint/design-rules.mjs`: the switch thumb (`.strata-switch__thumb`), carousel pagination dots (`.strata-carousel__dot`), button ripple and spinner effects, `.strata-spinner` (in `StrataBase` and the standalone Spinner component), card author avatars, the notification and timeline status dots (`.marker`), the review checklist status mark (`.mark`), and the editor frame status dot (`.status::before`). Everything else uses the scale like any other control.
+Radius grows monotonically: \`0 / 2 / 4 / 8 / 12 px\`. It is affordance, not decoration. Editorial structure (tables, prose, dividers and full-bleed bands) stays square; controls and interactive surfaces may use the scale. Nested radii follow inner = outer − padding and never exceed the parent. Borders use 0, 0.5 or 1 px tokens.
 
-**Floating layers are the one exception to "no shadow".** A surface that physically floats above the page (popover, modal, drawer, snackbar) may cast a _paper shadow_ — two soft layers tinted with the ink color, always paired with its hairline, as one sheet laid over another. Shadows come only from `--strata-shadow-popover` and `--strata-shadow-modal`; literal shadows are forbidden, resting components never use them, and the lint enforces a file allowlist. Shadows never carry importance, only z-order.
+## 2. Balanced elevation
 
-## 2. Emphasis Law
+**Depth clarifies hierarchy; it is not decoration.**
 
-**Semantic importance does not override physical scale.**
+STRATA uses four semantic levels: none, card, popover and modal. Cards may use a restrained resting shadow when separation cannot be achieved clearly with tonal surfaces and borders. Popovers and modals receive stronger layered shadows. Shadows must use \`--strata-shadow-card\`, \`--strata-shadow-popover\` or \`--strata-shadow-modal\`; literal component shadows are forbidden. The physical \`--strata-elevation-*\` scale remains zero and is not a substitute for semantic layer tokens.
 
-Primary actions use typography, contrast and semantic color before adding structural weight. A small button does not become a card because it is important.
+## 3. Color architecture
 
-## 3. Monotone Law
+**Radix supplies the scales. STRATA defines the roles. Components consume STRATA semantics.**
 
-**One tonal family — ink on paper — establishes structure.**
+The primitive foundation is Radix Colors 3.0.0:
 
-Neutrals are not pure gray: they share a single warm hue at very low chroma, so the interface reads as ink on paper rather than as a screen. The ramp follows the ink of the editorial CVs, warmed: ink `#1B1915`, mid `#3A3731`, soft `#6B665C`, pale `#9A9487`, divisor `#D2CDC1`, on ivory paper `#FBFAF6` (raised `#F4F2EC`, subtle `#F0EEE8`), mirrored for dark surfaces (page `#15130F`, text `#EDE8DC`). Hierarchy is carried by tone, size and weight, not hue. `tokens.monochrome` may not exceed a small chroma budget, enforced by `packages/tokens/validate.mjs`.
+- **Sand**: warm neutral surfaces, borders and text.
+- **Teal**: primary identity, links, focus and actions.
+- **Red, Amber, Green and Blue**: destructive/error, warning, success and informational feedback.
 
-## 4. Accent Law
+Each selected family has Light and Dark scales. The package generator resolves these primitives at build time. Radix is not a runtime dependency of consumers. Public component styles must never reference primitive Radix tokens or hard-coded colors.
 
-**Color is an exception, never a system.**
+The semantic contract includes page/surface roles, foreground roles, borders, actions, focus and functional feedback. Semantic tokens are stable even if the underlying palette changes.
 
-STRATA has no general-purpose spectrum. The seven-color family system was removed; there is no `spectrum` token group and components may not reference it. The only rainbow is the scoped **taxonomy exception** below.
+## 4. Accessible color use
 
-- A **single accent — the second ink —** is enabled by default and defined in `tokens.accent` (fountain-pen blue: `#2C4A6E` light, `#9DB6D6` dark). It is reserved for links, the focus ring, text selection and the active-state indicator; it never fills surfaces or buttons. It emits `--strata-color-accent-link` / `--strata-color-accent-focus`, which must satisfy the WCAG AA contrast contract. Disabling it (`tokens.accent.enabled: false`) must leave the interface fully comprehensible.
-- **Functional status colors** (`status-error`, `status-warning`, `status-success`, `status-info`) are the only other hues, deliberately desaturated. Each status ships a five-role family — foreground, background, border, accent and strong — defined per theme in `tokens.json` and consumed through `feedback-styles.ts` (`--strata-feedback-*`) or directly as `status*` tokens. They are always accompanied by an icon, underline, weight or filete — never color alone.
-- **Color is obligatory when its absence reduces clarity.** Semantic color must be used for destructive actions, success confirmation, warnings and states needing attention — including solid surfaces when the action warrants high emphasis. It is never decoration, never the sole signal, and never a reason to drain the weight of active variants into disabled-looking treatments. The full component-level rules live in `COMPONENT-UX-CONTRACT.md`.
-- **Taxonomy exception (`tokens.tagHue`)**: seven hues (red, orange, yellow, green, blue, indigo, violet) plus `neutral` exist solely to tell tags, categories and labels apart. They are exposed as `--strata-tag-<hue>-ink` / `-tint`, consumed only by tag-like components (`strata-tag`, `strata-tag-list`, `strata-filter-bar`, comment role badges, entry/article kickers), and every ink must reach 4.5:1 on its tint and on both surfaces (enforced by `tooling/token-validator`). A hue never carries meaning alone: the label text is always rendered. `hue="auto"` derives a stable hue from the label. Set `<html data-tag-hues="mono">` (or `tagHue.enabled: false`) to collapse them to the ink ramp.
-- If the accent, status and taxonomy colors can be removed without breaking comprehension, the interface is correct.
-- **Syntax highlighting has two scopes.** Component UI code samples use `--strata-color-syntax-*` tokens (keyword/attr/string/comment) drawn from the grayscale ink ramp — distinction by shade, weight and style, never hue. **Catalog documentation code blocks are the documented exception**: they use the chromatic `tokens.syntaxDocs` palette (keyword/string/comment/number/function/tag/attrName per light/dark), still tokenized in `packages/tokens`, still contrast-checked ≥4.5:1 on `surfaceSubtle` by `tooling/token-validator`, and consumed only by the catalog's `CodeExample` block through Shiki `ThemeRegistration`s built from those tokens — never raw hex in component CSS. The palette is functional (it teaches code structure), fixed, and identical for every component; it is not a per-component or per-hue system.
+Color never carries meaning alone. Status treatments pair hue with text, iconography, shape or a border. Links remain identifiable, focus indicators remain visible, and disabled states must not be confused with active or selected states.
 
-Decision note: STRATA is _monotone-led with one spot ink_. The default theme emits one accent hue (the second ink), the three desaturated status colors and the scoped taxonomy hues; everything else is the warm ink/paper family.
+Text must meet WCAG 2.2 AA contrast (4.5:1 for normal text, 3:1 for large text). Non-text controls and focus indicators must meet the applicable 3:1 contrast requirement. Validate actual foreground/background pairs in both themes; a palette's intended role is not an accessibility certification.
 
-## 5. Typography Law
+## 5. Typography
 
 **Typography carries hierarchy before containers do.**
 
-Source Serif 4 is the reading family (body text). Source Sans 3 is the interface family (dashboards, menus, navigation). Source Code Pro is reserved for tags, numerical/data contexts and similar machine-like elements where tabular alignment improves scanning. Fonts are loaded from Google Fonts, never bundled in the repository.
+Source Serif 4 is the reading family. Source Sans 3 is the interface family. Source Code Pro is reserved for code, identifiers and aligned data. Fonts load from Google Fonts and are never bundled.
 
-Sizes come from `--strata-type-*` tokens only. Interface and section headings stay modest (≤24 px), medium weight, and may carry a hairline filete, mirroring the section titles of the LaTeX CVs. **One bounded exception — the display tier** (`display-large` 34 px, `display-medium` 28 px) exists only for editorial moments: article titles and landing headlines, always in Source Serif 4 with `font-optical-sizing: auto` and `text-wrap: balance`. It is never used for interface chrome. Reading measure is capped near 70 `ch`.
+Sizes come from \`--strata-type-*\` tokens. Interface headings stay modest (≤24 px); display sizes are reserved for editorial titles. Reading measure is capped near 70ch.
 
-## 6. Iconography Law
+## 6. Iconography
 
-Iconify is used directly. `@iconify-json/carbon` is the only permitted icon collection.
+Iconify is used directly. \`@iconify-json/carbon\` is the only permitted icon collection. Icons align to text baselines and use the shared icon-size tokens.
 
-## 7. Editorial Law
+## 7. Editorial composition
 
-Use whitespace, columns, metadata and simple dividers before adding another container. Dividers may be solid, double or dashed.
+Use whitespace, columns, metadata and simple dividers before adding another container. Use tonal surfaces and subtle borders to distinguish groups without nesting unnecessary cards.
 
-## 8. Motion Law
+## 8. Motion
 
 **Motion explains change; it never decorates.**
 
-Durations are `--strata-motion-fast|normal|slow` (120/180/280 ms) and curves are `--strata-ease-standard` (state changes), `--strata-ease-enter` (things arriving) and `--strata-ease-exit` (things leaving, shorter than entry). Components must use these tokens, not literal curves for new work. The editorial signatures are: links and filetes that _draw_ or thicken instead of appearing, tonal hover rather than displacement, a 0.5 px press on buttons, and floating layers that rise a few pixels while fading in. Under `prefers-reduced-motion: reduce` every `--strata-motion-*` collapses to `0ms` and component animations are disabled.
+Durations are \`--strata-motion-fast|normal|slow\` and curves are \`--strata-ease-standard\`, \`--strata-ease-enter\` and \`--strata-ease-exit\`. Components use these tokens rather than literal curves. Under \`prefers-reduced-motion: reduce\`, motion durations collapse to zero and non-essential animations are disabled.
+
+## 9. Theming
+
+Light, Dark and Auto are first-class modes. Components consume the same semantic variables in every theme. Theme changes must not require component-specific overrides, flash an incorrect theme on first paint, or change component APIs.

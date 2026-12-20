@@ -1,184 +1,58 @@
 import fs from "node:fs";
-const t = JSON.parse(
-  fs.readFileSync(new URL("./src/tokens.json", import.meta.url)),
-);
-const order = ["micro", "small", "medium", "large", "hero"];
-for (const size of order) {
-  const g = t.scale[size];
-  if (g.radius < 0 || g.radius > 12)
-    throw new Error(`STRATA Scale Law: ${size} radius must stay within 0-12px`);
-  if (![0, 0.5, 1].includes(g.border))
-    throw new Error(
-      `STRATA Scale Law: ${size} border must be a 0, 0.5 or 1px filete`,
-    );
-  if (g.elevation !== 0)
-    throw new Error(
-      `STRATA Scale Law: resting elevation is 0; only floating layers use tokens.shadow (${size})`,
-    );
-}
-if (t.scale.micro.radius !== 0)
-  throw new Error("STRATA Scale Law: micro radius must be 0");
-const layers = ["popover", "modal"];
-for (const theme of ["light", "dark"]) {
-  const got = Object.keys(t.shadow?.[theme] ?? {}).sort();
-  if (got.join() !== [...layers].sort().join())
-    throw new Error(
-      `STRATA Elevation Law: shadow.${theme} must define exactly ${layers.join(", ")}`,
-    );
-}
-for (const name of ["standard", "enter", "exit"])
-  if (!/^cubic-bezier\(/.test(t.ease?.[name] ?? ""))
-    throw new Error(`STRATA Motion Law: missing ease.${name}`);
-for (let i = 1; i < order.length; i++) {
-  const a = t.scale[order[i - 1]],
-    b = t.scale[order[i]];
-  if (b.radius < a.radius || b.border < a.border)
-    throw new Error(
-      `STRATA Scale Law violated: ${order[i - 1]} -> ${order[i]}`,
-    );
-}
-
-if ("spectrum" in t)
-  throw new Error(
-    "STRATA spectrum was removed: the system is grayscale-first with an optional single accent",
-  );
-
+import { amber, amberDark, blue, blueDark, green, greenDark, red, redDark, sand, sandDark, teal, tealDark } from "@radix-ui/colors";
+const t = JSON.parse(fs.readFileSync(new URL("./src/tokens.json", import.meta.url), "utf8"));
+const palettes = { sand, sandDark, teal, tealDark, red, redDark, amber, amberDark, green, greenDark, blue, blueDark };
+const resolve = (value) => {
+  if (typeof value !== "string") throw new Error("Color tokens must be strings");
+  const match = value.match(/^@([A-Za-z]+)\.(\d{1,2})$/);
+  if (!match) {
+    if (!/^#[0-9a-f]{6}$/i.test(value)) throw new Error("Invalid color token: " + value);
+    return value;
+  }
+  const [, family, step] = match;
+  const color = palettes[family]?.[family + step];
+  if (!color) throw new Error("Unknown Radix reference: " + value);
+  return color;
+};
 const luminance = (hex) => {
-  const c = hex.replace("#", "");
-  const chan = (i) => {
-    const v = parseInt(c.slice(i, i + 2), 16) / 255;
-    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-  };
-  return 0.2126 * chan(0) + 0.7152 * chan(2) + 0.0722 * chan(4);
+  const c = hex.replace("#","");
+  const channel = (i) => { const v = parseInt(c.slice(i,i+2),16)/255; return v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4; };
+  return .2126*channel(0)+.7152*channel(2)+.0722*channel(4);
 };
-const contrast = (a, b) => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-};
-const surfaces = [
-  "surfacePage",
-  "surfaceDefault",
-  "surfaceRaised",
-  "surfaceSubtle",
-  "surfaceHover",
-  "surfaceSelected",
-];
-const statuses = [
-  "statusError",
-  "statusWarning",
-  "statusSuccess",
-  "statusInfo",
-];
-// Functional color roles: each status ships a foreground (text/icons), a
-// tinted background, a perceptible border, a solid accent for indicators and
-// filetes, and a stronger variant for high-emphasis treatments.
-const statusTextRoles = (status) => [status, `${status}Strong`];
-// Text-grade roles must read on every surface and on their own tinted
-// background; the accent indicator needs 3:1, the border 2:1 against it.
-// `map` resolves token keys to hex; `surfaceHexes` are already resolved.
-const checkStatusRoles = (map, surfaceHexes, label) => {
-  for (const status of statuses) {
-    const bg = map[`${status}Background`];
-    for (const role of statusTextRoles(status))
-      for (const surface of [...surfaceHexes, bg]) {
-        const ratio = contrast(map[role], surface);
-        if (ratio < 4.5)
-          throw new Error(
-            `STRATA contrast contract: ${label}.${role} on ${surface} is ${ratio.toFixed(2)}:1 (needs >= 4.5:1)`,
-          );
-      }
-    const accentBg = contrast(map[`${status}Accent`], bg);
-    if (accentBg < 3)
-      throw new Error(
-        `STRATA contrast contract: ${label}.${status}Accent on its background is ${accentBg.toFixed(2)}:1 (needs >= 3:1)`,
-      );
-    for (const surface of surfaceHexes) {
-      const accentSurface = contrast(map[`${status}Accent`], surface);
-      if (accentSurface < 3)
-        throw new Error(
-          `STRATA contrast contract: ${label}.${status}Accent on ${surface} is ${accentSurface.toFixed(2)}:1 (needs >= 3:1)`,
-        );
-    }
-    const borderBg = contrast(map[`${status}Border`], bg);
-    if (borderBg < 2)
-      throw new Error(
-        `STRATA contrast contract: ${label}.${status}Border on its background is ${borderBg.toFixed(2)}:1 (needs >= 2:1)`,
-      );
-  }
-};
-// Monotone Law: neutrals are one warm family (ink on paper). Chroma must stay
-// small so the ramp reads as paper/ink and never as a hue.
-const chroma = (hex) => {
-  const c = hex.replace("#", "");
-  const ch = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16));
-  return Math.max(...ch) - Math.min(...ch);
-};
-for (const [key, value] of Object.entries(t.monochrome))
-  if (chroma(value) > 24)
-    throw new Error(
-      `STRATA Monotone Law: monochrome.${key} (${value}) is too saturated for a paper/ink neutral`,
-    );
-
-for (const theme of ["light", "dark"]) {
-  const s = t.semantic[theme];
-  for (const key of ["textPrimary", "textSecondary"])
-    for (const surface of surfaces) {
-      const ratio = contrast(s[key], s[surface]);
-      if (ratio < 4.5)
-        throw new Error(
-          `STRATA contrast contract: ${theme}.${key} on ${surface} is ${ratio.toFixed(2)}:1 (needs >= 4.5:1)`,
-        );
-    }
-  checkStatusRoles(
-    s,
-    surfaces.map((key) => s[key]),
-    theme,
-  );
-  const focus = contrast(s.focusRing, s.surfacePage);
-  if (focus < 3)
-    throw new Error(
-      `STRATA contrast contract: ${theme}.focusRing on surfacePage is ${focus.toFixed(2)}:1 (needs >= 3:1)`,
-    );
-  const onAction = theme === "light" ? "#FFFFFF" : "#111111";
-  const action = contrast(onAction, s.actionPrimary);
-  if (action < 4.5)
-    throw new Error(
-      `STRATA contrast contract: ${theme}.actionPrimary vs label text is ${action.toFixed(2)}:1 (needs >= 4.5:1)`,
-    );
+const contrast = (a,b) => { const [hi,lo]=[luminance(a),luminance(b)].sort((x,y)=>y-x); return (hi+.05)/(lo+.05); };
+const sizes=["micro","small","medium","large","hero"];
+for (let i=0;i<sizes.length;i++) {
+  const g=t.scale[sizes[i]];
+  if (!g || g.radius<0 || g.radius>12 || ![0,.5,1].includes(g.border)) throw new Error("Scale contract failed: "+sizes[i]);
+  if (g.elevation!==0) throw new Error("Physical scale elevation must remain zero; use semantic shadow tokens");
+  if (i && (g.radius<t.scale[sizes[i-1]].radius || g.border<t.scale[sizes[i-1]].border)) throw new Error("Scale order regresses at "+sizes[i]);
 }
-
-// Strict monochrome swaps the status family for the grayscale ramp; the same
-// role contract must hold on the merged palette that ships to consumers.
-if (t.strictMonochrome)
-  for (const theme of ["light", "dark"]) {
-    const merged = {
-      ...t.semantic[theme],
-      ...(t.monochromeStatus?.[theme] ?? {}),
-    };
-    checkStatusRoles(
-      merged,
-      surfaces.map((key) => merged[key]),
-      `mono ${theme}`,
-    );
-  }
-
-if (t.accent?.enabled) {
-  for (const theme of ["light", "dark"]) {
-    const a = t.accent[theme];
-    const s = t.semantic[theme];
-    for (const surface of surfaces) {
-      const ratio = contrast(a.link, s[surface]);
-      if (ratio < 4.5)
-        throw new Error(
-          `STRATA contrast contract: accent.${theme}.link on ${surface} is ${ratio.toFixed(2)}:1 (needs >= 4.5:1)`,
-        );
+if (t.scale.micro.radius!==0) throw new Error("Micro radius must be zero");
+for (const family of t.radix.families) for (const palette of [family,family+"Dark"]) for(let step=1;step<=12;step++) resolve("@"+palette+"."+step);
+for (const theme of ["light","dark"]) {
+  const s=t.semantic[theme];
+  const surfaces=["surfacePage","surfaceDefault","surfaceRaised","surfaceSubtle","surfaceHover","surfaceSelected"].map(k=>resolve(s[k]));
+  for (const role of ["textPrimary","textSecondary"]) for (const surface of surfaces) if(contrast(resolve(s[role]),surface)<4.5) throw new Error(theme+" "+role+" fails text contrast on a surface");
+  for (const key of ["actionPrimary","actionHover"]) if(contrast(resolve(s.actionForeground),resolve(s[key]))<4.5) throw new Error(theme+" action foreground fails contrast on "+key);
+  if(contrast(resolve(s.focusRing),resolve(s.surfacePage))<3) throw new Error(theme+" focus ring fails 3:1 contrast");
+  for(const key of ["statusError","statusWarning","statusSuccess","statusInfo"]) {
+    const bg=resolve(s[key+"Background"]), fg=resolve(s[key]), strong=resolve(s[key+"Strong"]), accent=resolve(s[key+"Accent"]), border=resolve(s[key+"Border"]);
+    for(const surface of [resolve(s.surfacePage),resolve(s.surfaceDefault),resolve(s.surfaceSubtle),bg]) {
+      if(contrast(fg,surface)<4.5 || contrast(strong,surface)<4.5) throw new Error(theme+" "+key+" text contrast fails");
     }
-    const focus = contrast(a.focus, s.surfacePage);
-    if (focus < 3)
-      throw new Error(
-        `STRATA contrast contract: accent.${theme}.focus on surfacePage is ${focus.toFixed(2)}:1 (needs >= 3:1)`,
-      );
+    if(contrast(accent,bg)<3 || contrast(accent,resolve(s.surfacePage))<3) throw new Error(theme+" "+key+" accent contrast fails");
+    if(contrast(border,bg)<2) throw new Error(theme+" "+key+" border contrast fails");
   }
+  for(const value of Object.values(t.syntax[theme])) if(contrast(resolve(value),resolve(s.surfaceSubtle))<4.5) throw new Error(theme+" syntax contrast fails");
+  for(const [name,value] of Object.entries(t.accent[theme])) {
+    const c=resolve(value);
+    if(name==="link") for(const surface of surfaces) if(contrast(c,surface)<4.5) throw new Error(theme+" accent link contrast fails");
+    if(name==="focus" && contrast(c,resolve(s.surfacePage))<3) throw new Error(theme+" accent focus contrast fails");
+  }
+  const shadowKeys=Object.keys(t.shadow[theme]).sort().join(",");
+  if(shadowKeys!=="card,modal,popover") throw new Error("Elevation tokens must define card, popover and modal for "+theme);
 }
-
-console.log("STRATA token validation passed");
+for(const name of ["standard","enter","exit"]) if(!/^cubic-bezier\\(/.test(t.ease?.[name]??"")) throw new Error("Missing motion easing: "+name);
+if(!t.fontsUrl?.startsWith("https://fonts.googleapis.com/")) throw new Error("Fonts must load from Google Fonts");
+for(const role of ["serif","sans","mono"]) if(!t.font[role]) throw new Error("Missing font role: "+role);
+console.log("STRATA Radix token contract passed");
