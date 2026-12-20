@@ -99,6 +99,9 @@ describe("strata-copy-field", () => {
     expect(sheet).toContain("gap: 8px");
     // Grid must stretch items to fill cell height (matching control heights)
     expect(sheet).toContain("align-items: stretch");
+    // strata-button host must fill the grid cell height
+    expect(sheet).toContain("strata-button");
+    expect(sheet).toContain("height: 100%");
   });
 
   it("value field uses flex layout for vertical centering of text", async () => {

@@ -32,6 +32,15 @@ export class StrataCopyField extends StrataElement {
         display: flex;
         align-items: center;
       }
+      /* strata-button renders into light DOM; its host element has no
+         explicit height, so force it to fill the grid cell to match the
+         value field's control height exactly. */
+      strata-button {
+        height: 100%;
+        width: 100%;
+        display: block;
+        contain: content;
+      }
       .status {
         min-height: 1.3em;
         color: var(--strata-color-text-secondary);
