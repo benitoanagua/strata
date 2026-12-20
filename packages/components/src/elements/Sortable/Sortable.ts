@@ -358,7 +358,7 @@ export class StrataSortable extends StrataElement {
     }
     const targetHost = this.hostFromPoint(event.clientX, event.clientY);
     if (!targetHost || !drag.placeholder) return;
-    const targetItems = targetHost.items();
+    const targetItems = targetHost.items().filter((item) => item !== drag.item);
     if (!targetItems.length) {
       targetHost.append(drag.placeholder);
       return;
