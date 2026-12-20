@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../src/elements/index.ts";
 
 type CopyField = HTMLElement & {
@@ -6,8 +6,18 @@ type CopyField = HTMLElement & {
   shadowRoot: ShadowRoot;
 };
 
+beforeEach(() => {
+  // Mock the Clipboard API so copy() can succeed in jsdom.
+  vi.stubGlobal("navigator", {
+    clipboard: {
+      writeText: vi.fn().mockResolvedValue(undefined),
+    },
+  } as unknown as Navigator);
+});
+
 afterEach(() => {
   document.body.innerHTML = "";
+  vi.unstubAllGlobals();
 });
 
 async function mount(markup: string) {
@@ -22,7 +32,7 @@ function getValueBox(cf: CopyField) {
 }
 
 function getCopyButton(cf: CopyField) {
-  return cf.shadowRoot.querySelector<HTMLElement>("button")!;
+  return cf.shadowRoot.querySelector<HTMLElement>("strata-button")!;
 }
 
 function getStyleSheet(cf: CopyField) {
@@ -31,25 +41,46 @@ function getStyleSheet(cf: CopyField) {
 }
 
 describe("strata-copy-field", () => {
-  it("value field and copy button share the same height declaration", async () => {
+  it("value field and copy button share the same control height", async () => {
     const cf = await mount(
       `<strata-copy-field label="ID" value="abc-123-def"></strata-copy-field>`,
     );
 
     const sheet = getStyleSheet(cf);
-    // Both .value and button should declare the same control height
+    // The .value field declares the medium control height
     expect(sheet).toContain("height: var(--strata-control-height-medium)");
-    // Verify the control height token is defined (40px = medium)
-    expect(sheet).toContain("--strata-control-height-medium: 40px");
+    // The strata-button is configured with size="medium" (40px min-height)
+    const button = getCopyButton(cf);
+    expect(button.getAttribute("size")).toBe("medium");
   });
 
-  it("uses the medium control height token for value and button", async () => {
+  it("uses the official strata-button component", async () => {
     const cf = await mount(
       `<strata-copy-field label="ID" value="abc-123-def"></strata-copy-field>`,
     );
 
-    const sheet = getStyleSheet(cf);
-    expect(sheet).toContain("var(--strata-control-height-medium)");
+    const button = getCopyButton(cf);
+    expect(button.tagName).toBe("STRATA-BUTTON");
+  });
+
+  it("strata-button receives the copy label text", async () => {
+    const cf = await mount(
+      `<strata-copy-field label="ID" value="abc-123-def"></strata-copy-field>`,
+    );
+
+    const button = getCopyButton(cf);
+    expect(button.getAttribute("label")).toContain("Copy");
+  });
+
+  it("strata-button uses medium size and elevated variant", async () => {
+    const cf = await mount(
+      `<strata-copy-field label="ID" value="abc-123-def"></strata-copy-field>`,
+    );
+
+    const button = getCopyButton(cf);
+    expect(button.getAttribute("size")).toBe("medium");
+    expect(button.getAttribute("variant")).toBe("elevated");
+    expect(button.getAttribute("color")).toBe("primary");
   });
 
   it("keeps horizontal gap and vertical centering in field container", async () => {
@@ -68,7 +99,6 @@ describe("strata-copy-field", () => {
     );
 
     const sheet = getStyleSheet(cf);
-    // The .value rule uses flex to center text vertically within the box
     expect(sheet).toContain(".value");
     expect(sheet).toContain("display: flex");
     expect(sheet).toContain("align-items: center");
@@ -101,9 +131,59 @@ describe("strata-copy-field", () => {
     );
 
     const sheet = getStyleSheet(cf);
-    // These overflow properties are declared on the .value rule
     expect(sheet).toContain("text-overflow: ellipsis");
     expect(sheet).toContain("overflow: hidden");
     expect(sheet).toContain("white-space: nowrap");
+  });
+
+  it("disables strata-button when CopyField is disabled", async () => {
+    const cf = await mount(
+      `<strata-copy-field disabled label="ID" value="abc-123-def"></strata-copy-field>`,
+    );
+
+    const button = getCopyButton(cf);
+    expect(button.getAttribute("disabled")).toBe("");
+  });
+
+  it("disables strata-button when there is no value", async () => {
+    const cf = await mount(
+      `<strata-copy-field label="ID" value=""></strata-copy-field>`,
+    );
+
+    const button = getCopyButton(cf);
+    expect(button.getAttribute("disabled")).toBe("");
+  });
+
+  it("does not execute copy when disabled", async () => {
+    const cf = await mount(
+      `<strata-copy-field disabled label="ID" value="abc-123-def"></strata-copy-field>`,
+    );
+
+    const copyEvents: string[] = [];
+    const errorEvents: string[] = [];
+    cf.addEventListener("strata-copy", () => copyEvents.push("strata-copy"));
+    cf.addEventListener("strata-copy-error", () =>
+      errorEvents.push("strata-copy-error"),
+    );
+
+    await (cf as unknown as { copy: () => Promise<void> }).copy();
+    await cf.updateComplete;
+
+    expect(copyEvents).toEqual([]);
+    expect(errorEvents).toEqual([]);
+  });
+
+  it("emits strata-copy when copy is invoked with a value", async () => {
+    const cf = await mount(
+      `<strata-copy-field label="ID" value="abc-123-def"></strata-copy-field>`,
+    );
+
+    const copyEvents: string[] = [];
+    cf.addEventListener("strata-copy", () => copyEvents.push("strata-copy"));
+
+    await (cf as unknown as { copy: () => Promise<void> }).copy();
+    await cf.updateComplete;
+
+    expect(copyEvents).toEqual(["strata-copy"]);
   });
 });

@@ -1,6 +1,7 @@
 import { css, html } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import "../Button/Button.js";
 
 /** Read-only value with an explicit copy action. */
 @customElement("strata-copy-field")
@@ -31,18 +32,6 @@ export class StrataCopyField extends StrataElement {
         display: flex;
         align-items: center;
       }
-      button {
-        height: var(--strata-control-height-medium);
-        padding: 8px 12px;
-        border: 1px solid var(--strata-color-border-subtle);
-        border-radius: var(--strata-radius-small);
-        background: var(--strata-color-surface-default);
-        color: var(--strata-color-text-primary);
-      }
-      button:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
-      }
       .status {
         min-height: 1.3em;
         color: var(--strata-color-text-secondary);
@@ -57,6 +46,10 @@ export class StrataCopyField extends StrataElement {
   @property({ type: String, attribute: "copied-label" }) copiedLabel = "";
   @property({ type: Boolean, reflect: true }) disabled = false;
   @state() private status = "";
+
+  private get buttonDisabled(): boolean {
+    return this.disabled || !this.value;
+  }
 
   private async copy() {
     if (this.disabled || !this.value) return;
@@ -106,13 +99,14 @@ export class StrataCopyField extends StrataElement {
         >
           ${this.value}<slot></slot>
         </code>
-        <button
-          type="button"
-          ?disabled=${this.disabled || !this.value}
+        <strata-button
+          variant="elevated"
+          size="medium"
+          color="primary"
+          ?disabled=${this.buttonDisabled}
+          label=${this.copyLabel || this.t("common.copy")}
           @click=${this.copy}
-        >
-          ${this.copyLabel || this.t("common.copy")}
-        </button>
+        ></strata-button>
       </div>
       <div class="status" role="status" aria-live="polite">${this.status}</div>
     `;
