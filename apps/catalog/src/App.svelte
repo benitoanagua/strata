@@ -100,10 +100,7 @@
     { name: "Green", family: "green", role: "Success" },
     { name: "Blue", family: "blue", role: "Information" },
   ];
-  const foundationSteps = Array.from(
-    { length: 12 },
-    (_, index) => index + 1,
-  );
+  const foundationSteps = Array.from({ length: 12 }, (_, index) => index + 1);
   const foundationThemes = ["light", "dark"];
 
   let selectedEntry = $derived(
