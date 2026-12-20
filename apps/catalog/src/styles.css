@@ -170,7 +170,7 @@ select:focus-visible {
 /* Global property Playground: this must remain available at desktop widths. */
 .playground-popover {
   position: fixed;
-  z-index: 80;
+  z-index: var(--strata-z-popover);
   top: 60px;
   right: 0;
   bottom: 0;
@@ -1756,6 +1756,33 @@ h1 {
   background: var(--strata-color-action-primary);
 }
 
+.foundation-z-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.foundation-z-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 90px;
+  align-items: center;
+  gap: 14px;
+}
+
+.foundation-z-track {
+  display: block;
+  height: 10px;
+  border-radius: var(--strata-radius-small);
+  background: var(--strata-color-action-primary);
+}
+
+.foundation-layout-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
 .foundation-motion-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1846,7 +1873,8 @@ h1 {
   }
 
   .foundation-icon-row,
-  .foundation-control-row {
+  .foundation-control-row,
+  .foundation-z-row {
     grid-template-columns: 1fr;
     gap: 4px;
   }

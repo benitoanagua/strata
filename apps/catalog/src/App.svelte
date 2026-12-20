@@ -130,7 +130,9 @@
     { label: "Action", role: "action-primary" },
     { label: "Border", role: "border-subtle" },
     { label: "Focus", role: "focus-ring" },
+    { label: "Overlay", role: "overlay" },
   ];
+  const foundationZLayers = Object.entries(tokens.zIndex);
 
   let selectedEntry = $derived(
     route.kind === "component" ? entryById(route.id) : undefined,
@@ -809,6 +811,15 @@
               </div>
             {/each}
           </div>
+
+          <div class="foundation-layout-row">
+            {#each Object.entries(tokens.editorial) as [name, value]}
+              <div class="foundation-control-row">
+                <span class="foundation-space-name">editorial-{name}</span>
+                <span class="foundation-space-px">{value}px</span>
+              </div>
+            {/each}
+          </div>
         </section>
 
         <section
@@ -967,6 +978,35 @@
                 ></span>
                 <span class="foundation-space-name">{name}</span>
                 <span class="foundation-space-px">{px}px</span>
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-layers-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">10 / LAYERS</p>
+              <h2 id="foundation-layers-title">Z-index contract</h2>
+            </div>
+            <p>
+              Page-level stacking uses named tokens; local stacking stays inside
+              components.
+            </p>
+          </div>
+
+          <div class="foundation-z-list">
+            {#each foundationZLayers as [name, value]}
+              <div class="foundation-z-row">
+                <span class="foundation-space-name">z-{name}</span>
+                <span
+                  class="foundation-z-track"
+                  style={"width: " + Math.min(100, Number(value) / 10) + "%"}
+                ></span>
+                <span class="foundation-space-px">{value}</span>
               </div>
             {/each}
           </div>
