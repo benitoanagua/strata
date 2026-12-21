@@ -71,6 +71,15 @@ const primitiveColorToken = /--strata-primitive-[\w-]+/;
 // for intra-component stacking contexts only.
 const literalZIndex = /z-index\s*:\s*(?:[2-9]\d|\d{3,})/;
 
+// Caracteres usados como sustitutos de iconos (símbolos geométricos y de
+// acción que nunca deberían renderizarse como tipografía). STRATA usa
+// iconos oficiales de Carbon vía `iconify-icon`. Esta lista cubre los
+// sustitutos más comunes; los caracteres de uso editorial legítimo (p. ej.
+// separadores en texto de usuario) se excluyen comprobando que no estén en
+// comentarios ni sean meros separadores de frase.
+const unicodeIconSubstitutes = /[✓✔✕×●○•◉◎◌]/;
+const iconCaretOrArrow = />\s*[⌄›↗←→↑↓]\s*</;
+
 // Generated artifacts synced from @strata-design-system/tokens / @strata-design-system/prose.
 const GENERATED = /^strata-(tokens|fonts|prose)\.css$/;
 
@@ -120,6 +129,24 @@ function checkFile(file) {
       violations.push(
         `${file}:${n} Radix primitive token; components must consume semantic roles`,
       );
+    const trimmed = line.trimStart();
+    const isComment =
+      trimmed.startsWith("//") ||
+      trimmed.startsWith("/*") ||
+      trimmed.startsWith("*") ||
+      (trimmed.includes("/*") && trimmed.includes("*/"));
+    if (!isComment) {
+      if (unicodeIconSubstitutes.test(line)) {
+        violations.push(
+          `${file}:${n} Unicode icon substitute; use an official Carbon icon via iconify-icon`,
+        );
+      }
+      if (iconCaretOrArrow.test(line)) {
+        violations.push(
+          `${file}:${n} Unicode caret/arrow used as icon; use an official Carbon icon via iconify-icon`,
+        );
+      }
+    }
     if (literalZIndex.test(line))
       violations.push(
         `${file}:${n} literal page-level z-index; use a --strata-z-* token (locals < 20 are exempt)`,
