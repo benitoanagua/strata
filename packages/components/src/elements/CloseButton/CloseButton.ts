@@ -17,8 +17,8 @@ export class StrataCloseButton extends StrataElement {
       button {
         display: inline-grid;
         place-items: center;
-        width: var(--strata-control-height-medium);
-        height: var(--strata-control-height-medium);
+        width: var(--strata-control-height-small);
+        height: var(--strata-control-height-small);
         padding: 0;
         border: var(--strata-border-medium) solid
           var(--strata-color-border-subtle);

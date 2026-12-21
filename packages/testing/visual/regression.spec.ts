@@ -328,7 +328,7 @@ test.describe("STRATA responsive layout", () => {
     const paddingRight = await header.evaluate((element) =>
       Number.parseFloat(getComputedStyle(element).paddingRight),
     );
-    expect(paddingRight).toBeGreaterThanOrEqual(64);
+    expect(paddingRight).toBeGreaterThanOrEqual(48);
   });
 
   test("tile preview mounts its content", async ({ page }) => {

@@ -41,7 +41,7 @@ export const strataComponentStyles = css`
   ::target-text {
     background: color-mix(
       in srgb,
-      var(--strata-color-surfaceSelected) 22%,
+      var(--strata-color-action-primary) 20%,
       transparent
     );
     color: var(--strata-color-text-primary);
