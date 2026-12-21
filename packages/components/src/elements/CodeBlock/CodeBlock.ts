@@ -64,6 +64,12 @@ export class StrataCodeBlock extends StrataElement {
         font: var(--strata-type-label-small) var(--strata-font-sans);
         color: var(--strata-color-text-secondary);
       }
+      .status--success {
+        color: var(--strata-color-status-success);
+      }
+      .status--error {
+        color: var(--strata-color-status-error);
+      }
     `,
   ];
 
@@ -73,6 +79,7 @@ export class StrataCodeBlock extends StrataElement {
   @property({ type: String }) label = "";
   @property({ type: Boolean }) copyable = true;
   @state() private status = "";
+  @state() private _statusKind: "success" | "error" | "" = "";
 
   private get meta(): string {
     return this.filename || this.language;
@@ -96,6 +103,7 @@ export class StrataCodeBlock extends StrataElement {
         if (!copied) throw new Error("Clipboard unavailable");
       }
       this.status = this.t("common.copied");
+      this._statusKind = "success";
       this.dispatchEvent(
         new CustomEvent("strata-copy", {
           bubbles: true,
@@ -104,6 +112,7 @@ export class StrataCodeBlock extends StrataElement {
         }),
       );
     } catch {
+      this._statusKind = "error";
       this.status = this.t("common.copyFailed");
     }
   }
@@ -135,7 +144,18 @@ export class StrataCodeBlock extends StrataElement {
           tabindex="0"
           aria-label=${this.label || this.t("control.codeBlock")}
         ><code>${this.code}</code></pre>
-        ${this.status ? html`<div class="status" role="status">${this.status}</div>` : nothing}
+        ${
+          this.status
+            ? html`<div
+                class=${`status${
+                  this._statusKind ? " status--" + this._statusKind : ""
+                }`}
+                role="status"
+              >
+                ${this.status}
+              </div>`
+            : nothing
+        }
       </div>
     `;
   }

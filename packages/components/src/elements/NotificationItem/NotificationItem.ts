@@ -38,6 +38,20 @@ export class StrataNotificationItem extends StrataElement {
         color: var(--strata-color-text-secondary);
         font: var(--strata-type-label-small) var(--strata-font-sans);
       }
+      /* El texto de estado coincide cromáticamente con el indicador de nivel:
+         nunca un indicador coloreado con etiqueta monocromática. */
+      article[data-level="info"] .state {
+        color: var(--strata-color-status-info);
+      }
+      article[data-level="success"] .state {
+        color: var(--strata-color-status-success);
+      }
+      article[data-level="warning"] .state {
+        color: var(--strata-color-status-warning);
+      }
+      article[data-level="error"] .state {
+        color: var(--strata-color-status-error);
+      }
       h3,
       p,
       time {

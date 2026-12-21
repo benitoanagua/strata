@@ -50,6 +50,12 @@ export class StrataCopyField extends StrataElement {
         color: var(--strata-color-text-secondary);
         font: var(--strata-type-label-small) var(--strata-font-sans);
       }
+      .status--success {
+        color: var(--strata-color-status-success);
+      }
+      .status--error {
+        color: var(--strata-color-status-error);
+      }
     `,
   ];
 
@@ -59,6 +65,7 @@ export class StrataCopyField extends StrataElement {
   @property({ type: String, attribute: "copied-label" }) copiedLabel = "";
   @property({ type: Boolean, reflect: true }) disabled = false;
   @state() private status = "";
+  @state() private _statusKind: "success" | "error" | "" = "";
 
   private get buttonDisabled(): boolean {
     return this.disabled || !this.value;
@@ -97,6 +104,7 @@ export class StrataCopyField extends StrataElement {
       }
 
       this.status = this.copiedLabel || this.t("common.copied");
+      this._statusKind = "success";
       this.dispatchEvent(
         new CustomEvent("strata-copy", {
           bubbles: true,
@@ -105,6 +113,7 @@ export class StrataCopyField extends StrataElement {
         }),
       );
     } catch {
+      this._statusKind = "error";
       this.status = this.t("common.copyValueFailed");
       this.dispatchEvent(
         new CustomEvent("strata-copy-error", {
@@ -134,7 +143,13 @@ export class StrataCopyField extends StrataElement {
           @click=${this.copy}
         ></strata-button>
       </div>
-      <div class="status" role="status" aria-live="polite">${this.status}</div>
+      <div
+        class=${`status${this._statusKind ? " status--" + this._statusKind : ""}`}
+        role="status"
+        aria-live="polite"
+      >
+        ${this.status}
+      </div>
     `;
   }
 }
