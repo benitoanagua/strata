@@ -3,6 +3,8 @@ import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { safeHref } from "../../utils/items.js";
 import { arrayProp } from "../../utils/array-prop.js";
+import "../Checkbox/Checkbox.js";
+import "../Button/Button.js";
 
 export interface StrataFacetOption {
   label: string;
@@ -45,25 +47,12 @@ export class StrataFacetPanel extends StrataElement {
         gap: 8px;
         font: var(--strata-type-label-medium) var(--strata-font-sans);
       }
-      input {
-        accent-color: var(--strata-color-action-primary);
-      }
       .count {
         margin-inline-start: auto;
         color: var(--strata-color-text-secondary);
         font-variant-numeric: tabular-nums;
       }
-      button {
-        justify-self: start;
-        min-height: 40px;
-        padding: 8px 14px;
-        border: 1px solid var(--strata-color-border-subtle);
-        border-radius: var(--strata-radius-small);
-        background: var(--strata-color-surface-raised);
-        color: inherit;
-      }
-      button:focus-visible,
-      input:focus-visible {
+      button:focus-visible {
         outline: 2px solid var(--strata-color-focus-ring);
         outline-offset: 2px;
       }
@@ -87,25 +76,45 @@ export class StrataFacetPanel extends StrataElement {
         (f) =>
           html`<fieldset>
             <legend>${f.label}</legend>
-            ${f.options.map(
-              (o) =>
-                html`<label
-                  ><input
-                    type="checkbox"
-                    name=${f.name}
-                    value=${o.value}
-                    .checked=${(this.selected[f.name] || []).includes(o.value)}
-                  />
-                  <span>${o.label}</span
-                  >${o.count === undefined ? "" : html`<span class="count">${o.count}</span>`}</label
-                >`,
-            )}
+            ${f.options.map((o) => {
+              const checked = (this.selected[f.name] || []).includes(o.value);
+              return html`<strata-checkbox
+                name=${f.name}
+                value=${o.value}
+                ?checked=${checked}
+                @strata-change=${() => this.toggleOption(f.name, o.value)}
+              >
+                ${o.label}
+                ${
+                  o.count === undefined
+                    ? ""
+                    : html`<span class="count">${o.count}</span>`
+                }
+              </strata-checkbox>`;
+            })}
           </fieldset>`,
       )}
       <slot></slot>
-      <button type="submit">
-        ${this.submitLabel || this.t("facet.apply")}
-      </button>
+      <strata-button
+        type="submit"
+        variant="filled"
+        size="small"
+        label=${this.submitLabel || this.t("facet.apply")}
+      ></strata-button>
     </form>`;
+  }
+
+  private toggleOption(facetName: string, value: string) {
+    const selected = new Set(this.selected[facetName] || []);
+    if (selected.has(value)) selected.delete(value);
+    else selected.add(value);
+    this.selected = { ...this.selected, [facetName]: [...selected] };
+    this.dispatchEvent(
+      new CustomEvent("strata-change", {
+        bubbles: true,
+        composed: true,
+        detail: { facet: facetName, value, selected: this.selected },
+      }),
+    );
   }
 }
