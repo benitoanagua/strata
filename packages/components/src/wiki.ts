@@ -107,7 +107,6 @@ export { StrataSearchResult } from "./elements/SearchResult/SearchResult.js";
 export { StrataContextSwitcher } from "./elements/ContextSwitcher/ContextSwitcher.js";
 export { StrataNotificationItem } from "./elements/NotificationItem/NotificationItem.js";
 export { StrataAuditEvent } from "./elements/AuditEvent/AuditEvent.js";
-export { StrataAuditTimeline } from "./elements/AuditTimeline/AuditTimeline.js";
 export { StrataCodeBlock } from "./elements/CodeBlock/CodeBlock.js";
 export { StrataCorrection } from "./elements/Correction/Correction.js";
 export { StrataStat } from "./elements/Stat/Stat.js";

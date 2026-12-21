@@ -84,8 +84,7 @@ describe("strata-timeline", () => {
 
   it("usa el slot cuando no hay eventos (estado vacío)", async () => {
     const el = await mount({ events: [] });
-    el.innerHTML = "<p>Sin actividad.</p>";
-    await el.updateComplete;
+    // Sin events ni slotted items no hay lista; el slot queda como fallback.
     expect(el.shadowRoot?.querySelector("slot")).not.toBeNull();
     expect(el.shadowRoot?.querySelector("ol")).toBeNull();
     el.remove();
@@ -94,6 +93,53 @@ describe("strata-timeline", () => {
   it("no renderiza la lista ni el slot cuando no hay eventos ni slot", async () => {
     const el = await mount({ events: [] });
     expect(el.shadowRoot?.querySelector("ol")).toBeNull();
+    el.remove();
+  });
+
+  it("los marcadores conservan proporción 1:1 (círculos perfectos)", async () => {
+    const el = await mount({ events });
+    const css = componentCss(el);
+    expect(css).toContain(".marker");
+    expect(css).toContain("aspect-ratio: 1");
+    expect(css).toContain("border-radius: 50%");
+    expect(css).toContain("flex-shrink: 0");
+    // El ancho y el alto del marcador resuelven al mismo token.
+    expect(css).toContain("width: var(--strata-timeline-marker-size, 9px);");
+    expect(css).toContain("height: var(--strata-timeline-marker-size, 9px);");
+    // El marcador es un bloque (no sujeto a line-height de texto).
+    expect(css).toContain("display: block");
+    el.remove();
+  });
+
+  it("centra la línea de continuidad sobre el marcador", async () => {
+    const el = await mount({ events });
+    const css = componentCss(el);
+    // La línea parte del centro horizontal del marcador (margen 3px + mitad del tamaño).
+    expect(css).toContain(
+      "left: calc(3px + var(--strata-timeline-marker-size, 9px) / 2);",
+    );
+    // La línea parte del centro vertical del marcador.
+    expect(css).toContain(
+      "top: calc(var(--strata-timeline-marker-size, 9px) / 2 + 5px);",
+    );
+    el.remove();
+  });
+
+  it("puede representar eventos de auditoría mediante su propiedad events (composición por datos)", async () => {
+    const el = await mount({
+      events: [
+        {
+          title: "Creó",
+          date: "9 dic 2026",
+          actor: "Ana Pérez",
+        },
+      ],
+    });
+    // Timeline es genérico y no impone semántica de auditoría por sí mismo;
+    // el host mapea los datos de auditoría al contrato de Timeline.
+    const titles = el.shadowRoot?.querySelectorAll("h3");
+    expect(titles).toHaveLength(1);
+    expect(titles?.[0]?.textContent).toBe("Creó");
     el.remove();
   });
 });

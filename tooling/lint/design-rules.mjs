@@ -36,8 +36,7 @@ const allowedRadiusSelectors = [
   { files: ["Spinner.ts"], selectors: [".strata-spinner"] },
   // Timeline event dot.
   { files: ["Timeline.ts"], selectors: [".marker"] },
-  // Audit timeline event dot.
-  { files: ["AuditTimeline.ts"], selectors: [".marker"] },
+
   // Provenance relation marker dot.
   { files: ["Provenance.ts"], selectors: [".marker"] },
   // Editor frame status dot.

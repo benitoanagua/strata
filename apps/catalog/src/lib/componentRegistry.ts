@@ -2645,63 +2645,6 @@ const catalogEntries: CatalogEntrySeed[] = [
       "Audit data is immutable and server-authoritative; never pass records the current viewer is not authorized to inspect.",
   },
   {
-    id: "audit-timeline",
-    name: "AuditTimeline",
-    category: "Data & Content",
-    tagName: "strata-audit-timeline",
-    description:
-      "Secuencia cronológica de registros de auditoría. Reutiliza strata-timeline como estructura y strata-audit-event por registro (composición AuditTimeline → Timeline → AuditEvent).",
-    maturity: "beta",
-    controls: [
-      list(
-        "events",
-        "Events (JSON)",
-        JSON.stringify([
-          {
-            actor: "Ana Pérez",
-            action: "Creó",
-            target: "Artículo 42",
-            date: "9 dic 2026, 10:15",
-            type: "create",
-            eventId: "evt-001",
-            correlationId: "corr-001",
-          },
-          {
-            actor: "Ana Pérez",
-            action: "Actualizó",
-            target: "Artículo 42",
-            date: "10 dic 2026, 14:32",
-            type: "update",
-            details: "Se modificó la clasificación.",
-            eventId: "evt-002",
-            correlationId: "corr-001",
-          },
-          {
-            actor: "Carlos Méndez",
-            action: "Eliminó",
-            target: "Borrador viejo",
-            date: "11 dic 2026, 09:00",
-            type: "delete",
-            eventId: "evt-003",
-            correlationId: "corr-002",
-          },
-          {
-            actor: "Ana Pérez",
-            action: "Aprobó",
-            target: "Artículo 42",
-            date: "12 dic 2026, 11:45",
-            type: "approve",
-            eventId: "evt-004",
-            correlationId: "corr-001",
-          },
-        ]),
-      ),
-    ],
-    a11y: "Lista cronológica de registros inmutables; cada evento conserva su propia jerarquía y contraste.",
-    notes:
-      "AuditTimeline compone strata-timeline (estructura) con strata-audit-event (registro). El orden cronológico y la selección de eventos son responsabilidad del host.",
-  },
-  {
     id: "cursor-pagination",
     name: "CursorPagination",
     category: "Navigation",

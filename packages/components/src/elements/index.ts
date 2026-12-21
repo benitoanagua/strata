@@ -111,10 +111,6 @@ export {
   type StrataAuditEventType,
   type StrataAuditEventVariant,
 } from "./AuditEvent/AuditEvent.js";
-export {
-  StrataAuditTimeline,
-  type StrataAuditTimelineEvent,
-} from "./AuditTimeline/AuditTimeline.js";
 
 export {
   StrataAvatar,
@@ -284,7 +280,6 @@ declare global {
     "strata-context-switcher": import("./ContextSwitcher/ContextSwitcher.js").StrataContextSwitcher;
     "strata-notification-item": import("./NotificationItem/NotificationItem.js").StrataNotificationItem;
     "strata-audit-event": import("./AuditEvent/AuditEvent.js").StrataAuditEvent;
-    "strata-audit-timeline": import("./AuditTimeline/AuditTimeline.js").StrataAuditTimeline;
     "strata-avatar": import("./Avatar/Avatar.js").StrataAvatar;
     "strata-breadcrumb": import("./Breadcrumb/Breadcrumb.js").StrataBreadcrumb;
     "strata-menu": import("./Menu/Menu.js").StrataMenu;
