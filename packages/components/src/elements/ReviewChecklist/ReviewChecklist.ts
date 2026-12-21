@@ -46,21 +46,19 @@ export class StrataReviewChecklist extends StrataElement {
       li:hover {
         background: var(--strata-color-surface-hover);
       }
-      /* Indicador: círculo geométricamente perfecto en todo estado, tema y
-         contenedor. No se deforma aunque el texto ocupe varias líneas. */
+      /* Indicador: silueta compacta y estable, sin contenedor circular
+         decorativo que compita con el símbolo. El tamaño sigue el token de
+         iconografía del sistema y el color comunica el estado. */
       .mark {
-        width: 18px;
-        height: 18px;
-        min-width: 18px;
-        min-height: 18px;
+        width: var(--strata-icon-small);
+        height: var(--strata-icon-small);
+        min-width: var(--strata-icon-small);
+        min-height: var(--strata-icon-small);
         box-sizing: border-box;
         aspect-ratio: 1 / 1;
         flex-shrink: 0;
         display: grid;
         place-items: center;
-        border: 1px solid var(--strata-color-border-strong);
-        border-radius: 50%;
-        font-size: 12px;
       }
       .mark iconify-icon {
         font-size: 1em;
@@ -68,27 +66,23 @@ export class StrataReviewChecklist extends StrataElement {
         height: 1em;
         display: inline-block;
       }
-      /* Passed: verde semántico, check visible, fondo muy sutil. */
+      /* Passed: verde semántico, check visible, sin contenedor. */
       [data-status="passed"] .mark {
-        background: var(--strata-color-status-success-background);
-        border-color: var(--strata-color-status-success-border);
-        color: var(--strata-color-status-success-accent);
+        color: var(--strata-color-status-success);
       }
       [data-status="passed"] .status {
         color: var(--strata-color-status-success);
       }
-      /* Pending: ámbar semántico, claramente distinto de un error. */
+      /* Pending: ámbar suave, claramente distinto de un error. */
       [data-status="pending"] .mark {
-        background: var(--strata-color-status-warning-background);
-        border-color: var(--strata-color-status-warning-border);
-        color: var(--strata-color-status-warning-accent);
+        color: var(--strata-color-status-warning);
       }
       [data-status="pending"] .status {
         color: var(--strata-color-status-warning);
       }
-      /* Pending bloqueante: advertencia destacada, sin confundirse con error. */
+      /* Pending bloqueante: ámbar con mayor énfasis, sin confundirse con
+         error. */
       [data-status="pending"][data-blocking="true"] .mark {
-        border-color: var(--strata-color-status-warning-accent);
         color: var(--strata-color-status-warning-strong);
       }
       [data-status="pending"][data-blocking="true"] .status {
@@ -97,17 +91,13 @@ export class StrataReviewChecklist extends StrataElement {
       /* Failed: rojo semántico, iconografía de error, nunca confundido con
          pending. */
       [data-status="failed"] .mark {
-        background: var(--strata-color-status-error-background);
-        border-color: var(--strata-color-status-error-border);
-        color: var(--strata-color-status-error-accent);
+        color: var(--strata-color-status-error);
       }
       [data-status="failed"] .status {
         color: var(--strata-color-status-error);
       }
       /* Not applicable: neutro, menor prominencia, siempre legible. */
       [data-status="not-applicable"] .mark {
-        background: var(--strata-color-surface-subtle);
-        border-color: var(--strata-color-border-subtle);
         color: var(--strata-color-text-secondary);
       }
       [data-status="not-applicable"] .status {

@@ -24,32 +24,29 @@ const items = [
 
 describe("strata-review-checklist refinement", () => {
   it("keeps marks perfectly circular (no oval deformation)", () => {
-    expect(checklistCss).toContain("width: 18px");
-    expect(checklistCss).toContain("height: 18px");
-    expect(checklistCss).toContain("min-width: 18px");
-    expect(checklistCss).toContain("min-height: 18px");
+    expect(checklistCss).toContain("var(--strata-icon-small)");
     expect(checklistCss).toContain("box-sizing: border-box");
     expect(checklistCss).toContain("aspect-ratio: 1 / 1");
     expect(checklistCss).toContain("flex-shrink: 0");
-    expect(checklistCss).toContain("border-radius: 50%");
     expect(checklistCss).toContain("place-items: center");
     expect(checklistCss).toContain(".mark iconify-icon");
+    // No circular container border that competes with the symbol.
+    expect(checklistCss).not.toMatch(/\.mark\s*\{[^}]*border:/);
+    expect(checklistCss).not.toMatch(/\.mark\s*\{[^}]*border-radius:/);
     // Never allow text-driven deformation: every dimension is locked.
     expect(allCss).not.toMatch(/mark\s*\{[^}]*width:\s*auto/);
   });
 
   it("consumes semantic status tokens, never literal HEX colors", () => {
     expect(checklistCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-    expect(checklistCss).toContain("--strata-color-status-success-background");
-    expect(checklistCss).toContain("--strata-color-status-success-border");
-    expect(checklistCss).toContain("--strata-color-status-success-accent");
-    expect(checklistCss).toContain("--strata-color-status-warning-background");
-    expect(checklistCss).toContain("--strata-color-status-warning-border");
-    expect(checklistCss).toContain("--strata-color-status-warning-accent");
+    expect(checklistCss).toContain("--strata-color-status-success");
+    expect(checklistCss).toContain("--strata-color-status-warning");
     expect(checklistCss).toContain("--strata-color-status-warning-strong");
-    expect(checklistCss).toContain("--strata-color-status-error-background");
-    expect(checklistCss).toContain("--strata-color-status-error-border");
-    expect(checklistCss).toContain("--strata-color-status-error-accent");
+    expect(checklistCss).toContain("--strata-color-status-error");
+    // No literal colors and no filled/badge surfaces on the mark.
+    expect(checklistCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(checklistCss).not.toMatch(/\.mark\s*\{[^}]*background:/);
+    expect(checklistCss).not.toMatch(/\.mark\s*\{[^}]*border:/);
   });
 
   it("distinguishes pending blocking from pending non-blocking", () => {
@@ -57,13 +54,10 @@ describe("strata-review-checklist refinement", () => {
       '[data-status="pending"][data-blocking="true"]',
     );
     expect(checklistCss).toContain("--strata-color-status-warning-strong");
-    expect(checklistCss).toContain("--strata-color-status-warning-accent");
   });
 
   it("treats not-applicable as a neutral low-prominence state", () => {
     expect(checklistCss).toContain('[data-status="not-applicable"] .mark');
-    expect(checklistCss).toContain("--strata-color-surface-subtle");
-    expect(checklistCss).toContain("--strata-color-border-subtle");
     expect(checklistCss).toContain("--strata-color-text-secondary");
   });
 
