@@ -106,7 +106,15 @@ export {
   type StrataContextOption,
 } from "./ContextSwitcher/ContextSwitcher.js";
 export { StrataNotificationItem } from "./NotificationItem/NotificationItem.js";
-export { StrataAuditEvent } from "./AuditEvent/AuditEvent.js";
+export {
+  StrataAuditEvent,
+  type StrataAuditEventType,
+  type StrataAuditEventVariant,
+} from "./AuditEvent/AuditEvent.js";
+export {
+  StrataAuditTimeline,
+  type StrataAuditTimelineEvent,
+} from "./AuditTimeline/AuditTimeline.js";
 
 export {
   StrataAvatar,

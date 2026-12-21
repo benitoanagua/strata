@@ -2626,10 +2626,41 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("details", "Details", "Se modificó la clasificación."),
       text("eventId", "Event ID", "evt_123"),
       text("correlationId", "Correlation ID", "corr_456"),
+      select("type", "Type", "info", [
+        "create",
+        "update",
+        "delete",
+        "approve",
+        "review",
+        "info",
+      ]),
+      select("variant", "Variant", "default", [
+        "default",
+        "compact",
+        "detailed",
+      ]),
     ],
     a11y: "Semantic article with readable event description and machine identifiers.",
     notes:
       "Audit data is immutable and server-authoritative; never pass records the current viewer is not authorized to inspect.",
+  },
+  {
+    id: "audit-timeline",
+    name: "AuditTimeline",
+    category: "Data & Content",
+    tagName: "strata-audit-timeline",
+    description:
+      "Secuencia cronológica de registros de auditoría. Reutiliza strata-audit-event por registro y añade indicadores de continuidad temporal.",
+    maturity: "beta",
+    controls: [],
+    slotHtml:
+      '<strata-audit-event actor="Ana Pérez" action="Creó" target="Artículo 42" date="9 dic 2026, 10:15" type="create" event-id="evt-001" correlation-id="corr-001"></strata-audit-event>' +
+      '<strata-audit-event actor="Ana Pérez" action="Actualizó" target="Artículo 42" date="10 dic 2026, 14:32" type="update" details="Se modificó la clasificación." event-id="evt-002" correlation-id="corr-001"></strata-audit-event>' +
+      '<strata-audit-event actor="Carlos Méndez" action="Eliminó" target="Borrador viejo" date="11 dic 2026, 09:00" type="delete" event-id="evt-003" correlation-id="corr-002"></strata-audit-event>' +
+      '<strata-audit-event actor="Ana Pérez" action="Aprobó" target="Artículo 42" date="12 dic 2026, 11:45" type="approve" event-id="evt-004" correlation-id="corr-001"></strata-audit-event>',
+    a11y: "Lista cronológica de registros inmutables; cada evento conserva su propia jerarquía y contraste.",
+    notes:
+      "El orden cronológico y la selección de eventos son responsabilidad del host; este componente solo los presenta con indicadores de continuidad.",
   },
   {
     id: "cursor-pagination",
