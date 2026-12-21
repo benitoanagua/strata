@@ -100,7 +100,7 @@ describe("strata-timeline", () => {
     const el = await mount({ events });
     const css = componentCss(el);
     expect(css).toContain(".marker");
-    expect(css).toContain("aspect-ratio: 1");
+    expect(css).toContain("aspect-ratio: 1 / 1");
     expect(css).toContain("border-radius: 50%");
     expect(css).toContain("flex-shrink: 0");
     // El ancho y el alto del marcador resuelven al mismo token.
@@ -111,17 +111,53 @@ describe("strata-timeline", () => {
     el.remove();
   });
 
-  it("centra la línea de continuidad sobre el marcador", async () => {
+  it("no tiene desplazamientos horizontales contradictorios entre marcador y línea", async () => {
     const el = await mount({ events });
     const css = componentCss(el);
-    // La línea parte del centro horizontal del marcador (margen 3px + mitad del tamaño).
+    // El marcador no lleva margen izquierdo que desplace su centro respecto
+    // a la columna Grid.
+    expect(css).not.toContain("margin: 5px 0 0 3px");
+    expect(css).toContain("margin: 5px 0 0 0;");
+    // La línea se posiciona a partir de la mitad del tamaño del marcador
+    // (centro de la columna Grid), sin sumar márgenes ajenos al grid.
     expect(css).toContain(
+      "left: calc(var(--strata-timeline-marker-size, 9px) / 2);",
+    );
+    expect(css).not.toContain(
       "left: calc(3px + var(--strata-timeline-marker-size, 9px) / 2);",
+    );
+    // La primera columna del grid tiene exactamente el ancho del marcador
+    // (Prettier puede romper la línea; se verifica el inicio de la declaración).
+    expect(css).toContain(
+      "grid-template-columns: var(--strata-timeline-marker-size",
+    );
+    el.remove();
+  });
+
+  it("centra la línea de continuidad sobre el marcador mediante la columna Grid", async () => {
+    const el = await mount({ events });
+    const css = componentCss(el);
+    // La línea parte del centro horizontal del marcador (mitad del tamaño,
+    // centro de la columna Grid).
+    expect(css).toContain(
+      "left: calc(var(--strata-timeline-marker-size, 9px) / 2);",
     );
     // La línea parte del centro vertical del marcador.
     expect(css).toContain(
       "top: calc(var(--strata-timeline-marker-size, 9px) / 2 + 5px);",
     );
+    el.remove();
+  });
+
+  it("establece jerarquía explícita de capas: marcadores sobre la línea", async () => {
+    const el = await mount({ events });
+    const css = componentCss(el);
+    // La línea de continuidad va en capa inferior.
+    expect(css).toContain("li::after");
+    expect(css).toContain("z-index: 0");
+    // El marcador va en capa superior.
+    expect(css).toContain(".marker");
+    expect(css).toContain("z-index: 1");
     el.remove();
   });
 

@@ -22,9 +22,12 @@ export const timelineListStyles = css`
   }
   li {
     display: grid;
-    grid-template-columns: 16px minmax(0, 1fr);
+    grid-template-columns: var(--strata-timeline-marker-size, 9px) minmax(
+        0,
+        1fr
+      );
     gap: 10px;
-    padding: 0 0 16px 4px;
+    padding: 0 0 16px;
     position: relative;
   }
   li:last-child {
@@ -35,24 +38,29 @@ export const timelineListStyles = css`
     content: none;
   }
   /* Línea de continuidad temporal entre eventos. Se centra sobre el
-     marcador (3px de margen izquierdo + la mitad del tamaño del marcador). */
+     marcador usando la columna Grid como única referencia geométrica:
+     el eje de la línea está en el centro de la primera columna,
+     que tiene el mismo ancho que el marcador. */
   li::after {
     content: "";
     position: absolute;
-    left: calc(3px + var(--strata-timeline-marker-size, 9px) / 2);
+    left: calc(var(--strata-timeline-marker-size, 9px) / 2);
     top: calc(var(--strata-timeline-marker-size, 9px) / 2 + 5px);
     bottom: 0;
     width: 1px;
     background: var(--strata-color-border-subtle);
+    z-index: 0;
   }
   /* Marcador del acontecimiento: círculo perfecto, inalterable por grid,
-     flexbox, line-height o contenido. */
+     flexbox, line-height o contenido. Se sitúa en la primera columna
+     Grid sin márgenes horizontales; el eje del marcador y el de la línea
+     comparten exactamente la misma posición horizontal. */
   .marker {
     display: block;
     width: var(--strata-timeline-marker-size, 9px);
     height: var(--strata-timeline-marker-size, 9px);
-    aspect-ratio: 1;
-    margin: 5px 0 0 3px;
+    aspect-ratio: 1 / 1;
+    margin: 5px 0 0 0;
     border-radius: 50%;
     background: var(
       --strata-timeline-marker-color,
@@ -60,6 +68,7 @@ export const timelineListStyles = css`
     );
     box-sizing: border-box;
     flex-shrink: 0;
+    z-index: 1;
   }
   /* Contenedor del contenido del ítem. */
   .timeline-content {
