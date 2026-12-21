@@ -22,7 +22,7 @@ export class StrataReviewChecklist extends StrataElement {
     css`
       ul {
         display: grid;
-        gap: 12px;
+        gap: 10px;
         list-style: none;
         margin: 0;
         padding: 0;
@@ -32,23 +32,76 @@ export class StrataReviewChecklist extends StrataElement {
         grid-template-columns: 20px minmax(0, 1fr) auto;
         gap: 8px;
         align-items: start;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--strata-color-border-subtle);
       }
+      li:last-child {
+        border-bottom: 0;
+      }
+      li:hover {
+        background: var(--strata-color-surface-hover);
+      }
+      /* Indicador: círculo geométricamente perfecto en todo estado, tema y
+         contenedor. No se deforma aunque el texto ocupe varias líneas. */
       .mark {
         width: 18px;
         height: 18px;
+        min-width: 18px;
+        min-height: 18px;
+        box-sizing: border-box;
+        aspect-ratio: 1 / 1;
+        flex-shrink: 0;
         display: grid;
         place-items: center;
         border: 1px solid var(--strata-color-border-strong);
         border-radius: 50%;
+        line-height: 1;
         font: var(--strata-type-label-small) var(--strata-font-mono);
       }
+      /* Passed: verde semántico, check visible, fondo muy sutil. */
       [data-status="passed"] .mark {
+        background: var(--strata-color-status-success-background);
+        border-color: var(--strata-color-status-success-border);
         color: var(--strata-color-status-success-accent);
-        border-color: var(--strata-color-status-success-accent);
       }
+      [data-status="passed"] .status {
+        color: var(--strata-color-status-success);
+      }
+      /* Pending: ámbar semántico, claramente distinto de un error. */
+      [data-status="pending"] .mark {
+        background: var(--strata-color-status-warning-background);
+        border-color: var(--strata-color-status-warning-border);
+        color: var(--strata-color-status-warning-accent);
+      }
+      [data-status="pending"] .status {
+        color: var(--strata-color-status-warning);
+      }
+      /* Pending bloqueante: advertencia destacada, sin confundirse con error. */
+      [data-status="pending"][data-blocking="true"] .mark {
+        border-color: var(--strata-color-status-warning-accent);
+        color: var(--strata-color-status-warning-strong);
+      }
+      [data-status="pending"][data-blocking="true"] .status {
+        color: var(--strata-color-status-warning-strong);
+      }
+      /* Failed: rojo semántico, iconografía de error, nunca confundido con
+         pending. */
       [data-status="failed"] .mark {
+        background: var(--strata-color-status-error-background);
+        border-color: var(--strata-color-status-error-border);
         color: var(--strata-color-status-error-accent);
-        border-color: var(--strata-color-status-error-accent);
+      }
+      [data-status="failed"] .status {
+        color: var(--strata-color-status-error);
+      }
+      /* Not applicable: neutro, menor prominencia, siempre legible. */
+      [data-status="not-applicable"] .mark {
+        background: var(--strata-color-surface-subtle);
+        border-color: var(--strata-color-border-subtle);
+        color: var(--strata-color-text-secondary);
+      }
+      [data-status="not-applicable"] .status {
+        color: var(--strata-color-text-secondary);
       }
       strong {
         display: block;
@@ -63,12 +116,21 @@ export class StrataReviewChecklist extends StrataElement {
         color: var(--strata-color-text-secondary);
         font: var(--strata-type-label-small) var(--strata-font-sans);
       }
-      .blocking {
-        color: var(--strata-color-status-error);
-      }
       .summary {
         margin: 0 0 12px;
         font: var(--strata-type-label-medium) var(--strata-font-sans);
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+      /* Contador de bloqueos: tratamiento cromático sutil, no una alerta
+         completa. Permite reconocer rápido si la revisión está bloqueada. */
+      .summary--blocking {
+        color: var(--strata-color-status-warning);
+        padding-left: 10px;
+        border-left: 1px solid var(--strata-color-status-warning-border);
+        background: var(--strata-color-status-warning-background);
+        border-radius: var(--strata-radius-small);
       }
     `,
   ];
@@ -97,7 +159,9 @@ export class StrataReviewChecklist extends StrataElement {
 
     return html`
       <section aria-label=${this.label || this.t("common.reviewChecklist")}>
-        <p class="summary">
+        <p
+          class=${`summary${blocking ? " summary--blocking" : ""}`}
+        >
           ${items.length} ·
           ${
             blocking
@@ -112,7 +176,14 @@ export class StrataReviewChecklist extends StrataElement {
                   ${items.map(
                     (item) => html`
                       <li data-status=${item.status}>
-                        <span class="mark" aria-hidden="true">
+                        <span
+                          class="mark"
+                          aria-hidden="true"
+                          data-blocking=${item.blocking &&
+                          item.status === "pending"
+                            ? "true"
+                            : nothing}
+                        >
                           ${
                             item.status === "passed"
                               ? "✓"
@@ -131,7 +202,9 @@ export class StrataReviewChecklist extends StrataElement {
                         </div>
                         <span
                           class="status ${
-                            item.blocking && item.status === "failed"
+                            item.blocking &&
+                            (item.status === "pending" ||
+                              item.status === "failed")
                               ? "blocking"
                               : ""
                           }"
