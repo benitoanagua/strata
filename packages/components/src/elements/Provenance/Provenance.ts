@@ -32,12 +32,12 @@ export class StrataProvenance extends StrataElement {
       }
       li {
         display: grid;
-        grid-template-columns: 10px minmax(0, 1fr) auto;
-        gap: 4px 12px;
-        padding: 10px 8px;
+        grid-template-columns: 14px minmax(0, 1fr) auto;
+        gap: 4px 10px;
+        padding: 9px 8px;
         margin: 0 -8px;
         border-bottom: 1px solid var(--strata-color-border-subtle);
-        border-radius: var(--strata-radius-small);
+        align-items: center;
       }
       li:last-child {
         border-bottom: 0;
@@ -46,11 +46,31 @@ export class StrataProvenance extends StrataElement {
         background: var(--strata-color-surface-hover);
       }
       .marker {
+        place-self: center;
         width: 8px;
         height: 8px;
-        margin-top: 5px;
         border-radius: 50%;
         background: var(--_ink, var(--strata-color-text-secondary));
+      }
+      /* Origen: punto de partida, punto de anclaje ligeramente mayor. */
+      .strata-hue--blue .marker {
+        width: 10px;
+        height: 10px;
+      }
+      /* Relación: forma y color van de la mano (doble código, legible
+         también en escala de grises). */
+      .strata-hue--green .marker {
+        /* Contrastado */
+        border-radius: var(--strata-radius-small);
+      }
+      .strata-hue--violet .marker {
+        /* Derivado */
+        border-radius: 0;
+        clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      }
+      .strata-hue--orange .marker {
+        /* Adjunto */
+        border-radius: 0;
       }
       h3 {
         margin: 0;
@@ -68,10 +88,18 @@ export class StrataProvenance extends StrataElement {
         color: var(--strata-color-text-secondary);
         font: var(--strata-type-label-small) var(--strata-font-mono);
       }
-      .relation {
-        align-self: start;
-        color: var(--_ink, var(--strata-color-text-secondary));
+      .relation-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 1px 6px;
+        border-radius: var(--strata-radius-small);
+        background: var(--_tint, var(--strata-color-surface-subtle));
+        color: var(--_ink, var(--strata-color-text-primary));
         font: var(--strata-type-label-small) var(--strata-font-sans);
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
       }
     `,
   ];
@@ -132,7 +160,7 @@ export class StrataProvenance extends StrataElement {
                         </div>
                         ${
                           item.relation
-                            ? html`<span class="relation"
+                            ? html`<span class="relation-chip"
                                 >${item.relation}</span
                               >`
                             : nothing
