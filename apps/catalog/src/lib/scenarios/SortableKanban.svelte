@@ -105,9 +105,9 @@
   .task-card > div { display:grid; gap:4px; min-width:0; flex:1; }
   .task-card strong { font-size:11px; font-weight:600; }
   .task-card small { color:var(--strata-color-text-secondary); font-size:9px; line-height:1.3; }
-  .priority { padding:3px 5px; border-radius:var(--strata-radius-small); background:var(--strata-color-surface-hover); color:var(--strata-color-text-secondary); font-size:8px; white-space:nowrap; }
+  .priority { padding:3px 5px; border-radius:var(--strata-radius-small); background:var(--strata-color-surface-subtle); color:var(--strata-color-text-secondary); font-size:8px; white-space:nowrap; }
   .priority-high { color:var(--strata-color-status-warning); }
   .priority-done { color:var(--strata-color-status-success); }
-  .kanban-status { margin:12px 0 0; padding:9px 11px; border-left:2px solid var(--strata-color-border-strong); color:var(--strata-color-text-secondary); font-size:10px; }
+  .kanban-status { margin:12px 0 0; padding:9px 11px; border-left:1px solid var(--strata-color-border-strong); color:var(--strata-color-text-secondary); font-size:10px; }
   @media (max-width:720px) { .kanban-columns { grid-template-columns:1fr; } .kanban-column { min-height:80px; } }
 </style>

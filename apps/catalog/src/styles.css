@@ -196,7 +196,7 @@ select:focus-visible {
 }
 .playground-kicker {
   margin: 0 0 5px;
-  color: var(--strata-color-text-tertiary);
+  color: var(--strata-color-text-secondary);
   font: 9px var(--strata-font-mono);
   letter-spacing: 0.1em;
 }
@@ -210,7 +210,7 @@ select:focus-visible {
   font-weight: 400;
 }
 .playground-status {
-  color: var(--strata-color-text-tertiary);
+  color: var(--strata-color-text-secondary);
   font: 8px var(--strata-font-mono);
   letter-spacing: 0.08em;
 }
@@ -317,7 +317,7 @@ h1 {
 .element-tag {
   margin-top: 2px;
   padding: 7px 9px;
-  background: var(--strata-color-surface-hover);
+  background: var(--strata-color-surface-subtle);
   border: 1px solid var(--strata-color-border-subtle);
   border-radius: var(--strata-radius-small);
   color: var(--strata-color-text-secondary);
@@ -971,7 +971,7 @@ h1 {
 }
 .gallery .ph,
 .scenario .ph {
-  background: var(--strata-color-surface-hover);
+  background: var(--strata-color-surface-subtle);
   border: 1px solid var(--strata-color-border-subtle);
 }
 .scenario-article .ph {
