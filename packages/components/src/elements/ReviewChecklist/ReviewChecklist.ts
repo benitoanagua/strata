@@ -2,6 +2,11 @@ import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { arrayProp } from "../../utils/array-prop.js";
+import { registerStrataIcons } from "../../iconify.js";
+import { feedbackToneIcons } from "../../utils/feedback-styles.js";
+
+// Registra los iconos de Carbon (idempotente).
+registerStrataIcons();
 
 export type StrataReviewCheckStatus =
   "pending" | "passed" | "failed" | "not-applicable";
@@ -55,8 +60,13 @@ export class StrataReviewChecklist extends StrataElement {
         place-items: center;
         border: 1px solid var(--strata-color-border-strong);
         border-radius: 50%;
-        line-height: 1;
-        font: var(--strata-type-label-small) var(--strata-font-mono);
+        font-size: 12px;
+      }
+      .mark iconify-icon {
+        font-size: 1em;
+        width: 1em;
+        height: 1em;
+        display: inline-block;
       }
       /* Passed: verde semántico, check visible, fondo muy sutil. */
       [data-status="passed"] .mark {
@@ -148,6 +158,14 @@ export class StrataReviewChecklist extends StrataElement {
     return labels[status];
   }
 
+  private markIcon(status: StrataReviewCheckStatus): string {
+    if (status === "passed") return feedbackToneIcons.success;
+    if (status === "failed") return feedbackToneIcons.error;
+    if (status === "not-applicable") return feedbackToneIcons.neutral;
+    // Pending (bloqueante o no) usa el icono de advertencia.
+    return feedbackToneIcons.warning;
+  }
+
   render() {
     const items = arrayProp<StrataReviewCheck>(this.items);
     const blocking = items.filter(
@@ -159,9 +177,7 @@ export class StrataReviewChecklist extends StrataElement {
 
     return html`
       <section aria-label=${this.label || this.t("common.reviewChecklist")}>
-        <p
-          class=${`summary${blocking ? " summary--blocking" : ""}`}
-        >
+        <p class=${`summary${blocking ? " summary--blocking" : ""}`}>
           ${items.length} ·
           ${
             blocking
@@ -179,18 +195,16 @@ export class StrataReviewChecklist extends StrataElement {
                         <span
                           class="mark"
                           aria-hidden="true"
-                          data-blocking=${item.blocking &&
-                          item.status === "pending"
-                            ? "true"
-                            : nothing}
-                        >
-                          ${
-                            item.status === "passed"
-                              ? "✓"
-                              : item.status === "failed"
-                                ? "!"
-                                : "·"
+                          data-blocking=${
+                            item.blocking && item.status === "pending"
+                              ? "true"
+                              : nothing
                           }
+                        >
+                          <iconify-icon
+                            icon=${this.markIcon(item.status)}
+                            aria-hidden="true"
+                          ></iconify-icon>
                         </span>
                         <div>
                           <strong>${item.label}</strong>

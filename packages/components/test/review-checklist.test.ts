@@ -32,8 +32,8 @@ describe("strata-review-checklist refinement", () => {
     expect(checklistCss).toContain("aspect-ratio: 1 / 1");
     expect(checklistCss).toContain("flex-shrink: 0");
     expect(checklistCss).toContain("border-radius: 50%");
-    expect(checklistCss).toContain("line-height: 1");
     expect(checklistCss).toContain("place-items: center");
+    expect(checklistCss).toContain(".mark iconify-icon");
     // Never allow text-driven deformation: every dimension is locked.
     expect(allCss).not.toMatch(/mark\s*\{[^}]*width:\s*auto/);
   });
@@ -78,26 +78,30 @@ describe("strata-review-checklist refinement", () => {
     expect(listItems).toHaveLength(5);
     expect(marks).toHaveLength(5);
 
+    const markIcons = Array.from(marks).map((m) =>
+      m.querySelector("iconify-icon")?.getAttribute("icon"),
+    );
+
     const passedItem = listItems[0];
     expect(passedItem.getAttribute("data-status")).toBe("passed");
-    expect(marks[0].textContent).toMatch(/✓/);
+    expect(markIcons[0]).toBe("carbon:checkmark");
 
     const pendingItem = listItems[1];
     expect(pendingItem.getAttribute("data-status")).toBe("pending");
-    expect(marks[1].textContent).toMatch(/·/);
+    expect(markIcons[1]).toBe("carbon:warning-alt");
 
     const pendingBlockingItem = listItems[2];
     expect(pendingBlockingItem.getAttribute("data-status")).toBe("pending");
     expect(marks[2].getAttribute("data-blocking")).toBe("true");
-    expect(marks[2].textContent).toMatch(/·/);
+    expect(markIcons[2]).toBe("carbon:warning-alt");
 
     const failedItem = listItems[3];
     expect(failedItem.getAttribute("data-status")).toBe("failed");
-    expect(marks[3].textContent).toMatch(/!/);
+    expect(markIcons[3]).toBe("carbon:error");
 
     const naItem = listItems[4];
     expect(naItem.getAttribute("data-status")).toBe("not-applicable");
-    expect(marks[4].textContent).toMatch(/·/);
+    expect(markIcons[4]).toBe("carbon:document");
 
     // Status labels match their marks semantically and are colored accordingly.
     const statusLabels = el.shadowRoot!.querySelectorAll(".status");
