@@ -28,6 +28,10 @@ const allowedRadiusSelectors = [
   { files: ["NotificationItem.ts"], selectors: [".marker"] },
   // Review checklist status mark.
   { files: ["ReviewChecklist.ts"], selectors: [".mark"] },
+  // Audit event status dot.
+  { files: ["AuditEvent.ts"], selectors: [".status-dot"] },
+  // Shared timeline list marker dot.
+  { files: ["timeline-styles.ts"], selectors: [".marker"] },
   // Standalone Spinner component (mirrors .strata-spinner in StrataBase).
   { files: ["Spinner.ts"], selectors: [".strata-spinner"] },
   // Timeline event dot.

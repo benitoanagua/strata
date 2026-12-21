@@ -13,6 +13,8 @@ export type StrataAuditEventType =
 
 export type StrataAuditEventVariant = "default" | "compact" | "detailed";
 
+export type StrataAuditEventStatus = "success" | "warning" | "error" | "info";
+
 /**
  * Acción → tratamiento cromático semántico (estado del registro, no taxonomía:
  * por eso se usan los tokens de feedback, nunca tagHue).
@@ -111,6 +113,30 @@ export class StrataAuditEvent extends StrataElement {
       .action[data-type="info"] {
         color: var(--strata-color-text-primary);
       }
+      /* Estado/resultado: indicador discreto y semántico, nunca color como
+         único portador de significado (va acompañado del texto de la acción). */
+      .status-dot {
+        width: var(--strata-icon-small);
+        height: var(--strata-icon-small);
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid var(--strata-color-border-subtle);
+      }
+      .status-dot--success {
+        background: var(--strata-color-status-success);
+      }
+      .status-dot--warning {
+        background: var(--strata-color-status-warning);
+      }
+      .status-dot--error {
+        background: var(--strata-color-status-error);
+      }
+      .status-dot--info {
+        background: var(--strata-color-text-primary);
+      }
       .action-icon {
         font-size: 0.9em;
         width: 1em;
@@ -195,6 +221,8 @@ export class StrataAuditEvent extends StrataElement {
   @property({ type: String, attribute: "correlation-id" }) correlationId = "";
   @property({ type: String }) type: StrataAuditEventType = "info";
   @property({ type: String }) variant: StrataAuditEventVariant = "default";
+  /** Estado o resultado del registro, cuando corresponde. */
+  @property({ type: String }) status: StrataAuditEventStatus = "info";
 
   private get actionIcon(): string {
     return ACTION_ICON[this.type] ?? ACTION_ICON.info;
@@ -217,6 +245,14 @@ export class StrataAuditEvent extends StrataElement {
             ></iconify-icon>
             ${this.action}
           </span>
+          ${
+            this.status !== "info"
+              ? html`<span
+                  class="status-dot status-dot--${this.status}"
+                  aria-hidden="true"
+                ></span>`
+              : nothing
+          }
         </div>
         <div class="event-context">
           ${

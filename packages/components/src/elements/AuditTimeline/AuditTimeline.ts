@@ -2,10 +2,11 @@ import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { arrayProp } from "../../utils/array-prop.js";
-import type {
-  StrataAuditEventType,
-  StrataAuditEventVariant,
-} from "../AuditEvent/AuditEvent.js";
+import { timelineListStyles } from "../../utils/timeline-styles.js";
+import "../AuditEvent/AuditEvent.js";
+
+export type StrataAuditEventType =
+  "create" | "update" | "delete" | "approve" | "review" | "info";
 
 export interface StrataAuditTimelineEvent {
   actor: string;
@@ -17,75 +18,51 @@ export interface StrataAuditTimelineEvent {
   eventId?: string;
   correlationId?: string;
   type?: StrataAuditEventType;
-  variant?: StrataAuditEventVariant;
   href?: string;
 }
 
 /**
- * Secuencia cronológica de registros de auditoría. Reutiliza `strata-audit-event`
- * para cada registro y añade indicadores visuales de continuidad temporal entre
- * ellos. La composición y el orden cronológico son responsabilidad del host;
- * este componente solo los presenta.
+ * Composición de historial de auditoría: `AuditTimeline → Timeline → AuditEvent`.
+ *
+ * Reutiliza la estructura cronológica compartida (`timelineListStyles`, la
+ * misma que `strata-timeline`) y representa cada registro mediante
+ * `strata-audit-event`. No duplica la estructura de Timeline ni los estilos
+ * de AuditEvent: cada cual aporta lo suyo.
+ *
+ * La composición y el orden cronológico son responsabilidad del host; este
+ * componente solo los presenta.
  */
 @customElement("strata-audit-timeline")
 export class StrataAuditTimeline extends StrataElement {
   static styles = [
     strataComponentStyles,
+    timelineListStyles,
     css`
       :host {
         display: block;
       }
-      ol {
-        display: grid;
-        list-style: none;
-        margin: 0;
-        padding: 0;
+      /* Tamaño del marcador compartido con la estructura de timeline. */
+      :host {
+        --strata-timeline-marker-size: 10px;
       }
-      li {
-        display: grid;
-        grid-template-columns: 22px minmax(0, 1fr);
-        gap: 10px;
-        padding: 0 0 14px 4px;
-        position: relative;
-      }
-      li:last-child {
-        padding-bottom: 0;
-      }
-      li:last-child::after {
-        content: none;
-      }
-      /* Línea de continuidad temporal entre eventos. */
-      li::after {
-        content: "";
-        position: absolute;
-        left: 9px;
-        top: 18px;
-        bottom: 0;
-        width: 1px;
-        background: var(--strata-color-border-subtle);
-      }
-      /* Marcador del evento: color semántico de su acción. */
-      .marker {
-        width: 10px;
-        height: 10px;
-        margin-top: 4px;
-        border-radius: 50%;
-        background: var(--strata-color-text-secondary);
-      }
+      /* Marcadores cromáticos semánticos por tipo de acción. */
       .marker--create,
       .marker--approve {
-        background: var(--strata-color-status-success);
+        --strata-timeline-marker-color: var(--strata-color-status-success);
       }
       .marker--update,
       .marker--review {
-        background: var(--strata-color-status-info);
+        --strata-timeline-marker-color: var(--strata-color-status-info);
       }
       .marker--delete {
-        background: var(--strata-color-status-error);
+        --strata-timeline-marker-color: var(--strata-color-status-error);
       }
       .marker--info {
-        background: var(--strata-color-text-primary);
+        --strata-timeline-marker-color: var(--strata-color-text-primary);
       }
+      /* AuditEvent ocupa todo el ancho del ítem de timeline y elimina sus
+         propios bordes/separadores para que la línea de continuidad y el
+         espaciado los proporcione la estructura de timeline. */
       strata-audit-event {
         display: block;
       }
@@ -127,26 +104,28 @@ export class StrataAuditTimeline extends StrataElement {
                       class="marker ${this.markerClass(event.type)}"
                       aria-hidden="true"
                     ></span>
-                    <strata-audit-event
-                      actor=${event.actor}
-                      action=${event.action}
-                      ?target=${Boolean(event.target)}
-                      target=${event.target || nothing}
-                      date=${event.date || nothing}
-                      date-time=${event.dateTime || nothing}
-                      details=${event.details || nothing}
-                      event-id=${event.eventId || nothing}
-                      correlation-id=${event.correlationId || nothing}
-                      type=${event.type || "info"}
-                      variant=${event.variant || "default"}
-                      href=${event.href || nothing}
-                    ></strata-audit-event>
+                    <div class="timeline-content">
+                      <strata-audit-event
+                        actor=${event.actor}
+                        action=${event.action}
+                        ?target=${Boolean(event.target)}
+                        target=${event.target || nothing}
+                        date=${event.date || nothing}
+                        date-time=${event.dateTime || nothing}
+                        details=${event.details || nothing}
+                        event-id=${event.eventId || nothing}
+                        correlation-id=${event.correlationId || nothing}
+                        type=${event.type || "info"}
+                        variant="compact"
+                        href=${event.href || nothing}
+                      ></strata-audit-event>
+                    </div>
                   </li>`,
               )}
             </ol>`
           : nothing
       }
-      <slot></slot>
+      ${events.length === 0 ? html`<slot></slot>` : nothing}
     </section>`;
   }
 }
