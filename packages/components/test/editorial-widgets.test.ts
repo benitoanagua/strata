@@ -25,7 +25,7 @@ describe("strata-code-block", () => {
     el.remove();
   });
 
-  it("copies the code and emits strata-copy", async () => {
+  it("copies the code using strata-button and emits strata-copy", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
@@ -34,7 +34,13 @@ describe("strata-code-block", () => {
     const el = await mount("strata-code-block", { code: "x = 1" });
     const copied = vi.fn();
     el.addEventListener("strata-copy", copied);
-    el.shadowRoot.querySelector(".copy").click();
+    const button = el.shadowRoot.querySelector("strata-button");
+    expect(button).toBeTruthy();
+    // The copy action is the real strata-button, placed directly in the
+    // header; there is no parallel native <button> for Copy.
+    expect(el.shadowRoot.querySelector(".head > strata-button")).toBeTruthy();
+    expect(el.shadowRoot.querySelector(".head > button")).toBeNull();
+    button.click();
     await Promise.resolve();
     await Promise.resolve();
     await el.updateComplete;
@@ -51,7 +57,55 @@ describe("strata-code-block", () => {
       code: "x",
       copyable: false,
     });
-    expect(el.shadowRoot.querySelector(".copy")).toBeNull();
+    expect(el.shadowRoot.querySelector("strata-button")).toBeNull();
+    expect(el.shadowRoot.querySelector("button")).toBeNull();
+    el.remove();
+  });
+
+  it("shows error feedback when the clipboard fails", async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error("boom"));
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    const el = await mount("strata-code-block", { code: "x = 1" });
+    const button = el.shadowRoot.querySelector("strata-button")!;
+    button.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    await el.updateComplete;
+    const status = el.shadowRoot.querySelector(".status");
+    expect(status).toBeTruthy();
+    expect(status.textContent).toContain("Could not copy");
+    expect(status.classList.contains("status--error")).toBe(true);
+    el.remove();
+  });
+
+  it("disables the strata-button while a copy is pending (no double activation)", async () => {
+    let resolveCopy: (value?: unknown) => void = () => {};
+    const writeText = vi.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveCopy = resolve;
+        }),
+    );
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    const el = await mount("strata-code-block", { code: "x = 1" });
+    const button = el.shadowRoot.querySelector("strata-button")!;
+    button.click();
+    await el.updateComplete;
+    // While the copy is pending the real button is disabled.
+    expect(button.hasAttribute("disabled")).toBe(true);
+    // A second click must not trigger another clipboard write.
+    button.click();
+    expect(writeText).toHaveBeenCalledTimes(1);
+    resolveCopy();
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(button.hasAttribute("disabled")).toBe(false);
     el.remove();
   });
 });

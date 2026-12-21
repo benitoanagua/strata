@@ -102,6 +102,22 @@ const curated: Record<string, CatalogStory[]> = {
       loading: true,
     }),
   ],
+  "code-block": [
+    story("with-filename", "With filename", "Base", {
+      filename: "invoice.ts",
+      language: "ts",
+    }),
+  ],
+  "search-field": [
+    {
+      id: "vs-text-field",
+      title: "vs TextField",
+      group: "Composition" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="display:flex;gap:32px;align-items:flex-start"><div style="min-width:280px"><strata-text-field label="Text field" placeholder="Escriba aquí…"></strata-text-field></div><div style="min-width:280px"><strata-search-field label="Search field" placeholder="Buscar…" value="wiki"></strata-search-field></div></div>',
+    },
+  ],
   card: [
     story("media-left", "Media · left", "Composition", {
       is_media: true,

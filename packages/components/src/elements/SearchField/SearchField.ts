@@ -30,6 +30,31 @@ export class StrataSearchField extends StrataElement {
       .strata-search-field {
         cursor: text;
       }
+      /* Align the control border with strata-text-field (border-small) so the
+         default and error states share the same line weight. Height (40 px),
+         radius (medium), padding and disabled opacity are provided by the
+         shared .strata-field anatomy via strataComponentStyles. */
+      .strata-field {
+        border: var(--strata-border-small) solid
+          var(--strata-color-border-strong);
+      }
+      /* Match strata-text-field typography on the input. */
+      .strata-field input {
+        font: var(--strata-type-body-medium) var(--strata-font-sans);
+      }
+      /* Focus — identical contract to strata-text-field (focus-ring border
+         colour, 2 px offset outline, same tokens). :focus-within keeps a
+         single indicator whether the input or the clear button holds focus,
+         so focusing the clear button never hides or doubles the indicator. */
+      .strata-field:focus-within {
+        border-color: var(--strata-color-focus-ring);
+        outline: 2px solid
+          color-mix(in srgb, var(--strata-color-focus-ring) 25%, transparent);
+        outline-offset: 1px;
+        transition:
+          border-color var(--strata-motion-normal) var(--strata-ease-standard),
+          outline-color var(--strata-motion-normal) var(--strata-ease-standard);
+      }
       /* 22px fits inside the field's inner height at both densities
          (default: 40px - 12px padding - 2px border = 26px; compact: 22px)
          without growing the control. */
