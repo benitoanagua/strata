@@ -95,6 +95,12 @@
     background-color var(--strata-motion-fast) var(--strata-ease-standard),
     border-color var(--strata-motion-fast) var(--strata-ease-standard);
 }
+.arrows button iconify-icon {
+  font-size: 1em;
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+}
 
 .arrows button:hover:not(:disabled) {
   border-color: var(--strata-color-border-strong);

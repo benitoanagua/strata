@@ -56,10 +56,17 @@
 .strata-tree__caret {
   flex: 0 0 12px;
   width: 12px;
-  text-align: center;
+  height: 12px;
+  display: grid;
+  place-items: center;
   font-size: 10px;
-  line-height: 1;
   color: var(--strata-color-text-secondary);
+}
+.strata-tree__caret-icon {
+  font-size: 1em;
+  width: 1em;
+  height: 1em;
+  display: inline-block;
 }
 
 .strata-tree__icon {

@@ -429,7 +429,11 @@ export class StrataSlideshow extends LitElement {
                   ?disabled=${!this.loop && this.index === 0}
                   @click=${this.previous}
                 >
-                  ←
+                  <iconify-icon
+                    class="strata-slideshow__arrow-icon"
+                    icon="carbon:arrow-left"
+                    aria-hidden="true"
+                  ></iconify-icon>
                 </button>
                 <button
                   type="button"
@@ -438,7 +442,11 @@ export class StrataSlideshow extends LitElement {
                   ?disabled=${!this.loop && this.index === this.count - 1}
                   @click=${this.next}
                 >
-                  →
+                  <iconify-icon
+                    class="strata-slideshow__arrow-icon"
+                    icon="carbon:arrow-right"
+                    aria-hidden="true"
+                  ></iconify-icon>
                 </button>
               `
             : ""
