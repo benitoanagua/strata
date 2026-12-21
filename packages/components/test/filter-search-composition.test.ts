@@ -74,7 +74,7 @@ describe("FacetPanel multi-value contract", () => {
 
     const checkboxes = Array.from(
       panel.shadowRoot!.querySelectorAll("strata-checkbox"),
-    ) as HTMLElement[];
+    ) as (HTMLElement & { checked: boolean })[];
     expect(checkboxes).toHaveLength(2);
     expect(checkboxes.every((cb) => cb.checked)).toBe(true);
     expect(checkboxes.map((cb) => cb.getAttribute("name"))).toEqual([

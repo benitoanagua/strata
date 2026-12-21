@@ -18,7 +18,6 @@ const iconCaretOrArrow = />\s*[⌄›↗←→↑↓]\s*</;
 // componente oficial correspondiente en lugar de recrearlo con HTML nativo.
 const nativeCheckboxPattern = /<input\s[^>]*type=["']checkbox["']/;
 const nativeRadioPattern = /<input\s[^>]*type=["']radio["']/;
-const nativeButtonPattern = /<button\b[^>]*type=["']submit["']/;
 
 // Mapa de componente oficial -> patrón que detecta su duplicado nativo.
 const DUPLICATE_CHECKS: Record<string, { pattern: RegExp; allow: string[] }> = {
