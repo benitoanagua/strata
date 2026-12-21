@@ -24,6 +24,25 @@
     outline: 2px solid var(--strata-color-focus-ring);
     outline-offset: 2px;
   }
+
+  /* Selección de texto: identidad Sand + Teal. Fondo basado en el token de
+     interacción surfaceSelected; el texto hereda su color para preservar el
+     contraste automático y la legibilidad en cualquier tema. Aplica al light
+     DOM (aplicaciones consumidoras, slotted content y anfitriones). */
+  ::selection,
+  ::target-text {
+    background: color-mix(
+      in srgb,
+      var(--strata-color-surfaceSelected) 22%,
+      transparent
+    );
+    color: var(--strata-color-text-primary);
+  }
+
+  /* Enlaces son interactivos por naturaleza: cursor de puntero. */
+  a {
+    cursor: pointer;
+  }
 }
 
 /*

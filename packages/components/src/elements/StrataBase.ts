@@ -36,6 +36,16 @@ export const strataComponentStyles = css`
   [aria-disabled="true"] {
     cursor: not-allowed;
   }
+
+  ::selection,
+  ::target-text {
+    background: color-mix(
+      in srgb,
+      var(--strata-color-surfaceSelected) 22%,
+      transparent
+    );
+    color: var(--strata-color-text-primary);
+  }
   :host {
     --strata-component-radius: var(--strata-radius-medium);
     --strata-component-border: var(--strata-border-medium);
