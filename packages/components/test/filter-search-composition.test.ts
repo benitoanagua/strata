@@ -72,11 +72,18 @@ describe("FacetPanel multi-value contract", () => {
     document.body.append(panel);
     await panel.updateComplete;
 
-    const inputs = Array.from(
-      panel.shadowRoot!.querySelectorAll('input[type="checkbox"]'),
-    ) as HTMLInputElement[];
-    expect(inputs).toHaveLength(2);
-    expect(inputs.every((input) => input.checked)).toBe(true);
-    expect(inputs.map((input) => input.name)).toEqual(["status", "status"]);
+    const checkboxes = Array.from(
+      panel.shadowRoot!.querySelectorAll("strata-checkbox"),
+    ) as HTMLElement[];
+    expect(checkboxes).toHaveLength(2);
+    expect(checkboxes.every((cb) => cb.checked)).toBe(true);
+    expect(checkboxes.map((cb) => cb.getAttribute("name"))).toEqual([
+      "status",
+      "status",
+    ]);
+    expect(checkboxes.map((cb) => cb.getAttribute("value"))).toEqual([
+      "open",
+      "closed",
+    ]);
   });
 });
