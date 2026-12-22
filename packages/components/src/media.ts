@@ -15,18 +15,12 @@ export { StrataCarousel } from "./elements/Carousel/Carousel.js";
 export { StrataGrille } from "./elements/Grille/Grille.js";
 export { StrataSlideshow } from "./elements/Slideshow/Slideshow.js";
 export { StrataQuote } from "./elements/Quote/Quote.js";
-export { StrataTicker } from "./elements/Ticker/Ticker.js";
-export { StrataRankedList } from "./elements/RankedList/RankedList.js";
-export { StrataGallery } from "./elements/Gallery/Gallery.js";
 
 export const STRATA_MEDIA_TAGS = [
   "strata-carousel",
   "strata-grille",
   "strata-slideshow",
   "strata-quote",
-  "strata-ticker",
-  "strata-ranked-list",
-  "strata-gallery",
 ] as const;
 
 export type {

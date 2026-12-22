@@ -21,7 +21,6 @@ export { StrataTile } from "./elements/Tile/Tile.js";
 export { StrataTab } from "./elements/Tab/Tab.js";
 export { StrataTabs } from "./elements/Tab/Tabs.js";
 export { StrataThemeToggle } from "./elements/ThemeToggle/ThemeToggle.js";
-export { StrataSticky } from "./elements/Sticky/Sticky.js";
 export { StrataSurface } from "./elements/Surface/Surface.js";
 export { StrataDivider } from "./elements/Divider/Divider.js";
 export { StrataBadge } from "./elements/Badge/Badge.js";
@@ -124,7 +123,6 @@ export const STRATA_WIKI_TAGS = [
   "strata-tab",
   "strata-tabs",
   "strata-theme-toggle",
-  "strata-sticky",
   "strata-surface",
   "strata-divider",
   "strata-badge",

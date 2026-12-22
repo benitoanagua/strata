@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/sticky.js";
+import "../src/extras/ticker.js";
+import "../src/extras/ranked-list.js";
+import "../src/extras/gallery.js";
 import { hueForLabel, resolveHue, TAG_HUES } from "../src/utils/hue";
 import { parseItems, safeHref } from "../src/utils/items";
 

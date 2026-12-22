@@ -7,6 +7,10 @@ import "../src/extras/carousel.js";
 import "../src/extras/slideshow.js";
 import "../src/extras/grille.js";
 import "../src/extras/logo.js";
+import "../src/extras/sticky.js";
+import "../src/extras/ticker.js";
+import "../src/extras/ranked-list.js";
+import "../src/extras/gallery.js";
 
 async function mount<T extends HTMLElement>(tag: string): Promise<T> {
   const el = document.createElement(tag) as T;
