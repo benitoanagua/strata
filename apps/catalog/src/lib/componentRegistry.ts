@@ -850,6 +850,8 @@ const catalogEntries: CatalogEntrySeed[] = [
       bool("removable", "Removable"),
       bool("interactive", "Interactive"),
       bool("pressed", "Pressed"),
+      select("variant", "Variant", "default", ["default", "filter"]),
+      bool("disabled", "Disabled"),
     ],
     events: [
       {
@@ -1872,7 +1874,9 @@ const catalogEntries: CatalogEntrySeed[] = [
           "Fired when a category, search, facet or view control changes.",
       },
     ],
-    a11y: "Chips use aria-pressed; view/sort tools are toggle buttons.",
+    a11y: "Chips are interactive Badge instances (real buttons with aria-pressed); view/sort tools are toggle buttons.",
+    notes:
+      'Category chips render strata-badge variant="filter" interactive — the same component documented under Badge, not a parallel chip system. Category tones resolve through hue="auto" (--strata-tag-* taxonomy tokens); the pressed state uses the shared action/selection color. Items given as JSON objects may set disabled: true to render an inert category.',
   },
   {
     id: "index-list",

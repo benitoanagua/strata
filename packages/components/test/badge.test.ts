@@ -70,3 +70,50 @@ describe("strata-badge refinement", () => {
     expect(badgeCss).toContain('[data-hue]:not([data-hue="neutral"])');
   });
 });
+
+describe("strata-badge interactive states", () => {
+  it("renders a real button with aria-pressed when interactive", async () => {
+    const el = document.createElement("strata-badge") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    el.setAttribute("interactive", "");
+    el.setAttribute("variant", "filter");
+    el.setAttribute("pressed", "");
+    el.setAttribute("label", "Arte");
+    document.body.appendChild(el);
+    await el.updateComplete;
+    const button = el.shadowRoot!.querySelector("button")!;
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(button.classList.contains("strata-badge--filter")).toBe(true);
+    el.remove();
+  });
+
+  it("renders a disabled native button and drops href when disabled", async () => {
+    const el = document.createElement("strata-badge") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    el.setAttribute("interactive", "");
+    el.setAttribute("disabled", "");
+    el.setAttribute("label", "Arte");
+    document.body.appendChild(el);
+    await el.updateComplete;
+    const button = el.shadowRoot!.querySelector<HTMLButtonElement>("button")!;
+    expect(button.disabled).toBe(true);
+    el.remove();
+
+    const link = document.createElement("strata-badge") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    link.setAttribute("href", "/arte");
+    link.setAttribute("disabled", "");
+    link.setAttribute("label", "Arte");
+    document.body.appendChild(link);
+    await link.updateComplete;
+    // Disabled link badges degrade to an inert span with aria-disabled.
+    expect(link.shadowRoot!.querySelector("a")).toBeNull();
+    expect(
+      link.shadowRoot!.querySelector("span")!.getAttribute("aria-disabled"),
+    ).toBe("true");
+    link.remove();
+  });
+});

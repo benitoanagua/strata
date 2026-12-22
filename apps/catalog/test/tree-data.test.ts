@@ -32,9 +32,9 @@ describe("buildTreeNodes", () => {
     const byId = new Map(
       entryNodes(buildTreeNodes()).map((n) => [n.id.slice("entry:".length), n]),
     );
-    // Alert exposes five tones, two modes and six placements; Badge has five tones and nine taxonomy hues.
+    // Alert exposes five tones, two modes and six placements; Badge has five tones, nine taxonomy hues and two variants.
     expect(byId.get("alert")?.meta).toBe("13");
-    expect(byId.get("badge")?.meta).toBe("14");
+    expect(byId.get("badge")?.meta).toBe("16");
     expect(byId.get("tag")).toBeUndefined();
     // No meta repeats the element tag anymore.
     for (const node of byId.values()) {

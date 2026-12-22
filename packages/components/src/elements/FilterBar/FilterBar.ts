@@ -173,14 +173,18 @@ export class StrataFilterBar extends StrataElement {
       filters: this.selectedFacets,
     } satisfies StrataFilterState);
   }
-  private chip(label: string, value: string) {
+  private chip(label: string, value: string, disabled = false) {
     return html`<li>
       <strata-badge
         label=${label}
         hue=${this.hues && value ? "auto" : "neutral"}
         variant="filter"
+        interactive
         ?pressed=${this.value === value}
-        @click=${() => this.set({ value })}
+        ?disabled=${disabled}
+        @click=${() => {
+          if (!disabled) this.set({ value });
+        }}
       ></strata-badge>
     </li>`;
   }
@@ -201,7 +205,7 @@ export class StrataFilterBar extends StrataElement {
         aria-label=${this.label || this.t("control.filter")}
       >
         <ul>
-          ${this.chip(this.allLabel || this.t("control.all"), "")}${items.map((item) => this.chip(item.label, item.label))}
+          ${this.chip(this.allLabel || this.t("control.all"), "")}${items.map((item) => this.chip(item.label, item.label, item.disabled === true))}
         </ul>
       </div>
       ${

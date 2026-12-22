@@ -1,6 +1,7 @@
 export interface ListItem {
   label: string;
   href?: string;
+  disabled?: boolean;
 }
 
 /** Allow http(s), mailto, fragments and relative URLs; drop everything else. */
@@ -22,7 +23,10 @@ function normalize(entry: unknown): ListItem | null {
     const label = String(e.label ?? e.title ?? "").trim();
     if (!label) return null;
     const href = safeHref(e.href ?? e.url);
-    return href ? { label, href } : { label };
+    const item: ListItem = { label };
+    if (href) item.href = href;
+    if (e.disabled === true) item.disabled = true;
+    return item;
   }
   return null;
 }

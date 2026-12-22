@@ -138,7 +138,7 @@ export class StrataBadge extends StrataElement {
         color: var(--strata-color-text-primary);
         border-color: var(--strata-color-border-strong);
       }
-      .strata-badge--filter[pressed="true"] {
+      .strata-badge--filter[aria-pressed="true"] {
         background: var(--strata-color-action-primary);
         border-color: var(--strata-color-action-primary);
         color: var(--strata-color-action-foreground);
@@ -153,6 +153,11 @@ export class StrataBadge extends StrataElement {
         opacity: 0.45;
         cursor: not-allowed;
         pointer-events: none;
+      }
+      .strata-badge--interactive:disabled,
+      .strata-badge[aria-disabled="true"] {
+        opacity: 0.45;
+        cursor: not-allowed;
       }
     `,
   ];
@@ -169,6 +174,9 @@ export class StrataBadge extends StrataElement {
   @property({ type: String, reflect: true }) variant: StrataBadgeVariant =
     "default";
   @property({ type: Boolean, reflect: true }) pressed = false;
+  /** Disabled badges are inert: the interactive variant renders a real
+     disabled button, link/span variants expose aria-disabled. */
+  @property({ type: Boolean, reflect: true }) disabled = false;
 
   private content() {
     const icon = TONE_ICONS[this.tone as keyof typeof TONE_ICONS];
@@ -189,7 +197,8 @@ export class StrataBadge extends StrataElement {
 
   render() {
     const hue = resolveHue(this.hue, this.label || this.textContent || "");
-    const href = safeHref(this.href);
+    const href = this.disabled ? "" : safeHref(this.href);
+    const ariaDisabled = this.disabled ? "true" : nothing;
     // Only semantic tones carry the shared feedback palette; neutral badges
     // keep the taxonomy hue path (--_ink/--_tint) untouched.
     const toneClass =
@@ -202,6 +211,7 @@ export class StrataBadge extends StrataElement {
         class="${classes} strata-badge--interactive"
         data-hue=${hue}
         aria-pressed=${String(this.pressed)}
+        ?disabled=${this.disabled}
       >
         ${this.content()}
       </button>`;
@@ -211,7 +221,11 @@ export class StrataBadge extends StrataElement {
         >${this.content()}</a
       >`;
     }
-    return html`<span class=${classes} data-hue=${hue} role=${role}
+    return html`<span
+      class=${classes}
+      data-hue=${hue}
+      role=${role}
+      aria-disabled=${ariaDisabled}
       >${this.content()}</span
     >`;
   }

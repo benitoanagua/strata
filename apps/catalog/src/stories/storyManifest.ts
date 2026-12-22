@@ -186,6 +186,20 @@ const curated: Record<string, CatalogStory[]> = {
         "</table>",
     },
   ],
+  filters: [
+    story("category-selected", "Category selected", "States", {
+      value: "Historia",
+    }),
+    story("category-disabled", "Disabled category", "States", {
+      items: JSON.stringify([
+        { label: "Historia" },
+        { label: "Ciencia", disabled: true },
+        { label: "Arte" },
+        { label: "Geografía" },
+      ]),
+    }),
+    story("chips-neutral", "Neutral chips", "Appearance", { hues: false }),
+  ],
   list: [
     {
       id: "leading-icons",
