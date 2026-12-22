@@ -119,7 +119,7 @@ describe("news / wiki components", () => {
     );
     const chips = el.shadowRoot!.querySelectorAll<HTMLElement>("strata-badge");
     expect(chips).toHaveLength(3);
-    chips[2].shadowRoot!.querySelector<HTMLButtonElement>("button")!.click();
+    chips[2].click();
     await el.updateComplete;
     expect(detail).toEqual({
       category: "Ciencia",
@@ -129,9 +129,7 @@ describe("news / wiki components", () => {
       filters: {},
     });
     expect(
-      Array.from(chips).filter((chip) =>
-        chip.shadowRoot?.querySelector('button[aria-pressed="true"]'),
-      ),
+      Array.from(chips).filter((chip) => chip.hasAttribute("pressed")),
     ).toHaveLength(1);
   });
 

@@ -26,9 +26,20 @@ describe("strata-badge refinement", () => {
   it("uses a paper-like raised surface for the neutral fallback", () => {
     // The neutral/hue fallback must not return to the darker beige
     // --strata-color-surface-subtle; surface-raised is the paper chip tone
-    // in both light and dark themes.
+    // in both light and dark themes. The filter variant deliberately uses
+    // surface-subtle for its unselected chip background.
     expect(badgeCss).toContain("--strata-color-surface-raised");
-    expect(badgeCss).not.toContain("--strata-color-surface-subtle");
+    // --strata-color-surface-subtle only appears inside the filter-variant block.
+    const filterBlock = badgeCss.substring(
+      badgeCss.indexOf("strata-badge--filter"),
+    );
+    expect(filterBlock).toContain("--strata-color-surface-subtle");
+    // Outside the filter variant, surface-subtle must not appear.
+    const beforeFilter = badgeCss.substring(
+      0,
+      badgeCss.indexOf("strata-badge--filter"),
+    );
+    expect(beforeFilter).not.toContain("--strata-color-surface-subtle");
   });
 
   it("delimits neutral badges with the shared subtle border", () => {

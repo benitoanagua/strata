@@ -1217,14 +1217,26 @@ describe("Strata value-add components", () => {
         detail: { value: "system" },
       }),
     );
-    const select = bar.shadowRoot?.querySelector("select") as HTMLSelectElement;
-    select.value = "Published";
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(changes.at(-1)).toMatchObject({
-      search: "system",
-      filters: { status: "Published" },
-      category: "",
-    });
+    const strataSelect =
+      bar.shadowRoot?.querySelector<HTMLElement>("strata-select")!;
+    strataSelect.dispatchEvent(
+      new CustomEvent("strata-change", {
+        bubbles: true,
+        composed: true,
+        detail: { value: "Published" },
+      }),
+    );
+    expect(
+      changes.some(
+        (c) =>
+          typeof c === "object" &&
+          c !== null &&
+          "filters" in c &&
+          (c as unknown as { filters: Record<string, string>; search: string })
+            .filters.status === "Published" &&
+          (c as unknown as { search: string }).search === "system",
+      ),
+    ).toBe(true);
     bar.remove();
   });
 

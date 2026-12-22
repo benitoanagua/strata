@@ -5,6 +5,8 @@ import { emitValueEvent } from "../../events.js";
 import { parseItems } from "../../utils/items.js";
 import "../Badge/Badge.js";
 import "../SearchField/SearchField.js";
+import "../Select/Select.js";
+import "../IconButton/IconButton.js";
 
 export interface StrataFilterFacet {
   name: string;
@@ -54,27 +56,6 @@ export class StrataFilterBar extends StrataElement {
       .tools {
         gap: 2px;
       }
-      .tool {
-        display: inline-grid;
-        place-items: center;
-        width: 2rem;
-        height: 2rem;
-        border: 0;
-        border-radius: var(--strata-radius-small);
-        background: transparent;
-        color: var(--strata-color-text-secondary);
-        cursor: pointer;
-      }
-      .tool:hover,
-      .tool[aria-pressed="true"] {
-        background: var(--strata-color-surface-selected);
-        color: var(--strata-color-text-primary);
-      }
-      .tool:focus-visible,
-      select:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
-      }
       .sr-only {
         position: absolute;
         width: 1px;
@@ -91,16 +72,6 @@ export class StrataFilterBar extends StrataElement {
         flex: 1 1 10rem;
         min-width: 10rem;
         max-width: 16rem;
-      }
-      select {
-        min-height: var(--strata-control-height-medium);
-        max-width: 100%;
-        padding-inline: var(--strata-space-3);
-        border: 1px solid var(--strata-color-border-strong);
-        border-radius: var(--strata-radius-medium);
-        background: var(--strata-color-surface-page);
-        color: var(--strata-color-text-primary);
-        font: var(--strata-type-label-medium) var(--strata-font-sans);
       }
       /* mode="form": declarative GET bar — the light-DOM form is laid out as
          a single aligned row on desktop and stacks on narrow screens. */
@@ -207,14 +178,14 @@ export class StrataFilterBar extends StrataElement {
       <strata-badge
         label=${label}
         hue=${this.hues && value ? "auto" : "neutral"}
-        interactive
+        variant="filter"
         ?pressed=${this.value === value}
         @click=${() => this.set({ value })}
       ></strata-badge>
     </li>`;
   }
-  private onFacetChange(name: string, event: Event) {
-    const value = (event.target as HTMLSelectElement).value;
+  private onFacetChange(name: string, event: CustomEvent<{ value: string }>) {
+    const value = event.detail.value;
     this.set({ filters: { ...this.selectedFacets, [name]: value } });
   }
   render() {
@@ -253,19 +224,13 @@ export class StrataFilterBar extends StrataElement {
             >
               ${facets.map(
                 (facet) =>
-                  html`<label
-                    ><span class="sr-only">${facet.label}</span
-                    ><select
-                      aria-label=${facet.label}
-                      .value=${this.selectedFacets[facet.name] || ""}
-                      @change=${(e: Event) => this.onFacetChange(facet.name, e)}
-                    >
-                      <option value="">
-                        ${this.t("control.allOption", { label: facet.label })}
-                      </option>
-                      ${facet.options.map((option) => html`<option value=${option}>${option}</option>`)}
-                    </select></label
-                  >`,
+                  html`<strata-select
+                    label=${facet.label}
+                    .options=${["", ...facet.options]}
+                    .value=${this.selectedFacets[facet.name] || ""}
+                    @strata-change=${(e: CustomEvent<{ value: string }>) =>
+                      this.onFacetChange(facet.name, e)}
+                  ></strata-select>`,
               )}
             </div>`
           : nothing
@@ -278,42 +243,34 @@ export class StrataFilterBar extends StrataElement {
               role="group"
               aria-label=${this.t("control.viewAndOrder")}
             >
-              <button
-                type="button"
-                class="tool"
-                aria-label=${this.t("control.listView")}
-                aria-pressed=${String(this.view === "list")}
+              <strata-icon-button
+                size="small"
+                label=${this.t("control.listView")}
+                icon="carbon:list-bulleted"
+                ?pressed=${this.view === "list"}
                 @click=${() => this.set({ view: "list" })}
-              >
-                <iconify-icon icon="carbon:list-bulleted"></iconify-icon>
-              </button>
-              <button
-                type="button"
-                class="tool"
-                aria-label=${this.t("control.gridView")}
-                aria-pressed=${String(this.view === "grid")}
+              ></strata-icon-button>
+              <strata-icon-button
+                size="small"
+                label=${this.t("control.gridView")}
+                icon="carbon:grid"
+                ?pressed=${this.view === "grid"}
                 @click=${() => this.set({ view: "grid" })}
-              >
-                <iconify-icon icon="carbon:grid"></iconify-icon>
-              </button>
-              <button
-                type="button"
-                class="tool"
-                aria-label=${this.t("control.sortAscending")}
-                aria-pressed=${String(this.sort === "asc")}
+              ></strata-icon-button>
+              <strata-icon-button
+                size="small"
+                label=${this.t("control.sortAscending")}
+                icon="carbon:sort-ascending"
+                ?pressed=${this.sort === "asc"}
                 @click=${() => this.set({ sort: "asc" })}
-              >
-                <iconify-icon icon="carbon:sort-ascending"></iconify-icon>
-              </button>
-              <button
-                type="button"
-                class="tool"
-                aria-label=${this.t("control.sortDescending")}
-                aria-pressed=${String(this.sort === "desc")}
+              ></strata-icon-button>
+              <strata-icon-button
+                size="small"
+                label=${this.t("control.sortDescending")}
+                icon="carbon:sort-descending"
+                ?pressed=${this.sort === "desc"}
                 @click=${() => this.set({ sort: "desc" })}
-              >
-                <iconify-icon icon="carbon:sort-descending"></iconify-icon>
-              </button>
+              ></strata-icon-button>
             </div>`
       }
     `;

@@ -8,6 +8,8 @@ import { safeHref } from "../../utils/items.js";
 export type StrataBadgeTone =
   "neutral" | "error" | "warning" | "success" | "info";
 
+export type StrataBadgeVariant = "default" | "filter";
+
 const TONE_ICONS = {
   error: "carbon:error",
   warning: "carbon:warning-alt",
@@ -116,6 +118,42 @@ export class StrataBadge extends StrataElement {
         color: inherit;
         cursor: pointer;
       }
+      /* Variante filter: chips de clasificación con forma pill, sin
+         mayúsculas forzadas y estados suaves que no compiten con el botón
+         primario. */
+      .strata-badge--filter {
+        padding: 4px 10px;
+        border-radius: var(--strata-radius-large);
+        font: var(--strata-type-label-medium) var(--strata-font-sans);
+        font-weight: 500;
+        text-transform: none;
+        letter-spacing: 0;
+        border: var(--strata-border-small) solid
+          var(--strata-color-border-subtle);
+        background: var(--strata-color-surface-subtle);
+        color: var(--strata-color-text-secondary);
+      }
+      .strata-badge--filter:hover {
+        background: var(--strata-color-surface-hover);
+        color: var(--strata-color-text-primary);
+        border-color: var(--strata-color-border-strong);
+      }
+      .strata-badge--filter[pressed="true"] {
+        background: var(--strata-color-action-primary);
+        border-color: var(--strata-color-action-primary);
+        color: var(--strata-color-action-foreground);
+        font-weight: 600;
+      }
+      .strata-badge--filter:focus-visible {
+        outline: 2px solid var(--strata-color-focus-ring);
+        outline-offset: 2px;
+      }
+      .strata-badge--filter:disabled,
+      .strata-badge--filter[aria-disabled="true"] {
+        opacity: 0.45;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
     `,
   ];
 
@@ -126,7 +164,11 @@ export class StrataBadge extends StrataElement {
   @property({ type: Boolean }) removable = false;
   /** Render as an accessible pressed-state control (e.g. a filter chip). */
   @property({ type: Boolean }) interactive = false;
-  @property({ type: Boolean }) pressed = false;
+  /** Variante visual: `filter` renderiza el badge como chip de clasificación
+     con forma pill y estados suaves, sin alterar las variantes existentes. */
+  @property({ type: String, reflect: true }) variant: StrataBadgeVariant =
+    "default";
+  @property({ type: Boolean, reflect: true }) pressed = false;
 
   private content() {
     const icon = TONE_ICONS[this.tone as keyof typeof TONE_ICONS];
@@ -152,7 +194,7 @@ export class StrataBadge extends StrataElement {
     // keep the taxonomy hue path (--_ink/--_tint) untouched.
     const toneClass =
       this.tone === "neutral" ? "" : ` strata-feedback-tone--${this.tone}`;
-    const classes = `strata-badge strata-badge--${this.tone}${toneClass} strata-hue--${hue}`;
+    const classes = `strata-badge strata-badge--${this.tone}${toneClass} strata-hue--${hue}${this.variant === "filter" ? " strata-badge--filter" : ""}`;
     const role = this.tone === "neutral" ? nothing : "status";
     if (this.interactive && !this.removable) {
       return html`<button
