@@ -596,7 +596,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   {
     id: "sticky",
     name: "Sticky",
-    category: "Navigation",
+    category: "Extras",
     tagName: "strata-sticky",
     description:
       "Keeps a slotted element attached to a viewport edge while its containing section scrolls.",
@@ -1823,7 +1823,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     id: "ticker",
     fill: true,
     name: "Ticker",
-    category: "Editorial",
+    category: "Extras",
     tagName: "strata-ticker",
     description:
       "Scroll-snapping strip of short headlines; optional auto-advance.",
@@ -1896,7 +1896,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     id: "ranked-list",
     fill: true,
     name: "RankedList",
-    category: "Editorial",
+    category: "Extras",
     tagName: "strata-ranked-list",
     description: "Numbered list with tabular numerals: most read, most edited.",
     maturity: "beta",
@@ -1916,7 +1916,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     id: "gallery",
     fill: true,
     name: "Gallery",
-    category: "Editorial",
+    category: "Extras",
     tagName: "strata-gallery",
     description:
       "Responsive image/video gallery with masonry, variable-size mosaic and uniform layouts.",
