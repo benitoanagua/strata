@@ -123,7 +123,7 @@ export class StrataBadge extends StrataElement {
          primario. */
       .strata-badge--filter {
         padding: 4px 10px;
-        border-radius: var(--strata-radius-large);
+        border-radius: 50%;
         font: var(--strata-type-label-medium) var(--strata-font-sans);
         font-weight: 500;
         text-transform: none;

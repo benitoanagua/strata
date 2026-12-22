@@ -51,6 +51,13 @@ describe("strata-badge refinement", () => {
     expect(badgeCss).toContain("--strata-feedback-bg");
   });
 
+  it("renders the filter variant as a capsule", () => {
+    const filterBlock = badgeCss.substring(
+      badgeCss.indexOf(".strata-badge--filter {"),
+    );
+    expect(filterBlock).toContain("border-radius: 50%");
+  });
+
   it("is compact with softened corners", () => {
     expect(badgeCss).toContain("padding: 2px 6px");
     expect(badgeCss).toContain("border-radius: var(--strata-radius-small)");

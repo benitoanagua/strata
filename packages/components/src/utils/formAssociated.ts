@@ -116,9 +116,11 @@ export const strataFieldLayoutStyles = css`
     align-items: center;
     gap: 8px;
     padding: 6px 10px;
-    border: 1px solid var(--strata-color-border-strong);
+    border: var(--strata-border-small) solid var(--strata-color-border-strong);
     border-radius: var(--strata-radius-medium);
-    background: var(--strata-color-surface-default);
+    /* Same paper surface as strata-text-field and strata-select so every
+       single-line control shares one chromatic treatment. */
+    background: var(--strata-color-surface-page);
   }
   .strata-field[data-density="compact"] {
     min-height: var(--strata-control-height-small);

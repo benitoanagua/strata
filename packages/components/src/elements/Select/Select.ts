@@ -49,6 +49,20 @@ export class StrataSelect extends StrataElement {
         font: var(--strata-type-label-medium) var(--strata-font-sans);
         color: var(--strata-color-text-secondary);
       }
+      /* Visually hidden but still part of the accessibility tree: compact
+         compositions (e.g. filter bars) keep the accessible name without a
+         label row that would break control alignment. */
+      .strata-select__label--hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
       .strata-select {
         position: relative;
       }
@@ -72,9 +86,16 @@ export class StrataSelect extends StrataElement {
       .strata-select__trigger:hover:not(:disabled) {
         background: var(--strata-color-surface-hover);
       }
+      /* Focus matches the shared field contract used by strata-text-field and
+         strata-search-field: focus-ring border plus the same tinted outline. */
       .strata-select__trigger:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
+        border-color: var(--strata-color-focus-ring);
+        outline: 2px solid
+          color-mix(in srgb, var(--strata-color-focus-ring) 25%, transparent);
+        outline-offset: 1px;
+        transition:
+          border-color var(--strata-motion-normal) var(--strata-ease-standard),
+          outline-color var(--strata-motion-normal) var(--strata-ease-standard);
       }
       .strata-select__trigger:disabled {
         opacity: 0.45;
@@ -159,6 +180,9 @@ export class StrataSelect extends StrataElement {
   private readonly formCtrl = new StrataFormController(this);
 
   @property() label = "";
+  /** Keep the label in the accessibility tree without rendering a visible
+     label row (compact single-line compositions such as filter bars). */
+  @property({ type: Boolean, attribute: "hide-label" }) hideLabel = false;
   @property() value = "";
   @property({ type: String, reflect: true }) name = "";
   @property({ type: Boolean, reflect: true }) disabled = false;
@@ -547,7 +571,11 @@ export class StrataSelect extends StrataElement {
     return html`<div class="strata-select-wrapper">
       ${
         this.label
-          ? html`<span class="strata-select__label" id=${this.labelId}
+          ? html`<span
+              class="strata-select__label${
+                this.hideLabel ? " strata-select__label--hidden" : ""
+              }"
+              id=${this.labelId}
               >${this.label}</span
             >`
           : nothing

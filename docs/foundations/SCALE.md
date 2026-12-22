@@ -28,6 +28,8 @@ Physical size is the input to structural weight, expressed the LaTeX way:
   _paper shadow_ via `--strata-shadow-popover` or `--strata-shadow-modal`,
   always together with their hairline. Resting components never use them.
 - Circular controls (switches, avatars, spinners, carousel dots) may keep
-  `50%`/`999px` radii — they are circles, not rounded rectangles.
+  `50%`/`999px` radii — they are circles, not rounded rectangles. Badge
+  `variant="filter"` chips are capsule taxonomy controls and share the same
+  `50%` exception (explicit lint allowlist entry).
 - Importance and semantic color cannot override physical scale; larger
   components differ through space, typography and radius, not heavier chrome.

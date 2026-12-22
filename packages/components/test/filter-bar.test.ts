@@ -161,6 +161,32 @@ describe("strata-filter-bar", () => {
     el.remove();
   });
 
+  it("agrupa búsqueda y facetas en un cluster criteria con selects hide-label", async () => {
+    const el = await mountFilterBar({
+      searchable: true,
+      facets: JSON.stringify([
+        { name: "status", label: "Estado", options: ["Borrador", "Publicado"] },
+      ]),
+    });
+    const criteria = el.shadowRoot!.querySelector(".criteria")!;
+    expect(criteria).toBeTruthy();
+    expect(criteria.querySelector("strata-search-field")).toBeTruthy();
+    const facets = criteria.querySelector(".facets")!;
+    expect(facets).toBeTruthy();
+    const select = facets.querySelector("strata-select")!;
+    // La etiqueta del faceto sigue nombrando el control pero no ocupa una
+    // fila visible que desalinee la barra.
+    expect(select.getAttribute("label")).toBe("Estado");
+    expect(select.hasAttribute("hide-label")).toBe(true);
+    el.remove();
+  });
+
+  it("no renderiza el cluster criteria sin búsqueda ni facetas", async () => {
+    const el = await mountFilterBar();
+    expect(el.shadowRoot!.querySelector(".criteria")).toBeNull();
+    el.remove();
+  });
+
   it("emite strata-change al seleccionar una faceta mediante strata-select", async () => {
     const el = await mountFilterBar({
       facets: JSON.stringify([

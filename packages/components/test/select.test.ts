@@ -290,6 +290,23 @@ describe("strata-select accessibility", () => {
     el.remove();
   });
 
+  it("hide-label keeps the accessible name without a visible label row", async () => {
+    const el = (await mount({ label: "Status", "hide-label": "" })) as SelectEl;
+    el.options = ["Draft", "Published"];
+    await el.updateComplete;
+
+    const label = el.shadowRoot!.querySelector(".strata-select__label")!;
+    expect(label.classList.contains("strata-select__label--hidden")).toBe(true);
+    // The hidden label still names the trigger and the listbox.
+    const btn = trigger(el);
+    expect(btn.getAttribute("aria-labelledby")).toContain(label.id);
+    btn.click();
+    await el.updateComplete;
+    const listbox = el.shadowRoot!.querySelector('[role="listbox"]');
+    expect(listbox?.getAttribute("aria-labelledby")).toBe(label.id);
+    el.remove();
+  });
+
   it("uses the displayed value as the listbox name when no field label exists", async () => {
     const el = (await mount()) as SelectEl;
     el.options = ["light", "dark"];

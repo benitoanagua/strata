@@ -30,14 +30,8 @@ export class StrataSearchField extends StrataElement {
       .strata-search-field {
         cursor: text;
       }
-      /* Align the control border with strata-text-field (border-small) so the
-         default and error states share the same line weight. Height (40 px),
-         radius (medium), padding and disabled opacity are provided by the
-         shared .strata-field anatomy via strataComponentStyles. */
-      .strata-field {
-        border: var(--strata-border-small) solid
-          var(--strata-color-border-strong);
-      }
+      /* Border weight (border-small) comes from the shared .strata-field
+         anatomy via strataComponentStyles, matching strata-text-field. */
       /* Match strata-text-field typography on the input. */
       .strata-field input {
         font: var(--strata-type-body-medium) var(--strata-font-sans);

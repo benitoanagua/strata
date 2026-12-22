@@ -35,12 +35,18 @@ export class StrataFilterBar extends StrataElement {
       }
       .filters,
       .tools,
-      .facets {
+      .facets,
+      .criteria {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: var(--strata-space-2);
         min-width: 0;
+      }
+      /* Search + facet selects form one criteria cluster: every control sits
+         on the same 40px line with the same 8px rhythm. */
+      .criteria {
+        flex: 0 1 auto;
       }
       .filters {
         flex: 1 1 240px;
@@ -209,33 +215,44 @@ export class StrataFilterBar extends StrataElement {
         </ul>
       </div>
       ${
-        this.searchable
-          ? html`<strata-search-field
-              class="search-field"
-              label=${this.searchPlaceholder || this.t("field.search")}
-              placeholder=${this.searchPlaceholder || this.t("field.search")}
-              .value=${this.search}
-              @strata-input=${(e: CustomEvent<{ value: string }>) => this.set({ search: e.detail.value })}
-            ></strata-search-field>`
-          : nothing
-      }
-      ${
-        facets.length
-          ? html`<div
-              class="facets"
-              role="group"
-              aria-label=${this.t("control.additionalFilters")}
-            >
-              ${facets.map(
-                (facet) =>
-                  html`<strata-select
-                    label=${facet.label}
-                    .options=${["", ...facet.options]}
-                    .value=${this.selectedFacets[facet.name] || ""}
-                    @strata-change=${(e: CustomEvent<{ value: string }>) =>
-                      this.onFacetChange(facet.name, e)}
-                  ></strata-select>`,
-              )}
+        this.searchable || facets.length
+          ? html`<div class="criteria">
+              ${
+                this.searchable
+                  ? html`<strata-search-field
+                      class="search-field"
+                      label=${this.searchPlaceholder || this.t("field.search")}
+                      placeholder=${
+                        this.searchPlaceholder || this.t("field.search")
+                      }
+                      .value=${this.search}
+                      @strata-input=${(e: CustomEvent<{ value: string }>) =>
+                        this.set({ search: e.detail.value })}
+                    ></strata-search-field>`
+                  : nothing
+              }
+              ${
+                facets.length
+                  ? html`<div
+                      class="facets"
+                      role="group"
+                      aria-label=${this.t("control.additionalFilters")}
+                    >
+                      ${facets.map(
+                        (facet) =>
+                          html`<strata-select
+                            label=${facet.label}
+                            hide-label
+                            .options=${["", ...facet.options]}
+                            .value=${this.selectedFacets[facet.name] || ""}
+                            @strata-change=${(
+                              e: CustomEvent<{ value: string }>,
+                            ) => this.onFacetChange(facet.name, e)}
+                          ></strata-select>`,
+                      )}
+                    </div>`
+                  : nothing
+              }
             </div>`
           : nothing
       }

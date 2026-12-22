@@ -442,6 +442,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     maturity: "beta",
     controls: [
       text("label", "Label", "Choose an option"),
+      bool("hideLabel", "Hide label"),
       text("name", "Name", "choice"),
       text("value", "Value"),
       list("options", "Options", "alpha|beta|gamma"),
