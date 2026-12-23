@@ -83,6 +83,31 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+test("popup scrolls instead of overflowing with many options", async ({
+  page,
+}) => {
+  const select = await openSelect(page);
+  const many = Array.from({ length: 40 }, (_, i) => `Opción número ${i + 1}`);
+  await select.evaluate((el, options) => {
+    (el as HTMLElement & { options: unknown }).options = options;
+  }, many);
+  await select.evaluate(
+    (el) =>
+      (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete,
+  );
+
+  const popup = await openPopup(select);
+  const metrics = await popup.evaluate((pop) => ({
+    clientHeight: (pop as HTMLElement).clientHeight,
+    scrollHeight: (pop as HTMLElement).scrollHeight,
+    viewportHeight: window.innerHeight,
+  }));
+  // Capped height with internal scroll — never taller than the viewport share.
+  expect(metrics.clientHeight).toBeLessThanOrEqual(320);
+  expect(metrics.clientHeight).toBeLessThan(metrics.scrollHeight);
+  expect(metrics.clientHeight).toBeLessThanOrEqual(metrics.viewportHeight);
+});
+
 test("popup stays inside the viewport on narrow screens", async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 800 });
   const select = await openSelect(page);

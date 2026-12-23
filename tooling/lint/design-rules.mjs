@@ -42,7 +42,7 @@ const allowedRadiusSelectors = [
   // Editor frame status dot.
   { files: ["EditorFrame.ts"], selectors: [".status::before"] },
   // Badge is a capsule control in every variant (status, taxonomy hue,
-  // filter chip, removable, interactive) — fully rounded ends by definition.
+  // removable, interactive) — fully rounded ends by definition.
   { files: ["Badge.ts"], selectors: [".strata-badge"] },
 ];
 

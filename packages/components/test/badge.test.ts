@@ -26,20 +26,9 @@ describe("strata-badge refinement", () => {
   it("uses a paper-like raised surface for the neutral fallback", () => {
     // The neutral/hue fallback must not return to the darker beige
     // --strata-color-surface-subtle; surface-raised is the paper chip tone
-    // in both light and dark themes. The filter variant deliberately uses
-    // surface-subtle for its unselected chip background.
+    // in both light and dark themes.
     expect(badgeCss).toContain("--strata-color-surface-raised");
-    // --strata-color-surface-subtle only appears inside the filter-variant block.
-    const filterBlock = badgeCss.substring(
-      badgeCss.indexOf("strata-badge--filter"),
-    );
-    expect(filterBlock).toContain("--strata-color-surface-subtle");
-    // Outside the filter variant, surface-subtle must not appear.
-    const beforeFilter = badgeCss.substring(
-      0,
-      badgeCss.indexOf("strata-badge--filter"),
-    );
-    expect(beforeFilter).not.toContain("--strata-color-surface-subtle");
+    expect(badgeCss).not.toContain("--strata-color-surface-subtle");
   });
 
   it("delimits neutral badges with the shared subtle border", () => {
@@ -51,28 +40,51 @@ describe("strata-badge refinement", () => {
     expect(badgeCss).toContain("--strata-feedback-bg");
   });
 
-  it("renders every variant as a capsule", () => {
+  it("renders every variant as a true capsule", () => {
     // Capsule geometry lives on the shared .strata-badge rule, so default,
-    // tone, hue, removable, interactive and filter variants all inherit it.
+    // tone, hue, removable, interactive and pressed variants all inherit it.
+    // 9999px clamps to half the height: straight sides, semicircular ends —
+    // 50% would produce an ellipse on wide labels.
     const baseBlock = badgeCss.substring(
       badgeCss.indexOf(".strata-badge {"),
       badgeCss.indexOf(".strata-badge {") + 900,
     );
-    expect(baseBlock).toContain("border-radius: 50%");
+    expect(baseBlock).toContain("border-radius: 9999px");
+    expect(badgeCss).not.toContain("border-radius: 50%");
     // No variant may keep a rectangular scale radius.
     expect(badgeCss).not.toMatch(/border-radius:\s*var\(--strata-radius/);
+    // The retired filter variant must not leave styling behind.
+    expect(badgeCss).not.toContain("strata-badge--filter");
   });
 
   it("is compact with capsule proportions", () => {
-    expect(badgeCss).toContain("padding: 2px 6px");
+    expect(badgeCss).toContain("padding: 3px 8px");
     expect(badgeCss).not.toContain("var(--strata-radius-micro)");
   });
 
   it("keeps the pressed state inside the semantic family", () => {
-    // Pressed interactive badges invert onto --strata-feedback-strong when a
-    // tone is present, falling back to the taxonomy ink or action primary.
+    // Pressed interactive badges keep the tint and move the semantic accent
+    // to border + label — a selected state, never a filled primary button.
     expect(badgeCss).toContain("--strata-feedback-strong");
-    expect(badgeCss).toContain("--strata-color-action-foreground");
+    expect(badgeCss).toContain("--strata-color-surface-selected");
+    expect(badgeCss).toContain("--strata-color-action-primary");
+    expect(badgeCss).not.toContain("--strata-color-action-foreground");
+  });
+
+  it("never mixes tone and hue on the same badge", async () => {
+    // tone wins: a semantic badge resolves hue to neutral so status and
+    // taxonomy cannot express the same meaning twice.
+    const el = document.createElement("strata-badge") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    el.setAttribute("tone", "error");
+    el.setAttribute("hue", "red");
+    el.setAttribute("label", "Falló");
+    document.body.appendChild(el);
+    await el.updateComplete;
+    const inner = el.shadowRoot!.querySelector("[data-hue]")!;
+    expect(inner.getAttribute("data-hue")).toBe("neutral");
+    el.remove();
   });
 
   it("preserves the taxonomy hue path for non-semantic categories", () => {
@@ -88,14 +100,13 @@ describe("strata-badge interactive states", () => {
       updateComplete: Promise<unknown>;
     };
     el.setAttribute("interactive", "");
-    el.setAttribute("variant", "filter");
     el.setAttribute("pressed", "");
     el.setAttribute("label", "Arte");
     document.body.appendChild(el);
     await el.updateComplete;
     const button = el.shadowRoot!.querySelector("button")!;
     expect(button.getAttribute("aria-pressed")).toBe("true");
-    expect(button.classList.contains("strata-badge--filter")).toBe(true);
+    expect(button.classList.contains("strata-badge--interactive")).toBe(true);
     el.remove();
   });
 

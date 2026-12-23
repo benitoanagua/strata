@@ -81,18 +81,22 @@ test("category chips are capsule strata-badge buttons with aria-pressed", async 
 
   for (let i = 0; i < count; i++) {
     const badge = chips.nth(i);
-    await expect(badge).toHaveAttribute("variant", "filter");
-    const button = badge.locator("button.strata-badge--filter");
+    // Category chips are the standard Badge in interactive mode — there is
+    // no parallel chip variant.
+    await expect(badge).not.toHaveAttribute("variant", /.*/);
+    const button = badge.locator("button.strata-badge--interactive");
     await expect(button).toHaveCount(1);
-    // Capsule: the filter variant resolves to a 50% radius on a compact chip.
-    const radius = await button.evaluate(
-      (el) => getComputedStyle(el).borderTopLeftRadius,
-    );
-    expect(radius).toBe("50%");
-    const height = await button.evaluate(
-      (el) => el.getBoundingClientRect().height,
-    );
-    expect(height).toBeLessThanOrEqual(32);
+    // Capsule: the rendered radius reaches at least half the chip height.
+    const metrics = await button.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      return {
+        radius: parseFloat(style.borderTopLeftRadius) || 0,
+        height: rect.height,
+      };
+    });
+    expect(metrics.radius).toBeGreaterThanOrEqual(metrics.height / 2);
+    expect(metrics.height).toBeLessThanOrEqual(32);
   }
 
   // Keyboard: Enter on a focused chip toggles the pressed state.

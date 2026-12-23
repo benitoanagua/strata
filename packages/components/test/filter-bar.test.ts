@@ -45,11 +45,14 @@ describe("strata-filter-bar", () => {
     el.remove();
   });
 
-  it("usa variant='filter' en los badges de categoría", async () => {
+  it("usa el Badge base interactivo en los chips de categoría", async () => {
     const el = await mountFilterBar({ items: "Arte|Ciencia" });
     const chips = el.shadowRoot!.querySelectorAll<HTMLElement>("strata-badge");
     for (const chip of chips) {
-      expect(chip.getAttribute("variant")).toBe("filter");
+      // No existe una variante visual paralela: los chips son el Badge
+      // estándar en modo interactivo.
+      expect(chip.hasAttribute("variant")).toBe(false);
+      expect((chip as any).interactive).toBe(true);
     }
     el.remove();
   });
@@ -68,7 +71,9 @@ describe("strata-filter-bar", () => {
       const control = badge.shadowRoot!.querySelector("button");
       // El chip es un <button> real: Enter/Espacio y foco visible nativos.
       expect(control).toBeTruthy();
-      expect(control!.classList.contains("strata-badge--filter")).toBe(true);
+      expect(control!.classList.contains("strata-badge--interactive")).toBe(
+        true,
+      );
       pressedStates.push(control!.getAttribute("aria-pressed")!);
     }
     // "Todos" (value="") + Arte seleccionado + Ciencia sin seleccionar.

@@ -184,7 +184,6 @@ export class StrataFilterBar extends StrataElement {
       <strata-badge
         label=${label}
         hue=${this.hues && value ? "auto" : "neutral"}
-        variant="filter"
         interactive
         ?pressed=${this.value === value}
         ?disabled=${disabled}

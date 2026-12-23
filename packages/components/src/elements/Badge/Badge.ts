@@ -8,8 +8,6 @@ import { safeHref } from "../../utils/items.js";
 export type StrataBadgeTone =
   "neutral" | "error" | "warning" | "success" | "info";
 
-export type StrataBadgeVariant = "default" | "filter";
-
 const TONE_ICONS = {
   error: "carbon:error",
   warning: "carbon:warning-alt",
@@ -37,9 +35,10 @@ export class StrataBadge extends StrataElement {
         gap: 4px;
         font: var(--strata-type-label-medium) var(--strata-font-mono);
         font-weight: 500;
-        padding: 2px 6px;
-        /* Every badge is a capsule: fully rounded ends in every variant. */
-        border-radius: 50%;
+        padding: 3px 8px;
+        /* Capsule geometry: a radius far beyond half the height yields
+           straight sides with semicircular ends — never an ellipse. */
+        border-radius: 9999px;
         border: var(--strata-border-small) solid
           var(--strata-feedback-border, var(--strata-color-border-subtle));
         background: var(
@@ -94,16 +93,22 @@ export class StrataBadge extends StrataElement {
           var(--_ink, var(--strata-color-border-strong))
         );
       }
+      /* Pressed is a *selected* state, not a primary button: each color
+         channel keeps its own surface and moves the accent to border +
+         label, always on token pairs with guaranteed contrast. */
       .strata-badge--interactive[aria-pressed="true"] {
         background: var(
-          --strata-feedback-strong,
-          var(--_ink, var(--strata-color-action-primary))
+          --strata-feedback-bg,
+          var(--_tint, var(--strata-color-surface-selected))
         );
         border-color: var(
           --strata-feedback-strong,
           var(--_ink, var(--strata-color-action-primary))
         );
-        color: var(--strata-color-action-foreground);
+        color: var(
+          --strata-feedback-strong,
+          var(--_ink, var(--strata-color-text-primary))
+        );
         font-weight: 700;
       }
       .strata-badge--interactive:focus-visible {
@@ -118,41 +123,6 @@ export class StrataBadge extends StrataElement {
         background: transparent;
         color: inherit;
         cursor: pointer;
-      }
-      /* Variante filter: chips de clasificación con forma pill, sin
-         mayúsculas forzadas y estados suaves que no compiten con el botón
-         primario. */
-      .strata-badge--filter {
-        padding: 4px 10px;
-        font: var(--strata-type-label-medium) var(--strata-font-sans);
-        font-weight: 500;
-        text-transform: none;
-        letter-spacing: 0;
-        border: var(--strata-border-small) solid
-          var(--strata-color-border-subtle);
-        background: var(--strata-color-surface-subtle);
-        color: var(--strata-color-text-secondary);
-      }
-      .strata-badge--filter:hover {
-        background: var(--strata-color-surface-hover);
-        color: var(--strata-color-text-primary);
-        border-color: var(--strata-color-border-strong);
-      }
-      .strata-badge--filter[aria-pressed="true"] {
-        background: var(--strata-color-action-primary);
-        border-color: var(--strata-color-action-primary);
-        color: var(--strata-color-action-foreground);
-        font-weight: 600;
-      }
-      .strata-badge--filter:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
-      }
-      .strata-badge--filter:disabled,
-      .strata-badge--filter[aria-disabled="true"] {
-        opacity: 0.45;
-        cursor: not-allowed;
-        pointer-events: none;
       }
       .strata-badge--interactive:disabled,
       .strata-badge[aria-disabled="true"] {
@@ -169,10 +139,6 @@ export class StrataBadge extends StrataElement {
   @property({ type: Boolean }) removable = false;
   /** Render as an accessible pressed-state control (e.g. a filter chip). */
   @property({ type: Boolean }) interactive = false;
-  /** Variante visual: `filter` renderiza el badge como chip de clasificación
-     con forma pill y estados suaves, sin alterar las variantes existentes. */
-  @property({ type: String, reflect: true }) variant: StrataBadgeVariant =
-    "default";
   @property({ type: Boolean, reflect: true }) pressed = false;
   /** Disabled badges are inert: the interactive variant renders a real
      disabled button, link/span variants expose aria-disabled. */
@@ -196,14 +162,20 @@ export class StrataBadge extends StrataElement {
   }
 
   render() {
-    const hue = resolveHue(this.hue, this.label || this.textContent || "");
+    // tone and hue are mutually exclusive channels: a semantic status badge
+    // never also carries a taxonomy hue, so the two color systems cannot
+    // express the same meaning twice on one chip.
+    const hue =
+      this.tone === "neutral"
+        ? resolveHue(this.hue, this.label || this.textContent || "")
+        : "neutral";
     const href = this.disabled ? "" : safeHref(this.href);
     const ariaDisabled = this.disabled ? "true" : nothing;
     // Only semantic tones carry the shared feedback palette; neutral badges
     // keep the taxonomy hue path (--_ink/--_tint) untouched.
     const toneClass =
       this.tone === "neutral" ? "" : ` strata-feedback-tone--${this.tone}`;
-    const classes = `strata-badge strata-badge--${this.tone}${toneClass} strata-hue--${hue}${this.variant === "filter" ? " strata-badge--filter" : ""}`;
+    const classes = `strata-badge strata-badge--${this.tone}${toneClass} strata-hue--${hue}`;
     const role = this.tone === "neutral" ? nothing : "status";
     if (this.interactive && !this.removable) {
       return html`<button

@@ -851,7 +851,6 @@ const catalogEntries: CatalogEntrySeed[] = [
       bool("removable", "Removable"),
       bool("interactive", "Interactive"),
       bool("pressed", "Pressed"),
-      select("variant", "Variant", "default", ["default", "filter"]),
       bool("disabled", "Disabled"),
     ],
     events: [
@@ -860,9 +859,9 @@ const catalogEntries: CatalogEntrySeed[] = [
         description: "Fired when the remove button is clicked.",
       },
     ],
-    a11y: "Status tones include a distinct icon alongside text; taxonomy hues always retain the text label. Use tone for state and hue for category.",
+    a11y: "Status tones include a distinct icon alongside text; taxonomy hues always retain the text label. Use tone for state and hue for category — the two channels are mutually exclusive on one badge.",
     notes:
-      "Semantic tones resolve the shared --strata-feedback-* palette (same status tokens as Alert, MessageBar and NotificationItem); the neutral fallback is a paper-like surface-raised chip with a border-subtle hairline, softened to 2 px corners. hue stays purely taxonomic via --strata-tag-* ink/tint and never borrows status colors. Interactive pressed state inverts onto --strata-feedback-strong for tones.",
+      "Every badge is a horizontal capsule (border-radius: 9999px — straight sides, semicircular ends). Semantic tones resolve the shared --strata-feedback-* palette (same status tokens as Alert, MessageBar and NotificationItem); the neutral fallback is a paper-like surface-raised chip with a border-subtle hairline. hue stays purely taxonomic via --strata-tag-* ink/tint and never borrows status colors; when tone is set the hue is ignored so status and taxonomy never duplicate. Interactive pressed is a selected state (tint + accent border/label), not a primary button.",
   },
   {
     id: "empty-state",
@@ -1877,7 +1876,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     ],
     a11y: "Chips are interactive Badge instances (real buttons with aria-pressed); view/sort tools are toggle buttons.",
     notes:
-      'Category chips render strata-badge variant="filter" interactive — the same component documented under Badge, not a parallel chip system. Category tones resolve through hue="auto" (--strata-tag-* taxonomy tokens); the pressed state uses the shared action/selection color. Items given as JSON objects may set disabled: true to render an inert category.',
+      'Category chips render strata-badge interactive — the same component documented under Badge, not a parallel chip system. Category tones resolve through hue="auto" (--strata-tag-* taxonomy tokens); the pressed state is Badge\'s selected treatment (tint + accent), not a primary button. Items given as JSON objects may set disabled: true to render an inert category.',
   },
   {
     id: "index-list",
