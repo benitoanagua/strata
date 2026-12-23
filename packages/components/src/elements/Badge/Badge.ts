@@ -38,7 +38,8 @@ export class StrataBadge extends StrataElement {
         font: var(--strata-type-label-medium) var(--strata-font-mono);
         font-weight: 500;
         padding: 2px 6px;
-        border-radius: var(--strata-radius-small);
+        /* Every badge is a capsule: fully rounded ends in every variant. */
+        border-radius: 50%;
         border: var(--strata-border-small) solid
           var(--strata-feedback-border, var(--strata-color-border-subtle));
         background: var(
@@ -123,7 +124,6 @@ export class StrataBadge extends StrataElement {
          primario. */
       .strata-badge--filter {
         padding: 4px 10px;
-        border-radius: 50%;
         font: var(--strata-type-label-medium) var(--strata-font-sans);
         font-weight: 500;
         text-transform: none;

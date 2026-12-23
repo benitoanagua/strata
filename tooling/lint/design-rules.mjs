@@ -41,8 +41,9 @@ const allowedRadiusSelectors = [
   { files: ["Provenance.ts"], selectors: [".marker"] },
   // Editor frame status dot.
   { files: ["EditorFrame.ts"], selectors: [".status::before"] },
-  // Badge filter chips are capsule taxonomy controls by definition.
-  { files: ["Badge.ts"], selectors: [".strata-badge--filter"] },
+  // Badge is a capsule control in every variant (status, taxonomy hue,
+  // filter chip, removable, interactive) — fully rounded ends by definition.
+  { files: ["Badge.ts"], selectors: [".strata-badge"] },
 ];
 
 // Balanced elevation law: cards may use the semantic card shadow; floating

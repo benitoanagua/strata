@@ -1,0 +1,102 @@
+import { test, expect, type Page } from "@playwright/test";
+
+/**
+ * Popup contract for strata-select: the listbox must size to its longest
+ * option so labels are never clipped, stay at least as wide as the trigger,
+ * and remain inside the viewport at any width.
+ */
+
+const LONG_OPTIONS = [
+  "Borrador",
+  "Publicada tras dos rondas de revisión editorial y verificación de fuentes",
+  "Archivada",
+  "En verificación",
+];
+
+async function openSelect(page: Page) {
+  await page.goto("/#/select", { waitUntil: "domcontentloaded" });
+  const launcher = page.locator(".preview-stage > .preview-launch");
+  if (await launcher.count()) await launcher.click();
+  const select = page.locator(".preview-stage > strata-select");
+  await expect(select).toBeAttached();
+  await page.waitForTimeout(300);
+  return select;
+}
+
+async function openPopup(select: ReturnType<Page["locator"]>) {
+  await select.locator(".strata-select__trigger").click();
+  const popup = select.locator(".strata-select__popup");
+  await expect(popup).toBeVisible();
+  await select.page().waitForTimeout(150);
+  return popup;
+}
+
+for (const theme of ["light", "dark"] as const) {
+  test(`popup fits the longest option without clipping (${theme})`, async ({
+    page,
+  }) => {
+    const select = await openSelect(page);
+    await page.evaluate((t) => {
+      document.documentElement.setAttribute("data-theme", t);
+    }, theme);
+    await select.evaluate((el, options) => {
+      (el as HTMLElement & { options: unknown }).options = options;
+    }, LONG_OPTIONS);
+    await select.evaluate(
+      (el) =>
+        (el as HTMLElement & { updateComplete: Promise<unknown> })
+          .updateComplete,
+    );
+
+    const popup = await openPopup(select);
+
+    const metrics = await popup.evaluate((pop) => {
+      const trigger = pop
+        .getRootNode()
+        .querySelector(".strata-select__trigger") as HTMLElement;
+      const popRect = pop.getBoundingClientRect();
+      const triggerRect = trigger.getBoundingClientRect();
+      const labels = Array.from(
+        pop.querySelectorAll(".strata-select__option-label"),
+      ).map((label) => ({
+        clipped:
+          (label as HTMLElement).scrollWidth >
+          (label as HTMLElement).clientWidth + 1,
+      }));
+      return {
+        popWidth: popRect.width,
+        triggerWidth: triggerRect.width,
+        left: popRect.left,
+        right: popRect.right,
+        viewportWidth: window.innerWidth,
+        labels,
+      };
+    });
+
+    // At least as wide as the trigger, sized to content, inside the viewport.
+    expect(metrics.popWidth).toBeGreaterThanOrEqual(metrics.triggerWidth - 1);
+    expect(metrics.left).toBeGreaterThanOrEqual(0);
+    expect(metrics.right).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    // No option label is ellipsized.
+    expect(metrics.labels.every((l) => !l.clipped)).toBe(true);
+    expect(metrics.labels).toHaveLength(LONG_OPTIONS.length);
+  });
+}
+
+test("popup stays inside the viewport on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 420, height: 800 });
+  const select = await openSelect(page);
+  await select.evaluate((el, options) => {
+    (el as HTMLElement & { options: unknown }).options = options;
+  }, LONG_OPTIONS);
+  await select.evaluate(
+    (el) =>
+      (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete,
+  );
+
+  const popup = await openPopup(select);
+  const box = await popup.boundingBox();
+  expect(box).toBeTruthy();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(420 + 1);
+});

@@ -122,11 +122,16 @@ export class StrataSelect extends StrataElement {
       .strata-select[data-open="true"] .strata-select__trigger iconify-icon {
         transform: rotate(180deg);
       }
+      /* The popup sizes to its longest option (max-content) so labels are
+         never clipped; min-width is set to the trigger width on open and
+         max-width keeps it inside the viewport. */
       .strata-select__popup {
         position: fixed;
         z-index: var(--strata-z-popover);
         top: 0;
         left: 0;
+        width: max-content;
+        max-width: calc(100vw - 16px);
         max-height: min(320px, 50vh);
         overflow-y: auto;
         padding: 4px;
@@ -411,12 +416,13 @@ export class StrataSelect extends StrataElement {
     if (!this.open || !trigger || !popup || typeof window === "undefined")
       return;
     const rect = trigger.getBoundingClientRect();
+    // Never narrower than the trigger, never wider than the viewport margins
+    // allow; the popup's own max-content width does the rest.
+    popup.style.minWidth = `${rect.width}px`;
     positionAnchoredPanel(rect, popup, {
       gap: 4,
-      width: Math.max(0, rect.width),
       align: "start",
       fallbackHeight: Math.min(320, window.innerHeight * 0.5),
-      applyWidth: true,
     });
   }
 

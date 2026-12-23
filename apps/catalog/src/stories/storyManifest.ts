@@ -200,6 +200,12 @@ const curated: Record<string, CatalogStory[]> = {
     }),
     story("chips-neutral", "Neutral chips", "Appearance", { hues: false }),
   ],
+  select: [
+    story("long-options", "Long options", "Appearance", {
+      options:
+        "Borrador|Publicada tras dos rondas de revisión editorial|Archivada|En verificación",
+    }),
+  ],
   list: [
     {
       id: "leading-icons",

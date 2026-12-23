@@ -248,6 +248,23 @@ describe("strata-select picker", () => {
     el.remove();
   });
 
+  it("sizes the popup to content, never forcing the trigger width", async () => {
+    const el = (await mount()) as SelectEl;
+    el.options = [
+      "Short",
+      "A considerably longer option label that must remain fully readable",
+    ];
+    await el.updateComplete;
+    trigger(el).click();
+    await el.updateComplete;
+    const pop = popup(el);
+    // The popup must grow to fit option labels: no inline width lock to the
+    // trigger rect (the old applyWidth behaviour truncated long labels).
+    expect(pop.style.width).toBe("");
+    expect(pop.style.minWidth).not.toBe("");
+    el.remove();
+  });
+
   it("keeps the chevron inside the trigger and syncs it with open state", async () => {
     const el = (await mount()) as SelectEl;
     el.options = ["a", "b"];

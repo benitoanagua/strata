@@ -51,16 +51,20 @@ describe("strata-badge refinement", () => {
     expect(badgeCss).toContain("--strata-feedback-bg");
   });
 
-  it("renders the filter variant as a capsule", () => {
-    const filterBlock = badgeCss.substring(
-      badgeCss.indexOf(".strata-badge--filter {"),
+  it("renders every variant as a capsule", () => {
+    // Capsule geometry lives on the shared .strata-badge rule, so default,
+    // tone, hue, removable, interactive and filter variants all inherit it.
+    const baseBlock = badgeCss.substring(
+      badgeCss.indexOf(".strata-badge {"),
+      badgeCss.indexOf(".strata-badge {") + 900,
     );
-    expect(filterBlock).toContain("border-radius: 50%");
+    expect(baseBlock).toContain("border-radius: 50%");
+    // No variant may keep a rectangular scale radius.
+    expect(badgeCss).not.toMatch(/border-radius:\s*var\(--strata-radius/);
   });
 
-  it("is compact with softened corners", () => {
+  it("is compact with capsule proportions", () => {
     expect(badgeCss).toContain("padding: 2px 6px");
-    expect(badgeCss).toContain("border-radius: var(--strata-radius-small)");
     expect(badgeCss).not.toContain("var(--strata-radius-micro)");
   });
 
