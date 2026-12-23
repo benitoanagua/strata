@@ -44,7 +44,9 @@ test.describe("strata-select custom picker", () => {
     await expect(chevron).toHaveAttribute("aria-hidden", "true");
 
     await trigger.click();
-    const popup = host.locator(".strata-select__popup");
+    // The listbox renders in a body-level floating layer outside the
+    // component shadow tree.
+    const popup = page.locator(".strata-select__popup:not([hidden])");
     await expect(popup).toBeVisible();
     const options = popup.locator('[role="option"]');
     expect(await options.count()).toBeGreaterThan(0);
@@ -97,6 +99,46 @@ test.describe("strata-select custom picker", () => {
     await expect(popup).toBeVisible();
     await page.mouse.click(5, 5);
     await expect(popup).toBeHidden();
+  });
+
+  test("chevron stays centered when the select shows no text", async ({
+    page,
+  }) => {
+    await gotoCatalog(page, "/#/select");
+    const host = page.locator(".preview-stage > strata-select").first();
+    await expect(host).toBeVisible();
+    // Empty value + no options (property AND slotted <option> fallback)
+    // → the trigger collapses to a lone chevron.
+    await host.evaluate(async (el) => {
+      const select = el as unknown as {
+        value: string;
+        options: unknown[];
+        innerHTML: string;
+        updateComplete: Promise<unknown>;
+      };
+      select.value = "";
+      select.options = [];
+      select.innerHTML = "";
+      await select.updateComplete;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      await select.updateComplete;
+    });
+
+    const trigger = host.locator(".strata-select__trigger");
+    const chevron = host.locator(
+      '.strata-select__trigger iconify-icon[icon="carbon:chevron-down"]',
+    );
+    await expect(trigger).toHaveAttribute("data-empty", "true");
+    const t = await trigger.boundingBox();
+    const c = await chevron.boundingBox();
+    expect(c).toBeTruthy();
+    // Centered on both axes — not pinned to a padding edge.
+    expect(
+      Math.abs(t!.x + t!.width / 2 - (c!.x + c!.width / 2)),
+    ).toBeLessThanOrEqual(1.5);
+    expect(
+      Math.abs(t!.y + t!.height / 2 - (c!.y + c!.height / 2)),
+    ).toBeLessThanOrEqual(1.5);
   });
 });
 

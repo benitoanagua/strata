@@ -23,11 +23,13 @@ async function openSelect(page: Page) {
   return select;
 }
 
-async function openPopup(select: ReturnType<Page["locator"]>) {
+async function openPopup(page: Page, select: ReturnType<Page["locator"]>) {
   await select.locator(".strata-select__trigger").click();
-  const popup = select.locator(".strata-select__popup");
+  // The listbox renders in a body-level floating layer, outside the
+  // component's shadow tree; `:not([hidden])` picks the open instance.
+  const popup = page.locator(".strata-select__popup:not([hidden])");
   await expect(popup).toBeVisible();
-  await select.page().waitForTimeout(150);
+  await page.waitForTimeout(150);
   return popup;
 }
 
@@ -48,14 +50,13 @@ for (const theme of ["light", "dark"] as const) {
           .updateComplete,
     );
 
-    const popup = await openPopup(select);
+    const popup = await openPopup(page, select);
+    const triggerBox = await select
+      .locator(".strata-select__trigger")
+      .boundingBox();
 
-    const metrics = await popup.evaluate((pop) => {
-      const trigger = pop
-        .getRootNode()
-        .querySelector(".strata-select__trigger") as HTMLElement;
+    const metrics = await popup.evaluate((pop, triggerWidth) => {
       const popRect = pop.getBoundingClientRect();
-      const triggerRect = trigger.getBoundingClientRect();
       const labels = Array.from(
         pop.querySelectorAll(".strata-select__option-label"),
       ).map((label) => ({
@@ -65,13 +66,13 @@ for (const theme of ["light", "dark"] as const) {
       }));
       return {
         popWidth: popRect.width,
-        triggerWidth: triggerRect.width,
+        triggerWidth: triggerWidth ?? 0,
         left: popRect.left,
         right: popRect.right,
         viewportWidth: window.innerWidth,
         labels,
       };
-    });
+    }, triggerBox?.width ?? 0);
 
     // At least as wide as the trigger, sized to content, inside the viewport.
     expect(metrics.popWidth).toBeGreaterThanOrEqual(metrics.triggerWidth - 1);
@@ -96,7 +97,7 @@ test("popup scrolls instead of overflowing with many options", async ({
       (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete,
   );
 
-  const popup = await openPopup(select);
+  const popup = await openPopup(page, select);
   const metrics = await popup.evaluate((pop) => ({
     clientHeight: (pop as HTMLElement).clientHeight,
     scrollHeight: (pop as HTMLElement).scrollHeight,
@@ -106,6 +107,36 @@ test("popup scrolls instead of overflowing with many options", async ({
   expect(metrics.clientHeight).toBeLessThanOrEqual(320);
   expect(metrics.clientHeight).toBeLessThan(metrics.scrollHeight);
   expect(metrics.clientHeight).toBeLessThanOrEqual(metrics.viewportHeight);
+});
+
+test("playground property select pops above the panel without clipping", async ({
+  page,
+}) => {
+  await page.goto("/#/tooltip", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Open Playground" }).click();
+  const panel = page.getByRole("dialog", { name: "Playground properties" });
+  await expect(panel).toBeVisible();
+
+  // The Position control is a real strata-select inside the scrollable,
+  // transformed playground panel — the exact clipping scenario.
+  const control = panel.locator("strata-select").first();
+  await expect(control).toBeVisible();
+  await control.locator(".strata-select__trigger").click();
+
+  const popup = page.locator(".strata-select__popup:not([hidden])");
+  await expect(popup).toBeVisible();
+  const box = await popup.boundingBox();
+  expect(box).toBeTruthy();
+  const viewport = page.viewportSize()!;
+  // Fully inside the viewport — the panel's overflow/transform boxes cannot
+  // clip it because it renders in the body-level floating layer.
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1);
+  // Options remain clickable inside the layer.
+  await popup.locator('[role="option"]').first().click();
+  await expect(popup).toBeHidden();
 });
 
 test("popup stays inside the viewport on narrow screens", async ({ page }) => {
@@ -119,7 +150,7 @@ test("popup stays inside the viewport on narrow screens", async ({ page }) => {
       (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete,
   );
 
-  const popup = await openPopup(select);
+  const popup = await openPopup(page, select);
   const box = await popup.boundingBox();
   expect(box).toBeTruthy();
   expect(box!.x).toBeGreaterThanOrEqual(0);

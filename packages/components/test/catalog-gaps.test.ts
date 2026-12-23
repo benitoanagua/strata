@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import "../src/elements/index.ts";
+import { floatingLayerRoot } from "../src/utils/floating-layer.js";
 import "../src/extras/theme-toggle.js";
 import "../src/extras/viewer-settings.js";
 import "../src/extras/card.js";
@@ -36,7 +37,7 @@ describe("strata-select", () => {
     };
     el.options = "alpha|beta|gamma";
     await el.updateComplete;
-    const options = el.shadowRoot?.querySelectorAll('[role="option"]');
+    const options = floatingLayerRoot(el)?.querySelectorAll('[role="option"]');
     expect([...options!].map((o) => o.textContent?.trim())).toEqual([
       "alpha",
       "beta",
@@ -52,7 +53,7 @@ describe("strata-select", () => {
     document.body.appendChild(el);
     await (el as unknown as { updateComplete: Promise<unknown> })
       .updateComplete;
-    const options = el.shadowRoot?.querySelectorAll('[role="option"]');
+    const options = floatingLayerRoot(el)?.querySelectorAll('[role="option"]');
     expect(options).toHaveLength(2);
     expect(options?.[1].getAttribute("aria-disabled")).toBe("true");
     el.remove();
@@ -81,7 +82,7 @@ describe("strata-select", () => {
     );
     trigger.click();
     await el.updateComplete;
-    const options = el.shadowRoot?.querySelectorAll('[role="option"]');
+    const options = floatingLayerRoot(el)?.querySelectorAll('[role="option"]');
     (options?.[0] as HTMLElement).click();
     await el.updateComplete;
     expect(el.value).toBe("one");

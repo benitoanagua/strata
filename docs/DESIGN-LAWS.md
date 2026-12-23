@@ -64,6 +64,8 @@ Durations are \`--strata-motion-fast|normal|slow\` and curves are \`--strata-eas
 
 Floating and fixed layers consume `--strata-z-*` variables published from `tokens.json → zIndex` (`sticky`, `stickyActive`, `floatingControl`, `progress`, `modal`, `modalContent`, `drawer`, `messageBar`, `popover`, `overlayPanel`, `alert`, `dragOverlay`). Literal z-index values below 20 are only acceptable for stacking _inside_ a component's own context (inset decorations, local overlays); the design-rules lint rejects page-level literals. The order is contract-checked by the token validator: sticky < floating controls < progress/modal < drawer < message bar < popovers < overlay panels < alerts < drag overlays.
 
+Anchored overlays that must escape ancestor clipping (Select listboxes, Tooltip bubbles) render through the shared `floating-layer` portal: a click-through `position: fixed` host appended to `document.body`, stacked at `--strata-z-popover`, carrying the owner's `data-theme` scope. The portal is a plain element, not a shadow root, so ARIA IDREFs keep resolving; components mirror the few references that would otherwise cross the boundary (`aria-activedescendant`, the listbox's `aria-labelledby`) as visually-hidden clones. Styles reach the layer through cached constructable stylesheets — never inline `style` attributes (strict CSP) and never the shared `strataComponentStyles` reset, which stays shadow-scoped.
+
 ## 10. Theming
 
 Light, Dark and Auto are first-class modes. Components consume the same semantic variables in every theme. Theme changes must not require component-specific overrides, flash an incorrect theme on first paint, or change component APIs.

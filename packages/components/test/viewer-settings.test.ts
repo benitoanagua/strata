@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import "../src/elements/index.ts";
+import { floatingLayerRoot } from "../src/utils/floating-layer.js";
 import "../src/extras/viewer-settings.js";
 
 async function mount() {
@@ -42,7 +43,8 @@ describe("strata-viewer-settings", () => {
     const selects = el.shadowRoot?.querySelectorAll("strata-select");
     expect(selects).toHaveLength(4);
     for (const select of selects ?? []) {
-      const options = select.shadowRoot?.querySelectorAll('[role="option"]');
+      const options =
+        floatingLayerRoot(select)?.querySelectorAll('[role="option"]');
       expect(options?.length).toBeGreaterThan(0);
     }
     el.remove();
@@ -99,5 +101,30 @@ describe("strata-viewer-settings", () => {
     await el.updateComplete;
     el.remove();
     document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+  });
+
+  it("keeps the panel open when pointerdown lands in a select's floating layer", async () => {
+    const el = await mount();
+    toggle(el).click();
+    await el.updateComplete;
+    const select = el.shadowRoot?.querySelector(
+      'strata-select[label="Theme"]',
+    ) as HTMLElement & { updateComplete: Promise<unknown> };
+    // Open the select so its listbox exists in the body-level floating layer.
+    select.shadowRoot
+      ?.querySelector(".strata-select__trigger")
+      ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await select.updateComplete;
+    await select.updateComplete;
+    const option = floatingLayerRoot(select)?.querySelector(
+      '[role="option"]',
+    ) as HTMLElement;
+    expect(option).toBeTruthy();
+    option.dispatchEvent(
+      new MouseEvent("pointerdown", { bubbles: true, composed: true }),
+    );
+    await el.updateComplete;
+    expect(toggle(el).getAttribute("aria-expanded")).toBe("true");
+    el.remove();
   });
 });

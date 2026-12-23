@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import "../src/elements/index.ts";
+import { floatingLayerRoot } from "../src/utils/floating-layer.js";
 
 async function mount(attrs: Record<string, string> = {}) {
   const el = document.createElement("strata-select") as HTMLElement & {
@@ -17,8 +18,9 @@ async function mount(attrs: Record<string, string> = {}) {
 }
 
 function listboxOptions(el: HTMLElement) {
+  // The listbox renders in the body-level floating layer, not the shadow root.
   return Array.from(
-    el.shadowRoot?.querySelectorAll('[role="option"]') ?? [],
+    floatingLayerRoot(el)?.querySelectorAll('[role="option"]') ?? [],
   ) as HTMLElement[];
 }
 
@@ -95,7 +97,9 @@ function trigger(el: HTMLElement) {
 }
 
 function popup(el: HTMLElement) {
-  return el.shadowRoot?.querySelector(".strata-select__popup") as HTMLElement;
+  return floatingLayerRoot(el)?.querySelector(
+    ".strata-select__popup",
+  ) as HTMLElement;
 }
 
 function keydown(el: Element, key: string) {
@@ -301,7 +305,7 @@ describe("strata-select accessibility", () => {
     await el.updateComplete;
 
     const label = el.shadowRoot?.querySelector(".strata-select__label");
-    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    const listbox = floatingLayerRoot(el)?.querySelector('[role="listbox"]');
     expect(listbox?.getAttribute("aria-labelledby")).toBe(label?.id);
     expect(listbox?.getAttribute("aria-labelledby")).toBeTruthy();
     el.remove();
@@ -319,7 +323,7 @@ describe("strata-select accessibility", () => {
     expect(btn.getAttribute("aria-labelledby")).toContain(label.id);
     btn.click();
     await el.updateComplete;
-    const listbox = el.shadowRoot!.querySelector('[role="listbox"]');
+    const listbox = floatingLayerRoot(el)!.querySelector('[role="listbox"]');
     expect(listbox?.getAttribute("aria-labelledby")).toBe(label.id);
     el.remove();
   });
@@ -333,7 +337,7 @@ describe("strata-select accessibility", () => {
     await el.updateComplete;
 
     const value = el.shadowRoot?.querySelector(".strata-select__value");
-    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    const listbox = floatingLayerRoot(el)?.querySelector('[role="listbox"]');
     expect(listbox?.getAttribute("aria-labelledby")).toBe(value?.id);
     el.remove();
   });

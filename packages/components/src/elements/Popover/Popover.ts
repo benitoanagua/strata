@@ -9,6 +9,7 @@ import {
   removeOverlay,
 } from "../../utils/overlay.js";
 import { positionAnchoredPanel } from "../../utils/anchored-panel.js";
+import { floatingLayerOwnsEvent } from "../../utils/floating-layer.js";
 
 /**
  * Floating content associated with an optional trigger. Opens by click or
@@ -206,7 +207,11 @@ export class StrataPopover extends StrataElement {
 
   private handleOutside = (event: Event) => {
     if (!this.open || !this.closeOnOutside) return;
-    if (!event.composedPath().includes(this)) this.open = false;
+    // Portaled floating layers (select popups, tooltips) owned by content
+    // inside this popover count as inside for outside-dismissal.
+    const path = event.composedPath();
+    if (!path.includes(this) && !floatingLayerOwnsEvent(event, this))
+      this.open = false;
   };
 
   private handleKeydown = (event: KeyboardEvent) => {

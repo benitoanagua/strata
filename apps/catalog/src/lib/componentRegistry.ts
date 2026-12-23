@@ -937,11 +937,19 @@ const catalogEntries: CatalogEntrySeed[] = [
     name: "Tooltip",
     category: "Feedback",
     tagName: "strata-tooltip",
-    description: "Reveals helper text on hover or focus; Escape dismisses.",
+    description:
+      "Compact capsule hint on hover or focus; flips sides and stays inside the viewport.",
     maturity: "beta",
-    controls: [text("text", "Text", "Helpful hint")],
+    controls: [
+      text("text", "Text", "Helpful hint"),
+      select("position", "Position", "top", ["top", "bottom", "left", "right"]),
+      select("align", "Align", "center", ["start", "center", "end"]),
+      num("delay", "Show delay (ms)", 150),
+    ],
     slotContent: "Hover target",
     slots: [{ name: "default", description: "The trigger element." }],
+    notes:
+      "The bubble renders in a body-level floating layer, so overflow, transform and contain ancestors cannot clip it; it flips to the opposite side when the preferred one lacks room and clamps to the viewport. Capsule geometry (9999px), dark overlay surface with light foreground, max-width 16rem, pointer-events none, brief opacity/translate transition disabled under prefers-reduced-motion. Show delay is configurable via the delay property; Escape hides an open tooltip without reaching overlays beneath.",
     a11y: "role=tooltip shown on hover/focus-within; aria-hidden toggles with visibility. For full AT support prefer visible text or aria-describedby on the trigger.",
   },
 

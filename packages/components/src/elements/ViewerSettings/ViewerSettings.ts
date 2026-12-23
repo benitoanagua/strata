@@ -3,6 +3,7 @@ import { customElement, property } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./ViewerSettings.css?inline";
 import { strataTranslate } from "../../i18n.js";
+import { floatingLayerOwnsEvent } from "../../utils/floating-layer.js";
 import type {
   ViewerMotionPreference,
   ViewerSettingsValue,
@@ -85,7 +86,10 @@ export class StrataViewerSettings extends LitElement {
   private onDocumentPointerDown = (event: Event) => {
     if (!this.open) return;
     const path = event.composedPath();
-    if (!path.includes(this)) this.open = false;
+    // Select popups render in a body-level floating layer; a click on one of
+    // this panel's options must count as inside or the panel closes mid-click.
+    if (!path.includes(this) && !floatingLayerOwnsEvent(event, this))
+      this.open = false;
   };
 
   protected updated(changed: Map<string, unknown>) {

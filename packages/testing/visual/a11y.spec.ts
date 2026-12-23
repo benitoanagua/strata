@@ -115,8 +115,10 @@ test("select listbox abierto no tiene violaciones críticas de axe", async ({
     btn.click();
   });
   await page.waitForTimeout(150);
+  // The listbox renders in a body-level floating layer outside the
+  // component shadow tree.
   await expect(
-    page.locator("#a11y-select").locator(".strata-select__popup"),
+    page.locator(".strata-select__popup:not([hidden])"),
   ).toBeVisible();
   const results = await new AxeBuilder({ page }).analyze();
   const critical = results.violations.filter((v) => v.impact === "critical");

@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 // Import only ContextSwitcher: its side-effect import of Select must register
 // both elements without relying on the barrel import order.
 import "../src/elements/ContextSwitcher/ContextSwitcher.js";
+import { floatingLayerRoot } from "../src/utils/floating-layer.js";
 
 type SwitcherEl = HTMLElement & {
   label: string;
@@ -39,7 +40,7 @@ function trigger(select: HTMLElement) {
 
 function listboxOptions(select: HTMLElement) {
   return Array.from(
-    select.shadowRoot?.querySelectorAll('[role="option"]') ?? [],
+    floatingLayerRoot(select)?.querySelectorAll('[role="option"]') ?? [],
   ) as HTMLElement[];
 }
 

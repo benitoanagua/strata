@@ -3,6 +3,7 @@ import { customElement, property, query, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { emitValueEvent } from "../../events.js";
 import { positionAnchoredPanel } from "../../utils/anchored-panel.js";
+import { floatingLayerOwnsEvent } from "../../utils/floating-layer.js";
 import {
   StrataFormController,
   createUniqueId,
@@ -299,7 +300,9 @@ export class StrataDateField extends StrataElement {
     this.formCtrl.connect();
     this.outsideListener = (event: Event) => {
       if (!this.open) return;
-      if (!event.composedPath().includes(this)) this.closePicker(false);
+      const path = event.composedPath();
+      if (!path.includes(this) && !floatingLayerOwnsEvent(event, this))
+        this.closePicker(false);
     };
     document.addEventListener("pointerdown", this.outsideListener, true);
     this.syncFormState();

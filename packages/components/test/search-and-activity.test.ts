@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import "../src/elements/index.ts";
+import { floatingLayerRoot } from "../src/utils/floating-layer.js";
 
 describe("Search and activity components", () => {
   it("registers all five missing components", () => {
@@ -72,8 +73,10 @@ describe("Search and activity components", () => {
     ) as HTMLButtonElement;
     trigger.click();
     await select.updateComplete;
-    const options = select.shadowRoot.querySelectorAll(
-      ".strata-select__option",
+    const options = Array.from(
+      floatingLayerRoot(select)!.querySelectorAll<HTMLElement>(
+        ".strata-select__option",
+      ),
     );
     options[1].click();
     await select.updateComplete;
