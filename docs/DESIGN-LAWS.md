@@ -52,6 +52,8 @@ Iconify is used directly. \`@iconify-json/carbon\` is the only permitted icon co
 
 Use whitespace, columns, metadata and simple dividers before adding another container. Use tonal surfaces and subtle borders to distinguish groups without nesting unnecessary cards.
 
+**Distribution follows the container, not the viewport.** Multi-region layouts (`strata-page-layout`) switch columns with inline-size container queries on their own wrapper, so a narrow card or panel never inherits desktop columns from a wide window. Thresholds come from real measures (reading measure, rail floors), not copied viewport breakpoints.
+
 ## 8. Motion
 
 **Motion explains change; it never decorates.**

@@ -2027,13 +2027,22 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Editorial",
     tagName: "strata-page-layout",
     description:
-      "Start aside (TOC) · article · end aside (infobox); empty asides collapse.",
+      "Editorial reading layout driven by container queries: start rail (TOC) · article · end rail (context). Empty asides collapse; compact stacks article-first, reading adds one rail, editorial shows three columns.",
     maturity: "beta",
     controls: [bool("sticky", "Sticky asides", true)],
+    notes:
+      "Distribution responds to the component's own width (inline-size container queries at 48rem/70rem), not the viewport — a narrow card never triggers three columns. Aside rails get subtle surfaces; the article keeps the editorial measure. `sticky` only engages in the wide editorial distribution and caps rail height with internal scroll.",
     slotHtml:
-      '<strata-ranked-list slot="aside-start" label="Contenido" items="Introducción|Historia|Geografía" variant="none"></strata-ranked-list>' +
-      "<strata-prose><p>Cuerpo del artículo con medida de lectura.</p></strata-prose>" +
-      '<strata-badge slot="aside-end" label="Historia" hue="auto"></strata-badge> <strata-badge slot="aside-end" label="Geografía" hue="auto"></strata-badge>',
+      '<strata-toc slot="aside-start" target="#pl-article" levels="2-3" heading="Contenido" numbered></strata-toc>' +
+      '<article id="pl-article"><strata-prose>' +
+      "<h2>Introducción</h2><p>Artículo de demostración con medida de lectura editorial. El layout responde al ancho del contenedor, no al del viewport.</p>" +
+      "<h2>Desarrollo</h2><p>Segundo bloque de contenido para evaluar la composición de las tres regiones.</p>" +
+      "<h2>Conclusión</h2><p>Cierre del artículo de ejemplo.</p>" +
+      "</strata-prose></article>" +
+      '<section slot="aside-end" aria-label="Procedencia"><strata-section-header heading="Procedencia"></strata-section-header>' +
+      '<strata-badge label="Fuente sintética A" hue="blue"></strata-badge> ' +
+      '<strata-badge label="Fuente sintética B" hue="green"></strata-badge> ' +
+      '<strata-badge label="Relación: caso" hue="violet"></strata-badge></section>',
     slots: [
       { name: "aside-start", description: "Left rail (TOC, index)." },
       { name: "default", description: "Article body." },

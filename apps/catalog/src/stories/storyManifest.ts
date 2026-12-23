@@ -73,6 +73,33 @@ const QUICK_VIEW_GRILLE = ["A", "B", "C", "D", "E", "F"]
   )
   .join("");
 
+/**
+ * SCR-W03-inspired article: TOC rail, long-form prose body and a provenance
+ * panel — all synthetic demo content, mirroring how a wiki host composes the
+ * three slots. Shared by the page-layout stories below.
+ */
+const PAGE_LAYOUT_ARTICLE =
+  "<strata-page-layout sticky>" +
+  '<strata-toc slot="aside-start" target="#pl-demo-body" levels="2-3" heading="Contenido" numbered></strata-toc>' +
+  '<article id="pl-demo-body"><strata-prose>' +
+  "<h2>Introducción</h2><p>Artículo sintético de demostración. El layout editorial responde al ancho de su contenedor mediante container queries, no al del viewport.</p>" +
+  "<h2>Procedimiento</h2><p>Primer paso del procedimiento documentado.</p><p>Segundo paso con una tabla de verificación.</p>" +
+  "<h3>Verificación</h3><p>Subsección de control intermedio.</p>" +
+  "<h2>Validación</h2><p>Criterios de aceptación y evidencia esperada.</p>" +
+  "<h2>Conclusión</h2><p>Cierre del artículo de ejemplo.</p>" +
+  "</strata-prose></article>" +
+  '<section slot="aside-end" aria-label="Procedencia">' +
+  '<strata-section-header heading="Procedencia"></strata-section-header>' +
+  '<strata-badge label="Fuente sintética A" hue="blue"></strata-badge> ' +
+  '<strata-badge label="Fuente sintética B" hue="green"></strata-badge> ' +
+  '<strata-badge label="Relación: caso" hue="violet"></strata-badge>' +
+  "</section>" +
+  "</strata-page-layout>";
+
+/** Wraps the article in a fixed-width frame to exercise container queries. */
+const plContainer = (width: number, inner: string) =>
+  `<div style="width:${width}px;max-width:100%;outline:1px dashed var(--strata-color-border-subtle);outline-offset:4px">${inner}</div>`;
+
 const curated: Record<string, CatalogStory[]> = {
   accordion: [
     {
@@ -454,6 +481,63 @@ const curated: Record<string, CatalogStory[]> = {
         "<div><dt>Estado</dt><dd>Publicada tras dos rondas de revisión editorial y verificación de fuentes primarias.</dd></div>" +
         "<div><dt>Licencia</dt><dd></dd></div>" +
         '<div><dt>Enlace</dt><dd><a href="#/button">Ver artículo</a></dd></div>',
+    },
+  ],
+  "page-layout": [
+    {
+      // SCR-W03-inspired composition: TOC rail · article · provenance panel.
+      id: "article-composition",
+      title: "Artículo con rails",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: PAGE_LAYOUT_ARTICLE,
+    },
+    {
+      id: "start-only",
+      title: "Start rail only",
+      group: "Composition" as StoryGroup,
+      args: {},
+      previewHtml: PAGE_LAYOUT_ARTICLE.replace(
+        /<section slot="aside-end"[\s\S]*?<\/section>/,
+        "",
+      ),
+    },
+    {
+      id: "end-only",
+      title: "End rail only",
+      group: "Composition" as StoryGroup,
+      args: {},
+      previewHtml: PAGE_LAYOUT_ARTICLE.replace(
+        /<strata-toc slot="aside-start"[\s\S]*?<\/strata-toc>/,
+        "",
+      ),
+    },
+    {
+      // Same article inside fixed-width wrappers: the distribution must
+      // follow the container, never the viewport.
+      id: "compact-container",
+      title: "Compact · 420px",
+      group: "Responsive" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: plContainer(420, PAGE_LAYOUT_ARTICLE),
+    },
+    {
+      id: "reading-container",
+      title: "Reading · 840px",
+      group: "Responsive" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: plContainer(840, PAGE_LAYOUT_ARTICLE),
+    },
+    {
+      id: "editorial-container",
+      title: "Editorial · 1240px",
+      group: "Responsive" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: plContainer(1240, PAGE_LAYOUT_ARTICLE),
     },
   ],
   tile: [],

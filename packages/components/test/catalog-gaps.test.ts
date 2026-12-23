@@ -903,6 +903,40 @@ describe("strata-page-layout", () => {
     expect(layout?.hasAttribute("data-end")).toBe(true);
     el.remove();
   });
+
+  it("wraps the grid in an inline-size query container", async () => {
+    const el = document.createElement("strata-page-layout") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    el.innerHTML = "<p>Article body</p>";
+    document.body.appendChild(el);
+    await el.updateComplete;
+    const wrapper = el.shadowRoot?.querySelector(".page-layout");
+    expect(wrapper).toBeTruthy();
+    expect(wrapper?.querySelector(".layout")).toBeTruthy();
+    el.remove();
+  });
+
+  it("collapses empty asides and reflects the sticky attribute", async () => {
+    const el = document.createElement("strata-page-layout") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+      sticky: boolean;
+    };
+    el.sticky = true;
+    el.innerHTML = "<p>Article body</p>";
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await flush();
+    expect(el.hasAttribute("sticky")).toBe(true);
+    const layout = el.shadowRoot?.querySelector(".layout");
+    expect(layout?.hasAttribute("data-start")).toBe(false);
+    expect(layout?.hasAttribute("data-end")).toBe(false);
+    const start = el.shadowRoot?.querySelector(".start");
+    const end = el.shadowRoot?.querySelector(".end");
+    expect(start?.hasAttribute("data-filled")).toBe(false);
+    expect(end?.hasAttribute("data-filled")).toBe(false);
+    el.remove();
+  });
 });
 
 describe("strata-toc", () => {
