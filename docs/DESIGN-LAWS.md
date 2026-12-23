@@ -32,6 +32,8 @@ The semantic contract includes page/surface roles, foreground roles, borders, ac
 
 Color never carries meaning alone. Status treatments pair hue with text, iconography, shape or a border. Links remain identifiable, focus indicators remain visible, and disabled states must not be confused with active or selected states.
 
+Semantic status and taxonomy category are different languages: status tones may fill solid with their paired on-solid ink (compact badges), while taxonomy hues stay tinted and discrete — a category never borrows a status fill, and a status never borrows a taxonomy tint.
+
 Text must meet WCAG 2.2 AA contrast (4.5:1 for normal text, 3:1 for large text). Non-text controls and focus indicators must meet the applicable 3:1 contrast requirement. Validate actual foreground/background pairs in both themes; a palette's intended role is not an accessibility certification.
 
 ## 5. Typography

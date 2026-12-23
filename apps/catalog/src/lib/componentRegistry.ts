@@ -861,7 +861,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     ],
     a11y: "Status tones include a distinct icon alongside text; taxonomy hues always retain the text label. Use tone for state and hue for category — the two channels are mutually exclusive on one badge.",
     notes:
-      "Every badge is a horizontal capsule (border-radius: 9999px — straight sides, semicircular ends). Semantic tones resolve the shared --strata-feedback-* palette (same status tokens as Alert, MessageBar and NotificationItem); the neutral fallback is a paper-like surface-raised chip with a border-subtle hairline. hue stays purely taxonomic via --strata-tag-* ink/tint and never borrows status colors; when tone is set the hue is ignored so status and taxonomy never duplicate. Interactive pressed is a selected state (tint + accent border/label), not a primary button.",
+      "Every badge is a horizontal capsule (border-radius: 9999px — straight sides, semicircular ends). Two visual families stay deliberately distinct: semantic tones (error/warning/success/info) render as solid status chips — the status*Solid fill with its contrast-paired status*OnSolid ink — while hue (auto/red/orange/yellow/green/blue/indigo/violet) renders as tinted taxonomy chips via --strata-tag-* ink/tint, always discrete and editorial. tone=neutral keeps the paper-like surface-raised chip with a border-subtle hairline. tone and hue are mutually exclusive: when tone is set the hue resolves to neutral so status and taxonomy never express the same meaning twice. Interactive pressed is a selected state inside each channel (solid tones keep the fill and draw the on-solid edge; neutral/hue channels use tint + accent), never a primary button.",
   },
   {
     id: "empty-state",

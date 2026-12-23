@@ -108,6 +108,54 @@ const curated: Record<string, CatalogStory[]> = {
       language: "ts",
     }),
   ],
+  badge: [
+    {
+      id: "semantic-status",
+      title: "Semantic status",
+      group: "Appearance" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+        '<strata-badge tone="error" label="Error"></strata-badge>' +
+        '<strata-badge tone="warning" label="Warning"></strata-badge>' +
+        '<strata-badge tone="success" label="Success"></strata-badge>' +
+        '<strata-badge tone="info" label="Info"></strata-badge>' +
+        '<strata-badge tone="neutral" label="Neutral"></strata-badge>' +
+        "</div>",
+    },
+    {
+      id: "category-taxonomy",
+      title: "Category / taxonomy",
+      group: "Appearance" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+        '<strata-badge hue="auto" label="Auto"></strata-badge>' +
+        '<strata-badge hue="red" label="Red"></strata-badge>' +
+        '<strata-badge hue="orange" label="Orange"></strata-badge>' +
+        '<strata-badge hue="yellow" label="Yellow"></strata-badge>' +
+        '<strata-badge hue="green" label="Green"></strata-badge>' +
+        '<strata-badge hue="blue" label="Blue"></strata-badge>' +
+        '<strata-badge hue="indigo" label="Indigo"></strata-badge>' +
+        '<strata-badge hue="violet" label="Violet"></strata-badge>' +
+        "</div>",
+    },
+    {
+      id: "interaction-states",
+      title: "Interaction states",
+      group: "States" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+        '<strata-badge label="Default"></strata-badge>' +
+        '<strata-badge interactive label="Toggle"></strata-badge>' +
+        '<strata-badge interactive pressed label="Pressed"></strata-badge>' +
+        '<strata-badge removable label="Removable"></strata-badge>' +
+        '<strata-badge disabled label="Disabled"></strata-badge>' +
+        '<strata-badge tone="success" interactive pressed label="Selected"></strata-badge>' +
+        "</div>",
+    },
+  ],
   "search-field": [
     {
       id: "vs-text-field",

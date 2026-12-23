@@ -25,16 +25,16 @@ Color works in three layers:
 
 Defined for both `light` and `dark`; every pair is contrast-validated.
 
-| Group    | Roles                                                                                                                |
-| -------- | -------------------------------------------------------------------------------------------------------------------- |
-| Text     | `textPrimary`, `textSecondary`, `textDisabled` (muted, non-text role)                                                |     |
-| Surfaces | `surfacePage`, `surfaceDefault`, `surfaceRaised`, `surfaceSubtle`, `surfaceHover`, `surfaceSelected` (accent-tinted) |
-| Actions  | `actionPrimary`, `actionHover`, `actionForeground`                                                                   |
-| Borders  | `borderSubtle`, `borderStrong`                                                                                       |
-| Focus    | `focusRing`                                                                                                          |
-| Overlay  | `overlay`, `overlayForeground` (theme-independent scrim and inverse ink)                                             |
-| Accent   | `accentLink`, `accentFocus` (emitted only when `accent.enabled`)                                                     |
-| Status   | `statusError`, `statusWarning`, `statusSuccess`, `statusInfo` — each with `Background`, `Border`, `Accent`, `Strong` |
+| Group    | Roles                                                                                                                                    |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Text     | `textPrimary`, `textSecondary`, `textDisabled` (muted, non-text role)                                                                    |     |
+| Surfaces | `surfacePage`, `surfaceDefault`, `surfaceRaised`, `surfaceSubtle`, `surfaceHover`, `surfaceSelected` (accent-tinted)                     |
+| Actions  | `actionPrimary`, `actionHover`, `actionForeground`                                                                                       |
+| Borders  | `borderSubtle`, `borderStrong`                                                                                                           |
+| Focus    | `focusRing`                                                                                                                              |
+| Overlay  | `overlay`, `overlayForeground` (theme-independent scrim and inverse ink)                                                                 |
+| Accent   | `accentLink`, `accentFocus` (emitted only when `accent.enabled`)                                                                         |
+| Status   | `statusError`, `statusWarning`, `statusSuccess`, `statusInfo` — each with `Background`, `Border`, `Accent`, `Strong`, `Solid`, `OnSolid` |
 
 There is intentionally **no `textMuted` role**: the next Sand step below
 `textSecondary` (`sand.10`) drops to ~2.7–3.8:1 on tinted surfaces, below WCAG
@@ -75,7 +75,7 @@ fallback.
 ## Semantic status palette
 
 Four functional statuses — `error`, `warning`, `success`, `info` — each ship a
-coherent family of five roles in `tokens.json → semantic.<theme>`:
+coherent family of seven roles in `tokens.json → semantic.<theme>`:
 
 | Role       | Token suffix               | Use                                                      |
 | ---------- | -------------------------- | -------------------------------------------------------- |
@@ -83,11 +83,14 @@ coherent family of five roles in `tokens.json → semantic.<theme>`:
 | Background | `status<Status>Background` | Tinted surface behind status content.                    |
 | Border     | `status<Status>Border`     | Semantic border of a status surface.                     |
 | Accent     | `status<Status>Accent`     | Solid indicator: marker dots, filetes, control outlines. |
-| Strong     | `status<Status>Strong`     | High-emphasis variant: solid fills, pressed states.      |
+| Strong     | `status<Status>Strong`     | High-emphasis variant: pressed states, emphasis.         |
+| Solid      | `status<Status>Solid`      | Filled chip background for compact status badges.        |
+| OnSolid    | `status<Status>OnSolid`    | Ink paired with the solid fill (validated ≥ 4.5:1).      |
 
 Example: `--strata-color-status-error`, `--strata-color-status-error-background`,
 `--strata-color-status-error-border`, `--strata-color-status-error-accent`,
-`--strata-color-status-error-strong` (and the same for `warning`, `success`,
+`--strata-color-status-error-strong`, `--strata-color-status-error-solid`,
+`--strata-color-status-error-on-solid` (and the same for `warning`, `success`,
 `info`). CSS names are kebab-cased: `statusErrorBackground` →
 `--strata-color-status-error-background`.
 
@@ -95,19 +98,39 @@ Example: `--strata-color-status-error`, `--strata-color-status-error-background`
 
 Components never mix status colors themselves. The shared utility
 `packages/components/src/utils/feedback-styles.ts` maps each tone
-(`neutral`, `info`, `success`, `warning`, `error`) to five custom properties:
+(`neutral`, `info`, `success`, `warning`, `error`) to seven custom properties:
 
 - `--strata-feedback-fg` — text and icons.
 - `--strata-feedback-bg` — tinted surface.
 - `--strata-feedback-border` — semantic border.
 - `--strata-feedback-accent` — solid indicator / filete.
 - `--strata-feedback-strong` — high-emphasis variant.
+- `--strata-feedback-solid` — filled chip background (compact status badges).
+- `--strata-feedback-on-solid` — ink paired with the solid fill.
 
 Alert, MessageBar, Badge and NotificationItem all compose
 `feedbackToneStyles` and apply the `strata-feedback-tone--<tone>` class, so a
 tone looks identical everywhere. `neutral` deliberately resolves to editorial
 neutrals — use it for notices that carry no status semantics; do not confuse it
 with `info`.
+
+### Two badge families
+
+`strata-badge` keeps semantic statuses and taxonomy categories visually
+distinct, even when they share a hue family (error vs red, warning vs yellow,
+success vs green):
+
+- **Semantic status** (`tone`): compact chips render the `Solid` fill with the
+  paired `OnSolid` ink — a saturated, high-prominence treatment reserved for
+  operational states. Notice surfaces (Alert, MessageBar, NotificationItem)
+  keep the tinted `Background`/`Border`/`Accent` roles instead: a panel is a
+  surface, a badge is a chip.
+- **Category / taxonomy** (`hue`): tinted `tagHue` surfaces (`--_tint` fill,
+  `--_ink` text, subtle same-family border) — discrete and editorial, never a
+  solid status fill.
+- `tone` and `hue` are mutually exclusive on one badge: a semantic badge
+  resolves its hue to `neutral`, so the two systems cannot express the same
+  meaning twice.
 
 Non-feedback components (Diff rows, ReviewChecklist marks, form validation
 borders, Button semantic colors) reference the `status*` tokens directly —

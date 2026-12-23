@@ -123,3 +123,155 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 }
+
+const TONE_BADGES = [
+  '<strata-badge tone="error" label="Error"></strata-badge>',
+  '<strata-badge tone="warning" label="Warning"></strata-badge>',
+  '<strata-badge tone="success" label="Success"></strata-badge>',
+  '<strata-badge tone="info" label="Info"></strata-badge>',
+].join("");
+
+const HUE_BADGES = [
+  '<strata-badge hue="red" label="Rojo"></strata-badge>',
+  '<strata-badge hue="green" label="Verde"></strata-badge>',
+  '<strata-badge hue="blue" label="Azul"></strata-badge>',
+].join("");
+
+interface BadgeColors {
+  background: string;
+  color: string;
+}
+
+async function probeColors(page: Page): Promise<BadgeColors[]> {
+  return page.locator(".preview-stage strata-badge").evaluateAll((hosts) =>
+    hosts.map((host) => {
+      const inner = host.shadowRoot?.querySelector(".strata-badge");
+      const style = getComputedStyle(inner as Element);
+      return { background: style.backgroundColor, color: style.color };
+    }),
+  );
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const h = hex.trim().replace("#", "");
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [
+    number,
+    number,
+    number,
+  ];
+}
+
+function rgbToHex(rgb: string): string {
+  const m = rgb.match(/\d+/g)!.map(Number);
+  return (
+    "#" +
+    m
+      .slice(0, 3)
+      .map((v) => v.toString(16).padStart(2, "0"))
+      .join("")
+  );
+}
+
+function luminance([r, g, b]: [number, number, number]): number {
+  const f = (v: number) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function contrast(a: string, b: string): number {
+  const [l1, l2] = [luminance(hexToRgb(a)), luminance(hexToRgb(b))].sort(
+    (x, y) => y - x,
+  );
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+
+for (const theme of ["light", "dark"] as const) {
+  test(`semantic tones are solid chips, hues stay tinted (${theme})`, async ({
+    page,
+  }) => {
+    await page.goto("/#/badge", { waitUntil: "domcontentloaded" });
+    // The preview canvas scopes its own theme: data-theme on .canvas wins
+    // over the document root for everything inside the stage.
+    await page.locator(".canvas").evaluate((el, t) => {
+      el.setAttribute("data-theme", t);
+    }, theme);
+    await page.locator(".preview-stage").evaluate((stage, html) => {
+      stage.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px">' +
+        html +
+        "</div>";
+    }, TONE_BADGES + HUE_BADGES);
+    await page.waitForTimeout(300);
+
+    const tones = ["error", "warning", "success", "info"] as const;
+    const hues = ["red", "green", "blue"] as const;
+    const tokens = await page.locator(".canvas").evaluate(
+      (canvas, { tones, hues }) => {
+        const cs = getComputedStyle(canvas);
+        const read = (name: string) => cs.getPropertyValue(name).trim();
+        return {
+          solid: Object.fromEntries(
+            tones.map((t) => [t, read(`--strata-color-status-${t}-solid`)]),
+          ),
+          onSolid: Object.fromEntries(
+            tones.map((t) => [t, read(`--strata-color-status-${t}-on-solid`)]),
+          ),
+          tint: Object.fromEntries(
+            hues.map((h) => [h, read(`--strata-tag-${h}-tint`)]),
+          ),
+          ink: Object.fromEntries(
+            hues.map((h) => [h, read(`--strata-tag-${h}-ink`)]),
+          ),
+        };
+      },
+      { tones: [...tones], hues: [...hues] },
+    );
+
+    const colors = await probeColors(page);
+    expect(colors).toHaveLength(7);
+
+    tones.forEach((tone, i) => {
+      const solid = tokens.solid[tone];
+      const onSolid = tokens.onSolid[tone];
+      expect(solid, `${tone} solid token`).toMatch(/^#[0-9a-f]{6}$/i);
+      // Rendered chip paints exactly the solid token, not a tint.
+      expect(rgbToHex(colors[i].background), `${tone} background`).toBe(
+        solid.toLowerCase(),
+      );
+      expect(rgbToHex(colors[i].color), `${tone} foreground`).toBe(
+        onSolid.toLowerCase(),
+      );
+      // WCAG AA on the real rendered pair.
+      expect(
+        contrast(rgbToHex(colors[i].color), rgbToHex(colors[i].background)),
+        `${tone} contrast`,
+      ).toBeGreaterThanOrEqual(4.5);
+    });
+
+    hues.forEach((hue, i) => {
+      const probe = colors[tones.length + i];
+      // Category hues keep the tinted editorial treatment.
+      expect(rgbToHex(probe.background), `${hue} tint`).toBe(
+        tokens.tint[hue].toLowerCase(),
+      );
+      expect(rgbToHex(probe.color), `${hue} ink`).toBe(
+        tokens.ink[hue].toLowerCase(),
+      );
+    });
+
+    // Semantic/category differentiation: same-family hues never resolve to
+    // the status solid fill (red≠error, green≠success, blue≠info).
+    const pairs: Array<[number, number, string]> = [
+      [0, 4, "red hue vs error solid"],
+      [1, 5, "green hue vs success solid"],
+      [2, 6, "blue hue vs info solid"],
+    ];
+    for (const [toneIdx, hueIdx, label] of pairs) {
+      expect(colors[hueIdx].background, label).not.toBe(
+        colors[toneIdx].background,
+      );
+    }
+  });
+}

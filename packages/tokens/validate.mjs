@@ -206,6 +206,14 @@ for (const theme of ["light", "dark"]) {
     const strong = resolve(semantic[role + "Strong"]);
     const accent = resolve(semantic[role + "Accent"]);
     const border = resolve(semantic[role + "Border"]);
+    const solid = resolve(semantic[role + "Solid"]);
+    const onSolid = resolve(semantic[role + "OnSolid"]);
+
+    if (contrast(onSolid, solid) < 4.5) {
+      throw new Error(
+        theme + " " + role + " on-solid ink fails contrast on its solid fill",
+      );
+    }
     const statusSurfaces = [
       resolve(semantic.surfacePage),
       resolve(semantic.surfaceDefault),

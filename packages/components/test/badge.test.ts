@@ -35,9 +35,17 @@ describe("strata-badge refinement", () => {
     expect(badgeCss).toContain("--strata-color-border-subtle");
   });
 
-  it("softens semantic borders toward the badge tint", () => {
-    expect(badgeCss).toContain("--strata-feedback-border) 60%");
-    expect(badgeCss).toContain("--strata-feedback-bg");
+  it("renders semantic tones as solid fills with paired on-solid ink", () => {
+    // Tone badges must not keep the tinted notice surface: they consume the
+    // dedicated solid/on-solid feedback channels backed by status*Solid and
+    // status*OnSolid tokens, so a status reads at a glance next to hues.
+    expect(badgeCss).toContain("--strata-feedback-solid");
+    expect(badgeCss).toContain("--strata-feedback-on-solid");
+    expect(allCss).toContain("--strata-color-status-error-solid");
+    expect(allCss).toContain("--strata-color-status-error-on-solid");
+    // The badge never references status tokens directly — only the shared
+    // feedback channel, which the token validator contrast-checks.
+    expect(badgeCss).not.toMatch(/status-[a-z]+-(solid|on-solid)/);
   });
 
   it("renders every variant as a true capsule", () => {
@@ -63,8 +71,12 @@ describe("strata-badge refinement", () => {
   });
 
   it("keeps the pressed state inside the semantic family", () => {
-    // Pressed interactive badges keep the tint and move the semantic accent
-    // to border + label — a selected state, never a filled primary button.
+    // Pressed interactive badges keep their channel surface and move the
+    // accent to border + label — a selected state, never a filled primary
+    // button. Solid tones keep the solid fill and draw the edge with the
+    // on-solid ink; neutral/hue channels keep tint + accent.
+    expect(badgeCss).toContain("--strata-feedback-solid");
+    expect(badgeCss).toContain("--strata-feedback-on-solid");
     expect(badgeCss).toContain("--strata-feedback-strong");
     expect(badgeCss).toContain("--strata-color-surface-selected");
     expect(badgeCss).toContain("--strata-color-action-primary");

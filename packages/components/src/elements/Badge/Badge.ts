@@ -50,18 +50,22 @@ export class StrataBadge extends StrataElement {
           var(--_ink, var(--strata-color-text-primary))
         );
       }
-      /* Semantic borders stay discreet on a compact chip: soften the shared
-         status border toward the badge's own tint instead of full strength. */
+      /* Semantic tones are solid status chips: the tone's solid fill carries
+         the capsule and the paired on-solid ink carries text and icons, so a
+         status reads at a glance next to the tinted taxonomy hues. The edge
+         is a whisper of the on-solid ink — definition without a second hue. */
       .strata-badge:is(
         .strata-feedback-tone--info,
         .strata-feedback-tone--success,
         .strata-feedback-tone--warning,
         .strata-feedback-tone--error
       ) {
+        background: var(--strata-feedback-solid);
+        color: var(--strata-feedback-on-solid);
         border-color: color-mix(
           in srgb,
-          var(--strata-feedback-border) 60%,
-          var(--strata-feedback-bg)
+          var(--strata-feedback-on-solid) 30%,
+          var(--strata-feedback-solid)
         );
       }
       .strata-badge[data-hue]:not([data-hue="neutral"]) {
@@ -89,25 +93,38 @@ export class StrataBadge extends StrataElement {
       }
       .strata-badge--interactive:hover {
         border-color: var(
-          --strata-feedback-accent,
-          var(--_ink, var(--strata-color-border-strong))
+          --strata-feedback-on-solid,
+          var(
+            --strata-feedback-accent,
+            var(--_ink, var(--strata-color-border-strong))
+          )
         );
       }
       /* Pressed is a *selected* state, not a primary button: each color
          channel keeps its own surface and moves the accent to border +
-         label, always on token pairs with guaranteed contrast. */
+         label, always on token pairs with guaranteed contrast. On solid
+         tones the fill stays put and the on-solid ink draws the edge. */
       .strata-badge--interactive[aria-pressed="true"] {
         background: var(
-          --strata-feedback-bg,
-          var(--_tint, var(--strata-color-surface-selected))
+          --strata-feedback-solid,
+          var(
+            --strata-feedback-bg,
+            var(--_tint, var(--strata-color-surface-selected))
+          )
         );
         border-color: var(
-          --strata-feedback-strong,
-          var(--_ink, var(--strata-color-action-primary))
+          --strata-feedback-on-solid,
+          var(
+            --strata-feedback-strong,
+            var(--_ink, var(--strata-color-action-primary))
+          )
         );
         color: var(
-          --strata-feedback-strong,
-          var(--_ink, var(--strata-color-text-primary))
+          --strata-feedback-on-solid,
+          var(
+            --strata-feedback-strong,
+            var(--_ink, var(--strata-color-text-primary))
+          )
         );
         font-weight: 700;
       }
