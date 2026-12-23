@@ -29,18 +29,18 @@ export class StrataTimeline extends StrataElement {
       .meta {
         display: flex;
         flex-wrap: wrap;
-        gap: 4px 10px;
-        margin-top: 4px;
+        gap: var(--strata-space-1) var(--strata-space-3);
+        margin-top: var(--strata-space-1);
         color: var(--strata-color-text-secondary);
-        font: var(--strata-type-label-small) var(--strata-font-mono);
+        font: var(--strata-type-label-small) var(--strata-font-sans);
       }
       p {
-        margin: 6px 0 0;
+        margin: var(--strata-space-2) 0 0;
         color: var(--strata-color-text-secondary);
         font: var(--strata-type-reading-small) var(--strata-font-serif);
       }
       .reason {
-        margin-top: 5px;
+        margin-top: var(--strata-space-1);
         font: var(--strata-type-label-small) var(--strata-font-sans);
       }
     `,

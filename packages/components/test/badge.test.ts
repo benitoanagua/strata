@@ -66,7 +66,10 @@ describe("strata-badge refinement", () => {
   });
 
   it("is compact with capsule proportions", () => {
-    expect(badgeCss).toContain("padding: 3px 8px");
+    expect(badgeCss).toContain("padding: 2px 7px");
+    expect(badgeCss).toContain("var(--strata-type-label-small)");
+    expect(badgeCss).toContain("var(--strata-font-sans)");
+    expect(badgeCss).not.toContain("var(--strata-font-mono)");
     expect(badgeCss).not.toContain("var(--strata-radius-micro)");
   });
 

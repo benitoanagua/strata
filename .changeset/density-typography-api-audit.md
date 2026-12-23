@@ -1,0 +1,5 @@
+---
+"@strata-design-system/components": patch
+---
+
+Global density and typography pass. `strata-badge` now sets its label in `label-small` Source Sans 3 (was `label-medium` Source Code Pro) with tighter `2px 7px` padding — badges read as secondary indicators instead of dominant mono chips. `strata-breadcrumb` labels move from mono to sans. Navigation rows (`strata-nav-item`, `strata-menu-item` via the shared navigation item styles) and `strata-tab` buttons drop from a fixed 40px row to `--strata-control-height-small` (32px) with token spacing. `strata-entry`, `strata-timeline`, `strata-audit-event`, `strata-search-result`, `strata-notification-item`, `strata-ranked-list`, `strata-comment`, `strata-stat`, `strata-index-list`, `strata-menu` and `strata-nav` replace literal px spacing with `--strata-space-*`/`--strata-border-*` tokens; timeline metadata aligns with audit events in sans. `strata-list-item` titles step up to `title-small` for clearer hierarchy. The public `size` API audit found no dead or single-value properties — every `size` variant has a functional effect, so no breaking changes.

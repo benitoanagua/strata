@@ -15,21 +15,21 @@ export class StrataNav extends StrataElement {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
+        gap: var(--strata-space-4);
         width: 100%;
       }
       .strata-nav__items {
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: var(--strata-space-1);
         min-width: 0;
       }
       .strata-nav__toggle {
         display: none;
         align-items: center;
         justify-content: center;
-        width: 40px;
-        height: 40px;
+        width: var(--strata-control-height-medium);
+        height: var(--strata-control-height-medium);
         border: 1px solid var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-small);
         background: var(--strata-color-surface-page);
@@ -53,8 +53,8 @@ export class StrataNav extends StrataElement {
           flex: 0 0 100%;
           flex-direction: column;
           align-items: stretch;
-          gap: 2px;
-          padding: 8px 0;
+          gap: var(--strata-space-1);
+          padding: var(--strata-space-2) 0;
           border-top: 1px solid var(--strata-color-border-subtle);
         }
         .strata-nav__items[data-expanded] {

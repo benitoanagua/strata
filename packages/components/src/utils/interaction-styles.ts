@@ -28,8 +28,8 @@ export const navigationItemStyles = css`
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 40px;
-    padding: 8px 12px;
+    min-height: var(--strata-control-height-small);
+    padding: var(--strata-space-1) var(--strata-space-3);
     border: 0;
     border-radius: var(--strata-radius-small);
     background: transparent;

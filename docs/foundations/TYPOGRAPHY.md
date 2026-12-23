@@ -11,7 +11,7 @@ from tone, size and weight — not from containers or color.
 | -------------- | --------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Reading / body | Source Serif 4  | `--strata-font-serif` | Body copy, long-form text, article containers (`global.css`, `.strata-prose`, Card/Alert/Accordion/Modal/DataTable text) |
 | Interface      | Source Sans 3   | `--strata-font-sans`  | `StrataBase` host, buttons, forms, menus, navigation, dashboard chrome                                                   |
-| Machine        | Source Code Pro | `--strata-font-mono`  | Tags, badges, breadcrumbs, pagination, stepper/number values, `DataTable` `.numeric` cells, metadata                     |
+| Machine        | Source Code Pro | `--strata-font-mono`  | Pagination, stepper/number values, `DataTable` `.numeric` cells, identifiers and technical metadata                      |
 
 Fonts load from Google Fonts via `@strata-design-system/tokens/fonts.css` (single URL in
 `tokens.json → fontsUrl`). The repository never ships font files or
@@ -42,11 +42,13 @@ screen. `reading-small` (13/20) covers captions and notes;
 
 ## Rules of thumb
 
-- Serif for reading, sans for operating, mono for labeling/measuring.
+- Serif for reading, sans for operating, mono for data and identifiers.
 - Do not introduce one-off font sizes; consume the `--strata-type-*` roles.
 - `font-family` may only reference `--strata-font-serif`, `--strata-font-sans`
   or `--strata-font-mono` — enforced by `packages/components/test/fonts.test.ts`.
-- Mono is not decorative: it marks tags, identifiers, counts and aligned data.
+- Mono is not decorative: it marks identifiers, counts and aligned data.
+  Badges and breadcrumbs are interface labels and stay in Source Sans 3 —
+  mono made them wider and noisier without adding information.
 
 ## Display tier (editorial moments only)
 

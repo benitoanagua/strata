@@ -26,8 +26,8 @@ export const timelineListStyles = css`
         0,
         1fr
       );
-    gap: 10px;
-    padding: 0 0 16px;
+    gap: var(--strata-space-3);
+    padding: 0 0 var(--strata-space-3);
     position: relative;
   }
   li:last-child {
@@ -73,7 +73,8 @@ export const timelineListStyles = css`
   /* Contenedor del contenido del ítem. */
   .timeline-content {
     min-width: 0;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--strata-color-border-subtle);
+    padding-bottom: var(--strata-space-3);
+    border-bottom: var(--strata-border-small) solid
+      var(--strata-color-border-subtle);
   }
 `;

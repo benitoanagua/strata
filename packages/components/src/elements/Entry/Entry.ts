@@ -17,8 +17,8 @@ export class StrataEntry extends StrataElement {
       article {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 12px;
-        padding: 16px 0;
+        gap: var(--strata-space-3);
+        padding: var(--strata-space-3) 0;
         border-bottom: var(--strata-border-small) solid
           var(--strata-color-border-subtle);
       }
@@ -41,7 +41,7 @@ export class StrataEntry extends StrataElement {
       }
       .body {
         display: grid;
-        gap: 6px;
+        gap: var(--strata-space-2);
         min-width: 0;
       }
       h3 {
@@ -68,7 +68,7 @@ export class StrataEntry extends StrataElement {
       .tags {
         display: flex;
         flex-wrap: wrap;
-        gap: 4px 6px;
+        gap: var(--strata-space-1) var(--strata-space-2);
       }
       mark {
         color: inherit;

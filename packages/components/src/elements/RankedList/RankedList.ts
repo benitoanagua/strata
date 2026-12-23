@@ -22,8 +22,8 @@ export class StrataRankedList extends StrataElement {
         display: grid;
         grid-template-columns: 3ch 1fr;
         align-items: baseline;
-        gap: 12px;
-        padding: 10px 0;
+        gap: var(--strata-space-3);
+        padding: var(--strata-space-2) 0;
       }
       :host([divider]) li {
         border-bottom: var(--strata-border-small) solid

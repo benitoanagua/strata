@@ -15,9 +15,10 @@ export class StrataNotificationItem extends StrataElement {
       article {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
-        gap: 10px;
-        padding: 12px;
-        border-bottom: 1px solid var(--strata-color-border-subtle);
+        gap: var(--strata-space-3);
+        padding: var(--strata-space-3);
+        border-bottom: var(--strata-border-small) solid
+          var(--strata-color-border-subtle);
       }
       .marker {
         width: 9px;
@@ -32,7 +33,7 @@ export class StrataNotificationItem extends StrataElement {
       .body {
         min-width: 0;
         display: grid;
-        gap: 4px;
+        gap: var(--strata-space-1);
       }
       .state {
         color: var(--strata-color-text-secondary);

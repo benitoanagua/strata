@@ -33,9 +33,9 @@ export class StrataBadge extends StrataElement {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        font: var(--strata-type-label-medium) var(--strata-font-mono);
+        font: var(--strata-type-label-small) var(--strata-font-sans);
         font-weight: 500;
-        padding: 3px 8px;
+        padding: 2px 7px;
         /* Capsule geometry: a radius far beyond half the height yields
            straight sides with semicircular ends — never an ellipse. */
         border-radius: 9999px;

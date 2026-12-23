@@ -48,38 +48,39 @@ export class StrataAuditEvent extends StrataElement {
       }
       article {
         display: grid;
-        gap: 6px;
-        padding: 12px 0;
-        border-bottom: 1px solid var(--strata-color-border-subtle);
+        gap: var(--strata-space-2);
+        padding: var(--strata-space-3) 0;
+        border-bottom: var(--strata-border-small) solid
+          var(--strata-color-border-subtle);
       }
       article:last-child {
         border-bottom: 0;
       }
       /* Variantes */
       article.strata-audit-event--compact {
-        gap: 4px;
-        padding: 8px 0;
+        gap: var(--strata-space-1);
+        padding: var(--strata-space-2) 0;
       }
       article.strata-audit-event--compact .details {
         display: none;
       }
       article.strata-audit-event--detailed {
-        gap: 10px;
-        padding: 16px 0;
+        gap: var(--strata-space-3);
+        padding: var(--strata-space-4) 0;
       }
       article.strata-audit-event--detailed .details {
-        margin-top: 4px;
+        margin-top: var(--strata-space-1);
       }
       header {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
-        gap: 10px;
+        gap: var(--strata-space-3);
         align-items: start;
       }
       header .event-head {
         display: flex;
         align-items: baseline;
-        gap: 6px;
+        gap: var(--strata-space-2);
         flex-wrap: wrap;
       }
       /* Actor: mayor énfasis tipográfico del encabezado. */
@@ -94,7 +95,7 @@ export class StrataAuditEvent extends StrataElement {
       .action {
         display: inline-flex;
         align-items: center;
-        gap: 4px;
+        gap: var(--strata-space-1);
         font: var(--strata-type-title-medium) var(--strata-font-sans);
         font-weight: 500;
         min-width: 0;
@@ -148,7 +149,7 @@ export class StrataAuditEvent extends StrataElement {
       .event-context {
         display: flex;
         align-items: baseline;
-        gap: 6px;
+        gap: var(--strata-space-2);
         flex-wrap: wrap;
         min-width: 0;
       }
@@ -184,12 +185,13 @@ export class StrataAuditEvent extends StrataElement {
       .technical {
         display: flex;
         align-items: baseline;
-        gap: 6px;
-        margin-top: 2px;
-        padding: 6px 10px;
+        gap: var(--strata-space-2);
+        margin-top: var(--strata-space-1);
+        padding: var(--strata-space-1) var(--strata-space-3);
         border-radius: var(--strata-radius-small);
         background: var(--strata-color-surface-subtle);
-        border: 1px solid var(--strata-color-border-subtle);
+        border: var(--strata-border-small) solid
+          var(--strata-color-border-subtle);
         font: var(--strata-type-label-small) var(--strata-font-mono);
         color: var(--strata-color-text-secondary);
         min-width: 0;
