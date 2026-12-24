@@ -27,7 +27,11 @@ export class StrataBadge extends StrataElement {
     feedbackToneStyles,
     css`
       :host {
-        display: inline-block;
+        /* inline-flex (not inline-block): the host shrink-wraps the chip
+           exactly — an inline-block host would wrap the inline-flex chip in
+           a line box whose strut inherits the surrounding line-height,
+           adding phantom vertical space inside every badge. */
+        display: inline-flex;
       }
       .strata-badge {
         display: inline-flex;

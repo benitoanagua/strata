@@ -51,13 +51,19 @@ export class StrataFilterBar extends StrataElement {
       .filters {
         flex: 1 1 240px;
       }
+      /* Chip group mirrors the .strata-badge-group contract (StrataFoundation):
+         flex gap owns row/column separation — never line-height — so wrapped
+         rows keep a constant rhythm at any width. */
       ul {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
+        align-content: flex-start;
         gap: var(--strata-space-2);
         margin: 0;
         padding: 0;
         list-style: none;
+        min-width: 0;
       }
       .tools {
         gap: 2px;

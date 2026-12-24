@@ -65,10 +65,14 @@ export class StrataEntry extends StrataElement {
         font: var(--strata-type-reading-small) var(--strata-font-serif);
         color: var(--strata-color-text-secondary);
       }
+      /* Badge group: same rhythm contract as .strata-badge-group — flex gap
+         owns row and column separation, never line-height. */
       .tags {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--strata-space-1) var(--strata-space-2);
+        align-items: center;
+        align-content: flex-start;
+        gap: var(--strata-space-2);
       }
       mark {
         color: inherit;

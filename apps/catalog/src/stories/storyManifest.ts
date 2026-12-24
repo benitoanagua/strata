@@ -90,9 +90,11 @@ const PAGE_LAYOUT_ARTICLE =
   "</strata-prose></article>" +
   '<section slot="aside-end" aria-label="Procedencia">' +
   '<strata-section-header heading="Procedencia"></strata-section-header>' +
-  '<strata-badge label="Fuente sintética A" hue="blue"></strata-badge> ' +
-  '<strata-badge label="Fuente sintética B" hue="green"></strata-badge> ' +
+  '<div class="strata-badge-group">' +
+  '<strata-badge label="Fuente sintética A" hue="blue"></strata-badge>' +
+  '<strata-badge label="Fuente sintética B" hue="green"></strata-badge>' +
   '<strata-badge label="Relación: caso" hue="violet"></strata-badge>' +
+  "</div>" +
   "</section>" +
   "</strata-page-layout>";
 

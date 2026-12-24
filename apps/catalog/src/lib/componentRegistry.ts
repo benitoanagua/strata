@@ -861,7 +861,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     ],
     a11y: "Status tones include a distinct icon alongside text; taxonomy hues always retain the text label. Use tone for state and hue for category — the two channels are mutually exclusive on one badge.",
     notes:
-      "Every badge is a horizontal capsule (border-radius: 9999px — straight sides, semicircular ends). Two visual families stay deliberately distinct: semantic tones (error/warning/success/info) render as solid status chips — the status*Solid fill with its contrast-paired status*OnSolid ink — while hue (auto/red/orange/yellow/green/blue/indigo/violet) renders as tinted taxonomy chips via --strata-tag-* ink/tint, always discrete and editorial. tone=neutral keeps the paper-like surface-raised chip with a border-subtle hairline. tone and hue are mutually exclusive: when tone is set the hue resolves to neutral so status and taxonomy never express the same meaning twice. Interactive pressed is a selected state inside each channel (solid tones keep the fill and draw the on-solid edge; neutral/hue channels use tint + accent), never a primary button.",
+      "Every badge is a horizontal capsule (border-radius: 9999px — straight sides, semicircular ends). Two visual families stay deliberately distinct: semantic tones (error/warning/success/info) render as solid status chips — the status*Solid fill with its contrast-paired status*OnSolid ink — while hue (auto/red/orange/yellow/green/blue/indigo/violet) renders as tinted taxonomy chips via --strata-tag-* ink/tint, always discrete and editorial. tone=neutral keeps the paper-like surface-raised chip with a border-subtle hairline. tone and hue are mutually exclusive: when tone is set the hue resolves to neutral so status and taxonomy never express the same meaning twice. Interactive pressed is a selected state inside each channel (solid tones keep the fill and draw the on-solid edge; neutral/hue channels use tint + accent), never a primary button. Wrap badge groups in `.strata-badge-group` (shipped in styles.css) so wrapped rows keep a constant flex-gap rhythm — never line-height.",
   },
   {
     id: "empty-state",
@@ -2040,9 +2040,11 @@ const catalogEntries: CatalogEntrySeed[] = [
       "<h2>Conclusión</h2><p>Cierre del artículo de ejemplo.</p>" +
       "</strata-prose></article>" +
       '<section slot="aside-end" aria-label="Procedencia"><strata-section-header heading="Procedencia"></strata-section-header>' +
-      '<strata-badge label="Fuente sintética A" hue="blue"></strata-badge> ' +
-      '<strata-badge label="Fuente sintética B" hue="green"></strata-badge> ' +
-      '<strata-badge label="Relación: caso" hue="violet"></strata-badge></section>',
+      '<div class="strata-badge-group">' +
+      '<strata-badge label="Fuente sintética A" hue="blue"></strata-badge>' +
+      '<strata-badge label="Fuente sintética B" hue="green"></strata-badge>' +
+      '<strata-badge label="Relación: caso" hue="violet"></strata-badge>' +
+      "</div></section>",
     slots: [
       { name: "aside-start", description: "Left rail (TOC, index)." },
       { name: "default", description: "Article body." },

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { StrataBadge } from "../src/elements/Badge/Badge.js";
+import { StrataEntry } from "../src/elements/Entry/Entry.js";
+import { StrataFilterBar } from "../src/elements/FilterBar/FilterBar.js";
 import { feedbackToneStyles } from "../src/utils/feedback-styles.js";
 
 // Badge's own stylesheet is the last entry; the shared tone/hue/base styles
@@ -152,5 +157,41 @@ describe("strata-badge interactive states", () => {
       link.shadowRoot!.querySelector("span")!.getAttribute("aria-disabled"),
     ).toBe("true");
     link.remove();
+  });
+});
+
+describe("strata-badge-group rhythm contract", () => {
+  const foundationCss = fs.readFileSync(
+    path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "../src/elements/StrataFoundation.css",
+    ),
+    "utf8",
+  );
+  const groupBlock = foundationCss.match(
+    /\.strata-badge-group\s*\{([^}]*)\}/,
+  )?.[1];
+
+  it("ships a shared light-DOM group utility with token gaps", () => {
+    expect(groupBlock).toBeTruthy();
+    expect(groupBlock).toContain("display: flex");
+    expect(groupBlock).toContain("flex-wrap: wrap");
+    expect(groupBlock).toContain("align-items: center");
+    expect(groupBlock).toContain("align-content: flex-start");
+    // One gap token for both axes: row separation can never drift into
+    // line-height territory or diverge from the column rhythm.
+    expect(groupBlock).toContain("gap: var(--strata-space-2)");
+    expect(groupBlock).not.toMatch(/margin(-top|-bottom)?:\s*[1-9]/);
+  });
+
+  it("shadow-DOM badge groups mirror the same contract", () => {
+    for (const styles of [StrataEntry.styles, StrataFilterBar.styles]) {
+      const css = styles
+        .map((s) => (s as { cssText?: string }).cssText ?? "")
+        .join("\n");
+      expect(css).toContain("gap: var(--strata-space-2)");
+      expect(css).toContain("align-items: center");
+      expect(css).toContain("align-content: flex-start");
+    }
   });
 });

@@ -124,6 +124,120 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+interface GroupRow {
+  top: number;
+  bottom: number;
+}
+
+/**
+ * Badge groups must share one rhythm: the `.strata-badge-group` contract
+ * (flex gap, never line-height) gives an identical row-gap and column-gap at
+ * any width, so wrapped rows stay evenly spaced for 1, 2 or 3+ lines.
+ */
+for (const theme of ["light", "dark"] as const) {
+  test(`badge groups keep a constant row/column rhythm (${theme})`, async ({
+    page,
+  }) => {
+    await page.goto("/#/badge", { waitUntil: "domcontentloaded" });
+    await page.locator(".canvas").evaluate((el, t) => {
+      el.setAttribute("data-theme", t);
+    }, theme);
+    await page.locator(".preview-stage").evaluate((stage) => {
+      stage.innerHTML = `
+        <div class="strata-badge-group" id="g1" style="width:340px">
+          <strata-badge label="Alpha"></strata-badge>
+          <strata-badge label="Una etiqueta considerablemente más larga"></strata-badge>
+          <strata-badge hue="green" label="Beta"></strata-badge>
+          <strata-badge hue="red" label="Gamma"></strata-badge>
+          <strata-badge hue="blue" label="Delta"></strata-badge>
+          <strata-badge hue="violet" label="Epsilon"></strata-badge>
+        </div>
+        <div class="strata-badge-group" id="g2" style="width:560px">
+          <strata-badge label="Solo"></strata-badge>
+        </div>
+        <div class="strata-badge-group" id="g3" style="width:180px">
+          <strata-badge label="Uno"></strata-badge>
+          <strata-badge label="Dos"></strata-badge>
+          <strata-badge label="Tres"></strata-badge>
+          <strata-badge label="Cuatro"></strata-badge>
+          <strata-badge label="Cinco"></strata-badge>
+          <strata-badge label="Seis"></strata-badge>
+          <strata-badge label="Siete"></strata-badge>
+          <strata-badge label="Ocho"></strata-badge>
+        </div>`;
+    });
+    await page.waitForTimeout(300);
+    const gaps = await page.locator(".preview-stage").evaluate((stage) => {
+      const measure = (id: string) => {
+        const group = stage.querySelector<HTMLElement>(`#${id}`)!;
+        const style = getComputedStyle(group);
+        const badges = Array.from(group.querySelectorAll("strata-badge")).map(
+          (host) => {
+            const inner = host.shadowRoot!.querySelector(".strata-badge")!;
+            const r = inner.getBoundingClientRect();
+            return {
+              left: r.left,
+              right: r.right,
+              top: r.top,
+              bottom: r.bottom,
+            };
+          },
+        );
+        // Cluster badges into visual rows by vertical overlap.
+        const rows: GroupRow[] = [];
+        for (const b of badges) {
+          const row = rows.find((r) => b.top < r.bottom && b.bottom > r.top);
+          if (row) {
+            row.top = Math.min(row.top, b.top);
+            row.bottom = Math.max(row.bottom, b.bottom);
+          } else rows.push({ top: b.top, bottom: b.bottom });
+        }
+        rows.sort((a, b) => a.top - b.top);
+        const rowGaps: number[] = [];
+        for (let i = 1; i < rows.length; i++)
+          rowGaps.push(rows[i].top - rows[i - 1].bottom);
+        const colGaps: number[] = [];
+        const byRow = new Map<number, typeof badges>();
+        for (const b of badges) {
+          const row = rows.findIndex(
+            (r) => b.top < r.bottom && b.bottom > r.top,
+          );
+          const key = rows[row].top;
+          (byRow.get(key) ?? byRow.set(key, []).get(key)!).push(b);
+        }
+        for (const rowBadges of byRow.values()) {
+          rowBadges.sort((a, b) => a.left - b.left);
+          for (let i = 1; i < rowBadges.length; i++)
+            colGaps.push(rowBadges[i].left - rowBadges[i - 1].right);
+        }
+        return {
+          rowCount: rows.length,
+          rowGap: parseFloat(style.rowGap) || parseFloat(style.gap) || 0,
+          columnGap: parseFloat(style.columnGap) || parseFloat(style.gap) || 0,
+          rowGaps,
+          colGaps,
+        };
+      };
+      return { g1: measure("g1"), g2: measure("g2"), g3: measure("g3") };
+    });
+
+    for (const [id, g] of Object.entries(gaps)) {
+      // Row and column gaps resolve to the same token value.
+      expect(g.rowGap, `${id} row-gap`).toBe(g.columnGap);
+      expect(g.rowGap, `${id} gap magnitude`).toBeGreaterThan(0);
+      // Measured separations match the declared gap on every wrapped row.
+      for (const gap of g.rowGaps)
+        expect(gap, `${id} measured row gap`).toBeCloseTo(g.rowGap, 0);
+      for (const gap of g.colGaps)
+        expect(gap, `${id} measured column gap`).toBeCloseTo(g.columnGap, 0);
+    }
+    // The fixture actually exercised 1, 2 and 3+ row wraps.
+    expect(gaps.g2.rowCount).toBe(1);
+    expect(gaps.g1.rowCount).toBeGreaterThanOrEqual(2);
+    expect(gaps.g3.rowCount).toBeGreaterThanOrEqual(3);
+  });
+}
+
 const TONE_BADGES = [
   '<strata-badge tone="error" label="Error"></strata-badge>',
   '<strata-badge tone="warning" label="Warning"></strata-badge>',
