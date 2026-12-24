@@ -2719,18 +2719,18 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Editorial",
     tagName: "strata-correction",
     description:
-      "Editorial correction notice with optional date/author metadata and slotted body.",
+      "Editorial transparency record for published content: what was rectified, when, by whom, and optionally the before/after values and affected content.",
     maturity: "beta",
     controls: [
       text("label", "Label", ""),
       text("date", "Date", "10 dic 2026"),
       text("author", "Author", "Redacción"),
-      text("href", "Link", ""),
+      text("href", "Affected content URL", ""),
     ],
     slotHtml: "<p>Se corrigió la fecha de publicación del artículo.</p>",
-    a11y: "Rendered as an aside landmark with a visible heading; status uses a warning filete plus text, never color alone.",
+    a11y: "Named aside landmark with a visible heading, a decorative warning StatusIndicator, optional date/author metadata, labelled before/after slots and a reference link — meaning never depends on color alone.",
     notes:
-      "Body content is trusted host markup supplied through the default slot.",
+      "Composition slots: default = explanation, previous/corrected = before/after values (each side optional and independently hidden), reference = affected-content markup that overrides the href convenience prop. The wrapper is an inline-size container query container: the before/after record stacks when narrow and sits side by side when wide. The host owns the editorial history — render one record per correction; nothing is stored or versioned here.",
   },
   {
     id: "stat",

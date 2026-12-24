@@ -255,6 +255,69 @@ const curated: Record<string, CatalogStory[]> = {
       slotContent: "Verificar la atribución de esta fuente antes de publicar.",
     },
   ],
+  correction: [
+    {
+      id: "detailed",
+      title: "Detailed",
+      group: "Composition" as StoryGroup,
+      args: { date: "12 dic 2026", author: "Redacción" },
+      slotHtml:
+        "<p>La primera versión de este artículo situaba la erupción en 1991. La cronología oficial revisada la data en 1989; se ha actualizado el texto y la tabla de eventos.</p>" +
+        "<p>Las citas procedentes de la fuente afectada conservan su fecha original y se enlazan al registro de la corrección.</p>",
+    },
+    story("with-author", "With author", "Composition", {
+      author: "Equipo editorial",
+      date: "",
+    }),
+    story("with-date", "With date", "Composition", {
+      date: "14 dic 2026",
+      author: "",
+    }),
+    {
+      id: "previous-corrected",
+      title: "Previous · corrected",
+      group: "Composition" as StoryGroup,
+      args: {
+        date: "12 dic 2026",
+        author: "Redacción",
+        href: "#articulo-fecha",
+      },
+      slotHtml:
+        "<p>Se rectificó la fecha de publicación que aparecía en la ficha del artículo.</p>" +
+        '<span slot="previous">Fecha de publicación: 12 de marzo.</span>' +
+        '<span slot="corrected">Fecha de publicación: 14 de marzo.</span>',
+    },
+    {
+      id: "compact",
+      title: "Compact",
+      group: "Responsive" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="width:280px;max-width:100%">' +
+        '<strata-correction date="12 dic 2026"><p>Se corrigió la fecha de publicación del artículo.</p></strata-correction>' +
+        "</div>",
+    },
+    {
+      id: "long-content",
+      title: "Long content",
+      group: "Responsive" as StoryGroup,
+      args: { date: "12 dic 2026" },
+      slotHtml:
+        "<p>Se ha rectificado el apartado de contexto histórico, que atribuyó el descubrimiento a una expedición de 1968. La documentación revisada sitúa el hallazgo en la campaña de 1971, por lo que se han corregido la cronología, la tabla de expediciones y las dos citas asociadas.</p>" +
+        "<p>La primera versión permanece accesible a través del historial de versiones del artículo; esta nota se mantiene visible hasta que el equipo editorial confirme que el cambio ha sido suficientemente difundido.</p>",
+    },
+    {
+      id: "multiple-records",
+      title: "Multiple records",
+      group: "Composition" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="display:grid;gap:12px">' +
+        '<strata-correction date="3 nov 2026" author="Redacción"><p>Se corrigió el nombre del entrevistado en la sección de testimonios.</p></strata-correction>' +
+        '<strata-correction date="18 dic 2026" author="Equipo editorial"><p>Se actualizó la cifra de población citada en el resumen.</p><span slot="previous">41.000 habitantes</span><span slot="corrected">43.500 habitantes</span></strata-correction>' +
+        "</div>",
+    },
+  ],
   "search-field": [
     {
       id: "vs-text-field",
