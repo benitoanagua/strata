@@ -400,15 +400,17 @@ describe("semantic tone scale", () => {
     el.remove();
   });
 
-  it("badge renders an icon for the info tone", async () => {
+  it("badge renders a bullet for the info tone", async () => {
     const el = (await mount("strata-badge")) as HTMLElement & {
       tone: string;
       updateComplete: Promise<unknown>;
     };
     el.tone = "info";
     await el.updateComplete;
-    const icon = el.shadowRoot?.querySelector("iconify-icon");
-    expect(icon?.getAttribute("icon")).toBe("carbon:information");
+    expect(
+      el.shadowRoot?.querySelector(".strata-badge__dot[aria-hidden='true']"),
+    ).toBeTruthy();
+    expect(el.shadowRoot?.querySelector("iconify-icon")).toBeNull();
     el.remove();
   });
 });

@@ -47,11 +47,13 @@ test("SSR host with strata.js: a11y clean in light and dark, badges carry icon+t
     "page",
   );
 
-  // c) Badges: non-neutral tones get role=status, a carbon icon and text.
+  // c) Badges: non-neutral tones get role=status, a bullet and text.
   for (const tone of ["success", "warning", "error"]) {
     const badge = page.locator(`strata-badge[tone="${tone}"]`);
     await expect(badge.locator("[role='status']")).toHaveCount(1);
-    await expect(badge.locator("iconify-icon")).toHaveCount(1);
+    await expect(
+      badge.locator(".strata-badge__dot[aria-hidden='true']"),
+    ).toHaveCount(1);
     expect((await badge.textContent())?.trim().length).toBeGreaterThan(0);
   }
 

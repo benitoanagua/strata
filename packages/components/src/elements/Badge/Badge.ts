@@ -8,13 +8,6 @@ import { safeHref } from "../../utils/items.js";
 export type StrataBadgeTone =
   "neutral" | "error" | "warning" | "success" | "info";
 
-const TONE_ICONS = {
-  error: "carbon:error",
-  warning: "carbon:warning-alt",
-  success: "carbon:checkmark",
-  info: "carbon:information",
-} as const;
-
 /**
  * Unified compact label for status and content categories.
  * Use tone for semantic status, hue for taxonomy, and optionally href/removable.
@@ -87,8 +80,20 @@ export class StrataBadge extends StrataElement {
         outline: 2px solid var(--strata-color-focus-ring);
         outline-offset: 1px;
       }
-      .strata-badge iconify-icon {
-        font-size: 0.9em;
+      /* Semantic tones lead with a bullet, not a glyph: at chip size icons
+         lose legibility and optical alignment, while a dot keeps the same
+         geometry Provenance uses for its markers. The bullet takes the
+         on-solid ink so it always contrasts the solid tone fill; it is
+         decorative (aria-hidden) — the text label carries the state. */
+      .strata-badge__dot {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(
+          --strata-feedback-on-solid,
+          var(--strata-feedback-fg, currentColor)
+        );
       }
       .strata-badge--interactive {
         cursor: pointer;
@@ -166,8 +171,11 @@ export class StrataBadge extends StrataElement {
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   private content() {
-    const icon = TONE_ICONS[this.tone as keyof typeof TONE_ICONS];
-    return html`${icon ? html`<iconify-icon icon=${icon} aria-hidden="true"></iconify-icon>` : ""}
+    return html`${
+      this.tone === "neutral"
+        ? ""
+        : html`<span class="strata-badge__dot" aria-hidden="true"></span>`
+    }
     ${this.label || html`<slot></slot>`}
     ${
       this.removable

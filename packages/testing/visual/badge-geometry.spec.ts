@@ -301,6 +301,84 @@ test("strata-stack separates a section title from its badge group", async ({
   for (const gap of m.rowGaps) expect(m.titleGap).toBeGreaterThan(gap + 4);
 });
 
+/**
+ * Semantic tones lead with a circular bullet — same marker language as
+ * Provenance — never a glyph. The dot must be a perfect circle, optically
+ * centered on the chip, separated from the label by the chip gap, and
+ * absent from taxonomy (hue) badges.
+ */
+for (const theme of ["light", "dark"] as const) {
+  test(`semantic badges use a centered circular bullet (${theme})`, async ({
+    page,
+  }) => {
+    await page.goto("/#/badge", { waitUntil: "domcontentloaded" });
+    await page.evaluate((t) => {
+      document.documentElement.setAttribute("data-theme", t);
+    }, theme);
+    await page.locator(".preview-stage").evaluate((stage, html) => {
+      stage.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px">' +
+        html +
+        "</div>";
+    }, TONE_BADGES + HUE_BADGES);
+    await page.waitForTimeout(300);
+
+    const probes = await page.locator(".preview-stage").evaluate((stage) => {
+      return Array.from(stage.querySelectorAll("strata-badge")).map((host) => {
+        const chip = host.shadowRoot!.querySelector(".strata-badge")!;
+        const dot = host.shadowRoot!.querySelector(".strata-badge__dot");
+        const chipRect = chip.getBoundingClientRect();
+        if (!dot) return { hasDot: false };
+        const dotRect = dot.getBoundingClientRect();
+        const dotStyle = getComputedStyle(dot);
+        const chipStyle = getComputedStyle(chip);
+        // First text node after the dot is the label.
+        const label = Array.from(chip.childNodes).find(
+          (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
+        ) as Text | undefined;
+        let labelLeft = Infinity;
+        if (label) {
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          labelLeft = range.getBoundingClientRect().left;
+        }
+        return {
+          hasDot: true,
+          width: dotRect.width,
+          height: dotRect.height,
+          radius: dotStyle.borderTopLeftRadius,
+          chipCenterY: chipRect.top + chipRect.height / 2,
+          dotCenterY: dotRect.top + dotRect.height / 2,
+          chipGap: parseFloat(chipStyle.columnGap) || 0,
+          textGap: labelLeft - dotRect.right,
+          dotColor: dotStyle.backgroundColor,
+          chipColor: chipStyle.backgroundColor,
+          inkColor: chipStyle.color,
+        };
+      });
+    });
+
+    const toneProbes = probes.filter((p) => p.hasDot);
+    const hueProbes = probes.filter((p) => !p.hasDot);
+    // 4 semantic tones carry the bullet; 3 hues + neutral do not.
+    expect(toneProbes).toHaveLength(4);
+    expect(hueProbes.length).toBeGreaterThanOrEqual(3);
+    for (const p of toneProbes) {
+      if (!("width" in p)) continue;
+      // Perfect circle, consistent 8px geometry.
+      expect(p.width).toBe(p.height);
+      expect(p.width).toBeCloseTo(8, 0);
+      expect(p.radius).toBe("50%");
+      // Optically centered on the chip — no transforms, no drift.
+      expect(Math.abs(p.dotCenterY - p.chipCenterY)).toBeLessThanOrEqual(1);
+      // Bullet→label separation equals the chip gap.
+      expect(p.textGap).toBeCloseTo(p.chipGap, 0);
+      // Bullet ink matches the chip text ink (on-solid channel).
+      expect(p.dotColor).toBe(p.inkColor);
+    }
+  });
+}
+
 const TONE_BADGES = [
   '<strata-badge tone="error" label="Error"></strata-badge>',
   '<strata-badge tone="warning" label="Warning"></strata-badge>',

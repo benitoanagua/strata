@@ -122,9 +122,11 @@ success vs green):
 
 - **Semantic status** (`tone`): compact chips render the `Solid` fill with the
   paired `OnSolid` ink — a saturated, high-prominence treatment reserved for
-  operational states. Notice surfaces (Alert, MessageBar, NotificationItem)
-  keep the tinted `Background`/`Border`/`Accent` roles instead: a panel is a
-  surface, a badge is a chip.
+  operational states. The state leads with a circular bullet drawn in the
+  `OnSolid` ink (the same marker language Provenance uses), never a glyph:
+  icons lose legibility at chip size. Notice surfaces (Alert, MessageBar,
+  NotificationItem) keep the tinted `Background`/`Border`/`Accent` roles
+  instead: a panel is a surface, a badge is a chip.
 - **Category / taxonomy** (`hue`): tinted `tagHue` surfaces (`--_tint` fill,
   `--_ink` text, subtle same-family border) — discrete and editorial, never a
   solid status fill.
@@ -151,7 +153,7 @@ tinted regions, `-strong` for solid fills.
 | Focus    | `focus-ring` / `accent-focus`, independent of status                              |
 
 **Statuses are never color alone.** Alert renders a distinct Carbon icon per
-tone, Badge prefixes status tones with an icon, `strata-text-field` pairs
+tone, Badge prefixes status tones with a bullet plus a text label, `strata-text-field` pairs
 `error` with `aria-invalid`, a `role="alert"` message and an icon, and
 NotificationItem keeps a text read/unread label — enforced by
 `packages/components/test/status.test.ts`.

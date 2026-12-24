@@ -63,7 +63,8 @@ describe("strata-badge refinement", () => {
       badgeCss.indexOf(".strata-badge {") + 900,
     );
     expect(baseBlock).toContain("border-radius: 9999px");
-    expect(badgeCss).not.toContain("border-radius: 50%");
+    // 50% is only allowed on the decorative status dot, never on the chip.
+    expect(baseBlock).not.toContain("border-radius: 50%");
     // No variant may keep a rectangular scale radius.
     expect(badgeCss).not.toMatch(/border-radius:\s*var\(--strata-radius/);
     // The retired filter variant must not leave styling behind.
@@ -105,6 +106,54 @@ describe("strata-badge refinement", () => {
     const inner = el.shadowRoot!.querySelector("[data-hue]")!;
     expect(inner.getAttribute("data-hue")).toBe("neutral");
     el.remove();
+  });
+
+  it("leads semantic tones with a circular bullet, never a glyph", () => {
+    // Icons fail at chip size; the bullet reuses the on-solid ink channel so
+    // it always contrasts the solid tone fill in both themes.
+    const dotBlock = badgeCss.match(/\.strata-badge__dot\s*\{([^}]*)\}/)?.[1];
+    expect(dotBlock).toBeTruthy();
+    expect(dotBlock).toContain("border-radius: 50%");
+    expect(dotBlock).toContain("width: 8px");
+    expect(dotBlock).toContain("height: 8px");
+    expect(dotBlock).toContain("flex: none");
+    expect(dotBlock).toContain("--strata-feedback-on-solid");
+    // No Carbon glyph may represent a semantic state inside the chip.
+    expect(badgeCss).not.toContain("iconify-icon");
+    expect(badgeCss).not.toContain("carbon:");
+  });
+
+  it("renders the bullet only for semantic tones", async () => {
+    for (const [tone, expected] of [
+      ["error", true],
+      ["warning", true],
+      ["success", true],
+      ["info", true],
+      ["neutral", false],
+    ] as const) {
+      const el = document.createElement("strata-badge") as HTMLElement & {
+        updateComplete: Promise<unknown>;
+      };
+      el.setAttribute("tone", tone);
+      el.setAttribute("label", "Estado");
+      document.body.appendChild(el);
+      await el.updateComplete;
+      const dot = el.shadowRoot!.querySelector(".strata-badge__dot");
+      expect(!!dot, tone).toBe(expected);
+      // The bullet is decorative: the text label alone communicates state.
+      if (expected) expect(dot!.getAttribute("aria-hidden")).toBe("true");
+      el.remove();
+    }
+    // Hue (taxonomy) badges keep the bullet-free tinted treatment.
+    const hue = document.createElement("strata-badge") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    hue.setAttribute("hue", "red");
+    hue.setAttribute("label", "Categoría");
+    document.body.appendChild(hue);
+    await hue.updateComplete;
+    expect(hue.shadowRoot!.querySelector(".strata-badge__dot")).toBeNull();
+    hue.remove();
   });
 
   it("preserves the taxonomy hue path for non-semantic categories", () => {
