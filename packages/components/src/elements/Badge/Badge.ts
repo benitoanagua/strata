@@ -4,6 +4,7 @@ import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { resolveHue, tagHueStyles, type TagHueInput } from "../../utils/hue.js";
 import { feedbackToneStyles } from "../../utils/feedback-styles.js";
 import { safeHref } from "../../utils/items.js";
+import { statusIndicatorStyles } from "../../utils/status-indicator-styles.js";
 
 export type StrataBadgeTone =
   "neutral" | "error" | "warning" | "success" | "info";
@@ -18,6 +19,7 @@ export class StrataBadge extends StrataElement {
     strataComponentStyles,
     tagHueStyles,
     feedbackToneStyles,
+    statusIndicatorStyles,
     css`
       :host {
         /* inline-flex (not inline-block): the host shrink-wraps the chip
@@ -80,21 +82,12 @@ export class StrataBadge extends StrataElement {
         outline: 2px solid var(--strata-color-focus-ring);
         outline-offset: 1px;
       }
-      /* Semantic tones lead with a bullet, not a glyph: at chip size icons
-         lose legibility and optical alignment, while a dot keeps the same
-         geometry Provenance uses for its markers. The bullet takes the
-         on-solid ink so it always contrasts the solid tone fill; it is
-         decorative (aria-hidden) — the text label carries the state. */
-      .strata-badge__dot {
-        flex: none;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(
-          --strata-feedback-on-solid,
-          var(--strata-feedback-fg, currentColor)
-        );
-      }
+      /* Semantic tones lead with the shared StatusIndicator geometry
+         (warning=triangle, error=square, success=circle, info=diamond) —
+         never a glyph: icons lose legibility at chip size. The indicator
+         inherits the chip's on-solid ink via currentColor, so it always
+         contrasts the solid tone fill; it is decorative (aria-hidden) —
+         the text label carries the state. */
       .strata-badge--interactive {
         cursor: pointer;
         text-transform: uppercase;
@@ -174,7 +167,11 @@ export class StrataBadge extends StrataElement {
     return html`${
       this.tone === "neutral"
         ? ""
-        : html`<span class="strata-badge__dot" aria-hidden="true"></span>`
+        : html`<span
+            class="strata-status-indicator"
+            data-status=${this.tone}
+            aria-hidden="true"
+          ></span>`
     }
     ${this.label || html`<slot></slot>`}
     ${

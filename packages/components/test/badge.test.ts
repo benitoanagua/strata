@@ -108,28 +108,33 @@ describe("strata-badge refinement", () => {
     el.remove();
   });
 
-  it("leads semantic tones with a circular bullet, never a glyph", () => {
-    // Icons fail at chip size; the bullet reuses the on-solid ink channel so
-    // it always contrasts the solid tone fill in both themes.
-    const dotBlock = badgeCss.match(/\.strata-badge__dot\s*\{([^}]*)\}/)?.[1];
-    expect(dotBlock).toBeTruthy();
-    expect(dotBlock).toContain("border-radius: 50%");
-    expect(dotBlock).toContain("width: 8px");
-    expect(dotBlock).toContain("height: 8px");
-    expect(dotBlock).toContain("flex: none");
-    expect(dotBlock).toContain("--strata-feedback-on-solid");
+  it("leads semantic tones with the shared StatusIndicator, never a glyph", () => {
+    // Icons fail at chip size; the indicator inherits the on-solid ink via
+    // currentColor, so it always contrasts the solid tone fill in both
+    // themes, and its geometry comes from the single shared primitive.
+    expect(allCss).toContain("strata-status-indicator");
+    const indBlock = allCss.match(
+      /\.strata-status-indicator\s*\{([^}]*)\}/,
+    )?.[1];
+    expect(indBlock).toBeTruthy();
+    expect(indBlock).toContain("background: currentColor");
+    expect(indBlock).toContain("--strata-status-indicator-size");
+    // One primitive, four geometries — no per-tone CSS duplication.
+    for (const status of ["warning", "error", "success", "info"]) {
+      expect(allCss).toContain(`data-status="${status}"`);
+    }
     // No Carbon glyph may represent a semantic state inside the chip.
     expect(badgeCss).not.toContain("iconify-icon");
     expect(badgeCss).not.toContain("carbon:");
   });
 
-  it("renders the bullet only for semantic tones", async () => {
+  it("renders the status indicator only for semantic tones", async () => {
     for (const [tone, expected] of [
-      ["error", true],
-      ["warning", true],
-      ["success", true],
-      ["info", true],
-      ["neutral", false],
+      ["error", "error"],
+      ["warning", "warning"],
+      ["success", "success"],
+      ["info", "info"],
+      ["neutral", null],
     ] as const) {
       const el = document.createElement("strata-badge") as HTMLElement & {
         updateComplete: Promise<unknown>;
@@ -138,13 +143,17 @@ describe("strata-badge refinement", () => {
       el.setAttribute("label", "Estado");
       document.body.appendChild(el);
       await el.updateComplete;
-      const dot = el.shadowRoot!.querySelector(".strata-badge__dot");
-      expect(!!dot, tone).toBe(expected);
-      // The bullet is decorative: the text label alone communicates state.
-      if (expected) expect(dot!.getAttribute("aria-hidden")).toBe("true");
+      const ind = el.shadowRoot!.querySelector(".strata-status-indicator");
+      expect(!!ind, tone).toBe(expected !== null);
+      if (expected) {
+        // Geometry follows the tone through the shared data-status API.
+        expect(ind!.getAttribute("data-status")).toBe(expected);
+        // The indicator is decorative: the label carries the state.
+        expect(ind!.getAttribute("aria-hidden")).toBe("true");
+      }
       el.remove();
     }
-    // Hue (taxonomy) badges keep the bullet-free tinted treatment.
+    // Hue (taxonomy) badges keep the indicator-free tinted treatment.
     const hue = document.createElement("strata-badge") as HTMLElement & {
       updateComplete: Promise<unknown>;
     };
@@ -152,7 +161,9 @@ describe("strata-badge refinement", () => {
     hue.setAttribute("label", "Categoría");
     document.body.appendChild(hue);
     await hue.updateComplete;
-    expect(hue.shadowRoot!.querySelector(".strata-badge__dot")).toBeNull();
+    expect(
+      hue.shadowRoot!.querySelector(".strata-status-indicator"),
+    ).toBeNull();
     hue.remove();
   });
 

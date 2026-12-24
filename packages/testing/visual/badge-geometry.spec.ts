@@ -302,13 +302,21 @@ test("strata-stack separates a section title from its badge group", async ({
 });
 
 /**
- * Semantic tones lead with a circular bullet — same marker language as
- * Provenance — never a glyph. The dot must be a perfect circle, optically
- * centered on the chip, separated from the label by the chip gap, and
- * absent from taxonomy (hue) badges.
+ * Semantic tones lead with the shared StatusIndicator: warning=triangle,
+ * error=square, success=circle, info=diamond — one primitive, four
+ * geometries, identical 8px boxes, optically centered, separated from the
+ * label by the chip gap, inked with the chip's on-solid color. Taxonomy
+ * (hue) badges carry no indicator.
  */
+const STATUS_GEOMETRY: Record<string, { radius?: string; clip?: string }> = {
+  warning: { clip: "polygon(50% 0%, 100% 100%, 0% 100%)" },
+  error: { radius: "2px" },
+  success: { radius: "50%" },
+  info: { clip: "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)" },
+};
+
 for (const theme of ["light", "dark"] as const) {
-  test(`semantic badges use a centered circular bullet (${theme})`, async ({
+  test(`semantic badges use StatusIndicator geometries (${theme})`, async ({
     page,
   }) => {
     await page.goto("/#/badge", { waitUntil: "domcontentloaded" });
@@ -326,13 +334,13 @@ for (const theme of ["light", "dark"] as const) {
     const probes = await page.locator(".preview-stage").evaluate((stage) => {
       return Array.from(stage.querySelectorAll("strata-badge")).map((host) => {
         const chip = host.shadowRoot!.querySelector(".strata-badge")!;
-        const dot = host.shadowRoot!.querySelector(".strata-badge__dot");
+        const ind = host.shadowRoot!.querySelector(".strata-status-indicator");
         const chipRect = chip.getBoundingClientRect();
-        if (!dot) return { hasDot: false };
-        const dotRect = dot.getBoundingClientRect();
-        const dotStyle = getComputedStyle(dot);
+        if (!ind) return { hasInd: false };
+        const indRect = ind.getBoundingClientRect();
+        const indStyle = getComputedStyle(ind);
         const chipStyle = getComputedStyle(chip);
-        // First text node after the dot is the label.
+        // First text node after the indicator is the label.
         const label = Array.from(chip.childNodes).find(
           (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
         ) as Text | undefined;
@@ -343,38 +351,44 @@ for (const theme of ["light", "dark"] as const) {
           labelLeft = range.getBoundingClientRect().left;
         }
         return {
-          hasDot: true,
-          width: dotRect.width,
-          height: dotRect.height,
-          radius: dotStyle.borderTopLeftRadius,
+          hasInd: true,
+          status: ind.getAttribute("data-status"),
+          ariaHidden: ind.getAttribute("aria-hidden"),
+          width: indRect.width,
+          height: indRect.height,
+          radius: indStyle.borderTopLeftRadius,
+          clip: indStyle.clipPath,
           chipCenterY: chipRect.top + chipRect.height / 2,
-          dotCenterY: dotRect.top + dotRect.height / 2,
+          indCenterY: indRect.top + indRect.height / 2,
           chipGap: parseFloat(chipStyle.columnGap) || 0,
-          textGap: labelLeft - dotRect.right,
-          dotColor: dotStyle.backgroundColor,
-          chipColor: chipStyle.backgroundColor,
+          textGap: labelLeft - indRect.right,
+          indColor: indStyle.color,
           inkColor: chipStyle.color,
         };
       });
     });
 
-    const toneProbes = probes.filter((p) => p.hasDot);
-    const hueProbes = probes.filter((p) => !p.hasDot);
-    // 4 semantic tones carry the bullet; 3 hues + neutral do not.
-    expect(toneProbes).toHaveLength(4);
+    const indProbes = probes.filter((p) => p.hasInd);
+    const hueProbes = probes.filter((p) => !p.hasInd);
+    // 4 semantic tones carry the indicator; hues carry none.
+    expect(indProbes).toHaveLength(4);
     expect(hueProbes.length).toBeGreaterThanOrEqual(3);
-    for (const p of toneProbes) {
+    for (const p of indProbes) {
       if (!("width" in p)) continue;
-      // Perfect circle, consistent 8px geometry.
-      expect(p.width).toBe(p.height);
-      expect(p.width).toBeCloseTo(8, 0);
-      expect(p.radius).toBe("50%");
-      // Optically centered on the chip — no transforms, no drift.
-      expect(Math.abs(p.dotCenterY - p.chipCenterY)).toBeLessThanOrEqual(1);
-      // Bullet→label separation equals the chip gap.
-      expect(p.textGap).toBeCloseTo(p.chipGap, 0);
-      // Bullet ink matches the chip text ink (on-solid channel).
-      expect(p.dotColor).toBe(p.inkColor);
+      const expected = STATUS_GEOMETRY[p.status!]!;
+      // Identical 8px box for every state — geometry differs, box never does.
+      expect(p.width, p.status).toBe(p.height);
+      expect(p.width, p.status).toBeCloseTo(8, 0);
+      // The right silhouette per state.
+      if (expected.clip) expect(p.clip, p.status).toBe(expected.clip);
+      if (expected.radius) expect(p.radius, p.status).toBe(expected.radius);
+      // Decorative + optically centered on the chip — no transforms.
+      expect(p.ariaHidden).toBe("true");
+      expect(Math.abs(p.indCenterY - p.chipCenterY)).toBeLessThanOrEqual(1);
+      // Indicator→label separation equals the chip gap.
+      expect(p.textGap, p.status).toBeCloseTo(p.chipGap, 0);
+      // Indicator ink matches the chip text ink (on-solid channel).
+      expect(p.indColor, p.status).toBe(p.inkColor);
     }
   });
 }

@@ -408,7 +408,9 @@ describe("semantic tone scale", () => {
     el.tone = "info";
     await el.updateComplete;
     expect(
-      el.shadowRoot?.querySelector(".strata-badge__dot[aria-hidden='true']"),
+      el.shadowRoot?.querySelector(
+        ".strata-status-indicator[aria-hidden='true']",
+      ),
     ).toBeTruthy();
     expect(el.shadowRoot?.querySelector("iconify-icon")).toBeNull();
     el.remove();

@@ -43,7 +43,9 @@ describe("status semantics never depend on color alone", () => {
       // Non-chromatic cues: the bullet shape plus the text label (slotted
       // light DOM) and the status role — never color alone.
       expect(
-        el.shadowRoot?.querySelector(".strata-badge__dot[aria-hidden='true']"),
+        el.shadowRoot?.querySelector(
+          ".strata-status-indicator[aria-hidden='true']",
+        ),
       ).toBeTruthy();
       expect(el.textContent).toContain("Draft");
       expect(el.shadowRoot?.querySelector("[role='status']")).toBeTruthy();

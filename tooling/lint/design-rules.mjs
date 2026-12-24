@@ -44,6 +44,12 @@ const allowedRadiusSelectors = [
   // Badge is a capsule control in every variant (status, taxonomy hue,
   // removable, interactive) — fully rounded ends by definition.
   { files: ["Badge.ts"], selectors: [".strata-badge"] },
+  // Shared StatusIndicator primitive: success state is a circle by
+  // definition; the other geometries use clip-path, not radius.
+  {
+    files: ["status-indicator-styles.ts"],
+    selectors: [".strata-status-indicator"],
+  },
   // Tooltip bubble is a capsule hint — fully rounded ends by definition.
   { files: ["Tooltip.ts"], selectors: [".strata-tooltip__bubble"] },
 ];

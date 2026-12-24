@@ -52,7 +52,7 @@ test("SSR host with strata.js: a11y clean in light and dark, badges carry icon+t
     const badge = page.locator(`strata-badge[tone="${tone}"]`);
     await expect(badge.locator("[role='status']")).toHaveCount(1);
     await expect(
-      badge.locator(".strata-badge__dot[aria-hidden='true']"),
+      badge.locator(".strata-status-indicator[aria-hidden='true']"),
     ).toHaveCount(1);
     expect((await badge.textContent())?.trim().length).toBeGreaterThan(0);
   }

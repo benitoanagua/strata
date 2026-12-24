@@ -2,6 +2,7 @@ import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { focusRingStyles } from "../../utils/interaction-styles.js";
+import { statusIndicatorStyles } from "../../utils/status-indicator-styles.js";
 import { safeHref } from "../../utils/items.js";
 import { registerStrataIcons } from "../../iconify.js";
 
@@ -42,6 +43,7 @@ export class StrataAuditEvent extends StrataElement {
   static styles = [
     strataComponentStyles,
     focusRingStyles,
+    statusIndicatorStyles,
     css`
       :host {
         display: block;
@@ -114,29 +116,23 @@ export class StrataAuditEvent extends StrataElement {
       .action[data-type="info"] {
         color: var(--strata-color-text-primary);
       }
-      /* Estado/resultado: indicador discreto y semántico, nunca color como
-         único portador de significado (va acompañado del texto de la acción). */
+      /* Estado/resultado: StatusIndicator semántico (geometría por estado),
+         nunca color como único portador de significado (va acompañado del
+         texto de la acción). La tinta la aporta cada variante --*. */
       .status-dot {
-        width: var(--strata-icon-small);
-        height: var(--strata-icon-small);
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        border: 1px solid var(--strata-color-border-subtle);
+        --strata-status-indicator-size: var(--strata-icon-small);
       }
       .status-dot--success {
-        background: var(--strata-color-status-success);
+        color: var(--strata-color-status-success);
       }
       .status-dot--warning {
-        background: var(--strata-color-status-warning);
+        color: var(--strata-color-status-warning);
       }
       .status-dot--error {
-        background: var(--strata-color-status-error);
+        color: var(--strata-color-status-error);
       }
       .status-dot--info {
-        background: var(--strata-color-text-primary);
+        color: var(--strata-color-text-primary);
       }
       .action-icon {
         font-size: 0.9em;
@@ -250,7 +246,8 @@ export class StrataAuditEvent extends StrataElement {
           ${
             this.status !== "info"
               ? html`<span
-                  class="status-dot status-dot--${this.status}"
+                  class="status-dot status-dot--${this.status} strata-status-indicator"
+                  data-status=${this.status}
                   aria-hidden="true"
                 ></span>`
               : nothing

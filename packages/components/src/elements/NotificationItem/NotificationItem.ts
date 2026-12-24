@@ -4,12 +4,14 @@ import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { focusRingStyles } from "../../utils/interaction-styles.js";
 import { safeHref } from "../../utils/items.js";
 import { feedbackToneStyles } from "../../utils/feedback-styles.js";
+import { statusIndicatorStyles } from "../../utils/status-indicator-styles.js";
 
 @customElement("strata-notification-item")
 export class StrataNotificationItem extends StrataElement {
   static styles = [
     strataComponentStyles,
     feedbackToneStyles,
+    statusIndicatorStyles,
     focusRingStyles,
     css`
       article {
@@ -20,15 +22,15 @@ export class StrataNotificationItem extends StrataElement {
         border-bottom: var(--strata-border-small) solid
           var(--strata-color-border-subtle);
       }
+      /* Marcador de nivel: StatusIndicator geométrico; la tinta la aporta el
+         canal feedback-accent del tono (currentColor en la primitiva). */
       .marker {
-        width: 9px;
-        height: 9px;
+        --strata-status-indicator-size: 9px;
         margin-top: 7px;
-        border-radius: 50%;
-        background: var(--strata-feedback-accent);
+        color: var(--strata-feedback-accent);
       }
       article[data-read="true"] .marker {
-        background: var(--strata-color-border-subtle);
+        color: var(--strata-color-border-subtle);
       }
       .body {
         min-width: 0;
@@ -91,7 +93,11 @@ export class StrataNotificationItem extends StrataElement {
       class="strata-feedback-tone--${this.level}"
       aria-label=${this.title}
     >
-      <span class="marker" aria-hidden="true"></span>
+      <span
+        class="marker strata-status-indicator"
+        data-status=${this.level}
+        aria-hidden="true"
+      ></span>
       <div class="body">
         <span class="state"
           >${this.read ? this.readLabel || this.t("notification.read") : this.unreadLabel || this.t("notification.unread")}</span
