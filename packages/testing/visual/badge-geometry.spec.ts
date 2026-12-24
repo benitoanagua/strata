@@ -238,6 +238,69 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+/**
+ * `.strata-stack` gives host-composed sections (header + badge group) a
+ * title→content gap that stays clearly larger than the badge row rhythm,
+ * so the three levels — rule, title, group — read as separate bands.
+ */
+test("strata-stack separates a section title from its badge group", async ({
+  page,
+}) => {
+  await page.goto("/#/badge", { waitUntil: "domcontentloaded" });
+  await page.locator(".preview-stage").evaluate((stage) => {
+    stage.innerHTML = `
+      <section class="strata-stack" style="width:340px">
+        <div id="hdr">Procedencia</div>
+        <div class="strata-badge-group" id="g">
+          <strata-badge label="Fuente sintética A" hue="blue"></strata-badge>
+          <strata-badge label="Fuente sintética B" hue="green"></strata-badge>
+          <strata-badge label="Relación: caso" hue="violet"></strata-badge>
+          <strata-badge label="Etiqueta considerablemente más larga" hue="red"></strata-badge>
+          <strata-badge label="Fuente sintética C" hue="indigo"></strata-badge>
+          <strata-badge label="Fuente sintética D" hue="orange"></strata-badge>
+        </div>
+      </section>`;
+  });
+  await page.waitForTimeout(300);
+  const m = await page.locator(".preview-stage").evaluate((stage) => {
+    const section = stage.querySelector<HTMLElement>(".strata-stack")!;
+    const stackGap = parseFloat(getComputedStyle(section).rowGap);
+    const headerBottom = stage
+      .querySelector<HTMLElement>("#hdr")!
+      .getBoundingClientRect().bottom;
+    const chips = Array.from(
+      stage.querySelectorAll<HTMLElement>("#g strata-badge"),
+    ).map((host) =>
+      host.shadowRoot!.querySelector(".strata-badge")!.getBoundingClientRect(),
+    );
+    const firstTop = Math.min(...chips.map((r) => r.top));
+    const rows = [...new Set(chips.map((r) => Math.round(r.top)))].sort(
+      (a, b) => a - b,
+    );
+    const rowGaps: number[] = [];
+    for (let i = 1; i < rows.length; i++) {
+      const prevBottom = Math.max(
+        ...chips
+          .filter((r) => Math.round(r.top) === rows[i - 1])
+          .map((r) => r.bottom),
+      );
+      rowGaps.push(rows[i] - prevBottom);
+    }
+    return {
+      stackGap,
+      titleGap: firstTop - headerBottom,
+      rowGaps,
+      rowCount: rows.length,
+    };
+  });
+  // The fixture wrapped into multiple badge rows.
+  expect(m.rowCount).toBeGreaterThanOrEqual(2);
+  // Title→group separation equals the stack token gap…
+  expect(m.titleGap).toBeCloseTo(m.stackGap, 0);
+  // …and stays clearly larger than every internal badge row gap.
+  for (const gap of m.rowGaps) expect(m.titleGap).toBeGreaterThan(gap + 4);
+});
+
 const TONE_BADGES = [
   '<strata-badge tone="error" label="Error"></strata-badge>',
   '<strata-badge tone="warning" label="Warning"></strata-badge>',

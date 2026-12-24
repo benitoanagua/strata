@@ -23,3 +23,13 @@
   list-style: none;
   min-width: 0;
 }
+/* Vertical rhythm for host-composed light-DOM stacks — e.g. a section
+   header followed by a badge group. `gap` owns the separation (never
+   per-child margins); space-4 keeps it clearly larger than the badge
+   group row-gap so title and content read as separate levels. */
+.strata-stack {
+  display: grid;
+  gap: var(--strata-space-4);
+  align-content: start;
+  min-width: 0;
+}

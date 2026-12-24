@@ -37,6 +37,9 @@ export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
   // Accordion: show the four authored states (default/multiple/bordered/separated)
   // as explicit stories so each variant/state is visibly distinct.
   accordion: ["multiple", "variant"],
+  // Annotation lifecycle states are authored as full stories (label, author,
+  // date, anchor) — a bare per-option matrix would drop that context.
+  annotation: ["status"],
 };
 
 /**
@@ -88,7 +91,7 @@ const PAGE_LAYOUT_ARTICLE =
   "<h2>Validación</h2><p>Criterios de aceptación y evidencia esperada.</p>" +
   "<h2>Conclusión</h2><p>Cierre del artículo de ejemplo.</p>" +
   "</strata-prose></article>" +
-  '<section slot="aside-end" aria-label="Procedencia">' +
+  '<section slot="aside-end" class="strata-stack" aria-label="Procedencia">' +
   '<strata-section-header heading="Procedencia"></strata-section-header>' +
   '<div class="strata-badge-group">' +
   '<strata-badge label="Fuente sintética A" hue="blue"></strata-badge>' +
@@ -183,6 +186,73 @@ const curated: Record<string, CatalogStory[]> = {
         '<strata-badge disabled label="Disabled"></strata-badge>' +
         '<strata-badge tone="success" interactive pressed label="Selected"></strata-badge>' +
         "</div>",
+    },
+  ],
+  annotation: [
+    {
+      id: "status-pending",
+      title: "Pending",
+      group: "States" as StoryGroup,
+      args: {
+        label: "Nota editorial",
+        author: "Equipo editorial",
+        date: "2026-12-09",
+        status: "pending",
+        href: "#section-2",
+      },
+      slotContent: "Verificar la atribución de esta fuente antes de publicar.",
+    },
+    {
+      id: "status-in-review",
+      title: "In review",
+      group: "States" as StoryGroup,
+      args: {
+        label: "Nota editorial",
+        author: "Equipo editorial",
+        date: "2026-12-10",
+        status: "in-review",
+        href: "#section-2",
+      },
+      slotContent: "Verificar la atribución de esta fuente antes de publicar.",
+    },
+    {
+      id: "status-resolved",
+      title: "Resolved",
+      group: "States" as StoryGroup,
+      args: {
+        label: "Nota editorial",
+        author: "Equipo editorial",
+        date: "2026-12-11",
+        status: "resolved",
+        href: "#section-2",
+      },
+      slotContent: "Verificar la atribución de esta fuente antes de publicar.",
+    },
+    {
+      id: "status-rejected",
+      title: "Rejected",
+      group: "States" as StoryGroup,
+      args: {
+        label: "Nota editorial",
+        author: "Equipo editorial",
+        date: "2026-12-12",
+        status: "rejected",
+        href: "#section-2",
+      },
+      slotContent: "Verificar la atribución de esta fuente antes de publicar.",
+    },
+    {
+      id: "status-dismissed",
+      title: "Dismissed",
+      group: "States" as StoryGroup,
+      args: {
+        label: "Nota editorial",
+        author: "Equipo editorial",
+        date: "2026-12-13",
+        status: "dismissed",
+        href: "#section-2",
+      },
+      slotContent: "Verificar la atribución de esta fuente antes de publicar.",
     },
   ],
   "search-field": [

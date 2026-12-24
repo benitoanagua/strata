@@ -2039,7 +2039,7 @@ const catalogEntries: CatalogEntrySeed[] = [
       "<h2>Desarrollo</h2><p>Segundo bloque de contenido para evaluar la composición de las tres regiones.</p>" +
       "<h2>Conclusión</h2><p>Cierre del artículo de ejemplo.</p>" +
       "</strata-prose></article>" +
-      '<section slot="aside-end" aria-label="Procedencia"><strata-section-header heading="Procedencia"></strata-section-header>' +
+      '<section slot="aside-end" class="strata-stack" aria-label="Procedencia"><strata-section-header heading="Procedencia"></strata-section-header>' +
       '<div class="strata-badge-group">' +
       '<strata-badge label="Fuente sintética A" hue="blue"></strata-badge>' +
       '<strata-badge label="Fuente sintética B" hue="green"></strata-badge>' +
@@ -2482,13 +2482,19 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("label", "Label", "Nota editorial"),
       text("author", "Author", "Equipo editorial"),
       text("date", "Date", "2026-12-09"),
-      text("status", "Status", "Pendiente"),
+      select("status", "Status", "pending", [
+        "pending",
+        "in-review",
+        "resolved",
+        "rejected",
+        "dismissed",
+      ]),
       text("href", "Anchor URL", "#section-2"),
     ],
     slotContent: "Verificar la atribución de esta fuente antes de publicar.",
-    a11y: "Named aside with optional author, date and a link to the host-provided anchor.",
+    a11y: "Named aside with a status badge (icon + text, never color alone), optional author, date and a link to the host-provided anchor.",
     notes:
-      "Does not create, resolve or persist annotations; anchor IDs and access checks belong to the host.",
+      "Status is a typed lifecycle reported by the host (pending → warning, in-review → info, resolved → success, rejected → error, dismissed → neutral); empty string hides the badge. Does not create, resolve or persist annotations; anchor IDs and access checks belong to the host.",
   },
   {
     id: "upload-queue",

@@ -184,6 +184,15 @@ describe("strata-badge-group rhythm contract", () => {
     expect(groupBlock).not.toMatch(/margin(-top|-bottom)?:\s*[1-9]/);
   });
 
+  it("ships a shared light-DOM stack utility with a token gap", () => {
+    const stackBlock = foundationCss.match(/\.strata-stack\s*\{([^}]*)\}/)?.[1];
+    expect(stackBlock).toBeTruthy();
+    expect(stackBlock).toContain("display: grid");
+    expect(stackBlock).toContain("gap: var(--strata-space-4)");
+    // Title→content separation must exceed the badge row-gap (space-2).
+    expect(stackBlock).not.toMatch(/margin(-top|-bottom)?:\s*[1-9]/);
+  });
+
   it("shadow-DOM badge groups mirror the same contract", () => {
     for (const styles of [StrataEntry.styles, StrataFilterBar.styles]) {
       const css = styles
