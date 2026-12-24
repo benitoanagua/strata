@@ -25,6 +25,14 @@ export class StrataCorrection extends StrataElement {
     css`
       :host {
         display: block;
+        /* The inner .correction wrapper is an inline-size query container:
+           size containment gives it zero intrinsic width, so without an
+           explicit width the host collapses to ~0 inside shrink-to-fit
+           contexts (flex stages, floats, auto grid tracks). The component
+           is a block-level editorial record — it always claims the full
+           inline size its host offers. */
+        width: 100%;
+        box-sizing: border-box;
         min-width: 0;
       }
       /* The wrapper is the query container so the panel responds to the
@@ -76,6 +84,11 @@ export class StrataCorrection extends StrataElement {
       }
       /* Before/after record: labels carry the meaning, values differ only in
          typographic weight — never red/green, the record is neutral. */
+      .body,
+      .compare,
+      .foot {
+        min-width: 0;
+      }
       .compare {
         display: grid;
         gap: var(--strata-space-3);
@@ -115,9 +128,10 @@ export class StrataCorrection extends StrataElement {
         margin: 0;
       }
 
-      /* Wide container: metadata settles beside the title block and the
-         before/after values sit side by side. */
-      @container strata-correction (min-width: 42rem) {
+      /* Wide container: the before/after values sit side by side. 36rem is
+         the narrowest width that still gives each column a readable
+         measure; below it the record stacks. */
+      @container strata-correction (min-width: 36rem) {
         .compare {
           grid-template-columns: repeat(2, minmax(0, 1fr));
           column-gap: var(--strata-space-6);

@@ -108,6 +108,46 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+test("host claims the full width offered by a shrink-to-fit stage", async ({
+  page,
+}) => {
+  await gotoCatalog(page);
+  // Regression: container-type:inline-size gives the inner wrapper zero
+  // intrinsic width; inside the catalog's centered flex stage the host used
+  // to collapse to its padding (~34px). It must now fill the stage.
+  // Mount the host directly inside a centered flex stage — exactly how the
+  // Quick View card stage lays out its single child.
+  await page.evaluate(() => {
+    document.getElementById("cx-fill")?.remove();
+    const stage = document.createElement("div");
+    stage.id = "cx-fill-stage";
+    stage.style.cssText =
+      "display:flex;align-items:center;justify-content:center;width:480px;padding:24px 12px;box-sizing:border-box";
+    const el = document.createElement("strata-correction");
+    el.id = "cx-fill";
+    el.innerHTML = "<p>Texto.</p>";
+    stage.appendChild(el);
+    document.body.appendChild(stage);
+  });
+  const widths = await page.evaluate(() => {
+    const stage = document.getElementById("cx-fill-stage")!;
+    const host = document.getElementById("cx-fill") as HTMLElement;
+    const panel = host.shadowRoot!.querySelector(".panel") as HTMLElement;
+    const corr = host.shadowRoot!.querySelector(".correction") as HTMLElement;
+    return {
+      stage: stage.clientWidth,
+      host: host.getBoundingClientRect().width,
+      corr: corr.getBoundingClientRect().width,
+      panel: panel.getBoundingClientRect().width,
+    };
+  });
+  // Stage padding is 12px each side; the record fills the content box.
+  expect(widths.host).toBeGreaterThan(widths.stage - 40);
+  expect(widths.corr).toBeCloseTo(widths.host, 0);
+  expect(widths.panel).toBeCloseTo(widths.host, 0);
+  await page.locator("#cx-fill-stage").evaluate((n) => n.remove());
+});
+
 test("optional regions collapse when their slots stay empty", async ({
   page,
 }) => {

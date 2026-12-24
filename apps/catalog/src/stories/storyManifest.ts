@@ -51,6 +51,13 @@ const QUICK_VIEW_SPANS: Record<string, Record<string, 1 | 2>> = {
     "orientation-vertical": 2,
     "divider-on": 2,
   },
+  // Text-heavy correction records need more than a quarter track to stay
+  // legible; compact stays narrow on purpose (it demos the stacked layout).
+  correction: {
+    detailed: 2,
+    "long-content": 2,
+    "multiple-records": 2,
+  },
 };
 
 const story = (
@@ -277,15 +284,17 @@ const curated: Record<string, CatalogStory[]> = {
       id: "previous-corrected",
       title: "Previous · corrected",
       group: "Composition" as StoryGroup,
-      args: {
-        date: "12 dic 2026",
-        author: "Redacción",
-        href: "#articulo-fecha",
-      },
-      slotHtml:
+      args: {},
+      // Wide card + fixed frame: the two-column comparison only appears
+      // when the container is genuinely wide — this story demonstrates it.
+      wide: true,
+      previewHtml:
+        '<div style="width:min(720px,100%)">' +
+        '<strata-correction date="12 dic 2026" author="Redacción" href="#articulo-fecha">' +
         "<p>Se rectificó la fecha de publicación que aparecía en la ficha del artículo.</p>" +
         '<span slot="previous">Fecha de publicación: 12 de marzo.</span>' +
-        '<span slot="corrected">Fecha de publicación: 14 de marzo.</span>',
+        '<span slot="corrected">Fecha de publicación: 14 de marzo.</span>' +
+        "</strata-correction></div>",
     },
     {
       id: "compact",
@@ -312,7 +321,9 @@ const curated: Record<string, CatalogStory[]> = {
       group: "Composition" as StoryGroup,
       args: {},
       previewHtml:
-        '<div style="display:grid;gap:12px">' +
+        // width:100% — the stage is a centered flex row; without it the
+        // wrapper shrink-wraps to the records' zero intrinsic width.
+        '<div style="display:grid;gap:12px;width:100%">' +
         '<strata-correction date="3 nov 2026" author="Redacción"><p>Se corrigió el nombre del entrevistado en la sección de testimonios.</p></strata-correction>' +
         '<strata-correction date="18 dic 2026" author="Equipo editorial"><p>Se actualizó la cifra de población citada en el resumen.</p><span slot="previous">41.000 habitantes</span><span slot="corrected">43.500 habitantes</span></strata-correction>' +
         "</div>",
