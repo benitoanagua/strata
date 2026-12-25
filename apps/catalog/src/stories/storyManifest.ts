@@ -1195,8 +1195,7 @@ const curated: Record<string, CatalogStory[]> = {
     },
   ],
   carousel: [
-    // Default editorial carousel: four items, arrows navigation, adapts to
-    // container width via container queries.
+    // Default editorial carousel: standard horizontal browsing with arrows.
     {
       id: "editorial-default",
       title: "Default editorial",
@@ -1204,67 +1203,110 @@ const curated: Record<string, CatalogStory[]> = {
       args: {},
       wide: true,
       previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="arrows" gap="medium" min-item-width="220">` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><small>01 / FIELD</small><h3 style="margin:0 0 6px">Cartografía andina</h3><p style="margin:0;color:var(--strata-color-text-secondary)">Metodología de relevamiento y digitalización de cartografía territorial.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><small>02 / IMAGE</small><h3 style="margin:0 0 6px">Serie histórica de mapas</h3><p style="margin:0;color:var(--strata-color-text-secondary)">Colección física de hojas departamentales relevadas entre 1962 y 1978.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><small>03 / BRIEF</small><h3 style="margin:0 0 6px">Normativa de series</h3><p style="margin:0;color:var(--strata-color-text-secondary)">Lineamientos oficiales para la publicación de series cartográficas.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><small>04 / NOTES</small><h3 style="margin:0 0 6px">Trazabilidad</h3><p style="margin:0;color:var(--strata-color-text-secondary)">Estándar de formato, metadatos y control de calidad.</p></article>` +
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="arrows" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium);min-width:220px"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">01 / FIELD</small><h3 style="margin:8px 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Cartografía andina</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Metodología de relevamiento y digitalización de cartografía territorial.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium);min-width:220px"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">02 / IMAGE</small><h3 style="margin:8px 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Serie histórica de mapas</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Colección física de hojas departamentales relevadas entre 1962 y 1978.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium);min-width:220px"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">03 / BRIEF</small><h3 style="margin:8px 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Normativa de series</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Lineamientos oficiales para la publicación de series cartográficas.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium);min-width:220px"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">04 / NOTES</small><h3 style="margin:8px 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Trazabilidad</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Estándar de formato, metadatos y control de calidad.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Single visible item: one card at a time, useful for featured content.
+    // Compact container: single card at a time, next item partially visible.
     {
-      id: "single-item",
-      title: "Single visible item",
+      id: "compact-container",
+      title: "Compact container",
+      group: "Responsive" as StoryGroup,
+      args: { navigation: "arrows" },
+      wide: true,
+      previewHtml:
+        `<div style="width:300px;max-width:100%;border:1px dashed var(--strata-color-border-subtle);padding:6px"><strata-carousel navigation="arrows" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Ajustado</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Un solo elemento visible en contenedor estrecho; el siguiente se asoma parcialmente.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Desplazamiento</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Navega horizontalmente entre elementos sin perder la jerarquía.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Lectura</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El texto conserva su anchura de lectura aunque el contenedor sea estrecho.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Standard composition: two cards with balanced proportions.
+    {
+      id: "standard-composition",
+      title: "Standard composition",
       group: "Composition" as StoryGroup,
       args: { navigation: "arrows" },
       wide: true,
       previewHtml:
-        `<div style="max-width:480px;padding:6px 2px"><strata-carousel navigation="arrows" min-item-width="100%">` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 6px">Carta de navegación</h3><p style="margin:0;color:var(--strata-color-text-secondary)">Una sola pieza a la vez, con foco total en el contenido.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 6px">Deriva documental</h3><p style="margin:0;color:var(--strata-color-text-secondary)">Estudio sobre la obsolescencia de fuentes citadas.</p></article>` +
+        `<div style="max-width:720px;padding:6px 2px"><strata-carousel navigation="arrows" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Manual de cartografía</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">García, M. (2024). Instituto Andino.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Normativa de series</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Instituto Andino de Cartografía (2023).</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Deriva documental</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">López, P. y Ríos, A. (2025). Revista Andina.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Two visible items: balanced reading measure.
+    // Expanded composition: multiple cards with clear horizontal sequence.
     {
-      id: "two-items",
-      title: "Two visible items",
+      id: "expanded-composition",
+      title: "Expanded composition",
       group: "Composition" as StoryGroup,
       args: { navigation: "arrows" },
       wide: true,
       previewHtml:
-        `<div style="max-width:720px;padding:6px 2px"><strata-carousel navigation="arrows" min-item-width="45%">` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 6px">Manual de cartografía</h3><p style="margin:0;color:var(--strata-color-text-secondary)">García, M. (2024). Instituto Andino.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 6px">Normativa de series</h3><p style="margin:0;color:var(--strata-color-text-secondary)">Instituto Andino de Cartografía (2023).</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 6px">Deriva documental</h3><p style="margin:0;color:var(--strata-color-text-secondary)">López, P. y Ríos, A. (2025). Revista Andina.</p></article>` +
+        `<div style="max-width:1200px;padding:6px 2px"><strata-carousel navigation="arrows" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapas departamentales</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Archivo General de la Nación (1962–1978).</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Especificaciones técnicas</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Resolución INAC-041 (2021).</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Cartografía participativa</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Quispe, R. (2019). Universidad Andina.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Tesis doctoral</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Metodología y límites de la escala local.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Three visible items: expanded composition.
+    // Wide editorial cards: explicit min and max width for controlled proportions.
     {
-      id: "three-items",
-      title: "Three visible items",
+      id: "wide-editorial-cards",
+      title: "Wide editorial cards",
       group: "Composition" as StoryGroup,
       args: { navigation: "arrows" },
       wide: true,
       previewHtml:
-        `<div style="max-width:960px;padding:6px 2px"><strata-carousel navigation="arrows" min-item-width="30%">` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 6px">Mapas departamentales</h3><p style="margin:0;color:var(--strata-color-text-secondary)">Archivo General de la Nación (1962–1978).</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 6px">Especificaciones técnicas</h3><p style="margin:0;color:var(--strata-color-text-secondary)">Resolución INAC-041 (2021).</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 6px">Cartografía participativa</h3><p style="margin:0;color:var(--strata-color-text-secondary)">Quispe, R. (2019). Universidad Andina.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 6px">Tesis doctoral</h3><p style="margin:0;color:var(--strata-color-text-secondary)">Metodología y límites de la escala local.</p></article>` +
+        `<div style="max-width:960px;padding:6px 2px"><strata-carousel navigation="arrows" gap="medium" min-item-width="340" max-item-width="420">` +
+        `<article style="padding:20px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">01 / MAPA</small><h3 style="margin:10px 0 6px;font:var(--strata-type-title-large) var(--strata-font-serif)">Sistema de información territorial</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Plataforma digital para la consulta y gestión de cartografía andina a nivel departamental.</p></article>` +
+        `<article style="padding:20px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">02 / ARCHIVO</small><h3 style="margin:10px 0 6px;font:var(--strata-type-title-large) var(--strata-font-serif)">Serie histórica de mapas</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Colección física de hojas departamentales relevadas entre 1962 y 1978, previa digitalización.</p></article>` +
+        `<article style="padding:20px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">03 / NORMATIVA</small><h3 style="margin:10px 0 6px;font:var(--strata-type-title-large) var(--strata-font-serif)">Especificaciones técnicas</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Estándar de formato, metadatos y control de calidad para la publicación de cartografía digital.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // No navigation controls: pure scroll track.
+    // Mixed content: cards with different content lengths.
     {
-      id: "no-navigation",
-      title: "No navigation",
+      id: "mixed-content",
+      title: "Mixed content",
       group: "Composition" as StoryGroup,
-      args: { navigation: "none" },
+      args: { navigation: "arrows" },
       wide: true,
       previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="none" gap="small">` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 6px">Uno</h3><p style="margin:0">Primer elemento del recorrido.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 6px">Dos</h3><p style="margin:0">Segundo elemento del recorrido.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 6px">Tres</h3><p style="margin:0">Tercer elemento del recorrido.</p></article>` +
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="arrows" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Breve</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Nota corta.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Contenido extendido</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Este elemento contiene un texto más largo que el anterior para demostrar que el carrusel mantiene proporciones consistentes aunque las tarjetas tengan distintas longitudes de contenido sin romper la composición global.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Medio</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Un elemento de longitud intermedia entre los dos anteriores.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Image cards: visual content in editorial cards.
+    {
+      id: "image-cards",
+      title: "Image cards",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="arrows" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><div style="width:48px;height:48px;border-radius:var(--strata-radius-small);background:var(--strata-color-border-subtle);margin-bottom:8px"></div><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Carta de navegación</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Una sola pieza a la vez, con foco total en el contenido.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><div style="width:48px;height:48px;border-radius:var(--strata-radius-small);background:var(--strata-color-border-subtle);margin-bottom:8px"></div><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Deriva documental</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Estudio sobre la obsolescencia de fuentes citadas en documentación colaborativa.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><div style="width:48px;height:48px;border-radius:var(--strata-radius-small);background:var(--strata-color-border-subtle);margin-bottom:8px"></div><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Trazabilidad</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Estándar de formato y metadatos para la publicación de series cartográficas digitales.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Text cards: purely editorial content.
+    {
+      id: "text-cards",
+      title: "Text cards",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="arrows" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Introducción</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">La cartografía territorial andina pasó del archivo físico al documento vivo.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Metodología</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El relevamiento sigue el protocolo del manual, complementado por la normativa de series.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Conclusión</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Las fuentes convergen en la misma recomendación operativa para el equipo editorial.</p></article>` +
         `</strata-carousel></div>`,
     },
     // Dots navigation: position indicators for direct access.
@@ -1276,9 +1318,9 @@ const curated: Record<string, CatalogStory[]> = {
       wide: true,
       previewHtml:
         `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="dots" gap="medium">` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0">Sección A</h3></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0">Sección B</h3></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0">Sección C</h3></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Sección A</h3></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Sección B</h3></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Sección C</h3></article>` +
         `</strata-carousel></div>`,
     },
     // Disabled navigation: controls present but non-interactive.
@@ -1290,37 +1332,48 @@ const curated: Record<string, CatalogStory[]> = {
       wide: true,
       previewHtml:
         `<div style="max-width:640px;padding:6px 2px"><strata-carousel disabled navigation="arrows">` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0">Bloqueado</h3><p style="margin:0">Sin navegación disponible.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0">Estático</h3><p style="margin:0">Los controles están deshabilitados.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Bloqueado</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Sin navegación disponible; los controles están deshabilitados.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Estático</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El carrusel permanece fijo sin desplazamiento.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Narrow container: single card at a time despite wide viewport.
+    // Single item: one card only, no unnecessary navigation.
     {
-      id: "narrow-container",
-      title: "Narrow container",
+      id: "single-item",
+      title: "Single item",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:480px;padding:6px 2px"><strata-carousel navigation="arrows" min-item-width="100%">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Destacado</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Una sola pieza a la vez, con foco total en el contenido. No hay más elementos que navegar.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // No navigation: pure scroll track without controls.
+    {
+      id: "no-navigation",
+      title: "No navigation",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "none" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="none" gap="small">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Uno</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Primer elemento del recorrido.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Dos</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Segundo elemento del recorrido.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Tres</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Tercer elemento del recorrido.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Nested container: independent sizing inside a wide viewport.
+    {
+      id: "nested-container",
+      title: "Nested container",
       group: "Responsive" as StoryGroup,
       args: { navigation: "arrows" },
       wide: true,
       previewHtml:
-        `<div style="width:300px;max-width:100%;border:1px dashed var(--strata-color-border-subtle);padding:6px"><strata-carousel navigation="arrows" gap="medium">` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0">Ajustado</h3><p style="margin:0;color:var(--strata-color-text-secondary)">Un solo elemento visible en contenedor estrecho.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0">Desplazamiento</h3><p style="margin:0;color:var(--strata-color-text-secondary)">Navega horizontalmente entre elementos.</p></article>` +
-        `</strata-carousel></div>`,
-    },
-    // Wide container: three cards visible.
-    {
-      id: "wide-container",
-      title: "Wide container",
-      group: "Responsive" as StoryGroup,
-      args: { navigation: "arrows" },
-      wide: true,
-      previewHtml:
-        `<div style="max-width:1200px;padding:6px 2px"><strata-carousel navigation="arrows" min-item-width="30%">` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0">Uno</h3><p style="margin:0">Amplio espacio para tres tarjetas visibles.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0">Dos</h3><p style="margin:0">Distribución equilibrada del track.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0">Tres</h3><p style="margin:0">Sin compresión innecesaria del contenido.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0">Cuatro</h3><p style="margin:0">Cuarta tarjeta accesible mediante desplazamiento.</p></article>` +
-        `</strata-carousel></div>`,
+        `<div style="max-width:1200px;padding:24px"><div style="width:340px;border:1px dashed var(--strata-color-border-subtle);border-radius:var(--strata-radius-medium);padding:8px"><strata-carousel navigation="arrows" gap="medium">` +
+        `<article style="padding:12px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-small)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-small) var(--strata-font-serif)">Dentro</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El carrusel responde al ancho de su contenedor inmediato, no al del viewport.</p></article>` +
+        `<article style="padding:12px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-small)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-small) var(--strata-font-serif)">Fuera</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El viewport amplio no afecta la composición interna del carrusel anidado.</p></article>` +
+        `</strata-carousel></div></div>`,
     },
   ],
   tile: [],

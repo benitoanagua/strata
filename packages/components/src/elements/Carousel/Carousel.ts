@@ -15,10 +15,10 @@ import type {
  *
  * Layout and navigation are separate responsibilities:
  *
- * - **Layout** (CSS, container queries): the number of visible cards, their
- *   minimum width, gap and alignment are derived from the *container* width,
- *   never the viewport. `@container strata-carousel` rules redefine the card
- *   minimum width at narrow/wide containers.
+ * - **Layout** (CSS, container queries): the viewport, track and items form
+ *   three distinct layers. Card width derives from the *container* width via
+ *   `@container strata-carousel` rules — never the viewport. Items keep their
+ *   intrinsic dimensions and are never compressed below a readable minimum.
  * - **Navigation** (JS): scroll position, previous/next, disabled controls,
  *   keyboard handling and scroll-snap tracking. It measures how many cards
  *   the current layout actually fits, rather than deciding the composition.
@@ -30,8 +30,8 @@ import type {
 export class StrataCarousel extends LitElement {
   static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
 
-  /** Minimum readable card width (px). With `grid-auto-columns: minmax(...)`
-   *  this drives how many cards fit in the container without JS breakpoints. */
+  /** Minimum readable card width (px). Container queries set defaults per
+   *  composition; this property overrides when explicitly provided. */
   @property({ type: Number }) minItemWidth = 220;
   /** Maximum card width (px). Cards stop growing once this is reached. */
   @property({ type: Number }) maxItemWidth: number | null = null;
@@ -59,6 +59,7 @@ export class StrataCarousel extends LitElement {
 
   @query(".carousel") private carousel?: HTMLElement;
   @query(".viewport") private viewport?: HTMLElement;
+  @query(".track") private track?: HTMLElement;
   @query("slot") private slotElement?: HTMLSlotElement;
 
   private observer?: ResizeObserver;
@@ -159,40 +160,45 @@ export class StrataCarousel extends LitElement {
 
   /** Re-measure layout-driven state after a render, resize or slot change. */
   private refresh = () => {
-    if (!this.viewport || !this.carousel) return;
+    if (!this.viewport || !this.track || !this.carousel) return;
 
     this.carousel.style.setProperty("--gap", `${this.gapPixels}px`);
     if (this.minItemWidth !== 220) {
       this.carousel.style.setProperty(
-        "--user-min-item-width",
+        "--item-min-width",
         `${this.minItemWidth}px`,
       );
     } else {
-      this.carousel.style.removeProperty("--user-min-item-width");
+      this.carousel.style.removeProperty("--item-min-width");
     }
     if (this.maxItemWidth !== null) {
       this.carousel.style.setProperty(
-        "--max-item-width",
+        "--item-max-width",
         `${this.maxItemWidth}px`,
       );
     } else {
-      this.carousel.style.removeProperty("--max-item-width");
+      this.carousel.style.removeProperty("--item-max-width");
     }
 
     const previousCount = this.count;
     const previousIndex = this.index;
     this.count = this.items.length;
 
-    // Measure how many cards the current CSS layout actually fits. This is
-    // derived from rendered geometry (set by container queries), never from
-    // a viewport breakpoint.
+    // Measure how many cards the current CSS layout actually fits. The
+    // formula accounts for the gap between items so the count never
+    // overestimates what the container can hold. Derived from rendered
+    // geometry (set by container queries), never from a viewport breakpoint.
     let visible = 1;
     const first = this.items[0];
     if (first && this.viewport) {
       const itemWidth = first.getBoundingClientRect().width;
       const containerWidth = this.carousel.clientWidth;
+      const gap = this.gapPixels;
       if (itemWidth > 0 && containerWidth > 0) {
-        visible = Math.max(1, Math.floor(containerWidth / itemWidth));
+        visible = Math.max(
+          1,
+          Math.floor((containerWidth + gap) / (itemWidth + gap)),
+        );
       }
     }
     this.visible = Math.min(visible, this.count);
@@ -439,7 +445,9 @@ export class StrataCarousel extends LitElement {
         aria-label=${strataTranslate(this, "media.carouselItems")}
         @scroll=${this.onScroll}
       >
-        <slot @slotchange=${this.refresh}></slot>
+        <div class="track">
+          <slot @slotchange=${this.refresh}></slot>
+        </div>
       </div>
       ${this.renderNavigation()}
     </section>`;

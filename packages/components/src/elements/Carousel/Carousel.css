@@ -15,19 +15,8 @@
   position: relative;
 }
 
+/* ── Viewport ── clips overflowing content and provides the scroll context ── */
 .viewport {
-  display: grid;
-  grid-auto-flow: column;
-  /* Each column is at least --min-item-width (set by container queries) and
-     shares leftover space equally, so the number of visible cards follows the
-     container width. --user-min-item-width overrides when explicitly set. */
-  grid-auto-columns: minmax(
-    var(--user-min-item-width, var(--min-item-width, 220px)),
-    1fr
-  );
-  gap: var(--gap);
-  width: 100%;
-  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-inline: contain;
@@ -37,6 +26,7 @@
   padding: 0 var(--strata-space-2) var(--strata-space-4);
   outline-offset: var(--strata-space-2);
   cursor: grab;
+  min-width: 0;
 }
 
 .viewport:active {
@@ -51,16 +41,26 @@
   display: none;
 }
 
-.viewport ::slotted(*) {
-  display: block;
-  box-sizing: border-box;
+/* ── Track ── arranges items horizontally without compressing them ── */
+.track {
+  display: flex;
+  gap: var(--gap);
   width: 100%;
   min-width: 0;
-  max-width: var(--max-item-width, none);
+}
+
+/* ── Items ── keep intrinsic dimensions, never shrink below the minimum ── */
+.track ::slotted(*) {
+  flex: 0 0 auto;
+  min-width: var(--item-min-width, 220px);
+  max-width: var(--item-max-width, none);
+  width: auto;
+  box-sizing: border-box;
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
 
+/* ── Navigation ── separated from the track, never overlaps content ── */
 .controls {
   display: flex;
   align-items: center;
@@ -152,27 +152,27 @@
 
 /* ── Container-query composition ────────────────────────────────────── */
 
-/* Narrow container: a single card at a time. */
+/* Compact: one primary card fills the width, next item partially visible. */
 @container strata-carousel (max-width: 479px) {
   .carousel {
-    --min-item-width: 100%;
+    --item-min-width: 100%;
   }
   .controls {
     margin-top: var(--strata-space-3);
   }
 }
 
-/* Standard container: about two cards. */
+/* Standard: two or three cards with balanced proportions. */
 @container strata-carousel (min-width: 480px) and (max-width: 799px) {
   .carousel {
-    --min-item-width: 45%;
+    --item-min-width: 45%;
   }
 }
 
-/* Expanded container: three or more cards. */
+/* Expanded: multiple cards with clear horizontal sequence. */
 @container strata-carousel (min-width: 800px) {
   .carousel {
-    --min-item-width: 30%;
+    --item-min-width: 28%;
   }
 }
 
