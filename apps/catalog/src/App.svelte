@@ -1150,7 +1150,7 @@
                 slotContent={story.slotContent}
                 previewHtml={story.previewHtml}
                 size={quickViewSize(entry.id)}
-                wide={story.wide || (entry.id === "carousel" && (story.id.startsWith("desktop-") || story.id.startsWith("gap-") || story.id.startsWith("navigation-")))}
+                wide={story.wide || (entry.id === "carousel" && (story.id.startsWith("gap-") || story.id.startsWith("navigation-")))}
                 span={story.span ?? 1}
                 shadowScope={story.shadowScope}
                 selected={story.id === selectedStoryId}

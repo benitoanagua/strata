@@ -1441,29 +1441,32 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Extras",
     tagName: "strata-carousel",
     description:
-      "A responsive horizontal track for browsing multiple content items.",
+      "A responsive horizontal track for browsing multiple content items. " +
+      "Layout responds to container width via CSS container queries; " +
+      "navigation and layout responsibilities are independent.",
     maturity: "beta",
     controls: [
-      num("desktop", "Desktop items", 3),
-      num("mobile", "Mobile items", 1),
+      num("minItemWidth", "Min item width (px)", 220),
       select("gap", "Gap", "medium", ["0", "small", "medium", "large"], {
         desktop: 2,
       }),
-      bool("autoPlay", "Auto play"),
-      num("interval", "Interval (ms)", 5000),
-      bool("showArrows", "Show arrows", true),
-      select("navigation", "Navigation", "counter", [
-        "counter",
-        "dots",
+      select("navigation", "Navigation", "arrows", [
         "none",
+        "arrows",
+        "dots",
+        "arrows-dots",
       ]),
       bool("loop", "Loop"),
+      bool("autoPlay", "Auto play"),
+      num("interval", "Interval (ms)", 5000),
+      bool("disabled", "Disabled"),
+      num("initialIndex", "Initial index", 0),
       text("label", "Accessible label", "Featured content"),
     ],
     slotHtml:
       '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>01 / FIELD</small><h3>Editorial story</h3><p>A distinct item in a continuous horizontal sequence.</p></article>' +
       '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>02 / IMAGE</small><h3>Visual feature</h3><p>Browse several items without losing the next item from view.</p></article>' +
-      '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>03 / BRIEF</small><h3>Short briefing</h3><p>Spacing and visible item count adapt to the viewport.</p></article>' +
+      '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>03 / BRIEF</small><h3>Short briefing</h3><p>Spacing and visible item count adapt to the container.</p></article>' +
       '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>04 / NOTES</small><h3>Field notes</h3><p>Native scrolling, snap points and keyboard navigation.</p></article>',
     slots: [
       {

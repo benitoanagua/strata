@@ -458,28 +458,20 @@ describe("strata-nav", () => {
 describe("strata-carousel", () => {
   it("renders labelled arrows and dots and navigates slides", async () => {
     const el = document.createElement("strata-carousel") as HTMLElement & {
-      desktop: number;
-      navigation: "counter" | "dots" | "none";
+      navigation: "none" | "arrows" | "dots" | "arrows-dots";
       updateComplete: Promise<unknown>;
     };
-    el.desktop = 1;
-    el.navigation = "dots";
+    el.navigation = "arrows-dots";
     el.innerHTML =
-      "<strata-carousel-item>One</strata-carousel-item>" +
-      "<strata-carousel-item>Two</strata-carousel-item>" +
-      "<strata-carousel-item>Three</strata-carousel-item>";
+      "<article>One</article>" +
+      "<article>Two</article>" +
+      "<article>Three</article>";
     document.body.appendChild(el);
     await el.updateComplete;
-    await flush();
-    await flush();
-    el.shadowRoot
-      ?.querySelector("slot")
-      ?.dispatchEvent(new Event("slotchange", { bubbles: true }));
-    await flush();
-    await flush();
+    await el.updateComplete;
     const arrows = el.shadowRoot?.querySelectorAll(".strata-carousel__arrow");
     expect(arrows?.length).toBe(2);
-    expect(arrows?.[0].getAttribute("aria-label")).toMatch(/Previous item/);
+    expect(arrows?.[0].getAttribute("aria-label")).toMatch(/Previous items/);
     const dots = el.shadowRoot?.querySelectorAll(".strata-carousel__dot");
     expect(dots?.length).toBeGreaterThan(0);
     const changes: number[] = [];
@@ -487,7 +479,7 @@ describe("strata-carousel", () => {
       changes.push((e as CustomEvent).detail.index),
     );
     (arrows![1] as HTMLButtonElement).click();
-    await flush();
+    await el.updateComplete;
     expect(changes.length).toBeGreaterThan(0);
     el.remove();
   });
