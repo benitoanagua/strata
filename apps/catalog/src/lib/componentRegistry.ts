@@ -2168,7 +2168,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Article Navigation",
     tagName: "strata-references",
     description:
-      "Numbered references in citation order, with lettered back-links to each citation.",
+      "Numbered bibliography in citation order: structured entries (author, year, title, venue), lettered back-links to each citation, and reveal() deep-linking from cite markers.",
     maturity: "beta",
     controls: [
       text("heading", "Heading", "Referencias"),

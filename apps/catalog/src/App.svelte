@@ -229,10 +229,15 @@
   $effect(() => {
     selectedEntry;
     controls;
-    // Cite opens on its editorial overview story: a bare "[1]" without a
-    // bibliography is meaningless, so the article demo is the default view.
-    // Like any selected story it takes over the preview stage.
-    selectedStoryId = selectedEntry?.id === "cite" ? "default" : "";
+    // These components open on their editorial overview stories: a bare
+    // marker or empty hatnote is meaningless without article context, so
+    // the composed demo is the default view. Like any selected story it
+    // takes over the preview stage.
+    selectedStoryId = ["cite", "references", "hatnote"].includes(
+      selectedEntry?.id ?? "",
+    )
+      ? "default"
+      : "";
     values = selectedEntry && usesRichPreviewFixture(selectedEntry.id)
       ? initialPlaygroundValues(selectedEntry.id, defaults())
       : defaults();

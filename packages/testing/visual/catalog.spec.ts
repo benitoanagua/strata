@@ -202,7 +202,11 @@ test("every component is selectable and mounts a real element", async ({
     await page.evaluate((hash) => (location.hash = hash), `#/${id}`);
     const launcher = page.locator(".preview-stage > .preview-launch");
     if (await launcher.count()) await launcher.click();
-    await expect(page.locator(`.preview-stage > strata-${id}`)).toBeAttached({
+    // Descendant selector: story previews may mount inside a shadow-scope
+    // wrapper (cite numbering is document-global), which Playwright pierces.
+    await expect(
+      page.locator(`.preview-stage strata-${id}`).first(),
+    ).toBeAttached({
       timeout: 5_000,
     });
   }

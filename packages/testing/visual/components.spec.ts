@@ -44,7 +44,9 @@ async function openComponent(page: Page, entryId: string, surface: string) {
   await page.goto(`/#/${entryId}`, { waitUntil: "domcontentloaded" });
   const launcher = page.locator(".preview-stage > .preview-launch");
   if (await launcher.count()) await launcher.click();
-  const preview = page.locator(`.preview-stage > strata-${entryId}`);
+  // Descendant (not child) selector: composition stories mount inside a
+  // shadow-scope wrapper, and Playwright pierces open shadow roots.
+  const preview = page.locator(`.preview-stage strata-${entryId}`).first();
   await expect(preview).toBeAttached();
   // Shadow-DOM CSS animations (e.g. strata-modal's 300ms transitions) are not
   // covered by Playwright's `animations: "disabled"`, so wait them out before
@@ -71,7 +73,9 @@ test.describe("STRATA component axe coverage", () => {
         } else {
           const launcher = page.locator(".preview-stage > .preview-launch");
           if (await launcher.count()) await launcher.click();
-          const preview = page.locator(`.preview-stage > strata-${entry.id}`);
+          const preview = page
+            .locator(`.preview-stage strata-${entry.id}`)
+            .first();
           await expect(preview).toBeAttached();
           await page.waitForTimeout(150);
         }

@@ -201,6 +201,43 @@ const CITE_SOURCES = [
     description:
       "Estudio sobre la obsolescencia de fuentes citadas en documentación colaborativa.",
   },
+  {
+    id: "r4",
+    label:
+      "Archivo General de la Nación (1962–1978). Serie histórica de mapas departamentales. Fondo cartográfico, cajas 14–22.",
+    author: "Archivo General de la Nación",
+    year: "1962–1978",
+    title: "Serie histórica de mapas departamentales",
+    venue: "Fondo cartográfico, cajas 14–22",
+    kind: "Archivo",
+    description:
+      "Colección física de hojas departamentales relevadas entre 1962 y 1978, previa digitalización.",
+  },
+  {
+    id: "r5",
+    label:
+      "Resolución INAC-041 (2021). Especificaciones técnicas para series territoriales digitales. Instituto Andino de Cartografía.",
+    author: "Instituto Andino de Cartografía",
+    year: "2021",
+    title: "Especificaciones técnicas para series territoriales digitales",
+    venue: "Resolución INAC-041",
+    kind: "Norma técnica",
+    description:
+      "Estándar de formato, metadatos y control de calidad para la publicación de cartografía digital.",
+  },
+  {
+    id: "r6",
+    label:
+      "Quispe, R. (2019). Tesis doctoral: cartografía participativa en comunidades altoandinas. Universidad Andina, cap. 7.",
+    author: "Quispe, R.",
+    year: "2019",
+    title:
+      "Cartografía participativa en comunidades altoandinas: metodología y límites de la escala local",
+    venue: "Universidad Andina, cap. 7",
+    kind: "Tesis",
+    description:
+      "Trabajo de campo con nueve comunidades; el capítulo 7 discute la trazabilidad de las fuentes orales.",
+  },
 ];
 
 const citeItems = (...ids: string[]) =>
@@ -211,16 +248,68 @@ const citeArticle = (prose: string, ids: string[] = ["r1", "r2", "r3"]) =>
   `<div style="max-width:36rem;padding:6px 2px"><strata-prose>${prose}</strata-prose>` +
   `<strata-references heading="Referencias" items='${citeItems(...ids)}'></strata-references></div>`;
 
-/** Main preview: a real mini-article showing every cite capability at once. */
-const citeOverview = () =>
+/** Bibliography at reading measure — the References component's own view. */
+const refsList = (ids: string[], heading = "Referencias") =>
+  `<div style="max-width:36rem;padding:6px 2px"><strata-references heading="${heading}" items='${citeItems(...ids)}'></strata-references></div>`;
+
+/** Main preview: a legible bibliography with the full shared source set. */
+const refsOverview = () =>
+  `<div style="max-width:40rem;padding:6px 2px"><strata-references heading="Referencias" items='${citeItems("r1", "r2", "r3", "r4", "r5", "r6")}'></strata-references></div>`;
+
+/** Prose fragment whose cites give the bibliography real back-links. */
+const refsBacklinks = () =>
+  `<div style="max-width:36rem;padding:6px 2px"><strata-prose>` +
+  '<p>El método de relevamiento del manual<strata-cite ref="r1"></strata-cite> se complementa con la normativa de series<strata-cite ref="r2"></strata-cite>, y la serie histórica del archivo<strata-cite ref="r4"></strata-cite> aporta el soporte gráfico original. La misma fuente metodológica vuelve a citarse al contrastar escalas<strata-cite ref="r1" locator="p. 31"></strata-cite>.</p>' +
+  '<p>La especificación técnica vigente<strata-cite ref="r5"></strata-cite> y el trabajo de campo reciente<strata-cite refs="r3|r6"></strata-cite> cierran el arco argumental.</p>' +
+  "</strata-prose></div>" +
+  refsList(["r1", "r2", "r3", "r4", "r5", "r6"]);
+
+/** The one story that unites hatnote + cite + references in a real article. */
+const integratedArticle = () =>
   `<div style="max-width:44rem;padding:6px 2px">` +
+  `<strata-hatnote lead="Para otros usos de «cartografía andina», véase" items='${JSON.stringify(
+    [
+      {
+        label: "Sistema de información territorial andino",
+        href: "/wiki/sistema-informacion-territorial",
+      },
+      {
+        label: "Serie histórica de mapas departamentales",
+        href: "/wiki/serie-historica-mapas",
+      },
+      { label: "Río Paraguay", href: "/wiki/rio-paraguay" },
+    ],
+  )}'></strata-hatnote>` +
   `<strata-article-header heading="Cartografía andina: del archivo al wiki" category="Ensayo" author="Redacción STRATA" date="2026"></strata-article-header>` +
   `<strata-prose>` +
   '<p>La cartografía territorial andina pasó del archivo físico al documento vivo<strata-cite ref="r1"></strata-cite>. El cambio no es solo de soporte: la normativa de publicación de series<strata-cite ref="r2"></strata-cite> exige trazabilidad que los sistemas colaborativos apenas empiezan a ofrecer.</p>' +
-  '<p>Los estudios recientes confirman la intuición<strata-cite refs="r1|r3"></strata-cite>: las fuentes citadas enciclopedias comunitarias envejecen más rápido que el propio territorio<strata-cite ref="r1" locator="p. 31"></strata-cite>.</p>' +
-  '<p>El método de relevamiento, descrito en el capítulo dedicado<strata-cite ref="r1" locator="p. 24"></strata-cite>, sigue siendo la referencia operativa del equipo.</p>' +
+  '<p>Los estudios recientes confirman la intuición<strata-cite refs="r1|r3"></strata-cite>: las fuentes citadas en enciclopedias comunitarias envejecen más rápido que el propio territorio<strata-cite ref="r1" locator="p. 31"></strata-cite>.</p>' +
+  '<p>La serie histórica del archivo<strata-cite ref="r4"></strata-cite> y la especificación técnica vigente<strata-cite ref="r5"></strata-cite> muestran ambos extremos del arco: del papel a la norma digital.</p>' +
   "</strata-prose>" +
-  `<strata-references heading="Referencias" items='${citeItems("r1", "r2", "r3")}'></strata-references></div>`;
+  `<strata-references heading="Referencias" items='${citeItems("r1", "r2", "r3", "r4", "r5")}'></strata-references></div>`;
+
+/** Hatnote in editorial context: the note sits above the article title. */
+const hatnoteContext = () =>
+  `<div style="max-width:44rem;padding:6px 2px">` +
+  `<strata-hatnote lead="Para otros usos de «cartografía andina», véase" items='${JSON.stringify(
+    [
+      {
+        label: "Sistema de información territorial andino",
+        href: "/wiki/sistema-informacion-territorial",
+      },
+      {
+        label: "Serie histórica de mapas departamentales",
+        href: "/wiki/serie-historica-mapas",
+      },
+      { label: "Río Paraguay", href: "/wiki/rio-paraguay" },
+    ],
+  )}'></strata-hatnote>` +
+  `<strata-article-header heading="Cartografía andina: del archivo al wiki" category="Ensayo" author="Redacción STRATA" date="2026"></strata-article-header>` +
+  `<strata-prose><p>La cartografía territorial andina pasó del archivo físico al documento vivo.</p></strata-prose></div>`;
+
+/** Hatnote link sets stay inside the same andina wiki universe. */
+const hatnoteItems = (pairs: [string, string][]) =>
+  JSON.stringify(pairs.map(([label, href]) => ({ label, href })));
 
 const curated: Record<string, CatalogStory[]> = {
   accordion: [
@@ -882,17 +971,6 @@ const curated: Record<string, CatalogStory[]> = {
   cite: [
     // ── Formats ────────────────────────────────────────────────────
     {
-      id: "format-numeric",
-      title: "Numeric",
-      group: "Formats" as StoryGroup,
-      args: {},
-      wide: true,
-      previewHtml: citeArticle(
-        '<p>La documentación confirma este procedimiento<strata-cite ref="r1"></strata-cite> y la normativa institucional lo respalda<strata-cite ref="r2"></strata-cite>.</p>',
-        ["r1", "r2"],
-      ),
-    },
-    {
       id: "format-superscript",
       title: "Superscript",
       group: "Formats" as StoryGroup,
@@ -987,6 +1065,135 @@ const curated: Record<string, CatalogStory[]> = {
         "</strata-page-layout>",
     },
   ],
+  // References owns the bibliography: numbering column, structured lines,
+  // back-links to citations. Cites appear only where they demonstrate the
+  // link back — never as decoration.
+  references: [
+    {
+      id: "long-entries",
+      title: "Long entries",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: refsList(["r4", "r6", "r2"]),
+    },
+    {
+      id: "source-kinds",
+      title: "Source kinds",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: refsList(["r1", "r4", "r5", "r6"]),
+    },
+    {
+      id: "backlinks",
+      title: "Back-links to citations",
+      group: "Interaction" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: refsBacklinks(),
+    },
+    {
+      id: "slotted-entries",
+      title: "Slotted entries",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml:
+        `<div style="max-width:36rem;padding:6px 2px"><strata-references heading="Referencias">` +
+        `<li id="m1">García, M. (2024). Manual de cartografía andina. Instituto Andino, pp. 24–26.</li>` +
+        `<li id="m2">Instituto Andino de Cartografía (2023). Normativa de publicación de series territoriales.</li>` +
+        `</strata-references></div>`,
+    },
+    {
+      id: "article-integrated",
+      title: "Article · hatnote + citations + bibliography",
+      group: "Integration" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: integratedArticle(),
+    },
+  ],
+  // Hatnote owns the disambiguation/navigation line: lead + link set, always
+  // quieter than the title it precedes.
+  hatnote: [
+    {
+      id: "disambiguation",
+      title: "Disambiguation",
+      group: "Composition" as StoryGroup,
+      args: {
+        lead: "Para otros usos de «cartografía andina», véase",
+        items: hatnoteItems([
+          [
+            "Sistema de información territorial andino",
+            "/wiki/sistema-informacion-territorial",
+          ],
+          [
+            "Serie histórica de mapas departamentales",
+            "/wiki/serie-historica-mapas",
+          ],
+          ["Río Paraguay", "/wiki/rio-paraguay"],
+        ]),
+      },
+    },
+    {
+      id: "see-also",
+      title: "See also",
+      group: "Composition" as StoryGroup,
+      args: {
+        lead: "Véase también",
+        items: hatnoteItems([
+          [
+            "Normativa de publicación de series territoriales",
+            "/wiki/normativa-series-territoriales",
+          ],
+          ["Cartografía participativa", "/wiki/cartografia-participativa"],
+        ]),
+      },
+    },
+    {
+      id: "related-content",
+      title: "Related content",
+      group: "Composition" as StoryGroup,
+      args: {
+        lead: "Contenido relacionado",
+        items: hatnoteItems([
+          ["Cuenca del Plata", "/wiki/cuenca-del-plata"],
+          ["Archivo General de la Nación", "/wiki/archivo-general"],
+          ["Río Bermejo", "/wiki/rio-bermejo"],
+        ]),
+        separator: " · ",
+      },
+    },
+    {
+      id: "specific-page",
+      title: "Link to a section",
+      group: "Composition" as StoryGroup,
+      args: {
+        lead: "Para el método de relevamiento, véase",
+        items: hatnoteItems([
+          ["capítulo 3 del Manual de cartografía andina", "/wiki/manual#cap-3"],
+        ]),
+      },
+    },
+    {
+      id: "no-lead",
+      title: "Items only",
+      group: "Composition" as StoryGroup,
+      args: {
+        // Empty lead overrides the playground default so the note shows
+        // bare destinations.
+        lead: "",
+        items: hatnoteItems([
+          [
+            "Deriva documental en wikis territoriales",
+            "/wiki/deriva-documental",
+          ],
+          ["Especificaciones técnicas INAC-041", "/wiki/inac-041"],
+        ]),
+      },
+    },
+  ],
   tile: [],
   avatar: [
     // Automatic resolution with a valid image source.
@@ -1047,12 +1254,28 @@ export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
   // The default horizontal presentation only differs from vertical once
   // the container is wide enough for two columns.
   if (entry.id === "description-list") stories[0].wide = true;
-  // Cite's default card is a real mini-article — title, prose with inline
-  // markers and a connected bibliography — not an isolated "[1]".
+  // Cite's default card is a numeric citation inside a paragraph — the
+  // simplest demonstration of the component. The complete article
+  // demonstration lives in the featured "Article" story.
   if (entry.id === "cite") {
-    stories[0].title = "Article · overview";
+    stories[0].title = "Cita numérica";
     stories[0].wide = true;
-    stories[0].previewHtml = citeOverview();
+    stories[0].previewHtml = citeArticle(
+      '<p>La cartografía territorial andina pasó del archivo físico al documento vivo<strata-cite ref="r1"></strata-cite>. El cambio no es solo de soporte: la normativa de publicación de series<strata-cite ref="r2"></strata-cite> exige trazabilidad que los sistemas colaborativos apenas empiezan a ofrecer.</p>',
+      ["r1", "r2"],
+    );
+  }
+  // References opens on a legible bibliography, not a bare two-item list.
+  if (entry.id === "references") {
+    stories[0].title = "Bibliography · overview";
+    stories[0].wide = true;
+    stories[0].previewHtml = refsOverview();
+  }
+  // Hatnote opens in editorial context — the note above the article title.
+  if (entry.id === "hatnote") {
+    stories[0].title = "Article · disambiguation";
+    stories[0].wide = true;
+    stories[0].previewHtml = hatnoteContext();
   }
 
   const excluded = QUICK_VIEW_EXCLUDED_CONTROLS[entry.id] ?? [];
@@ -1126,10 +1349,11 @@ export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
     }
   }
 
-  // Every cite demo is an isolated document: numbering and back-links are
-  // root-global, so without a shadow scope all cards would share one
-  // bibliography and every "r1" would collect the whole gallery's letters.
-  if (entry.id === "cite") for (const item of stories) item.shadowScope = true;
+  // Every cite/references demo is an isolated document: numbering and
+  // back-links are root-global, so without a shadow scope all cards would
+  // share one bibliography and every "r1" would collect the gallery's letters.
+  if (entry.id === "cite" || entry.id === "references")
+    for (const item of stories) item.shadowScope = true;
 
   // Grille's full editorial fixture is too dense for a compact thumbnail.
   // Keep the real component but use short cells so all column states remain legible.
