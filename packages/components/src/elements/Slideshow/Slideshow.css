@@ -238,6 +238,46 @@
   }
 }
 
+/* Slide composition adapts to the slideshow's own container width. */
+@container strata-slideshow (max-width: 40rem) {
+  .slideshow ::slotted(.slide-eyebrow) {
+    font: var(--strata-type-label-small) var(--strata-font-sans);
+  }
+  .slideshow ::slotted(.slide-heading) {
+    font: var(--strata-type-title-medium) var(--strata-font-serif);
+  }
+  .slideshow ::slotted(.slide-description) {
+    font: var(--strata-type-reading-small) var(--strata-font-serif);
+    max-width: 42ch;
+  }
+}
+
+@container strata-slideshow (min-width: 40rem) and (max-width: 70rem) {
+  .slideshow ::slotted(.slide-eyebrow) {
+    font: var(--strata-type-label-medium) var(--strata-font-sans);
+  }
+  .slideshow ::slotted(.slide-heading) {
+    font: var(--strata-type-title-large) var(--strata-font-serif);
+  }
+  .slideshow ::slotted(.slide-description) {
+    font: var(--strata-type-reading-medium) var(--strata-font-serif);
+    max-width: 56ch;
+  }
+}
+
+@container strata-slideshow (min-width: 70rem) {
+  .slideshow ::slotted(.slide-eyebrow) {
+    font: var(--strata-type-label-medium) var(--strata-font-sans);
+  }
+  .slideshow ::slotted(.slide-heading) {
+    font: var(--strata-type-headline-small) var(--strata-font-serif);
+  }
+  .slideshow ::slotted(.slide-description) {
+    font: var(--strata-type-reading-medium) var(--strata-font-serif);
+    max-width: 65ch;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .track,
   .slideshow--fade .track ::slotted(*),

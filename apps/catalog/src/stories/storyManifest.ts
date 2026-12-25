@@ -1195,7 +1195,7 @@ const curated: Record<string, CatalogStory[]> = {
     },
   ],
   carousel: [
-    // Default editorial carousel: standard horizontal browsing with arrows.
+    // Layout — Default editorial: standard horizontal browsing with arrows.
     {
       id: "editorial-default",
       title: "Default editorial",
@@ -1210,7 +1210,7 @@ const curated: Record<string, CatalogStory[]> = {
         `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium);min-width:220px"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">04 / NOTES</small><h3 style="margin:8px 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Trazabilidad</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Estándar de formato, metadatos y control de calidad.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Compact container: single card at a time, next item partially visible.
+    // Layout — Compact container: one card fills the width, next item peeks.
     {
       id: "compact-container",
       title: "Compact container",
@@ -1224,7 +1224,7 @@ const curated: Record<string, CatalogStory[]> = {
         `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Lectura</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El texto conserva su anchura de lectura aunque el contenedor sea estrecho.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Standard composition: two cards with balanced proportions.
+    // Layout — Standard composition: two cards with balanced proportions.
     {
       id: "standard-composition",
       title: "Standard composition",
@@ -1238,7 +1238,7 @@ const curated: Record<string, CatalogStory[]> = {
         `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Deriva documental</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">López, P. y Ríos, A. (2025). Revista Andina.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Expanded composition: multiple cards with clear horizontal sequence.
+    // Layout — Expanded composition: multiple cards in a clear sequence.
     {
       id: "expanded-composition",
       title: "Expanded composition",
@@ -1253,7 +1253,7 @@ const curated: Record<string, CatalogStory[]> = {
         `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Tesis doctoral</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Metodología y límites de la escala local.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Wide editorial cards: explicit min and max width for controlled proportions.
+    // Layout — Wide editorial cards: explicit min/max width for controlled proportions.
     {
       id: "wide-editorial-cards",
       title: "Wide editorial cards",
@@ -1267,7 +1267,7 @@ const curated: Record<string, CatalogStory[]> = {
         `<article style="padding:20px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">03 / NORMATIVA</small><h3 style="margin:10px 0 6px;font:var(--strata-type-title-large) var(--strata-font-serif)">Especificaciones técnicas</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Estándar de formato, metadatos y control de calidad para la publicación de cartografía digital.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Mixed content: cards with different content lengths.
+    // Content — Mixed content: cards with different content lengths.
     {
       id: "mixed-content",
       title: "Mixed content",
@@ -1281,7 +1281,7 @@ const curated: Record<string, CatalogStory[]> = {
         `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Medio</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Un elemento de longitud intermedia entre los dos anteriores.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Image cards: visual content in editorial cards.
+    // Content — Image cards: visual content in editorial cards.
     {
       id: "image-cards",
       title: "Image cards",
@@ -1295,7 +1295,7 @@ const curated: Record<string, CatalogStory[]> = {
         `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><div style="width:48px;height:48px;border-radius:var(--strata-radius-small);background:var(--strata-color-border-subtle);margin-bottom:8px"></div><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Trazabilidad</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Estándar de formato y metadatos para la publicación de series cartográficas digitales.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Text cards: purely editorial content.
+    // Content — Text cards: purely editorial content.
     {
       id: "text-cards",
       title: "Text cards",
@@ -1309,7 +1309,7 @@ const curated: Record<string, CatalogStory[]> = {
         `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Conclusión</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Las fuentes convergen en la misma recomendación operativa para el equipo editorial.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Dots navigation: position indicators for direct access.
+    // Navigation — Dots navigation: position indicators for direct access.
     {
       id: "dots-navigation",
       title: "Dots navigation",
@@ -1323,36 +1323,25 @@ const curated: Record<string, CatalogStory[]> = {
         `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Sección C</h3></article>` +
         `</strata-carousel></div>`,
     },
-    // Disabled navigation: controls present but non-interactive.
+    // Navigation — Keyboard navigation: arrows move between cards.
     {
-      id: "disabled",
-      title: "Disabled",
-      group: "States" as StoryGroup,
-      args: { disabled: true, navigation: "arrows" },
-      wide: true,
-      previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-carousel disabled navigation="arrows">` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Bloqueado</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Sin navegación disponible; los controles están deshabilitados.</p></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Estático</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El carrusel permanece fijo sin desplazamiento.</p></article>` +
-        `</strata-carousel></div>`,
-    },
-    // Single item: one card only, no unnecessary navigation.
-    {
-      id: "single-item",
-      title: "Single item",
+      id: "keyboard-navigation",
+      title: "Keyboard navigation",
       group: "Composition" as StoryGroup,
       args: { navigation: "arrows" },
       wide: true,
       previewHtml:
-        `<div style="max-width:480px;padding:6px 2px"><strata-carousel navigation="arrows" min-item-width="100%">` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Destacado</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Una sola pieza a la vez, con foco total en el contenido. No hay más elementos que navegar.</p></article>` +
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="arrows" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Uno</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Navega con las flechas izquierda y derecha.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Dos</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El foco se mantiene visible en los controles.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Tres</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Scroll-snap detiene cada tarjeta al inicio.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // No navigation: pure scroll track without controls.
+    // Behavior — No navigation: pure scroll track without controls.
     {
       id: "no-navigation",
       title: "No navigation",
-      group: "Composition" as StoryGroup,
+      group: "Behavior" as StoryGroup,
       args: { navigation: "none" },
       wide: true,
       previewHtml:
@@ -1362,7 +1351,32 @@ const curated: Record<string, CatalogStory[]> = {
         `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Tres</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Tercer elemento del recorrido.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Nested container: independent sizing inside a wide viewport.
+    // Behavior — Disabled navigation: controls present but non-interactive.
+    {
+      id: "disabled",
+      title: "Disabled navigation",
+      group: "States" as StoryGroup,
+      args: { disabled: true, navigation: "arrows" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel disabled navigation="arrows">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Bloqueado</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Sin navegación disponible; los controles están deshabilitados.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Estático</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El carrusel permanece fijo sin desplazamiento.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Behavior — Single item: one card only, no unnecessary navigation.
+    {
+      id: "single-item",
+      title: "Single item",
+      group: "Behavior" as StoryGroup,
+      args: { navigation: "arrows" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:480px;padding:6px 2px"><strata-carousel navigation="arrows" min-item-width="100%">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Destacado</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Una sola pieza a la vez, con foco total en el contenido. No hay más elementos que navegar.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Behavior — Nested container: independent sizing inside a wide viewport.
     {
       id: "nested-container",
       title: "Nested container",
@@ -1374,6 +1388,49 @@ const curated: Record<string, CatalogStory[]> = {
         `<article style="padding:12px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-small)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-small) var(--strata-font-serif)">Dentro</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El carrusel responde al ancho de su contenedor inmediato, no al del viewport.</p></article>` +
         `<article style="padding:12px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-small)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-small) var(--strata-font-serif)">Fuera</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El viewport amplio no afecta la composición interna del carrusel anidado.</p></article>` +
         `</strata-carousel></div></div>`,
+    },
+    // Infinite Loop — Loop enabled: continuous wrap in both directions.
+    {
+      id: "loop-enabled",
+      title: "Loop enabled",
+      group: "Behavior" as StoryGroup,
+      args: { loop: true, navigation: "arrows" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel loop navigation="arrows" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">A</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Primera tarjeta.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">B</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Segunda tarjeta.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">C</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Tercera tarjeta.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Infinite Loop — Loop enabled with multiple visible cards.
+    {
+      id: "loop-multiple-visible",
+      title: "Loop · multiple visible",
+      group: "Behavior" as StoryGroup,
+      args: { loop: true, navigation: "dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:960px;padding:6px 2px"><strata-carousel loop navigation="dots" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 1</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Mapas departamentales.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 2</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Serie histórica.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 3</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Cuenca del Plata.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 4</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Río Paraguay.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Infinite Loop — Loop enabled inside a compact container.
+    {
+      id: "loop-compact",
+      title: "Loop · compact container",
+      group: "Responsive" as StoryGroup,
+      args: { loop: true, navigation: "arrows" },
+      wide: true,
+      previewHtml:
+        `<div style="width:340px;max-width:100%;border:1px dashed var(--strata-color-border-subtle);padding:6px"><strata-carousel loop navigation="arrows" gap="medium">` +
+        `<article style="padding:12px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-small)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-small) var(--strata-font-serif)">A</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Una.</p></article>` +
+        `<article style="padding:12px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-small)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-small) var(--strata-font-serif)">B</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Dos.</p></article>` +
+        `<article style="padding:12px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-small)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-small) var(--strata-font-serif)">C</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Tres.</p></article>` +
+        `</strata-carousel></div>`,
     },
   ],
   tile: [],

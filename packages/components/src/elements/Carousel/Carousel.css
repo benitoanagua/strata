@@ -41,16 +41,30 @@
   display: none;
 }
 
-/* ── Track ── arranges items horizontally without compressing them ── */
+/* ── Track ── sizes to its content so no empty region appears when items
+     don't fill the viewport ── */
 .track {
   display: flex;
   gap: var(--gap);
-  width: 100%;
+  width: max-content;
   min-width: 0;
 }
 
 /* ── Items ── keep intrinsic dimensions, never shrink below the minimum ── */
 .track ::slotted(*) {
+  flex: 0 0 auto;
+  min-width: var(--item-min-width, 220px);
+  max-width: var(--item-max-width, none);
+  width: auto;
+  box-sizing: border-box;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* ── Clones ── visual stand-ins for the first/last item while looping.
+     They mirror the real items' sizing so the wrap is seamless, but are
+     excluded from accessibility and item counting. */
+.track [data-clone] {
   flex: 0 0 auto;
   min-width: var(--item-min-width, 220px);
   max-width: var(--item-max-width, none);

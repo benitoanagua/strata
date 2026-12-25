@@ -25,6 +25,13 @@ import type {
  *
  * Cards use `scroll-snap-align: start` so each card lands flush at the start
  * of the viewport after navigation or a scroll.
+ *
+ * When `loop` is true and there is more than one item, the first and last
+ * items are cloned into the track so navigation wraps continuously: scrolling
+ * past the last real item briefly shows the first clone before teleporting
+ * back to the real first item (and vice versa). Clones are hidden from
+ * assistive technologies and excluded from all counting and visible
+ * calculations.
  */
 @customElement("strata-carousel")
 export class StrataCarousel extends LitElement {
@@ -39,7 +46,7 @@ export class StrataCarousel extends LitElement {
   @property({ type: String }) gap: CarouselGap = "medium";
   /** Navigation controls: none / arrows / dots / arrows-dots. */
   @property({ type: String }) navigation: CarouselNavigation = "arrows";
-  /** When true, navigation wraps from last to first and back. */
+  /** When true, navigation wraps from last to first and back seamlessly. */
   @property({ type: Boolean }) loop = false;
   /** Auto-advance to the next card group. */
   @property({ type: Boolean, attribute: "auto-play" }) autoPlay = false;
@@ -62,9 +69,18 @@ export class StrataCarousel extends LitElement {
   @query(".track") private track?: HTMLElement;
   @query("slot") private slotElement?: HTMLSlotElement;
 
+  /** Cloned stand-ins for the last (prepended) and first (appended) item,
+   *  only present when `loop` is enabled with more than one item. */
+  private leadingClone?: HTMLElement;
+  private trailingClone?: HTMLElement;
+
   private observer?: ResizeObserver;
   private timer?: number;
   private scrollFrame = 0;
+  private loopFrame = 0;
+  /** Suppresses scroll-event change dispatches while a loop teleport is in
+   *  flight. */
+  private scrolling = false;
 
   connectedCallback() {
     super.connectedCallback();
@@ -78,6 +94,9 @@ export class StrataCarousel extends LitElement {
     this.observer?.disconnect();
     this.observer = undefined;
     if (this.scrollFrame) cancelAnimationFrame(this.scrollFrame);
+    if (this.loopFrame) cancelAnimationFrame(this.loopFrame);
+    this.scrollFrame = 0;
+    this.loopFrame = 0;
     if (!this.disabled) this.removeEventListener("keydown", this.onKeydown);
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
   }
@@ -109,6 +128,9 @@ export class StrataCarousel extends LitElement {
     ) {
       this.refresh();
     }
+    if (changed.has("loop")) {
+      this.syncClones();
+    }
     if (
       changed.has("autoPlay") ||
       changed.has("interval") ||
@@ -126,7 +148,9 @@ export class StrataCarousel extends LitElement {
     }
   }
 
-  /** Assigned slotted elements that are actual HTMLElements. */
+  /** Assigned slotted elements that are actual HTMLElements. Clones are
+   *  inserted into the track directly, never assigned to the slot, so they
+   *  never appear here and are excluded from all counting. */
   private get items(): HTMLElement[] {
     return (this.slotElement?.assignedElements() ?? []).filter(
       (element): element is HTMLElement => element instanceof HTMLElement,
@@ -204,6 +228,9 @@ export class StrataCarousel extends LitElement {
     this.visible = Math.min(visible, this.count);
     this.index = Math.min(this.index, this.maxIndex);
 
+    // Keep loop clones in sync with the current first and last real items.
+    this.syncClones();
+
     this.scrollToIndex(this.index, false);
     this.syncAutoplay();
 
@@ -212,13 +239,60 @@ export class StrataCarousel extends LitElement {
     }
   };
 
-  private scrollToIndex(index: number, smooth = true) {
-    const item = this.items[index];
-    if (!item || !this.viewport) return;
+  /** Synchronise the loop clones with the current first and last real items.
+   *  Clones live in the track DOM (not the slot), so they take part in
+   *  layout and scrolling but are hidden from assistive tech and excluded
+   *  from item counting. */
+  private syncClones() {
+    const track = this.track;
+    if (!track) return;
+
+    const shouldLoop = this.loop && this.count > 1;
+
+    // Remove clones from any previous sync so they always mirror the
+    // current first and last real items and are never duplicated.
+    track.querySelectorAll("[data-clone]").forEach((clone) => clone.remove());
+
+    if (!shouldLoop) {
+      this.leadingClone = undefined;
+      this.trailingClone = undefined;
+      return;
+    }
+
+    const items = this.items;
+    if (items.length < 2) return;
+
+    // Clone of the last item, prepended: scrolling "previous" from the first
+    // real item briefly lands here before teleporting to the real last item.
+    const leadingClone = items[items.length - 1].cloneNode(true) as HTMLElement;
+    leadingClone.removeAttribute("id");
+    leadingClone.setAttribute("aria-hidden", "true");
+    leadingClone.setAttribute("tabindex", "-1");
+    leadingClone.setAttribute("data-clone", "true");
+    track.insertBefore(
+      leadingClone,
+      this.slotElement ?? track.firstChild ?? null,
+    );
+
+    // Clone of the first item, appended: scrolling "next" from the last real
+    // item briefly lands here before teleporting to the real first item.
+    const trailingClone = items[0].cloneNode(true) as HTMLElement;
+    trailingClone.removeAttribute("id");
+    trailingClone.setAttribute("aria-hidden", "true");
+    trailingClone.setAttribute("tabindex", "-1");
+    trailingClone.setAttribute("data-clone", "true");
+    track.appendChild(trailingClone);
+
+    this.leadingClone = leadingClone;
+    this.trailingClone = trailingClone;
+  }
+
+  private scrollToElement(element: HTMLElement | null, smooth = true) {
+    if (!element || !this.viewport) return;
 
     const left =
       this.viewport.scrollLeft +
-      item.getBoundingClientRect().left -
+      element.getBoundingClientRect().left -
       this.viewport.getBoundingClientRect().left;
 
     if (typeof this.viewport.scrollTo === "function") {
@@ -229,6 +303,10 @@ export class StrataCarousel extends LitElement {
     } else {
       this.viewport.scrollLeft = left;
     }
+  }
+
+  private scrollToIndex(index: number, smooth = true) {
+    this.scrollToElement(this.items[index] ?? null, smooth);
   }
 
   private dispatchChange(source: CarouselChangeSource) {
@@ -247,7 +325,11 @@ export class StrataCarousel extends LitElement {
   }
 
   private change(index: number, source: CarouselChangeSource) {
-    const next = Math.max(0, Math.min(index, this.maxIndex));
+    // In loop mode navigation is always allowed across the real items;
+    // otherwise clamp at the last scrollable group.
+    const next = this.loop
+      ? Math.max(0, Math.min(index, this.count - 1))
+      : Math.max(0, Math.min(index, this.maxIndex));
     // Clamping to the same position is a no-op: no movement at boundaries.
     if (next === this.index) return;
     this.index = next;
@@ -255,27 +337,68 @@ export class StrataCarousel extends LitElement {
     this.dispatchChange(source);
   }
 
+  /** Scroll past the boundary clone then teleport to the real item on the
+   *  other side, so the wrap looks seamless. */
+  private loopTo(targetIndex: number, source: CarouselChangeSource) {
+    if (this.scrolling || this.count < 2) return;
+    this.scrolling = true;
+
+    const clone = source === "next" ? this.trailingClone : this.leadingClone;
+    if (!clone) {
+      this.scrolling = false;
+      return this.change(targetIndex, source);
+    }
+
+    // Scroll to the clone (visually identical to the real item at the other
+    // end of the track), then teleport to the real item without letting the
+    // jump emit a scroll-event change.
+    this.scrollToElement(clone, true);
+    this.loopFrame = requestAnimationFrame(() => {
+      this.loopFrame = 0;
+      this.scrollToElement(this.items[targetIndex] ?? null, false);
+      this.index = targetIndex;
+      this.dispatchChange(source);
+      this.scrolling = false;
+    });
+  }
+
   private next = () => {
+    if (this.disabled || this.scrolling) return;
+    if (this.loop && this.count > 1) {
+      if (this.index === this.count - 1) {
+        this.loopTo(0, "next");
+        return;
+      }
+      this.change(this.index + 1, "next");
+      return;
+    }
     if (this.index < this.maxIndex) {
       this.change(this.index + 1, "next");
-    } else if (this.loop && this.maxIndex > 0) {
-      this.index = 0;
-      this.scrollToIndex(0);
-      this.dispatchChange("next");
     }
   };
 
   private previous = () => {
+    if (this.disabled || this.scrolling) return;
+    if (this.loop && this.count > 1) {
+      if (this.index === 0) {
+        this.loopTo(this.count - 1, "previous");
+        return;
+      }
+      this.change(this.index - 1, "previous");
+      return;
+    }
     if (this.index > 0) {
       this.change(this.index - 1, "previous");
-    } else if (this.loop && this.maxIndex > 0) {
-      this.index = this.maxIndex;
-      this.scrollToIndex(this.maxIndex);
-      this.dispatchChange("previous");
     }
   };
 
   private onScroll = () => {
+    if (this.scrolling) {
+      // A loop teleport is in flight: ignore scroll events from the jump.
+      if (this.scrollFrame) cancelAnimationFrame(this.scrollFrame);
+      this.scrollFrame = 0;
+      return;
+    }
     if (this.scrollFrame) cancelAnimationFrame(this.scrollFrame);
     this.scrollFrame = requestAnimationFrame(() => {
       this.scrollFrame = 0;
@@ -295,7 +418,11 @@ export class StrataCarousel extends LitElement {
         }
       });
 
-      const next = Math.min(nearest, this.maxIndex);
+      // In loop mode the user may scroll freely across all real items;
+      // otherwise clamp at the last scrollable group.
+      const next = this.loop
+        ? Math.min(nearest, this.count - 1)
+        : Math.min(nearest, this.maxIndex);
       if (next !== this.index) {
         this.index = next;
         this.dispatchChange("scroll");
@@ -378,7 +505,7 @@ export class StrataCarousel extends LitElement {
                 type="button"
                 class="strata-carousel__arrow"
                 aria-label=${strataTranslate(this, "media.previousItems")}
-                ?disabled=${this.disabled || this.index === 0}
+                ?disabled=${this.disabled || (!this.loop && this.index === 0)}
                 @click=${this.previous}
               >
                 <iconify-icon
@@ -391,7 +518,7 @@ export class StrataCarousel extends LitElement {
                 type="button"
                 class="strata-carousel__arrow"
                 aria-label=${strataTranslate(this, "media.nextItems")}
-                ?disabled=${this.disabled || this.index === this.maxIndex}
+                ?disabled=${this.disabled || (!this.loop && this.index === this.maxIndex)}
                 @click=${this.next}
               >
                 <iconify-icon
@@ -411,7 +538,7 @@ export class StrataCarousel extends LitElement {
               aria-label=${strataTranslate(this, "media.chooseGroup")}
             >
               ${Array.from(
-                { length: this.maxIndex + 1 },
+                { length: this.loop ? this.count : this.maxIndex + 1 },
                 (_, position) => html`
                   <button
                     type="button"

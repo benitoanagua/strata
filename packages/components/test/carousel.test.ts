@@ -20,6 +20,11 @@ async function mount(
 
 afterEach(() => (document.body.innerHTML = ""));
 
+/** Flush one animation frame so the seamless loop teleport can complete. */
+async function flushFrame() {
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+}
+
 function gapOf(el: El) {
   const carousel = el.shadowRoot?.querySelector<HTMLElement>(".carousel");
   return carousel
@@ -179,5 +184,74 @@ describe("Carousel", () => {
     for (let i = 0; i < 5; i++) arrowNext?.click();
     el.remove();
     expect(sources).toContain("next");
+  });
+
+  it("loop previous wraps from first to last", async () => {
+    const el = await mount(
+      "strata-carousel",
+      { loop: "", "min-item-width": "200" },
+      "<article>One</article><article>Two</article><article>Three</article>",
+    );
+    const arrowPrev = el.shadowRoot?.querySelector<HTMLButtonElement>(
+      ".strata-carousel__arrow[aria-label='Previous items']",
+    );
+    const sources: Array<string> = [];
+    el.addEventListener("strata-carousel-change", (event) => {
+      sources.push((event as CustomEvent).detail.source);
+    });
+    // At index 0, previous wraps to the last item.
+    arrowPrev?.click();
+    await flushFrame();
+    await el.updateComplete;
+    expect(sources).toContain("previous");
+    el.remove();
+  });
+
+  it("loop single item does not show navigation", async () => {
+    const el = await mount(
+      "strata-carousel",
+      { loop: "", navigation: "arrows", "min-item-width": "100" },
+      "<article>One</article>",
+    );
+    expect(el.shadowRoot?.querySelector(".controls")).toBeNull();
+    el.remove();
+  });
+
+  it("loop with dots renders one dot per real item", async () => {
+    const el = await mount(
+      "strata-carousel",
+      { loop: "", navigation: "dots", "min-item-width": "200" },
+      "<article>One</article><article>Two</article><article>Three</article>",
+    );
+    const dots = el.shadowRoot?.querySelectorAll<HTMLButtonElement>(
+      ".strata-carousel__dot",
+    );
+    expect(dots?.length).toBe(3);
+    el.remove();
+  });
+
+  it("loop next click lands on the first real item and sets index 0", async () => {
+    const el = await mount(
+      "strata-carousel",
+      { loop: "", "min-item-width": "200" },
+      "<article>One</article><article>Two</article><article>Three</article>",
+    );
+    const arrowNext = el.shadowRoot?.querySelector<HTMLButtonElement>(
+      ".strata-carousel__arrow[aria-label='Next items']",
+    );
+    const indexes: Array<number> = [];
+    el.addEventListener("strata-carousel-change", (event) => {
+      indexes.push((event as CustomEvent).detail.index);
+    });
+    // Move to the last real item (index 2), then next wraps to index 0.
+    arrowNext?.click();
+    await el.updateComplete;
+    arrowNext?.click();
+    await el.updateComplete;
+    arrowNext?.click();
+    await flushFrame();
+    await el.updateComplete;
+    expect(indexes).toContain(0);
+    el.remove();
   });
 });

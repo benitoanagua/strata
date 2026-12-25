@@ -51,7 +51,7 @@ export class StrataSlideshow extends LitElement {
   @property({ type: Number }) interval = 5000;
   @property({ type: Boolean, attribute: "show-arrows" }) showArrows = true;
   @property({ type: String }) navigation: "dots" | "counter" | "none" = "dots";
-  @property({ type: Boolean }) loop = true;
+  @property({ type: Boolean }) loop = false;
   @property({ type: String }) label = "";
 
   @state() private index = 0;
@@ -420,7 +420,7 @@ export class StrataSlideshow extends LitElement {
       >
         <div class="track"><slot @slotchange=${this.refresh}></slot></div>
         ${
-          this.showArrows && this.count > 1
+          this.showArrows && this.count > 1 && this.navigation !== "none"
             ? html`
                 <button
                   type="button"
