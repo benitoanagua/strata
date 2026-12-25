@@ -89,7 +89,6 @@ export { StrataCite } from "./elements/Cite/Cite.js";
 export { StrataReferences } from "./elements/References/References.js";
 export { StrataHatnote } from "./elements/Hatnote/Hatnote.js";
 export { StrataArticleNav } from "./elements/ArticleNav/ArticleNav.js";
-export { StrataHeadingAnchors } from "./elements/HeadingAnchors/HeadingAnchors.js";
 export { StrataTree } from "./elements/Tree/Tree.js";
 export { StrataViewerSettings } from "./elements/ViewerSettings/ViewerSettings.js";
 export { StrataCopyField } from "./elements/CopyField/CopyField.js";
@@ -187,7 +186,6 @@ export const STRATA_WIKI_TAGS = [
   "strata-references",
   "strata-hatnote",
   "strata-article-nav",
-  "strata-heading-anchors",
   "strata-tree",
   "strata-viewer-settings",
   "strata-copy-field",

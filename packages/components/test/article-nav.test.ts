@@ -448,16 +448,15 @@ describe("back to top, anchors, hatnote, article nav", () => {
     expect(inline.shadowRoot!.querySelector("button")!.hidden).toBe(false);
   });
 
-  it("heading anchors add one permalink per heading, idempotently, and clean up", async () => {
-    document.body.insertAdjacentHTML("beforeend", ARTICLE);
-    const ha = await mount("strata-heading-anchors", {
-      target: "#art",
-      levels: "2-3",
-    });
+  it("strata-prose adds one permalink per heading, idempotently", async () => {
+    const prose = await mount("strata-prose", { levels: "2-3" }, ARTICLE);
+    await prose.updateComplete;
+    await tick();
     expect(document.querySelectorAll("a.strata-anchor")).toHaveLength(6);
-    (ha as any).apply();
+    // Idempotent: re-applying doesn't duplicate.
+    (prose as any).apply();
     expect(document.querySelectorAll("a.strata-anchor")).toHaveLength(6);
-    ha.remove();
+    prose.remove();
     expect(document.querySelectorAll("a.strata-anchor")).toHaveLength(0);
   });
 

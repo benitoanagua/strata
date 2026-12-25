@@ -984,17 +984,16 @@ describe("strata-reading-progress", () => {
   });
 });
 
-describe("strata-heading-anchors", () => {
+describe("strata-prose permalink anchors", () => {
   it("appends permalink anchors and ids to target headings", async () => {
     const article = document.createElement("article");
     article.id = "anchors-fixture";
     article.innerHTML = "<h2>First Section</h2><h2>Second Section</h2>";
     document.body.appendChild(article);
-    const el = (await mount("strata-heading-anchors")) as HTMLElement & {
-      target: string;
+    const el = (await mount("strata-prose")) as HTMLElement & {
       updateComplete: Promise<unknown>;
     };
-    el.target = "#anchors-fixture";
+    el.appendChild(article);
     await el.updateComplete;
     await flush();
     await flush();

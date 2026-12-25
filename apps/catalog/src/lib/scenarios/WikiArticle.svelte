@@ -60,7 +60,6 @@
   </strata-page-layout>
 
   <strata-back-to-top variant="floating" label="Volver arriba" target="#wiki-body"></strata-back-to-top>
-  <strata-heading-anchors target="#wiki-body" levels="2-4"></strata-heading-anchors>
 </div>
 
 <style>

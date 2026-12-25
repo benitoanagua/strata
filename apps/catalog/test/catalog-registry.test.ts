@@ -48,7 +48,7 @@ describe("catalog registry", () => {
     for (const entry of catalog) {
       const controls = deriveControls(entry);
       // These elements expose no public reactive properties by design.
-      if (["theme-toggle", "logo", "prose"].includes(entry.id)) {
+      if (["theme-toggle", "logo"].includes(entry.id)) {
         expect(controls).toHaveLength(0);
         continue;
       }

@@ -52,6 +52,44 @@ export function headingText(el: Element): string {
   return (clone.textContent ?? "").replace(/\s+/g, " ").trim();
 }
 
+/**
+ * Options for applying permalink anchors to headings within a container.
+ */
+export interface HeadingAnchorApplyOptions {
+  levels: [number, number];
+  label: string;
+}
+
+/**
+ * Appends a permalink anchor (`a.strata-anchor`) to every heading in `root`
+ * that lacks one, assigning ids to headings that need them. Idempotent:
+ * headings that already carry an anchor are skipped. Returns the anchors added.
+ * The prose stylesheet (`@strata-design-system/prose/prose.css`) hides the
+ * anchor by default and shows it on hover / focus-visible.
+ */
+export function applyHeadingAnchors(
+  root: Element,
+  { levels, label }: HeadingAnchorApplyOptions,
+): HTMLAnchorElement[] {
+  const made: HTMLAnchorElement[] = [];
+  for (const h of collectHeadings(root, levels)) {
+    if (h.el!.querySelector(":scope > a.strata-anchor")) continue;
+    const a = document.createElement("a");
+    a.className = "strata-anchor";
+    a.href = `#${h.id}`;
+    a.textContent = "#";
+    a.setAttribute("aria-label", `${label}: ${h.text}`);
+    h.el!.append(a);
+    made.push(a);
+  }
+  return made;
+}
+
+/** Remove every permalink anchor (`a.strata-anchor`) within `root`. */
+export function removeHeadingAnchors(root: Element): void {
+  root.querySelectorAll("a.strata-anchor").forEach((a) => a.remove());
+}
+
 /** Collect headings in document order, giving ids to those without one. */
 export function collectHeadings(
   root: Element,

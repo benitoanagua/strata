@@ -1613,7 +1613,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Data & Content",
     tagName: "strata-prose",
     description:
-      "Reading wrapper for long-form content. Requires @strata-design-system/prose/prose.css.",
+      "Reading wrapper for long-form content. Headings within the prose automatically receive permalink anchors (linked to their section). Requires @strata-design-system/prose/prose.css.",
     maturity: "beta",
     controls: [],
     slotHtml: `<h1>On the architecture of quiet interfaces</h1>
@@ -1625,7 +1625,7 @@ const catalogEntries: CatalogEntrySeed[] = [
 <p>Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search. A footnote marker looks like this.<sup class="footnote-ref"><a href="#fn1" id="fnref1">1</a></sup></p>
 <div class="footnotes"><ol><li id="fn1">See <em>Design Laws</em>, §3, for the measure contract.</li></ol></div>`,
     notes:
-      "Import '@strata-design-system/prose/prose.css' in the host page; the element only adds the .strata-prose class.",
+      "Import '@strata-design-system/prose/prose.css' in the host page. Headings inside the prose receive permalink anchors automatically (levels and label are configurable).",
   },
 
   // ── Editorial ──────────────────────────────────────────────────────────
@@ -2221,22 +2221,6 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("nextLabel", "Next label", "Siguiente"),
     ],
     a11y: "nav landmark with rel=prev/next semantics.",
-  },
-  {
-    id: "heading-anchors",
-    name: "HeadingAnchors",
-    category: "Article Navigation",
-    tagName: "strata-heading-anchors",
-    description:
-      "Adds permalink anchors to a target's headings (renders nothing itself).",
-    maturity: "beta",
-    controls: [
-      text("target", "Target selector", "article"),
-      text("levels", "Levels", "2-4"),
-      text("label", "Anchor label", "Link to this section"),
-    ],
-    notes:
-      "This enhancer intentionally renders no standalone UI. In the preview, look for the # permalink next to each target heading; it appends anchors to the selected article rather than drawing a separate component.",
   },
   {
     id: "tree",

@@ -158,7 +158,6 @@ export { StrataCite } from "./Cite/Cite.js";
 export { StrataReferences } from "./References/References.js";
 export { StrataHatnote } from "./Hatnote/Hatnote.js";
 export { StrataArticleNav } from "./ArticleNav/ArticleNav.js";
-export { StrataHeadingAnchors } from "./HeadingAnchors/HeadingAnchors.js";
 export { StrataTree } from "./Tree/Tree.js";
 export type { StrataViewerSettings } from "./ViewerSettings/ViewerSettings.js";
 export { STRATA_SHARE_NETWORKS } from "./Share/Share.js";
@@ -198,7 +197,6 @@ declare global {
     "strata-references": import("./References/References.js").StrataReferences;
     "strata-hatnote": import("./Hatnote/Hatnote.js").StrataHatnote;
     "strata-article-nav": import("./ArticleNav/ArticleNav.js").StrataArticleNav;
-    "strata-heading-anchors": import("./HeadingAnchors/HeadingAnchors.js").StrataHeadingAnchors;
     "strata-tree": import("./Tree/Tree.js").StrataTree;
     "strata-viewer-settings": import("./ViewerSettings/ViewerSettings.js").StrataViewerSettings;
     "strata-copy-field": import("./CopyField/CopyField.js").StrataCopyField;

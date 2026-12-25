@@ -294,7 +294,7 @@
       }
     }
 
-    const articleEnhancers = new Set(["toc", "reading-progress", "heading-anchors"]);
+    const articleEnhancers = new Set(["toc", "reading-progress"]);
     const needsArticleFixture = articleEnhancers.has(entry.id);
     if (needsArticleFixture) storyProps.target = "#strata-catalog-article";
 
@@ -465,7 +465,6 @@
       previewHandle = handle;
       if (article) {
         handle.element.style.flex = entry.id === "reading-progress" ? "0 0 100%" : "0 0 220px";
-        if (entry.id === "heading-anchors") handle.element.style.display = "none";
         host.insertBefore(handle.element, article);
       } else if (entry.fill) {
         // Page-level components span the stage instead of shrink-wrapping
