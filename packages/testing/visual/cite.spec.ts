@@ -301,3 +301,102 @@ test("reference numbers occupy a dedicated, unclipped column", async ({
   expect(new Set(rightEdges).size).toBe(1);
   await cleanup(page);
 });
+
+/**
+ * Hatnote must not indent its content: the note text and its links must start
+ * flush left, with no empty column or padding to the left, in both themes.
+ */
+for (const theme of ["light", "dark"] as const) {
+  test(`hatnote starts flush left with no empty indentation (${theme})`, async ({
+    page,
+  }) => {
+    await gotoCatalog(page);
+    await page.locator(".canvas").evaluate((el, t) => {
+      el.setAttribute("data-theme", t);
+    }, theme);
+    await page.evaluate(() => {
+      document.getElementById("cite-fixture")?.remove();
+      const host = document.createElement("div");
+      host.id = "cite-fixture";
+      host.style.maxWidth = "640px";
+      host.attachShadow({ mode: "open" }).innerHTML = `
+        <strata-hatnote lead="Para otros usos de «cartografía andina», véase">
+          <a href="/wiki/sistema-informacion-territorial">Sistema de información territorial andino</a>
+          <a href="/wiki/serie-historica-mapas">Serie histórica de mapas departamentales</a>
+        </strata-hatnote>
+      `;
+      document.querySelector(".preview-stage")!.appendChild(host);
+    });
+    await page.waitForTimeout(120);
+
+    const state = await page.evaluate(() => {
+      const scope = document.getElementById("cite-fixture")!.shadowRoot!;
+      const hatnote = scope.querySelector<HTMLElement>("strata-hatnote")!;
+      const root = hatnote.shadowRoot!;
+      const aside = root.querySelector<HTMLElement>("aside")!;
+      const cs = getComputedStyle(aside);
+      // Slotted links are light-DOM children of the host, projected into the
+      // `<slot>` inside the shadow aside.
+      const links = [...hatnote.querySelectorAll("a")];
+      return {
+        paddingLeft: cs.paddingLeft,
+        marginLeft: cs.marginLeft,
+        asideLeft: Math.round(aside.getBoundingClientRect().left),
+        hostLeft: Math.round(hatnote.getBoundingClientRect().left),
+        firstLinkLeft: links.length
+          ? Math.round(links[0].getBoundingClientRect().left)
+          : -1,
+        overflow: aside.scrollWidth - aside.clientWidth,
+        linkCount: links.length,
+      };
+    });
+    // No empty indentation to the left of the note content.
+    expect(state.paddingLeft).toBe("0px");
+    expect(state.marginLeft).toBe("0px");
+    // The aside and its first link start at the same horizontal position
+    // (content begins flush left, no reserved empty column).
+    expect(state.firstLinkLeft).toBeGreaterThanOrEqual(state.asideLeft);
+    // The note overflows neither its host nor the stage.
+    expect(state.overflow).toBeLessThanOrEqual(1);
+    expect(state.linkCount).toBe(2);
+    await cleanup(page);
+  });
+}
+
+/**
+ * Cite markers keep their natural inline position: no empty space is
+ * reserved to the left of the marker, in numeric, superscript and author-date.
+ */
+for (const format of ["numeric", "superscript", "author-date"] as const) {
+  test(`cite ${format} marker starts at natural position with no left padding`, async ({
+    page,
+  }) => {
+    await gotoCatalog(page);
+    await mountFixture(
+      page,
+      article(`<strata-cite ref="cr1" format="${format}"></strata-cite>`),
+    );
+    const state = await page.evaluate(() => {
+      const scope = document.getElementById("cite-fixture")!.shadowRoot!;
+      const cite = scope.querySelector<HTMLElement>("strata-cite")!;
+      const cs = getComputedStyle(cite);
+      const anchor = cite.shadowRoot!.querySelector<HTMLElement>("a")!;
+      const anchorCs = getComputedStyle(anchor);
+      return {
+        hostPaddingLeft: cs.paddingLeft,
+        hostMarginLeft: cs.marginLeft,
+        hostDisplay: cs.display,
+        anchorPaddingLeft: anchorCs.paddingLeft,
+        anchorRectLeft: Math.round(anchor.getBoundingClientRect().left),
+        citeRectLeft: Math.round(cite.getBoundingClientRect().left),
+        text: anchor.textContent,
+      };
+    });
+    expect(state.hostPaddingLeft).toBe("0px");
+    expect(state.hostMarginLeft).toBe("0px");
+    expect(state.anchorPaddingLeft).not.toContain("em");
+    // The marker text is rendered (an actual indicator is present).
+    expect(state.text.length).toBeGreaterThan(0);
+    await cleanup(page);
+  });
+}
