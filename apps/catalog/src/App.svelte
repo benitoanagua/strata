@@ -229,7 +229,10 @@
   $effect(() => {
     selectedEntry;
     controls;
-    selectedStoryId = "";
+    // Cite opens on its editorial overview story: a bare "[1]" without a
+    // bibliography is meaningless, so the article demo is the default view.
+    // Like any selected story it takes over the preview stage.
+    selectedStoryId = selectedEntry?.id === "cite" ? "default" : "";
     values = selectedEntry && usesRichPreviewFixture(selectedEntry.id)
       ? initialPlaygroundValues(selectedEntry.id, defaults())
       : defaults();
@@ -425,7 +428,18 @@
     // Composition stories may render raw HTML (multiple elements) rather than
     // mounting a single custom element.
     if (storyPreviewHtml) {
-      host.innerHTML = storyPreviewHtml;
+      host.replaceChildren();
+      if (selectedStory?.shadowScope) {
+        // Isolated document scope (cite numbering is root-global). The
+        // wrapper needs a definite width: flex-stage children size to
+        // max-content, which collapses to 0 inside shadow-slot grids.
+        const scope = document.createElement("div");
+        scope.style.cssText = "display:block;width:100%;min-width:0";
+        host.appendChild(scope);
+        scope.attachShadow({ mode: "open" }).innerHTML = storyPreviewHtml;
+      } else {
+        host.innerHTML = storyPreviewHtml;
+      }
       return;
     }
 
@@ -1134,6 +1148,7 @@
                 size={quickViewSize(entry.id)}
                 wide={story.wide || (entry.id === "carousel" && (story.id.startsWith("desktop-") || story.id.startsWith("gap-") || story.id.startsWith("navigation-")))}
                 span={story.span ?? 1}
+                shadowScope={story.shadowScope}
                 selected={story.id === selectedStoryId}
                 onSelect={(storyId) => onStorySelect(storyId)}
               />

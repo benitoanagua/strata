@@ -14,6 +14,7 @@
     size = "small",
     wide = false,
     span = 1,
+    shadowScope = false,
     selected = false,
     onSelect,
   }: {
@@ -30,6 +31,8 @@
     wide?: boolean;
     /** Grid span in quarter-track units: 1 = one column, 2 = two columns. */
     span?: 1 | 2;
+    /** Mount previewHtml inside a shadow root (isolated document scope). */
+    shadowScope?: boolean;
     selected?: boolean;
     onSelect?: (storyId: string) => void;
   } = $props();
@@ -101,7 +104,18 @@
     }
     if (!stage) return;
     if (previewHtml) {
-      stage.innerHTML = previewHtml;
+      if (shadowScope) {
+        // Root-global state (cite numbering) needs an isolated document.
+        // A real block wrapper with definite width is required: the stage is
+        // display:flex, and components like page-layout have no intrinsic
+        // max-content size (grid fr tracks don't cross shadow boundaries).
+        const scope = document.createElement("div");
+        scope.style.cssText = "display:block;width:100%;min-width:0";
+        stage.appendChild(scope);
+        scope.attachShadow({ mode: "open" }).innerHTML = previewHtml;
+      } else {
+        stage.innerHTML = previewHtml;
+      }
       return () => {
         active = false;
       };

@@ -28,6 +28,7 @@ const ITEMS = JSON.stringify([
     author: "García, M.",
     year: "2024",
     title: "Manual de cartografía andina",
+    venue: "Instituto Andino, pp. 24–26.",
     kind: "Libro",
     description: "Metodología de relevamiento territorial.",
   },
@@ -37,6 +38,7 @@ const ITEMS = JSON.stringify([
     author: "Instituto Andino de Cartografía",
     year: "2023",
     title: "Normativa de publicación de series territoriales",
+    venue: "Instituto Andino de Cartografía",
     kind: "Documento institucional",
   },
   {
@@ -45,6 +47,7 @@ const ITEMS = JSON.stringify([
     author: "López, P. y Ríos, A.",
     year: "2025",
     title: "Deriva documental en wikis territoriales",
+    venue: "Revista Andina, 14(2)",
     kind: "Artículo",
   },
 ]);

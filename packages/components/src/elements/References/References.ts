@@ -19,6 +19,7 @@ export interface Entry {
   author?: string;
   year?: string;
   title?: string;
+  venue?: string;
   kind?: string;
   description?: string;
 }
@@ -72,6 +73,9 @@ export class StrataReferences extends StrataElement {
       .src {
         color: var(--strata-color-text-primary);
       }
+      .ve {
+        color: var(--strata-color-text-secondary);
+      }
     `,
   ];
   @property({ type: String }) heading = "";
@@ -124,16 +128,32 @@ export class StrataReferences extends StrataElement {
             typeof e === "string"
               ? { label: e }
               : (e as Record<string, unknown>);
-          const text = String(o?.label ?? o?.text ?? "").trim();
+          const author = o.author ? String(o.author) : undefined;
+          const year =
+            (o.year ?? o.date) ? String(o.year ?? o.date) : undefined;
+          const title = o.title ? String(o.title) : undefined;
+          const venue =
+            (o.venue ?? o.publication ?? o.publisher)
+              ? String(o.venue ?? o.publication ?? o.publisher)
+              : undefined;
+          const who = [author, year ? `(${year})` : ""]
+            .filter(Boolean)
+            .join(" ");
+          const text =
+            String(o?.label ?? o?.text ?? "").trim() ||
+            (title
+              ? `${who ? `${who}. ` : ""}${title}${venue ? `. ${venue}` : ""}`
+              : "");
           if (!text) return [];
           return [
             {
               id: String(o.id ?? `ref-${i + 1}`),
               text,
               href: safeHref(o.href ?? o.url),
-              author: o.author ? String(o.author) : undefined,
-              year: (o.year ?? o.date) ? String(o.year ?? o.date) : undefined,
-              title: o.title ? String(o.title) : undefined,
+              author,
+              year,
+              title,
+              venue,
               kind: o.kind ? String(o.kind) : undefined,
               description: o.description ? String(o.description) : undefined,
             },
@@ -187,6 +207,28 @@ export class StrataReferences extends StrataElement {
     (c as CiteLike & { focusLink?: () => void }).focusLink?.();
   }
 
+  /**
+   * Bibliographic line: when the entry carries structured metadata
+   * (author/year/title/venue) it renders as `Author (Year). Title. Venue.`
+   * with the title in italic — the plain `text` label stays the fallback
+   * for tooltip/preview resolution.
+   */
+  private entryBody(e: Entry) {
+    const body = e.title ? this.structuredLine(e) : e.text;
+    return e.href ? html`<a href=${e.href}>${body}</a>` : body;
+  }
+
+  private structuredLine(e: Entry) {
+    const who = e.author
+      ? `${e.author}${e.year ? ` (${e.year})` : ""}`
+      : e.year
+        ? `(${e.year})`
+        : "";
+    return html`${who ? html`${who}. ` : nothing}<em>${e.title}</em>${
+      e.venue ? html`. <span class="ve">${e.venue}</span>` : nothing
+    }`;
+  }
+
   private backlinks(id: string) {
     const cites = listCites(this.getRootNode()).filter((c) =>
       c.citeRefs?.length ? c.citeRefs.includes(id) : c.ref === id,
@@ -228,12 +270,7 @@ export class StrataReferences extends StrataElement {
               ?data-hit=${this.hit === e.id}
             >
               ${this.backlinks(e.id)}
-              <span class="src">
-                ${
-                  e.nodes ??
-                  (e.href ? html`<a href=${e.href}>${e.text}</a>` : e.text)
-                }
-              </span>
+              <span class="src">${e.nodes ?? this.entryBody(e)}</span>
             </li>`,
         )}
       </ol>

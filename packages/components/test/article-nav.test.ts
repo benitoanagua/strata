@@ -290,6 +290,30 @@ describe("citations and references", () => {
     expect(links[0].getAttribute("href")).toBe("https://e.org");
   });
 
+  it("renders structured bibliographic lines when entries carry metadata", async () => {
+    const refs = await mount("strata-references", {
+      items: JSON.stringify([
+        {
+          id: "x",
+          author: "García, M.",
+          year: "2024",
+          title: "Manual de cartografía andina",
+          venue: "Instituto Andino, pp. 24–26.",
+        },
+      ]),
+    });
+    const src = refs.shadowRoot!.querySelector(".src")!;
+    expect(src.querySelector("em")!.textContent).toBe(
+      "Manual de cartografía andina",
+    );
+    expect(src.textContent).toContain("García, M. (2024).");
+    expect(src.querySelector(".ve")!.textContent).toBe(
+      "Instituto Andino, pp. 24–26.",
+    );
+    // textFor still resolves the composed plain citation.
+    expect(refs.textFor("x")).toContain("Manual de cartografía andina");
+  });
+
   it("groups several references under one marker, one link each", async () => {
     document.body.innerHTML = `
       <p>Conclusión<strata-cite refs="b|a|b"></strata-cite></p>

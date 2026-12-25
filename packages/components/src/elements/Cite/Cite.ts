@@ -135,6 +135,7 @@ export class StrataCite extends StrataElement implements CiteLike {
       a {
         padding: 0 1px;
         color: var(--strata-color-text-secondary);
+        font-variant-numeric: tabular-nums;
         text-decoration: none;
       }
       a:hover {
@@ -268,7 +269,9 @@ export class StrataCite extends StrataElement implements CiteLike {
     const id = this.previewFor;
     const e = this.entry(id);
     const title = e?.title ?? e?.text ?? this.lookupText(id);
-    const meta = [e?.author, e?.year, e?.kind].filter(Boolean).join(" · ");
+    const meta = [e?.author, e?.year, e?.kind, this.locator || undefined]
+      .filter(Boolean)
+      .join(" · ");
     const desc = e?.description ?? (!e?.title ? e?.text : undefined);
     const anchor = this.renderRoot.querySelector<HTMLElement>("a");
     const rect = anchor?.getBoundingClientRect();
@@ -346,7 +349,7 @@ export class StrataCite extends StrataElement implements CiteLike {
     }
     return html`[${ids.map(
       (id, i) =>
-        html`${i ? ", " : ""}${this.link(id, String(this.num(id)), `Reference ${this.num(id)}`)}`,
+        html`${i ? html`<span aria-hidden="true">, </span>` : ""}${this.link(id, String(this.num(id)), `Reference ${this.num(id)}`)}`,
     )}]`;
   }
 
@@ -354,7 +357,7 @@ export class StrataCite extends StrataElement implements CiteLike {
     return html`<sup
       >${ids.map(
         (id, i) =>
-          html`${i ? ", " : ""}${this.link(
+          html`${i ? html`<span aria-hidden="true">, </span>` : ""}${this.link(
             id,
             String(this.num(id)),
             `Reference ${this.num(id)}${this.locator ? `, ${this.locator}` : ""}`,
@@ -378,12 +381,12 @@ export class StrataCite extends StrataElement implements CiteLike {
       // Unresolvable author-date degrades to the numeric marker.
       return this.numericMark(ids);
     }
-    return html`(${parts.map(
-      (p, i) =>
-        html`${i ? "; " : ""}<span class="ad"
-            >${this.link(p!.id, p!.text, `Reference ${p!.text}`)}</span
-          >`,
-    )})`;
+    return html`<span class="ad"
+      >(${parts.map(
+        (p, i) =>
+          html`${i ? html`<span aria-hidden="true">; </span>` : ""}${this.link(p!.id, p!.text, `Reference ${p!.text}`)}`,
+      )})</span
+    >`;
   }
 
   render() {

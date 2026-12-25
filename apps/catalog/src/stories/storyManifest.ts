@@ -2,7 +2,14 @@ import type { CatalogEntry, ControlValue } from "../lib/componentRegistry";
 import { AVATAR_PHOTO, AVATAR_PHOTO_MISSING } from "../lib/componentRegistry";
 
 export type StoryGroup =
-  "Base" | "Appearance" | "States" | "Composition" | "Responsive";
+  | "Base"
+  | "Appearance"
+  | "States"
+  | "Composition"
+  | "Responsive"
+  | "Formats"
+  | "Interaction"
+  | "Integration";
 
 export interface CatalogStory {
   id: string;
@@ -17,6 +24,12 @@ export interface CatalogStory {
   wide?: boolean;
   /** Claim two of the four quarter tracks (half width) in the gallery. */
   span?: 1 | 2;
+  /**
+   * Mount the preview inside a shadow root so the demo is its own document
+   * scope. Required for components whose state is root-global (cite
+   * numbering) — otherwise every card on the page shares one bibliography.
+   */
+  shadowScope?: boolean;
 }
 
 /**
@@ -142,11 +155,16 @@ const tocArticle = (id: string, toc: string, extra = "") =>
   `${extra}</div>`;
 
 /**
- * Cite + References composition. Entries carry author/year/title/kind so
- * author-date markers and the preview card resolve real metadata; `label`
- * stays the bibliographic line shown in the list itself.
+ * Cite + References composition. Entries carry structured bibliographic
+ * metadata (author/year/title/venue render as `Author (Year). Title. Venue.`)
+ * plus kind/description for author-date markers and the preview card; `label`
+ * stays the plain citation used for tooltips and text fallback.
+ *
+ * All stories share the same three ids on purpose: cite numbering is
+ * document-global, so reusing r1/r2/r3 keeps every card self-consistent
+ * ([1], [2], [3]) instead of producing gaps or offsets across the gallery.
  */
-const CITE_ITEMS = JSON.stringify([
+const CITE_SOURCES = [
   {
     id: "r1",
     label:
@@ -154,6 +172,7 @@ const CITE_ITEMS = JSON.stringify([
     author: "García, M.",
     year: "2024",
     title: "Manual de cartografía andina",
+    venue: "Instituto Andino, pp. 24–26.",
     kind: "Libro",
     description:
       "Metodología de relevamiento y digitalización de cartografía territorial andina.",
@@ -165,6 +184,7 @@ const CITE_ITEMS = JSON.stringify([
     author: "Instituto Andino de Cartografía",
     year: "2023",
     title: "Normativa de publicación de series territoriales",
+    venue: "Instituto Andino de Cartografía",
     kind: "Documento institucional",
     description:
       "Lineamientos oficiales para la publicación y actualización de series cartográficas.",
@@ -176,15 +196,31 @@ const CITE_ITEMS = JSON.stringify([
     author: "López, P. y Ríos, A.",
     year: "2025",
     title: "Deriva documental en wikis territoriales",
+    venue: "Revista Andina, 14(2)",
     kind: "Artículo",
     description:
       "Estudio sobre la obsolescencia de fuentes citadas en documentación colaborativa.",
   },
-]);
+];
 
-const citeArticle = (prose: string) =>
-  `<article style="max-width:36rem"><strata-prose>${prose}</strata-prose></article>` +
-  `<strata-references heading="Referencias" items='${CITE_ITEMS}'></strata-references>`;
+const citeItems = (...ids: string[]) =>
+  JSON.stringify(CITE_SOURCES.filter((s) => ids.includes(s.id)));
+
+/** Prose + bibliography share one reading measure so the list stays connected. */
+const citeArticle = (prose: string, ids: string[] = ["r1", "r2", "r3"]) =>
+  `<div style="max-width:36rem;padding:6px 2px"><strata-prose>${prose}</strata-prose>` +
+  `<strata-references heading="Referencias" items='${citeItems(...ids)}'></strata-references></div>`;
+
+/** Main preview: a real mini-article showing every cite capability at once. */
+const citeOverview = () =>
+  `<div style="max-width:44rem;padding:6px 2px">` +
+  `<strata-article-header heading="Cartografía andina: del archivo al wiki" category="Ensayo" author="Redacción STRATA" date="2026"></strata-article-header>` +
+  `<strata-prose>` +
+  '<p>La cartografía territorial andina pasó del archivo físico al documento vivo<strata-cite ref="r1"></strata-cite>. El cambio no es solo de soporte: la normativa de publicación de series<strata-cite ref="r2"></strata-cite> exige trazabilidad que los sistemas colaborativos apenas empiezan a ofrecer.</p>' +
+  '<p>Los estudios recientes confirman la intuición<strata-cite refs="r1|r3"></strata-cite>: las fuentes citadas enciclopedias comunitarias envejecen más rápido que el propio territorio<strata-cite ref="r1" locator="p. 31"></strata-cite>.</p>' +
+  '<p>El método de relevamiento, descrito en el capítulo dedicado<strata-cite ref="r1" locator="p. 24"></strata-cite>, sigue siendo la referencia operativa del equipo.</p>' +
+  "</strata-prose>" +
+  `<strata-references heading="Referencias" items='${citeItems("r1", "r2", "r3")}'></strata-references></div>`;
 
 const curated: Record<string, CatalogStory[]> = {
   accordion: [
@@ -844,45 +880,48 @@ const curated: Record<string, CatalogStory[]> = {
     },
   ],
   cite: [
-    // Numeric markers inside real prose; numbers follow first appearance and
-    // the References list below resolves every one of them.
+    // ── Formats ────────────────────────────────────────────────────
     {
-      id: "article-numeric",
-      title: "Article · numeric",
-      group: "Composition" as StoryGroup,
+      id: "format-numeric",
+      title: "Numeric",
+      group: "Formats" as StoryGroup,
       args: {},
       wide: true,
       previewHtml: citeArticle(
-        '<p>La documentación confirma este procedimiento<strata-cite ref="r1"></strata-cite> y la normativa institucional lo respalda<strata-cite ref="r2"></strata-cite>. Estudios recientes señalan deriva documental en wikis territoriales<strata-cite ref="r3"></strata-cite>.</p>',
+        '<p>La documentación confirma este procedimiento<strata-cite ref="r1"></strata-cite> y la normativa institucional lo respalda<strata-cite ref="r2"></strata-cite>.</p>',
+        ["r1", "r2"],
       ),
     },
     {
-      id: "article-superscript",
-      title: "Format · superscript",
-      group: "Appearance" as StoryGroup,
+      id: "format-superscript",
+      title: "Superscript",
+      group: "Formats" as StoryGroup,
       args: {},
       wide: true,
       previewHtml: citeArticle(
         '<p>La documentación confirma este procedimiento<strata-cite ref="r1" format="superscript"></strata-cite> y la normativa institucional lo respalda<strata-cite ref="r2" format="superscript"></strata-cite>.</p>',
+        ["r1", "r2"],
       ),
     },
     // Author-date resolves author/year from the References entry — the cite
     // never carries bibliographic data of its own.
     {
-      id: "article-author-date",
-      title: "Format · author-date",
-      group: "Appearance" as StoryGroup,
+      id: "format-author-date",
+      title: "Author-date",
+      group: "Formats" as StoryGroup,
       args: {},
       wide: true,
       previewHtml: citeArticle(
         '<p>La metodología de relevamiento fue establecida por García<strata-cite ref="r1" format="author-date"></strata-cite>, mientras la normativa de publicación corresponde al organismo rector<strata-cite ref="r2" format="author-date"></strata-cite>.</p>',
+        ["r1", "r2"],
       ),
     },
-    // One marker, three sources: every number keeps its own link and its own
-    // back-link inside References.
+    // ── Composition ────────────────────────────────────────────────
+    // One marker, several sources: every number keeps its own link and its
+    // own back-link inside References.
     {
-      id: "article-grouped",
-      title: "Grouped · multiple citations",
+      id: "grouped",
+      title: "Grouped citations",
       group: "Composition" as StoryGroup,
       args: {},
       wide: true,
@@ -891,51 +930,61 @@ const curated: Record<string, CatalogStory[]> = {
       ),
     },
     {
-      id: "article-locator",
-      title: "Locator · page & section",
+      id: "locator",
+      title: "Locator",
       group: "Composition" as StoryGroup,
       args: {},
       wide: true,
       previewHtml: citeArticle(
         '<p>El método de relevamiento se describe en el capítulo dedicado<strata-cite ref="r1" locator="p. 24"></strata-cite>, y la verificación de series figura en la sección de control<strata-cite ref="r2" locator="sec. 3.2"></strata-cite>.</p>',
-      ),
-    },
-    // `preview` swaps the native tooltip for a rich source card resolved
-    // from the References entry (title, author, kind, description).
-    {
-      id: "article-preview",
-      title: "Preview · interactive",
-      group: "States" as StoryGroup,
-      args: {},
-      wide: true,
-      previewHtml: citeArticle(
-        '<p>Pasa el cursor o el foco sobre el marcador para previsualizar la fuente<strata-cite ref="r1" preview></strata-cite>; el clic sigue llevando a la entrada completa<strata-cite ref="r3" preview></strata-cite>.</p>',
+        ["r1", "r2"],
       ),
     },
     // The same source cited twice keeps one number and accumulates lettered
     // back-links in References.
     {
-      id: "article-repeated",
-      title: "Repeated · same reference",
+      id: "repeated",
+      title: "Repeated reference",
       group: "Composition" as StoryGroup,
       args: {},
       wide: true,
       previewHtml: citeArticle(
         '<p>La primera mención establece el método<strata-cite ref="r1"></strata-cite>.</p><p>La segunda recurrencia reutiliza el mismo número sin crear una entrada nueva<strata-cite ref="r1"></strata-cite>, y la normativa aporta el marco institucional<strata-cite ref="r2"></strata-cite>.</p>',
+        ["r1", "r2"],
       ),
     },
-    // Full article: cites distributed across paragraphs, bibliography last.
+    // ── Interaction ────────────────────────────────────────────────
+    // `preview` swaps the native tooltip for a rich source card resolved
+    // from the References entry (author, title, kind, locator, action).
     {
-      id: "article-distributed",
-      title: "Article · distributed citations",
-      group: "Composition" as StoryGroup,
+      id: "preview",
+      title: "Interactive preview",
+      group: "Interaction" as StoryGroup,
       args: {},
       wide: true,
       previewHtml: citeArticle(
-        '<h2>Metodología</h2><p>El relevamiento sigue el protocolo del manual<strata-cite ref="r1"></strata-cite>, complementado por la normativa de series<strata-cite ref="r2"></strata-cite>.</p>' +
-          '<h2>Hallazgos</h2><p>La deriva documental observada coincide con estudios recientes<strata-cite ref="r3"></strata-cite> y refuerza la necesidad de revisar fuentes antiguas<strata-cite ref="r1" locator="p. 31"></strata-cite>.</p>' +
-          '<h2>Conclusión</h2><p>Las tres fuentes convergen en la misma recomendación operativa<strata-cite refs="r1|r2|r3"></strata-cite>.</p>',
+        '<p>Pasa el cursor o el foco sobre el marcador para previsualizar la fuente<strata-cite ref="r1" preview locator="p. 24"></strata-cite>; el clic sigue llevando a la entrada completa<strata-cite ref="r2" preview></strata-cite>.</p>',
+        ["r1", "r2"],
       ),
+    },
+    // ── Integration ────────────────────────────────────────────────
+    // Full composition: article in the reading column, bibliography in the
+    // end aside — page-layout stacks both under narrow containers.
+    {
+      id: "article-layout",
+      title: "Article + references",
+      group: "Integration" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml:
+        "<strata-page-layout>" +
+        "<article><strata-prose>" +
+        '<h2>Metodología</h2><p>El relevamiento sigue el protocolo del manual<strata-cite ref="r1"></strata-cite>, complementado por la normativa de series<strata-cite ref="r2"></strata-cite>.</p>' +
+        '<h2>Hallazgos</h2><p>La deriva documental observada coincide con estudios recientes<strata-cite ref="r3"></strata-cite> y refuerza la necesidad de revisar fuentes antiguas<strata-cite ref="r1" locator="p. 31"></strata-cite>.</p>' +
+        '<h2>Conclusión</h2><p>Las tres fuentes convergen en la misma recomendación operativa<strata-cite refs="r1|r2|r3"></strata-cite>.</p>' +
+        "</strata-prose></article>" +
+        `<strata-references slot="aside-end" heading="Referencias" items='${citeItems("r1", "r2", "r3")}'></strata-references>` +
+        "</strata-page-layout>",
     },
   ],
   tile: [],
@@ -998,6 +1047,13 @@ export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
   // The default horizontal presentation only differs from vertical once
   // the container is wide enough for two columns.
   if (entry.id === "description-list") stories[0].wide = true;
+  // Cite's default card is a real mini-article — title, prose with inline
+  // markers and a connected bibliography — not an isolated "[1]".
+  if (entry.id === "cite") {
+    stories[0].title = "Article · overview";
+    stories[0].wide = true;
+    stories[0].previewHtml = citeOverview();
+  }
 
   const excluded = QUICK_VIEW_EXCLUDED_CONTROLS[entry.id] ?? [];
   for (const control of entry.controls) {
@@ -1069,6 +1125,11 @@ export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
       if (span !== undefined) item.span = span;
     }
   }
+
+  // Every cite demo is an isolated document: numbering and back-links are
+  // root-global, so without a shadow scope all cards would share one
+  // bibliography and every "r1" would collect the whole gallery's letters.
+  if (entry.id === "cite") for (const item of stories) item.shadowScope = true;
 
   // Grille's full editorial fixture is too dense for a compact thumbnail.
   // Keep the real component but use short cells so all column states remain legible.
