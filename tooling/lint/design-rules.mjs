@@ -69,6 +69,8 @@ const floatingLayerFiles = [
   "Select.ts",
   // Mobile collapsible sidebar renders as a fixed drawer overlay.
   "AppShell.ts",
+  // Cite preview card renders through the shared floating layer.
+  "Cite.ts",
 ];
 
 const allowedBorderWidth =

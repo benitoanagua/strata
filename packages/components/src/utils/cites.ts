@@ -2,6 +2,8 @@ export const CITE_EVENT = "strata-cite-change";
 
 export interface CiteLike extends HTMLElement {
   ref: string;
+  /** All reference ids covered by this marker (grouped citations). */
+  citeRefs?: string[];
 }
 
 let queued = false;
@@ -25,7 +27,9 @@ export function listCites(root: Node): CiteLike[] {
 /** Unique reference ids in order of first citation. */
 export function citeOrder(root: Node): string[] {
   const seen: string[] = [];
-  for (const cite of listCites(root))
-    if (cite.ref && !seen.includes(cite.ref)) seen.push(cite.ref);
+  for (const cite of listCites(root)) {
+    const ids = cite.citeRefs?.length ? cite.citeRefs : [cite.ref];
+    for (const id of ids) if (id && !seen.includes(id)) seen.push(id);
+  }
   return seen;
 }

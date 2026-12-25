@@ -40,6 +40,10 @@ export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
   // Annotation lifecycle states are authored as full stories (label, author,
   // date, anchor) — a bare per-option matrix would drop that context.
   annotation: ["status"],
+  // Cite formats and preview only make sense beside a References list; the
+  // curated article stories carry that context (author-date degrades to the
+  // numeric marker without resolvable entry metadata).
+  cite: ["format", "preview"],
 };
 
 /**
@@ -136,6 +140,51 @@ const tocArticle = (id: string, toc: string, extra = "") =>
   `<div style="display:flex;gap:24px;align-items:flex-start">${toc}` +
   `<article id="${id}" style="flex:1;min-width:0"><strata-prose>${TOC_HEADINGS}</strata-prose></article>` +
   `${extra}</div>`;
+
+/**
+ * Cite + References composition. Entries carry author/year/title/kind so
+ * author-date markers and the preview card resolve real metadata; `label`
+ * stays the bibliographic line shown in the list itself.
+ */
+const CITE_ITEMS = JSON.stringify([
+  {
+    id: "r1",
+    label:
+      "García, M. (2024). Manual de cartografía andina. Instituto Andino, pp. 24–26.",
+    author: "García, M.",
+    year: "2024",
+    title: "Manual de cartografía andina",
+    kind: "Libro",
+    description:
+      "Metodología de relevamiento y digitalización de cartografía territorial andina.",
+  },
+  {
+    id: "r2",
+    label:
+      "Instituto Andino de Cartografía (2023). Normativa de publicación de series territoriales.",
+    author: "Instituto Andino de Cartografía",
+    year: "2023",
+    title: "Normativa de publicación de series territoriales",
+    kind: "Documento institucional",
+    description:
+      "Lineamientos oficiales para la publicación y actualización de series cartográficas.",
+  },
+  {
+    id: "r3",
+    label:
+      "López, P. y Ríos, A. (2025). Deriva documental en wikis territoriales. Revista Andina, 14(2).",
+    author: "López, P. y Ríos, A.",
+    year: "2025",
+    title: "Deriva documental en wikis territoriales",
+    kind: "Artículo",
+    description:
+      "Estudio sobre la obsolescencia de fuentes citadas en documentación colaborativa.",
+  },
+]);
+
+const citeArticle = (prose: string) =>
+  `<article style="max-width:36rem"><strata-prose>${prose}</strata-prose></article>` +
+  `<strata-references heading="Referencias" items='${CITE_ITEMS}'></strata-references>`;
 
 const curated: Record<string, CatalogStory[]> = {
   accordion: [
@@ -792,6 +841,101 @@ const curated: Record<string, CatalogStory[]> = {
           { label: "3. Validación", level: 2 },
         ]),
       },
+    },
+  ],
+  cite: [
+    // Numeric markers inside real prose; numbers follow first appearance and
+    // the References list below resolves every one of them.
+    {
+      id: "article-numeric",
+      title: "Article · numeric",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<p>La documentación confirma este procedimiento<strata-cite ref="r1"></strata-cite> y la normativa institucional lo respalda<strata-cite ref="r2"></strata-cite>. Estudios recientes señalan deriva documental en wikis territoriales<strata-cite ref="r3"></strata-cite>.</p>',
+      ),
+    },
+    {
+      id: "article-superscript",
+      title: "Format · superscript",
+      group: "Appearance" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<p>La documentación confirma este procedimiento<strata-cite ref="r1" format="superscript"></strata-cite> y la normativa institucional lo respalda<strata-cite ref="r2" format="superscript"></strata-cite>.</p>',
+      ),
+    },
+    // Author-date resolves author/year from the References entry — the cite
+    // never carries bibliographic data of its own.
+    {
+      id: "article-author-date",
+      title: "Format · author-date",
+      group: "Appearance" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<p>La metodología de relevamiento fue establecida por García<strata-cite ref="r1" format="author-date"></strata-cite>, mientras la normativa de publicación corresponde al organismo rector<strata-cite ref="r2" format="author-date"></strata-cite>.</p>',
+      ),
+    },
+    // One marker, three sources: every number keeps its own link and its own
+    // back-link inside References.
+    {
+      id: "article-grouped",
+      title: "Grouped · multiple citations",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<p>Varias fuentes respaldan esta conclusión<strata-cite refs="r1|r2|r3"></strata-cite>, aunque el método principal sigue siendo el del manual<strata-cite ref="r1"></strata-cite>.</p>',
+      ),
+    },
+    {
+      id: "article-locator",
+      title: "Locator · page & section",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<p>El método de relevamiento se describe en el capítulo dedicado<strata-cite ref="r1" locator="p. 24"></strata-cite>, y la verificación de series figura en la sección de control<strata-cite ref="r2" locator="sec. 3.2"></strata-cite>.</p>',
+      ),
+    },
+    // `preview` swaps the native tooltip for a rich source card resolved
+    // from the References entry (title, author, kind, description).
+    {
+      id: "article-preview",
+      title: "Preview · interactive",
+      group: "States" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<p>Pasa el cursor o el foco sobre el marcador para previsualizar la fuente<strata-cite ref="r1" preview></strata-cite>; el clic sigue llevando a la entrada completa<strata-cite ref="r3" preview></strata-cite>.</p>',
+      ),
+    },
+    // The same source cited twice keeps one number and accumulates lettered
+    // back-links in References.
+    {
+      id: "article-repeated",
+      title: "Repeated · same reference",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<p>La primera mención establece el método<strata-cite ref="r1"></strata-cite>.</p><p>La segunda recurrencia reutiliza el mismo número sin crear una entrada nueva<strata-cite ref="r1"></strata-cite>, y la normativa aporta el marco institucional<strata-cite ref="r2"></strata-cite>.</p>',
+      ),
+    },
+    // Full article: cites distributed across paragraphs, bibliography last.
+    {
+      id: "article-distributed",
+      title: "Article · distributed citations",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<h2>Metodología</h2><p>El relevamiento sigue el protocolo del manual<strata-cite ref="r1"></strata-cite>, complementado por la normativa de series<strata-cite ref="r2"></strata-cite>.</p>' +
+          '<h2>Hallazgos</h2><p>La deriva documental observada coincide con estudios recientes<strata-cite ref="r3"></strata-cite> y refuerza la necesidad de revisar fuentes antiguas<strata-cite ref="r1" locator="p. 31"></strata-cite>.</p>' +
+          '<h2>Conclusión</h2><p>Las tres fuentes convergen en la misma recomendación operativa<strata-cite refs="r1|r2|r3"></strata-cite>.</p>',
+      ),
     },
   ],
   tile: [],

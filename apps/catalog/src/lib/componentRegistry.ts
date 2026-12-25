@@ -2142,15 +2142,24 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Article Navigation",
     tagName: "strata-cite",
     description:
-      "Inline [n] citation marker, numbered by first appearance; pairs with References.",
+      "Inline citation marker ([n], superscript or author-date), numbered by first appearance; pairs with References. Supports grouped citations, locators and an optional source preview.",
     maturity: "beta",
     controls: [
       text("ref", "Reference id", "r1"),
+      text("refs", "Grouped ids (a|b)", ""),
+      select("format", "Format", "numeric", [
+        "numeric",
+        "superscript",
+        "author-date",
+      ]),
+      text("locator", "Locator", ""),
+      bool("preview", "Preview"),
       text("label", "Label override", ""),
       text("note", "Tooltip note", "Ríos, A. (2021). Cartografía andina."),
     ],
+    a11y: "Each marker is a link with an accessible reference label; grouped markers expose one link per source. Preview opens on hover and focus and closes on Escape or outside press.",
     notes:
-      "Numbers are assigned globally by order of first appearance in the document.",
+      "Numbers are assigned globally by order of first appearance in the document. Author-date markers resolve author/year from the References entry; locators render inside the marker for numeric and author-date formats.",
   },
   {
     id: "references",

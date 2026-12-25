@@ -11,11 +11,16 @@ import {
 import { safeHref } from "../../utils/items.js";
 import { prefersReducedMotion } from "../../utils/headings.js";
 
-interface Entry {
+export interface Entry {
   id: string;
   nodes?: Node[];
   text: string;
   href?: string;
+  author?: string;
+  year?: string;
+  title?: string;
+  kind?: string;
+  description?: string;
 }
 
 /**
@@ -126,6 +131,11 @@ export class StrataReferences extends StrataElement {
               id: String(o.id ?? `ref-${i + 1}`),
               text,
               href: safeHref(o.href ?? o.url),
+              author: o.author ? String(o.author) : undefined,
+              year: (o.year ?? o.date) ? String(o.year ?? o.date) : undefined,
+              title: o.title ? String(o.title) : undefined,
+              kind: o.kind ? String(o.kind) : undefined,
+              description: o.description ? String(o.description) : undefined,
             },
           ];
         })
@@ -145,6 +155,11 @@ export class StrataReferences extends StrataElement {
   /** Plain text of an entry (used for cite tooltips). */
   textFor(id: string): string {
     return this.entries().find((e) => e.id === id)?.text ?? "";
+  }
+
+  /** Full entry record — cite markers use it for author-date and preview. */
+  entryFor(id: string): Entry | undefined {
+    return this.entries().find((e) => e.id === id);
   }
 
   /** Scroll to and highlight an entry. Returns false if it does not exist. */
@@ -173,7 +188,9 @@ export class StrataReferences extends StrataElement {
   }
 
   private backlinks(id: string) {
-    const cites = listCites(this.getRootNode()).filter((c) => c.ref === id);
+    const cites = listCites(this.getRootNode()).filter((c) =>
+      c.citeRefs?.length ? c.citeRefs.includes(id) : c.ref === id,
+    );
     if (!cites.length) return nothing;
     return html`<span class="back">
       <iconify-icon icon="carbon:arrow-up" aria-hidden="true"></iconify-icon>
