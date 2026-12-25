@@ -2059,7 +2059,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Article Navigation",
     tagName: "strata-toc",
     description:
-      "Scroll-spy TOC built from a target's headings (or a manual list); list or rail variant, numbering, collapsible groups.",
+      "Editorial navigation with scroll-spy: built from a target's headings or a manual list, with hierarchical numbering, collapsible groups, a compact rail variant and optional reading progress.",
     maturity: "beta",
     controls: [
       text("label", "Label", "Contents"),
@@ -2068,6 +2068,7 @@ const catalogEntries: CatalogEntrySeed[] = [
       select("variant", "Variant", "list", ["list", "rail"]),
       bool("numbered", "Numbered", true),
       bool("collapsible", "Collapsible"),
+      bool("progress", "Progress"),
       text("levels", "Levels", "2-3"),
       num("offset", "Scroll offset", 0),
       bool("sticky", "Sticky"),
@@ -2083,7 +2084,7 @@ const catalogEntries: CatalogEntrySeed[] = [
         ),
       ),
     ],
-    a11y: "nav landmark; current section marked with aria-current=location.",
+    a11y: "nav landmark labelled by label; current section marked with aria-current=location; collapsible groups expose aria-expanded/aria-controls; rail ticks carry aria-labels; progress is a real progressbar.",
   },
   {
     id: "reading-time",

@@ -156,6 +156,60 @@ describe("<strata-toc>", () => {
     });
     expect(toc.shadowRoot!.querySelectorAll("a")).toHaveLength(2);
   });
+
+  it("does not duplicate numbers the consumer already provided", async () => {
+    const toc = await mount("strata-toc", {
+      numbered: "",
+      items: JSON.stringify([
+        { label: "1. Introducción", level: 2 },
+        { label: "2.1. Detalle", level: 3 },
+      ]),
+    });
+    expect(toc.shadowRoot!.querySelectorAll(".num")).toHaveLength(0);
+    expect(toc.shadowRoot!.textContent).toContain("1. Introducción");
+  });
+
+  it("exposes aria-controls linking each toggle to its sublist", async () => {
+    document.body.insertAdjacentHTML("beforeend", ARTICLE);
+    const toc = await mount("strata-toc", { target: "#art", collapsible: "" });
+    const btn =
+      toc.shadowRoot!.querySelector<HTMLButtonElement>("button.toggle")!;
+    const sub = toc.shadowRoot!.getElementById(
+      btn.getAttribute("aria-controls")!,
+    );
+    expect(sub?.tagName).toBe("OL");
+    expect(sub?.hasAttribute("hidden")).toBe(true);
+  });
+
+  it("rail ticks indent by tree depth", async () => {
+    document.body.insertAdjacentHTML("beforeend", ARTICLE);
+    const toc = await mount("strata-toc", { target: "#art", variant: "rail" });
+    const depths = [...toc.shadowRoot!.querySelectorAll(".rail a")].map((a) =>
+      (a as HTMLElement).style.getPropertyValue("--_d"),
+    );
+    expect(depths).toEqual(["0", "0", "1", "1", "0", "0"]);
+  });
+
+  it("reports reading progress through a real progressbar", async () => {
+    document.body.insertAdjacentHTML("beforeend", ARTICLE);
+    const art = document.getElementById("art")!;
+    art.getBoundingClientRect = () =>
+      ({
+        top: window.innerHeight * 0.5,
+        height: window.innerHeight,
+      }) as DOMRect;
+    const toc = await mount("strata-toc", {
+      target: "#art",
+      progress: "",
+    });
+    const bar = toc.shadowRoot!.querySelector(
+      '[role="progressbar"]',
+    ) as HTMLElement;
+    expect(bar).toBeTruthy();
+    // p = (0.9vh − 0.5vh) / vh = 0.4 → 40%
+    expect(bar.getAttribute("aria-valuenow")).toBe("40");
+    expect((bar.querySelector("i") as HTMLElement).style.width).toBe("40%");
+  });
 });
 
 describe("<strata-reading-time>", () => {

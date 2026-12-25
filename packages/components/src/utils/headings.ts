@@ -112,8 +112,11 @@ export function scrollToElement(el: Element, offset = 0) {
   });
 }
 
-/** rAF-throttled scroll/resize subscription. Returns the unsubscribe. */
-export function onScrollFrame(fn: () => void): () => void {
+/**
+ * rAF-throttled scroll/resize subscription. Returns the unsubscribe.
+ * `capture` also observes scrolls inside nested scroll containers.
+ */
+export function onScrollFrame(fn: () => void, capture = false): () => void {
   let queued = false;
   const run = () => {
     if (queued) return;
@@ -126,10 +129,10 @@ export function onScrollFrame(fn: () => void): () => void {
       ? requestAnimationFrame(tick)
       : tick();
   };
-  window.addEventListener("scroll", run, { passive: true });
+  window.addEventListener("scroll", run, { passive: true, capture });
   window.addEventListener("resize", run, { passive: true });
   return () => {
-    window.removeEventListener("scroll", run);
+    window.removeEventListener("scroll", run, { capture });
     window.removeEventListener("resize", run);
   };
 }

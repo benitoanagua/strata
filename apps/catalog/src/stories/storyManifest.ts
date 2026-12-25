@@ -58,6 +58,14 @@ const QUICK_VIEW_SPANS: Record<string, Record<string, 1 | 2>> = {
     "long-content": 2,
     "multiple-records": 2,
   },
+  // Article + TOC compositions need half the gallery to stay legible.
+  toc: {
+    "article-index": 2,
+    "article-progress": 2,
+    "article-collapsible": 2,
+    "article-compact": 2,
+    "article-rail": 2,
+  },
 };
 
 const story = (
@@ -111,6 +119,23 @@ const PAGE_LAYOUT_ARTICLE =
 /** Wraps the article in a fixed-width frame to exercise container queries. */
 const plContainer = (width: number, inner: string) =>
   `<div style="width:${width}px;max-width:100%;outline:1px dashed var(--strata-color-border-subtle);outline-offset:4px">${inner}</div>`;
+
+/**
+ * Article + TOC composition for scroll-spy stories. Each story gets its own
+ * article id so `target` resolves to its own fixture, never a sibling card.
+ */
+const TOC_HEADINGS =
+  "<h2>Introducción</h2><p>Artículo sintético de demostración con suficiente cuerpo para evaluar la jerarquía del índice.</p>" +
+  "<h2>Procedimiento</h2><p>Primer paso del procedimiento documentado.</p><p>Segundo paso con una tabla de verificación.</p>" +
+  "<h3>Verificación</h3><p>Subsección de control intermedio.</p>" +
+  "<h3>Riesgos</h3><p>Riesgos identificados y mitigaciones previstas.</p>" +
+  "<h2>Validación</h2><p>Criterios de aceptación y evidencia esperada.</p>" +
+  "<h2>Conclusión</h2><p>Cierre del artículo de ejemplo.</p>";
+
+const tocArticle = (id: string, toc: string, extra = "") =>
+  `<div style="display:flex;gap:24px;align-items:flex-start">${toc}` +
+  `<article id="${id}" style="flex:1;min-width:0"><strata-prose>${TOC_HEADINGS}</strata-prose></article>` +
+  `${extra}</div>`;
 
 const curated: Record<string, CatalogStory[]> = {
   accordion: [
@@ -684,6 +709,89 @@ const curated: Record<string, CatalogStory[]> = {
       args: {},
       wide: true,
       previewHtml: plContainer(1240, PAGE_LAYOUT_ARTICLE),
+    },
+  ],
+  toc: [
+    // Real scroll-spy composition: the index is generated from the article's
+    // own h2/h3 headings, numbered hierarchically (1, 2, 2.1, 2.2, 3, 4).
+    {
+      id: "article-index",
+      title: "Article · scroll-spy",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: tocArticle(
+        "toc-article-index",
+        '<strata-toc target="#toc-article-index" levels="2-3" heading="Contenido" numbered></strata-toc>',
+      ),
+    },
+    {
+      id: "article-progress",
+      title: "Article · progress",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: tocArticle(
+        "toc-article-progress",
+        '<strata-toc target="#toc-article-progress" levels="2-3" heading="Contenido" numbered progress></strata-toc>',
+      ),
+    },
+    {
+      id: "article-collapsible",
+      title: "Article · collapsible",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: tocArticle(
+        "toc-article-collapsible",
+        '<strata-toc target="#toc-article-collapsible" levels="2-3" heading="Contenido" numbered collapsible></strata-toc>',
+      ),
+    },
+    // The same composition inside a 640px frame: the TOC keeps its measure
+    // and the article reflows — the index never compresses the prose.
+    {
+      id: "article-compact",
+      title: "Article · 640px",
+      group: "Responsive" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: plContainer(
+        640,
+        tocArticle(
+          "toc-article-compact",
+          '<strata-toc target="#toc-article-compact" levels="2-3" heading="Contenido" numbered></strata-toc>',
+        ),
+      ),
+    },
+    // Rail variant beside the article: tick marks indent by heading depth
+    // and the active section gets the longer primary mark.
+    {
+      id: "article-rail",
+      title: "Article · rail",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: tocArticle(
+        "toc-article-rail",
+        '<strata-toc target="#toc-article-rail" levels="2-3" variant="rail" sticky></strata-toc>',
+      ),
+    },
+    // Manual list whose labels already carry numbering: `numbered` must not
+    // render a second set of figures.
+    {
+      id: "manual-numbered",
+      title: "Manual · own numbering",
+      group: "Composition" as StoryGroup,
+      args: {
+        numbered: true,
+        heading: "Contenido",
+        items: JSON.stringify([
+          { label: "1. Introducción", level: 2 },
+          { label: "2. Procedimiento", level: 2 },
+          { label: "2.1 Verificación", level: 3 },
+          { label: "3. Validación", level: 2 },
+        ]),
+      },
     },
   ],
   tile: [],
