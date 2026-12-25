@@ -35,19 +35,29 @@ export class StrataReferences extends StrataElement {
   static styles = [
     strataComponentStyles,
     css`
+      /* Numbering lives in its own grid column, not ::marker: outside
+         markers overflow the ol's left padding and get clipped by card
+         stages. The fixed track fits multi-digit numbers and right-aligns
+         them so the gap to the entry stays uniform. */
       ol {
         margin: 12px 0 0;
-        padding-left: 3ch;
+        padding: 0;
+        list-style: none;
         font: var(--strata-type-reading-small) var(--strata-font-serif);
       }
       li {
+        display: grid;
+        grid-template-columns: var(--strata-space-12) minmax(0, 1fr);
+        column-gap: var(--strata-space-3);
+        align-items: start;
         padding: 4px 6px;
         margin: 0 0 2px;
         border-radius: var(--strata-radius-small);
       }
-      li::marker {
+      .num {
         font: var(--strata-type-numeric-small) var(--strata-font-mono);
         color: var(--strata-color-text-secondary);
+        text-align: end;
       }
       li[data-hit] {
         background: var(--strata-color-surface-selected);
@@ -263,14 +273,18 @@ export class StrataReferences extends StrataElement {
       ></strata-section-header>
       <ol>
         ${entries.map(
-          (e) =>
+          (e, i) =>
             html`<li
               data-ref=${e.id}
               tabindex="-1"
               ?data-hit=${this.hit === e.id}
             >
-              ${this.backlinks(e.id)}
-              <span class="src">${e.nodes ?? this.entryBody(e)}</span>
+              <span class="num" aria-hidden="true">${i + 1}.</span>
+              <span class="entry"
+                >${this.backlinks(e.id)}<span class="src"
+                  >${e.nodes ?? this.entryBody(e)}</span
+                ></span
+              >
             </li>`,
         )}
       </ol>

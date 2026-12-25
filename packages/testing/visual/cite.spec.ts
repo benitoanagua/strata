@@ -232,3 +232,72 @@ test("locator renders inside the marker and preview opens a source card", async 
   await expect(card).toHaveCount(0);
   await cleanup(page);
 });
+
+/**
+ * Numbering contract: references render their ordinal in a dedicated grid
+ * column — fully inside the li, never clipped by the card edge, with a
+ * uniform gap to the entry and no horizontal overflow.
+ */
+test("reference numbers occupy a dedicated, unclipped column", async ({
+  page,
+}) => {
+  await gotoCatalog(page);
+  const many = JSON.stringify(
+    Array.from({ length: 12 }, (_, i) => ({
+      id: `rn${i + 1}`,
+      label: `Fuente bibliográfica número ${i + 1} con título suficientemente largo para forzar el salto de línea dentro de la medida de lectura`,
+    })),
+  );
+  await mountFixture(
+    page,
+    `<strata-cite ref="rn1"></strata-cite><strata-cite ref="rn12"></strata-cite>` +
+      `<strata-references heading="Referencias" items='${many}'></strata-references>`,
+  );
+  const rows = await page.evaluate(() => {
+    const refs = document
+      .getElementById("cite-fixture")!
+      .shadowRoot!.querySelector<HTMLElement>("strata-references")!;
+    const root = refs.shadowRoot!;
+    const ol = root.querySelector("ol")!;
+    return {
+      overflow: ol.scrollWidth - ol.clientWidth,
+      rows: [...root.querySelectorAll("li[data-ref]")].map((li) => {
+        const num = li.querySelector(".num")!.getBoundingClientRect();
+        const entry = li.querySelector(".entry")!.getBoundingClientRect();
+        const box = li.getBoundingClientRect();
+        return {
+          text: li.querySelector(".num")!.textContent,
+          inside: num.left >= box.left - 0.5 && num.right <= box.right + 0.5,
+          gap: entry.left - num.right,
+          topDelta: Math.abs(num.top - entry.top),
+          wrapped: entry.height > num.height + 8,
+        };
+      }),
+    };
+  });
+  expect(rows.overflow).toBeLessThanOrEqual(1);
+  expect(rows.rows).toHaveLength(12);
+  expect(rows.rows.map((r) => r.text)).toEqual(
+    Array.from({ length: 12 }, (_, i) => `${i + 1}.`),
+  );
+  for (const row of rows.rows) {
+    // The ordinal is fully inside its li — nothing clipped at the edge.
+    expect(row.inside).toBe(true);
+    // Uniform separation between the number column and the entry.
+    expect(row.gap).toBeGreaterThanOrEqual(8);
+    // Multi-line entries keep the number on the first line.
+    if (row.wrapped) expect(row.topDelta).toBeLessThan(12);
+  }
+  // "10." through "12." are two-digit: their right edges must still align
+  // with "1." so the gutter reads as one column.
+  const rightEdges = await page.evaluate(() => {
+    const root = document
+      .getElementById("cite-fixture")!
+      .shadowRoot!.querySelector<HTMLElement>("strata-references")!.shadowRoot!;
+    return [...root.querySelectorAll("li .num")].map(
+      (n) => Math.round(n.getBoundingClientRect().right * 10) / 10,
+    );
+  });
+  expect(new Set(rightEdges).size).toBe(1);
+  await cleanup(page);
+});
