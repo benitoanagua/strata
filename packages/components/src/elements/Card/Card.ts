@@ -166,6 +166,8 @@ export class StrataCard extends BaseClass {
     const tagUrl = safeHref(this.tag_url);
     const featureImage = safeHref(this.feature_image);
     const authorProfileImage = safeHref(this.author_profile_image);
+    const cardClass = this.getCardClasses(Boolean(featureImage));
+    const flexClass = this.getFlexClass(Boolean(featureImage));
 
     const image = featureImage
       ? html`
@@ -180,8 +182,8 @@ export class StrataCard extends BaseClass {
       : null;
 
     return html`
-      <div class=${this.getCardClasses(Boolean(featureImage))}>
-        <div class="strata-card__container ${this.getFlexClass(Boolean(featureImage))}">
+      <div class=${cardClass}>
+        <div class="strata-card__container ${flexClass}">
           ${image
             ? html`
                 <figure class="strata-card__figure ${this.getFigureClass()}">
