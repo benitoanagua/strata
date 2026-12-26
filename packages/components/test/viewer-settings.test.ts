@@ -127,7 +127,9 @@ describe("strata-viewer-settings", () => {
       }),
     );
     await element.updateComplete;
-    expect(element.getAttribute("theme")).toBeNull();
+    // El valor inválido se rechaza y se preserva el estado actual (el
+    // predeterminado "system", reflejado como atributo).
+    expect(element.getAttribute("theme")).toBe("system");
     expect(events).toHaveLength(0);
     element.remove();
   });

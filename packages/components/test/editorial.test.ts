@@ -77,6 +77,27 @@ describe("items parsing", () => {
     expect(safeHref("/wiki/Page")).toBe("/wiki/Page");
     expect(safeHref("https://example.org")).toBe("https://example.org");
   });
+  it("rejects obfuscated, control-character and unsupported schemes", () => {
+    expect(safeHref("java script:alert(1)")).toBe("");
+    expect(safeHref("java\tscript:alert(1)")).toBe("");
+    expect(safeHref("JAVASCRIPT:alert(1)")).toBe("");
+    expect(safeHref("Java\nScript:alert(1)")).toBe("");
+    expect(safeHref("https://example.org/\u0007")).toBe("");
+    expect(safeHref("ftp://example.org/")).toBe("");
+    expect(safeHref("")).toBe("");
+    expect(safeHref("   ")).toBe("");
+    expect(safeHref(null as unknown as string)).toBe("");
+    expect(safeHref(42 as unknown as string)).toBe("");
+  });
+  it("allows safe schemes and valid relative URLs without altering them", () => {
+    expect(safeHref("http://example.org/")).toBe("http://example.org/");
+    expect(safeHref("HTTPS://EXAMPLE.ORG/")).toBe("HTTPS://EXAMPLE.ORG/");
+    expect(safeHref("mailto:ana@test.c")).toBe("mailto:ana@test.c");
+    expect(safeHref("tel:+34600000000")).toBe("tel:+34600000000");
+    expect(safeHref("/post?id=1#sec")).toBe("/post?id=1#sec");
+    expect(safeHref("../sibling")).toBe("../sibling");
+    expect(safeHref("#section")).toBe("#section");
+  });
 });
 
 describe("news / wiki components", () => {
