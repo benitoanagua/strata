@@ -125,6 +125,26 @@ describe("z-index layer tokens", () => {
     expect(lint).toMatch(/--strata-primitive-/);
   });
 
+  it("ViewerSettings delegates floating positioning to Popover", () => {
+    const source = fs.readFileSync(
+      path.join(
+        root,
+        "packages/components/src/elements/ViewerSettings/ViewerSettings.ts",
+      ),
+      "utf8",
+    );
+    const css = fs.readFileSync(
+      path.join(
+        root,
+        "packages/components/src/elements/ViewerSettings/ViewerSettings.css",
+      ),
+      "utf8",
+    );
+    expect(source).toContain("<strata-popover");
+    expect(css).not.toMatch(/position:\\s*absolute/);
+    expect(css).not.toMatch(/z-index:/);
+  });
+
   it("floating layers reference z tokens instead of literals", () => {
     const floating = [
       "elements/ReadingProgress/ReadingProgress.ts",
@@ -135,7 +155,6 @@ describe("z-index layer tokens", () => {
       "elements/Select/Select.ts",
       "elements/MessageBar/MessageBar.css",
       "elements/BackToTop/BackToTop.ts",
-      "elements/ViewerSettings/ViewerSettings.css",
       "elements/Modal/Modal.css",
       "elements/StrataBase.ts",
       "elements/Sortable/Sortable.ts",
