@@ -11,15 +11,9 @@ import "./dirty-guard.js";
 
 registerStrataIcons();
 
-export { StrataCarousel } from "./elements/Carousel/Carousel.js";
-export { StrataGrille } from "./elements/Grille/Grille.js";
-export { StrataSlideshow } from "./elements/Slideshow/Slideshow.js";
 export { StrataQuote } from "./elements/Quote/Quote.js";
 
 export const STRATA_MEDIA_TAGS = [
-  "strata-carousel",
-  "strata-grille",
-  "strata-slideshow",
   "strata-quote",
 ] as const;
 
