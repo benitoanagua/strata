@@ -51,13 +51,17 @@ describe("strata-facet-panel", () => {
     const panel = await mount();
     expect(panel.shadowRoot?.querySelector("form[aria-label]")).toBeTruthy();
     expect(panel.shadowRoot?.querySelectorAll("fieldset")).toHaveLength(2);
-    expect(panel.shadowRoot?.querySelectorAll("strata-checkbox")).toHaveLength(3);
+    expect(
+      panel.shadowRoot?.querySelectorAll("strata-checkbox"),
+    ).toHaveLength(3);
     expect(panel.shadowRoot?.textContent).toContain("Draft");
     expect(panel.shadowRoot?.textContent).toContain("Published");
     panel.remove();
   });
 
-  it("emits exactly one aggregate change for each checkbox interaction", async () => {
+  it(
+    "emits exactly one aggregate change for each checkbox interaction",
+    async () => {
     const panel = await mount();
     const changes = vi.fn();
     panel.addEventListener("strata-change", changes);
@@ -74,11 +78,14 @@ describe("strata-facet-panel", () => {
       value: "draft",
       selected: { status: ["draft"] },
     });
-    expect(panel.selected.status).toEqual(["draft"]);
-    panel.remove();
-  });
+      expect(panel.selected.status).toEqual(["draft"]);
+      panel.remove();
+    },
+  );
 
-  it("supports toggling multiple values and removing a selected value", async () => {
+  it(
+    "supports toggling multiple values and removing a selected value",
+    async () => {
     const panel = await mount();
     const checkbox = (value: string) =>
       [...(panel.shadowRoot?.querySelectorAll("strata-checkbox") ?? [])].find(
@@ -92,16 +99,17 @@ describe("strata-facet-panel", () => {
       await checkbox(value).updateComplete;
       await panel.updateComplete;
     }
-    expect(panel.selected.status).toEqual(["draft", "published"]);
+      expect(panel.selected.status).toEqual(["draft", "published"]);
 
     checkbox("draft")
       .shadowRoot?.querySelector<HTMLInputElement>("input")
       ?.click();
     await checkbox("draft").updateComplete;
     await panel.updateComplete;
-    expect(panel.selected.status).toEqual(["published"]);
-    panel.remove();
-  });
+      expect(panel.selected.status).toEqual(["published"]);
+      panel.remove();
+    },
+  );
 
   it("does not submit an unsafe action URL", async () => {
     const panel = await mount();
