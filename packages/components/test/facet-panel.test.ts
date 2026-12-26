@@ -12,7 +12,9 @@ type FacetPanelElement = HTMLElement & {
 };
 
 async function mount() {
-  const panel = document.createElement("strata-facet-panel") as FacetPanelElement;
+  const panel = document.createElement(
+    "strata-facet-panel",
+  ) as FacetPanelElement;
   panel.facets = [
     {
       name: "status",
@@ -31,9 +33,10 @@ async function mount() {
   document.body.append(panel);
   await panel.updateComplete;
   await Promise.all(
-    [...(panel.shadowRoot?.querySelectorAll("strata-checkbox") ?? [])].map((checkbox) =>
-      (checkbox as HTMLElement & { updateComplete: Promise<unknown> })
-        .updateComplete,
+    [...(panel.shadowRoot?.querySelectorAll("strata-checkbox") ?? [])].map(
+      (checkbox) =>
+        (checkbox as HTMLElement & { updateComplete: Promise<unknown> })
+          .updateComplete,
     ),
   );
   return panel;
@@ -58,9 +61,9 @@ describe("strata-facet-panel", () => {
     const panel = await mount();
     const changes = vi.fn();
     panel.addEventListener("strata-change", changes);
-    const checkbox = panel.shadowRoot?.querySelector("strata-checkbox") as HTMLElement & {
-      updateComplete: Promise<unknown>;
-    };
+    const checkbox = panel.shadowRoot?.querySelector(
+      "strata-checkbox",
+    ) as HTMLElement & { updateComplete: Promise<unknown> };
     checkbox.shadowRoot?.querySelector<HTMLInputElement>("input")?.click();
     await checkbox.updateComplete;
     await panel.updateComplete;
@@ -83,13 +86,17 @@ describe("strata-facet-panel", () => {
       ) as HTMLElement & { updateComplete: Promise<unknown> };
 
     for (const value of ["draft", "published"]) {
-      checkbox(value).shadowRoot?.querySelector<HTMLInputElement>("input")?.click();
+      checkbox(value)
+        .shadowRoot?.querySelector<HTMLInputElement>("input")
+        ?.click();
       await checkbox(value).updateComplete;
       await panel.updateComplete;
     }
     expect(panel.selected.status).toEqual(["draft", "published"]);
 
-    checkbox("draft").shadowRoot?.querySelector<HTMLInputElement>("input")?.click();
+    checkbox("draft")
+      .shadowRoot?.querySelector<HTMLInputElement>("input")
+      ?.click();
     await checkbox("draft").updateComplete;
     await panel.updateComplete;
     expect(panel.selected.status).toEqual(["published"]);
@@ -100,7 +107,9 @@ describe("strata-facet-panel", () => {
     const panel = await mount();
     panel.setAttribute("action", "javascript:alert(1)");
     await panel.updateComplete;
-    expect(panel.shadowRoot?.querySelector("form")?.getAttribute("action")).toBe("");
+    expect(
+      panel.shadowRoot?.querySelector("form")?.getAttribute("action"),
+    ).toBe("");
     panel.remove();
   });
 });
