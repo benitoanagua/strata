@@ -67,6 +67,15 @@ describe("Quick view story manifest", () => {
     }
   });
 
+  it("keeps ViewerSettings to one closed default quick-view story", () => {
+    const viewerSettings = catalog.find((entry) => entry.id === "viewer-settings")!;
+    const stories = createStoryManifest(viewerSettings);
+
+    expect(stories).toHaveLength(1);
+    expect(stories[0]?.id).toBe("default");
+    expect(stories[0]?.args.open).toBe(false);
+  });
+
   it("keeps behavior-driven alert modes out of static quick-view cards", () => {
     const alert = catalog.find((entry) => entry.id === "alert")!;
     const stories = createStoryManifest(alert);

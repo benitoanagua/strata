@@ -51,6 +51,9 @@ export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
   // Popover quick-view cards mount the real closed trigger; an "Open · On"
   // thumbnail would float an open panel over the gallery.
   popover: ["open"],
+  // ViewerSettings is a low-frequency utility: keep one canonical quick view.
+  // Never generate an "Open · On" card that floats over the gallery.
+  "viewer-settings": ["theme", "surface", "viewport", "motion", "open"],
   // Avatar's behavior is explained through curated resolution stories; the
   // raw variant/size option matrix would duplicate them.
   avatar: ["variant", "size"],
