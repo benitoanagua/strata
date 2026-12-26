@@ -28,18 +28,31 @@ describe("strata-viewer-settings", () => {
     const btn = toggle(el);
     expect(btn).toBeTruthy();
     expect(btn.getAttribute("aria-expanded")).toBe("false");
-    const panel = el.shadowRoot?.querySelector(".vs-panel");
-    expect(panel?.hasAttribute("hidden")).toBe(true);
+    const popover = el.shadowRoot?.querySelector("strata-popover") as HTMLElement & {
+      open: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    await popover.updateComplete;
+    expect(
+      popover.shadowRoot?.querySelector(".strata-popover")?.hasAttribute("hidden"),
+    ).toBe(true);
     el.remove();
   });
 
   it("opens the panel and shows the four settings", async () => {
     const el = await mount();
+    const popover = el.shadowRoot?.querySelector("strata-popover") as HTMLElement & {
+      open: boolean;
+      updateComplete: Promise<unknown>;
+    };
     toggle(el).click();
+    await popover.updateComplete;
     await el.updateComplete;
+    expect(popover.open).toBe(true);
     expect(toggle(el).getAttribute("aria-expanded")).toBe("true");
-    const panel = el.shadowRoot?.querySelector(".vs-panel");
-    expect(panel?.hasAttribute("hidden")).toBe(false);
+    expect(
+      popover.shadowRoot?.querySelector(".strata-popover")?.hasAttribute("hidden"),
+    ).toBe(false);
     const selects = el.shadowRoot?.querySelectorAll("strata-select");
     expect(selects).toHaveLength(4);
     for (const select of selects ?? []) {
@@ -79,11 +92,13 @@ describe("strata-viewer-settings", () => {
     const el = await mount();
     toggle(el).click();
     await el.updateComplete;
-    el.shadowRoot
-      ?.querySelector(".viewer-settings")
-      ?.dispatchEvent(
-        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-      );
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    const popover = el.shadowRoot?.querySelector("strata-popover") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    await popover.updateComplete;
     await el.updateComplete;
     expect(toggle(el).getAttribute("aria-expanded")).toBe("false");
     el.remove();
@@ -92,8 +107,12 @@ describe("strata-viewer-settings", () => {
   it("closes on outside pointerdown and removes the listener on disconnect", async () => {
     const el = await mount();
     toggle(el).click();
-    await el.updateComplete;
+    const popover = el.shadowRoot?.querySelector("strata-popover") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    await popover.updateComplete;
     document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await popover.updateComplete;
     await el.updateComplete;
     expect(toggle(el).getAttribute("aria-expanded")).toBe("false");
     // Re-open then disconnect: no leaked listeners throw.
