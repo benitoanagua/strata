@@ -31,7 +31,7 @@ async function mount() {
   document.body.append(panel);
   await panel.updateComplete;
   await Promise.all(
-    [...panel.querySelectorAll("strata-checkbox")].map((checkbox) =>
+    [...panel.shadowRoot?.querySelectorAll("strata-checkbox")].map((checkbox) =>
       (checkbox as HTMLElement & { updateComplete: Promise<unknown> })
         .updateComplete,
     ),
@@ -47,9 +47,9 @@ describe("strata-facet-panel", () => {
   it("renders semantic fieldsets and checkbox options", async () => {
     const panel = await mount();
     expect(panel.shadowRoot?.querySelector("form[aria-label]")).toBeTruthy();
-    expect(panel.querySelectorAll("fieldset")).toHaveLength(2);
+    expect(panel.shadowRoot?.querySelectorAll("fieldset")).toHaveLength(2);
     expect(panel.querySelectorAll("strata-checkbox")).toHaveLength(3);
-    expect(panel.textContent).toContain("Draft");
+    expect(panel.shadowRoot?.textContent).toContain("Draft");
     expect(panel.textContent).toContain("Published");
     panel.remove();
   });
@@ -58,7 +58,7 @@ describe("strata-facet-panel", () => {
     const panel = await mount();
     const changes = vi.fn();
     panel.addEventListener("strata-change", changes);
-    const checkbox = panel.querySelector("strata-checkbox") as HTMLElement & {
+    const checkbox = panel.shadowRoot?.querySelector("strata-checkbox") as HTMLElement & {
       updateComplete: Promise<unknown>;
     };
     checkbox.shadowRoot?.querySelector<HTMLInputElement>("input")?.click();
@@ -78,7 +78,7 @@ describe("strata-facet-panel", () => {
   it("supports toggling multiple values and removing a selected value", async () => {
     const panel = await mount();
     const checkbox = (value: string) =>
-      [...panel.querySelectorAll("strata-checkbox")].find(
+      [...(panel.shadowRoot?.querySelectorAll("strata-checkbox") ?? [])].find(
         (item) => item.getAttribute("value") === value,
       ) as HTMLElement & { updateComplete: Promise<unknown> };
 
