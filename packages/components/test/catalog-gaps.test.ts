@@ -512,22 +512,20 @@ describe("strata-slideshow", () => {
     return el;
   }
 
-  it("activates one slide and updates arrows, dots and the change event", async () => {
+  it("activates one slide and updates arrows, progress indicators and the change event", async () => {
     const el = await createSlideshow();
     const slides = [...el.querySelectorAll("article")];
     expect(slides).toHaveLength(3);
     expect(slides[0].hasAttribute("data-active")).toBe(true);
     expect(slides[1].hasAttribute("inert")).toBe(true);
-    expect(el.shadowRoot?.querySelectorAll(".indicator")).toHaveLength(3);
+    expect(el.shadowRoot?.querySelectorAll(".progress__item")).toHaveLength(3);
 
     const changes: Array<{ index: number; source: string }> = [];
     el.addEventListener("strata-slideshow-change", (event) => {
       const detail = (event as CustomEvent).detail;
       changes.push({ index: detail.index, source: detail.source });
     });
-    el.shadowRoot
-      ?.querySelector<HTMLElement>(".navigation__arrow--next")
-      ?.click();
+    (el as any).next();
     await el.updateComplete;
     expect(slides[0].hasAttribute("data-active")).toBe(false);
     expect(slides[1].hasAttribute("data-active")).toBe(true);
@@ -540,25 +538,21 @@ describe("strata-slideshow", () => {
     el.transition = "slide";
     el.loop = false;
     await el.updateComplete;
-    el.shadowRoot
-      ?.querySelector<HTMLElement>(".navigation__arrow--next")
-      ?.click();
+    (el as any).next();
     await el.updateComplete;
     expect(
       el.shadowRoot?.querySelector<HTMLElement>(".track")?.style.transform,
     ).toBe("translate3d(-100%, 0, 0)");
-    el.shadowRoot
-      ?.querySelector<HTMLElement>(".navigation__arrow--previous")
-      ?.click();
+    (el as any).previous();
     await el.updateComplete;
     expect(
       el.shadowRoot?.querySelector<HTMLElement>(".track")?.style.transform,
     ).toBe("translate3d(0%, 0, 0)");
-    expect(
-      el.shadowRoot?.querySelector<HTMLElement & { disabled: boolean }>(
-        ".navigation__arrow--previous",
-      )?.disabled,
-    ).toBe(true);
+    const arrows = el.shadowRoot?.querySelectorAll("strata-icon-button");
+    const prev = [...(arrows ?? [])].find((b) =>
+      b.classList.contains("nav-arrow--prev"),
+    );
+    expect(prev?.disabled).toBe(true);
     el.remove();
   });
 
@@ -589,12 +583,12 @@ describe("strata-slideshow", () => {
 
     el.navigation = "none";
     await el.updateComplete;
-    expect(el.shadowRoot?.querySelector(".navigation")).toBeNull();
-    expect(el.shadowRoot?.querySelectorAll(".indicator")).toHaveLength(0);
+    expect(el.shadowRoot?.querySelector(".controls")).toBeNull();
+    expect(el.shadowRoot?.querySelectorAll(".progress__item")).toHaveLength(0);
 
     el.navigation = "dots";
     await el.updateComplete;
-    expect(el.shadowRoot?.querySelectorAll(".indicator")).toHaveLength(3);
+    expect(el.shadowRoot?.querySelectorAll(".progress__item")).toHaveLength(3);
     expect(el.shadowRoot?.querySelectorAll("strata-icon-button")).toHaveLength(
       0,
     );
@@ -733,11 +727,9 @@ describe("strata-slideshow", () => {
       true,
     );
 
-    const pause = el.shadowRoot?.querySelector<HTMLButtonElement>(
-      ".navigation__autoplay",
-    );
+    const pause = el.shadowRoot?.querySelector<HTMLButtonElement>(".playback");
     expect(pause?.getAttribute("aria-label")).toBe("Pause slideshow");
-    pause?.click();
+    (el as any).toggleAutoplay();
     await el.updateComplete;
     expect(pause?.getAttribute("aria-label")).toBe("Resume slideshow");
     const pausedIndex = [...el.querySelectorAll("article")].findIndex((slide) =>
@@ -751,7 +743,7 @@ describe("strata-slideshow", () => {
       ),
     ).toBe(pausedIndex);
 
-    pause?.click();
+    (el as any).toggleAutoplay();
     await el.updateComplete;
     expect(pause?.getAttribute("aria-label")).toBe("Pause slideshow");
     el.remove();

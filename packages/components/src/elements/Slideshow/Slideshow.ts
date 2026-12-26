@@ -423,6 +423,8 @@ export class StrataSlideshow extends LitElement {
     this.syncAutoplay();
   };
 
+  /** All navigation lives inside the image viewport — there is no external
+   *  control area and no reserved space for controls that are not rendered. */
   private renderNavigation() {
     if (this.navigation === "none" || this.count < 2) return html``;
 
@@ -430,26 +432,11 @@ export class StrataSlideshow extends LitElement {
     const showDots =
       this.navigation === "dots" || this.navigation === "arrows-dots";
 
-    return html`<nav
-      class="navigation"
-      aria-label=${strataTranslate(this, "media.galleryNavigation")}
-    >
-      ${
-        showArrows
-          ? html`<strata-icon-button
-              size="small"
-              class="navigation__arrow navigation__arrow--previous"
-              label=${strataTranslate(this, "media.previousSlide")}
-              icon="carbon:arrow-left"
-              ?disabled=${!this.loop && this.index === 0}
-              @click=${this.previous}
-            ></strata-icon-button>`
-          : html``
-      }
+    return html`<div class="controls">
       ${
         showDots
           ? html`<div
-              class="indicators"
+              class="progress"
               role="group"
               aria-label=${strataTranslate(this, "media.chooseSlide")}
             >
@@ -458,7 +445,7 @@ export class StrataSlideshow extends LitElement {
                 (_, position) => html`
                   <button
                     type="button"
-                    class="indicator"
+                    class="progress__item"
                     ?data-active=${position === this.index}
                     aria-label=${strataTranslate(this, "media.goToSlide", {
                       index: position + 1,
@@ -476,7 +463,19 @@ export class StrataSlideshow extends LitElement {
         showArrows
           ? html`<strata-icon-button
               size="small"
-              class="navigation__arrow navigation__arrow--next"
+              class="nav-arrow nav-arrow--prev"
+              label=${strataTranslate(this, "media.previousSlide")}
+              icon="carbon:arrow-left"
+              ?disabled=${!this.loop && this.index === 0}
+              @click=${this.previous}
+            ></strata-icon-button>`
+          : html``
+      }
+      ${
+        showArrows
+          ? html`<strata-icon-button
+              size="small"
+              class="nav-arrow nav-arrow--next"
               label=${strataTranslate(this, "media.nextSlide")}
               icon="carbon:arrow-right"
               ?disabled=${!this.loop && this.index === this.maxIndex}
@@ -488,7 +487,7 @@ export class StrataSlideshow extends LitElement {
         this.autoPlay && this.count > 1
           ? html`<button
               type="button"
-              class="navigation__autoplay"
+              class="playback"
               aria-label=${
                 this.autoplayPaused
                   ? strataTranslate(this, "media.resumeSlideshow")
@@ -496,15 +495,15 @@ export class StrataSlideshow extends LitElement {
               }
               @click=${this.toggleAutoplay}
             >
-              ${
-                this.autoplayPaused
-                  ? strataTranslate(this, "common.play")
-                  : strataTranslate(this, "common.pause")
-              }
+              <iconify-icon
+                class="playback__icon"
+                icon=${this.autoplayPaused ? "carbon:play" : "carbon:pause"}
+                aria-hidden="true"
+              ></iconify-icon>
             </button>`
           : html``
       }
-    </nav>`;
+    </div>`;
   }
 
   render() {
@@ -525,8 +524,8 @@ export class StrataSlideshow extends LitElement {
         @lostpointercapture=${this.onPointerCancel}
       >
         <div class="track"><slot @slotchange=${this.refresh}></slot></div>
+        ${this.renderNavigation()}
       </div>
-      ${this.renderNavigation()}
     </section>`;
   }
 }

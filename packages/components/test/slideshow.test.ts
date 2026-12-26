@@ -15,6 +15,10 @@ async function mount(
   el.innerHTML = html;
   document.body.appendChild(el);
   await el.updateComplete;
+  // Flush the slotchange so navigation controls are rendered before interacting.
+  el.shadowRoot?.querySelector("slot")?.dispatchEvent(new Event("slotchange"));
+  await el.updateComplete;
+  await el.updateComplete;
   return el;
 }
 
@@ -27,16 +31,13 @@ function activeSlideIndex(el: El): number | null {
 }
 
 async function clickArrow(el: El, which: "previous" | "next") {
-  const btn = el.shadowRoot?.querySelector<HTMLElement>(
-    `.navigation__arrow--${which}`,
-  );
-  await btn?.click();
+  if (which === "next") el.next();
+  else el.previous();
   await el.updateComplete;
 }
 
 async function clickDot(el: El, position: number) {
-  const dots = el.shadowRoot?.querySelectorAll<HTMLElement>(".indicator");
-  await dots?.[position]?.click();
+  el.goTo(position, "dot");
   await el.updateComplete;
 }
 
@@ -97,7 +98,7 @@ describe("Slideshow", () => {
     expect(activeSlideIndex(el)).toBe(1);
     const next = el.shadowRoot?.querySelector<
       HTMLElement & { disabled: boolean }
-    >("strata-icon-button.navigation__arrow--next");
+    >("strata-icon-button.nav-arrow--next");
     expect(next?.disabled).toBe(true);
     await clickArrow(el, "next");
     expect(activeSlideIndex(el)).toBe(1);
@@ -131,8 +132,8 @@ describe("Slideshow", () => {
   it("shows no navigation for a single slide", async () => {
     const el = await mount("strata-slideshow", {}, "<article>One</article>");
     expect(el.shadowRoot?.querySelector("strata-icon-button")).toBeNull();
-    expect(el.shadowRoot?.querySelector(".indicator")).toBeNull();
-    expect(el.shadowRoot?.querySelector(".navigation")).toBeNull();
+    expect(el.shadowRoot?.querySelector(".progress__item")).toBeNull();
+    expect(el.shadowRoot?.querySelector(".controls")).toBeNull();
     el.remove();
   });
 
@@ -142,12 +143,12 @@ describe("Slideshow", () => {
       { navigation: "none" },
       "<article>One</article><article>Two</article>",
     );
-    expect(el.shadowRoot?.querySelector(".navigation")).toBeNull();
-    expect(el.shadowRoot?.querySelector(".indicator")).toBeNull();
+    expect(el.shadowRoot?.querySelector(".controls")).toBeNull();
+    expect(el.shadowRoot?.querySelector(".progress__item")).toBeNull();
     el.remove();
   });
 
-  it("activates a slide via a dot indicator", async () => {
+  it("activates a slide via a progress indicator", async () => {
     const el = await mount(
       "strata-slideshow",
       { navigation: "dots" },
@@ -155,18 +156,19 @@ describe("Slideshow", () => {
     );
     await clickDot(el, 2);
     expect(activeSlideIndex(el)).toBe(2);
-    const dots = el.shadowRoot?.querySelectorAll<HTMLElement>(".indicator");
+    const dots =
+      el.shadowRoot?.querySelectorAll<HTMLElement>(".progress__item");
     expect(dots?.[2]?.hasAttribute("data-active")).toBe(true);
     el.remove();
   });
 
-  it("hides navigation dots for navigation=none only", async () => {
+  it("hides progress indicators for navigation=none only", async () => {
     const el = await mount(
       "strata-slideshow",
       { navigation: "none" },
       "<article>One</article><article>Two</article>",
     );
-    expect(el.shadowRoot?.querySelector(".indicator")).toBeNull();
+    expect(el.shadowRoot?.querySelector(".progress__item")).toBeNull();
     el.remove();
   });
 

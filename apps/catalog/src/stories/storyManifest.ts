@@ -130,14 +130,21 @@ const navigationStory = (
 
 /**
  * Editorial slideshow fixture: three slides sharing one realistic editorial
- * composition (image + eyebrow + headline + description) so the difference
- * between the navigation variants is the controls themselves, never the
- * content. Different image proportions exercise cover/contain fitting.
+ * composition (background image + eyebrow + headline + description) so the
+ * difference between the navigation variants is the controls themselves,
+ * never the content. Different image proportions exercise cover/contain
+ * fitting. The background image is supplied inline per slide; the component
+ * renders it full-cover with a semantic surface fallback when absent.
  */
 const slideshowSlides = () =>
-  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:linear-gradient(135deg,#e7d8cc 0%,#d9c4b0 100%)"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Landscape</small><h2 class="slide-heading" style="margin:0 0 8px 0">A wider view</h2><p class="slide-description" style="margin:0">One story takes the full stage.</p></article>' +
-  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:linear-gradient(135deg,#d8e2dc 0%,#b8c4b8 100%)"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Panoramic</small><h2 class="slide-heading" style="margin:0 0 8px 0">Beyond the horizon</h2><p class="slide-description" style="margin:0">Move between complete visual compositions.</p></article>' +
-  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:linear-gradient(135deg,#e3d5ca 0%,#c9b7a6 100%)"><div class="slide-overlay"></div><small class="slide-eyebrow">03 / Square</small><h2 class="slide-heading" style="margin:0 0 8px 0">A tighter frame</h2><p class="slide-description" style="margin:0">Editorial imagery with clear navigation.</p></article>';
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Landscape</small><h2 class="slide-heading" style="margin:0 0 8px 0">A wider view</h2><p class="slide-description" style="margin:0">One story takes the full stage.</p></article>' +
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Panoramic</small><h2 class="slide-heading" style="margin:0 0 8px 0">Beyond the horizon</h2><p class="slide-description" style="margin:0">Move between complete visual compositions.</p></article>' +
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">03 / Square</small><h2 class="slide-heading" style="margin:0 0 8px 0">A tighter frame</h2><p class="slide-description" style="margin:0">Editorial imagery with clear navigation.</p></article>';
+
+/** Slideshow fixture with no image — a solid semantic background fallback. */
+const slideshowSolidSlides = () =>
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:var(--strata-color-surface-subtle)"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Fallback</small><h2 class="slide-heading" style="margin:0 0 8px 0">Without an image</h2><p class="slide-description" style="margin:0">The semantic surface preserves the composition.</p></article>' +
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:var(--strata-color-surface-subtle)"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Solid</small><h2 class="slide-heading" style="margin:0 0 8px 0">Same structure</h2><p class="slide-description" style="margin:0">Controls behave identically with or without an image.</p></article>';
 
 const slideshowStory = (
   id: string,
@@ -1601,6 +1608,67 @@ const curated: Record<string, CatalogStory[]> = {
         `<div style="max-width:1200px;padding:24px"><div style="width:340px;border:1px dashed var(--strata-color-border-subtle);border-radius:var(--strata-radius-medium);padding:8px"><strata-slideshow navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
         slideshowSlides() +
         `</strata-slideshow></div></div>`,
+    },
+    // Slideshow · Composition · Solid-color fallback — no image.
+    {
+      id: "slideshow-solid-fallback",
+      title: "Slideshow · Fallback · Solid color",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSolidSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Slideshow · Composition · Long editorial content.
+    {
+      id: "slideshow-long-content",
+      title: "Slideshow · Long content",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="dots" transition="fade" aspect-ratio="16 / 9">` +
+        '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Feature</small><h2 class="slide-heading" style="margin:0 0 8px 0">A longer editorial statement</h2><p class="slide-description" style="margin:0">This description is deliberately longer to confirm that the composition holds without distortion: the text wraps within the editorial measure, the background image stays covered, and the progress indicators remain fixed at the top of the canvas regardless of content length.</p></article>' +
+        '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Brief</small><h2 class="slide-heading" style="margin:0 0 8px 0">Short</h2><p class="slide-description" style="margin:0">Brief copy.</p></article>' +
+        `</strata-slideshow></div>`,
+    },
+    // Slideshow · Behavior · Loop enabled — continuous wrap.
+    {
+      id: "slideshow-loop",
+      title: "Slideshow · Loop · On",
+      group: "Behavior" as StoryGroup,
+      args: { loop: true, navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow loop navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Slideshow · Behavior · Autoplay enabled — advances automatically.
+    {
+      id: "slideshow-autoplay",
+      title: "Slideshow · Autoplay · On",
+      group: "Behavior" as StoryGroup,
+      args: { autoPlay: true, interval: 3000, navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow auto-play navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Slideshow · Behavior · Single slide — no unnecessary navigation.
+    {
+      id: "slideshow-single-slide",
+      title: "Slideshow · Single slide",
+      group: "Behavior" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
+        '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Only</small><h2 class="slide-heading" style="margin:0 0 8px 0">One story</h2><p class="slide-description" style="margin:0">A single slide renders no navigation.</p></article>' +
+        `</strata-slideshow></div>`,
     },
   ],
 

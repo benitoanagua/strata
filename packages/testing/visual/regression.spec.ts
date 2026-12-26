@@ -243,14 +243,20 @@ test.describe("STRATA responsive layout", () => {
         ?.querySelector("slot")
         ?.dispatchEvent(new Event("slotchange"));
       await slideshow.updateComplete;
-      await new Promise((resolve) =>
-        requestAnimationFrame(() => resolve(null)),
+      await customElements.whenDefined("strata-icon-button");
+      // Wait for the arrow controls to render inside the viewport.
+      let arrows = slideshow.shadowRoot?.querySelectorAll(
+        "strata-icon-button",
       );
+      for (let i = 0; !arrows || arrows.length < 2 && i < 50; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        arrows = slideshow.shadowRoot?.querySelectorAll(
+          "strata-icon-button",
+        );
+      }
+      const arrow = arrows?.[1] as HTMLElement;
       const viewport = slideshow.shadowRoot?.querySelector(
         ".viewport",
-      ) as HTMLElement;
-      const arrow = slideshow.shadowRoot?.querySelector(
-        "strata-icon-button.navigation__arrow--next",
       ) as HTMLElement;
       const slide = slideshow.querySelector("article") as HTMLElement;
       const desktop = {
@@ -267,7 +273,7 @@ test.describe("STRATA responsive layout", () => {
       slideshow.navigation = "none";
       await slideshow.updateComplete;
       const navigationHidden =
-        !slideshow.shadowRoot?.querySelector(".navigation");
+        !slideshow.shadowRoot?.querySelector(".controls");
       slideshow.remove();
       return { desktop, mobileArrowWidth, navigationHidden };
     });
