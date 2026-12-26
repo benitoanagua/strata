@@ -15,6 +15,20 @@ import "../Select/Select.js";
 
 type SettingKey = keyof ViewerSettingsValue;
 
+const SETTING_OPTIONS: Record<SettingKey, readonly string[]> = {
+  theme: ["system", "light", "dark"],
+  surface: ["auto", "light", "dark", "grid"],
+  viewport: ["desktop", "tablet", "mobile"],
+  motion: ["system", "reduced"],
+};
+
+const SETTING_DEFAULTS: ViewerSettingsValue = {
+  theme: "system",
+  surface: "auto",
+  viewport: "desktop",
+  motion: "system",
+};
+
 /**
  * Generic viewer/canvas settings control. Composes the shared Popover and
  * Select components for theme, surface, viewport and motion preferences.
@@ -41,12 +55,23 @@ export class StrataViewerSettings extends LitElement {
   @property({ type: Boolean, reflect: true }) open = false;
 
   settings(): ViewerSettingsValue {
+    // Properties can be assigned from JavaScript as well as attributes.
+    // Never publish an unsupported value to consumers.
     return {
-      theme: this.theme,
-      surface: this.surface,
-      viewport: this.viewport,
-      motion: this.motion,
+      theme: this.validValue("theme", this.theme),
+      surface: this.validValue("surface", this.surface),
+      viewport: this.validValue("viewport", this.viewport),
+      motion: this.validValue("motion", this.motion),
     };
+  }
+
+  private validValue<K extends SettingKey>(
+    key: K,
+    value: string,
+  ): ViewerSettingsValue[K] {
+    return (SETTING_OPTIONS[key].includes(value)
+      ? value
+      : SETTING_DEFAULTS[key]) as ViewerSettingsValue[K];
   }
 
   private get accessibleLabel() {
@@ -65,7 +90,10 @@ export class StrataViewerSettings extends LitElement {
     // Consumers receive one normalized event with the complete settings value.
     event.stopPropagation();
     const value = (event as CustomEvent<{ value: string }>).detail?.value;
-    if (typeof value !== "string") return;
+    if (
+      typeof value !== "string" ||
+      !SETTING_OPTIONS[key].includes(value)
+    ) return;
     (this as unknown as Record<SettingKey, string>)[key] = value;
     this.dispatchEvent(
       new CustomEvent("strata-change", {
@@ -112,22 +140,22 @@ export class StrataViewerSettings extends LitElement {
           ${this.setting(
             "theme",
             strataTranslate(this, "control.settingTheme"),
-            ["system", "light", "dark"],
+            SETTING_OPTIONS.theme,
           )}
           ${this.setting(
             "surface",
             strataTranslate(this, "control.settingSurface"),
-            ["auto", "light", "dark", "grid"],
+            SETTING_OPTIONS.surface,
           )}
           ${this.setting(
             "viewport",
             strataTranslate(this, "control.settingViewport"),
-            ["desktop", "tablet", "mobile"],
+            SETTING_OPTIONS.viewport,
           )}
           ${this.setting(
             "motion",
             strataTranslate(this, "control.settingMotion"),
-            ["system", "reduced"],
+            SETTING_OPTIONS.motion,
           )}
         </div>
       </strata-popover>
