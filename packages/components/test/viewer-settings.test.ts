@@ -142,7 +142,9 @@ describe("strata-viewer-settings", () => {
     );
   });
 
-  it("keeps the panel open when pointerdown lands in a select floating layer", async () => {
+  it(
+    "keeps the panel open when pointerdown lands in a select floating layer",
+    async () => {
     const element = await mount();
     const popover = popoverOf(element);
     toggle(element).click();
@@ -166,6 +168,7 @@ describe("strata-viewer-settings", () => {
     await element.updateComplete;
 
     expect(toggle(element).getAttribute("aria-expanded")).toBe("true");
-    element.remove();
-  });
+      element.remove();
+    },
+  );
 });
