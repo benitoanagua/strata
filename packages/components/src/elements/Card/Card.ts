@@ -164,6 +164,8 @@ export class StrataCard extends BaseClass {
     const url = safeHref(this.url);
     const authorUrl = safeHref(this.author_url);
     const tagUrl = safeHref(this.tag_url);
+    const featureImage = safeHref(this.feature_image);
+    const authorProfileImage = safeHref(this.author_profile_image);
     return html`
       <div class="${this.getCardClasses()}">
         <div class="strata-card__container ${this.getFlexClass()}">
@@ -171,13 +173,13 @@ export class StrataCard extends BaseClass {
             this.feature_image
               ? html`
                   <figure class="strata-card__figure ${this.getFigureClass()}">
-                    <a href="${url}">
+                    ${url ? html`<a href="${url}">` : ""}
                       <img
-                        src="${this.feature_image}"
+                        src="${featureImage}"
                         alt="${this.title}"
                         class="${this.getImageClasses()} ${this.monochrome ? "strata-card__image--monochrome" : ""}"
                       />
-                    </a>
+                    ${url ? html`</a>` : ""}
                   </figure>
                 `
               : ""
@@ -205,7 +207,7 @@ export class StrataCard extends BaseClass {
                                   size="small"
                                   variant="photo"
                                   label=${this.author_name}
-                                  src=${this.author_profile_image}
+                                  src=${authorProfileImage}
                                   aria-hidden="true"
                                 ></strata-avatar>
                                 ${authorUrl ? html`<a href="${authorUrl}" class="strata-card__author-link">${this.author_name}</a>` : html`<span class="strata-card__author-link">${this.author_name}</span>`}
@@ -218,9 +220,10 @@ export class StrataCard extends BaseClass {
                 : ""
             }
 
-            <a href="${url}" class="strata-card__title-link">
-              ${this.renderTitle()}
-            </a>
+            ${url
+              ? html`<a href="${url}" class="strata-card__title-link">${this.renderTitle()}</a>`
+              : html`<div class="strata-card__title-link">${this.renderTitle()}</div>`
+            }
 
             ${
               this.excerpt
