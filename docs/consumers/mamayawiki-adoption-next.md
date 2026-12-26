@@ -7,12 +7,30 @@ This document maps host views to existing STRATA presentation capabilities. It d
 | Dashboard / home   | `strata-stat-group` + `strata-stat`, `strata-entry`, `strata-audit-event`, `strata-badge`                                                                                                                | Pending counts, oldest proposal and review backlog queries; authorization and URLs |
 | Article            | `strata-toc`, `strata-references`, `strata-prose`, `strata-correction`, `strata-code-block`                                                                                                              | Markdown parsing, sanitization, canonical source and server-rendered article HTML  |
 | AI proposal review | `strata-provenance`, `strata-copy-field`, `strata-review-checklist`, `strata-diff`, host action toolbar                                                                                                  | AI provenance, review policy, optimistic concurrency, approval and persistence     |
-| History            | `strata-timeline` + `strata-diff`                                                                                                                                                                        | Canonical order, version metadata, audit retention                                 |
+| History            | `strata-timeline` + host-controlled version selection + `strata-diff` + host action controls                                                                                                            | Canonical order, version IDs, permissions, restore/preview, concurrency and audit retention |
 | Search             | `strata-search-result`, `strata-cursor-pagination`, `strata-facet-panel`                                                                                                                                 | Ranking, filters, cursor calculation and access filtering                          |
+| Authentication     | `strata-auth-card` + existing form-associated controls                                                                                                                                                    | Identity provider, authentication, authorization and redirect policy               |
+| Organization switch| Compact: `strata-popover` + `strata-menu` + `strata-menu-item`; full page: `strata-entry` + server-rendered POST form + `strata-button`                                                       | Membership filtering, active organization, antiforgery, authorization and switching endpoint |
 | Editor             | `strata-editor-frame`                                                                                                                                                                                    | Draft state, save endpoint, dirty guard policy, server preview and shortcuts       |
 | Audit              | `strata-audit-event`                                                                                                                                                                                     | Immutable event creation, access control and retention                             |
 | Forms              | Existing form-associated STRATA controls + `StrataFormTagHelper` (`asp-for` → name/label/required/value, ModelState → `error`/`error-message`; registered via `@addTagHelper *, StrataDesignSystem.Web`) | Model binding, ModelState, antiforgery, validation and authorization               |
 | Asset delivery     | ASP.NET static web asset bundle; `strata-wiki.js` (wiki profile only, ~112 kB vs ~659 kB) is shipped and listed in `manifest.json` `profiles.wiki`                                                       | Deployment, CSP headers and version pinning                                        |
+
+## History and version-selection contract
+
+The history view is a host-owned composition, not a new STRATA version manager:
+
+1. The host supplies the canonical, authorized event/version list to `strata-timeline`.
+2. The host owns the selected version ID and renders selection state; Timeline remains a chronological presentation component.
+3. The host supplies the chosen comparison payload to `strata-diff`. Diff compares content; it does not resolve version identity or infer editorial block semantics.
+4. Preview and restore actions are ordinary host controls/forms. The host validates permissions, current version/concurrency tokens and persists the action.
+5. The host records the resulting audit event and refreshes the timeline.
+
+Do not add version persistence, restoration or authorization behavior to Timeline or Diff.
+
+## Organization-switching contract
+
+Do not introduce a ContextSwitcher wrapper around Select. For a compact quick switch, compose Popover + Menu + MenuItem and submit a host-owned navigation/form action. For a full organization list, use Entry rows in a server-rendered page with POST forms and Button. The server must filter the options to organizations the current user may access, validate the requested organization, apply antiforgery and redirect after success. STRATA receives only authorized display data and URLs; it never decides membership or authorization.
 
 ## Content safety
 
