@@ -145,6 +145,7 @@ describe("strata-audit-event", () => {
       correlationId: "corr-456",
     });
     el.setAttribute("lang", "es");
+    el.requestUpdate();
     await el.updateComplete;
     const labels = [...(el.shadowRoot?.querySelectorAll(".meta-label") ?? [])]
       .map((node) => node.textContent?.trim());
