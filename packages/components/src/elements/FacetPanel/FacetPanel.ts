@@ -69,8 +69,9 @@ export class StrataFacetPanel extends StrataElement {
     const facets = arrayProp<StrataFacet>(this.facets);
     return html`<form
       action=${action || ""}
-      method=${this.method}
+      method=${this.method === "post" ? "post" : "get"}
       aria-label=${this.label || this.t("control.filter")}
+      @submit=${this.handleSubmit}
     >
       ${facets.map(
         (f) =>
@@ -82,6 +83,7 @@ export class StrataFacetPanel extends StrataElement {
                 name=${f.name}
                 value=${o.value}
                 ?checked=${checked}
+                @strata-input=${this.stopChildEvent}
                 @strata-change=${(event: Event) => this.toggleOption(f.name, o.value, event)}
               >
                 ${o.label}
@@ -104,11 +106,32 @@ export class StrataFacetPanel extends StrataElement {
     </form>`;
   }
 
+  private stopChildEvent(event: Event) {
+    // Child input/change events are implementation details; consumers listen
+    // to the panel's single aggregate strata-change event.
+    event.stopPropagation();
+  }
+
+  private handleSubmit(event: Event) {
+    // A missing/unsafe action must never fall through to the current page URL.
+    if (!safeHref(this.action)) event.preventDefault();
+    this.dispatchEvent(
+      new CustomEvent("strata-submit", {
+        bubbles: true,
+        composed: true,
+        detail: { selected: { ...this.selected } },
+      }),
+    );
+  }
+
   private toggleOption(facetName: string, value: string, event: Event) {
     // Checkbox emits a bubbling change event; the panel normalizes it into
     // one aggregate event so consumers never receive both child and parent.
     event.stopPropagation();
-    const selected = new Set(this.selected[facetName] || []);
+    const current = Object.prototype.hasOwnProperty.call(this.selected, facetName)
+      ? this.selected[facetName]
+      : [];
+    const selected = new Set(Array.isArray(current) ? current : []);
     if (selected.has(value)) selected.delete(value);
     else selected.add(value);
     this.selected = { ...this.selected, [facetName]: [...selected] };
