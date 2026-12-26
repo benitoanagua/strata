@@ -145,29 +145,29 @@ describe("strata-viewer-settings", () => {
   it(
     "keeps the panel open when pointerdown lands in a select floating layer",
     async () => {
-    const element = await mount();
-    const popover = popoverOf(element);
-    toggle(element).click();
-    await popover.updateComplete;
-    const select = element.shadowRoot?.querySelector(
-      'strata-select[label="Theme"]',
-    ) as HTMLElement & { updateComplete: Promise<unknown> };
-
-    select.shadowRoot
-      ?.querySelector(".strata-select__trigger")
-      ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    await select.updateComplete;
-    const option = floatingLayerRoot(select)?.querySelector(
-      '[role="option"]',
-    ) as HTMLElement;
-    expect(option).toBeTruthy();
-    option.dispatchEvent(
-      new MouseEvent("pointerdown", { bubbles: true, composed: true }),
-    );
-    await popover.updateComplete;
-    await element.updateComplete;
-
-    expect(toggle(element).getAttribute("aria-expanded")).toBe("true");
+      const element = await mount();
+      const popover = popoverOf(element);
+      toggle(element).click();
+      await popover.updateComplete;
+      const select = element.shadowRoot?.querySelector(
+        'strata-select[label="Theme"]',
+      ) as HTMLElement & { updateComplete: Promise<unknown> };
+  
+      select.shadowRoot
+        ?.querySelector(".strata-select__trigger")
+        ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await select.updateComplete;
+      const option = floatingLayerRoot(select)?.querySelector(
+        '[role="option"]',
+      ) as HTMLElement;
+      expect(option).toBeTruthy();
+      option.dispatchEvent(
+        new MouseEvent("pointerdown", { bubbles: true, composed: true }),
+      );
+      await popover.updateComplete;
+      await element.updateComplete;
+  
+      expect(toggle(element).getAttribute("aria-expanded")).toBe("true");
       element.remove();
     },
   );
