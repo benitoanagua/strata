@@ -17,6 +17,21 @@ export interface StrataFacet {
   options: StrataFacetOption[];
 }
 
+// Nombres de propiedad reservados de Object.prototype. Usarlos como nombre de
+// facet no debe alterar el prototipo del objeto `selected` ni fallar al leer
+// la selección durante el render.
+const DANGEROUS_FACET_NAMES = new Set([
+  "__proto__",
+  "constructor",
+  "prototype",
+  "toString",
+  "valueOf",
+  "hasOwnProperty",
+  "isPrototypeOf",
+  "propertyIsEnumerable",
+  "toLocaleString",
+]);
+
 @customElement("strata-facet-panel")
 export class StrataFacetPanel extends StrataElement {
   static styles = [
@@ -64,6 +79,35 @@ export class StrataFacetPanel extends StrataElement {
   @property({ type: String }) action = "";
   @property({ type: String }) method: "get" | "post" = "get";
   @property({ type: String, attribute: "submit-label" }) submitLabel = "";
+  /** Lee los valores seleccionados de un facet de forma segura. Nunca expone
+   *  el prototipo de `selected` (por ejemplo, `__proto__`) ni valores que no
+   *  sean un array. */
+  private selectedValues(facetName: string): string[] {
+    const value = this.selected[facetName];
+    return Array.isArray(value) ? value : [];
+  }
+
+  private isValidFacet(value: unknown): value is StrataFacet {
+    if (value === null || typeof value !== "object") return false;
+    const entry = value as Record<string, unknown>;
+    const name = entry.name;
+    if (
+      typeof name !== "string" ||
+      name === "" ||
+      DANGEROUS_FACET_NAMES.has(name)
+    )
+      return false;
+    if (typeof entry.label !== "string") return false;
+    if (!Array.isArray(entry.options)) return false;
+    return true;
+  }
+
+  private isValidOption(value: unknown): value is StrataFacetOption {
+    if (value === null || typeof value !== "object") return false;
+    const entry = value as Record<string, unknown>;
+    return typeof entry.value === "string" && typeof entry.label === "string";
+  }
+
   render() {
     const action = safeHref(this.action);
     const facets = arrayProp<StrataFacet>(this.facets);
@@ -73,29 +117,33 @@ export class StrataFacetPanel extends StrataElement {
       aria-label=${this.label || this.t("control.filter")}
       @submit=${this.handleSubmit}
     >
-      ${facets.map(
-        (f) =>
-          html`<fieldset>
+      ${facets
+        .filter((f) => this.isValidFacet(f))
+        .map((f) => {
+          const selected = this.selectedValues(f.name);
+          return html`<fieldset>
             <legend>${f.label}</legend>
-            ${f.options.map((o) => {
-              const checked = (this.selected[f.name] || []).includes(o.value);
-              return html`<strata-checkbox
-                name=${f.name}
-                value=${o.value}
-                ?checked=${checked}
-                @strata-input=${this.stopChildEvent}
-                @strata-change=${(event: Event) => this.toggleOption(f.name, o.value, event)}
-              >
-                ${o.label}
-                ${
-                  o.count === undefined
-                    ? ""
-                    : html`<span class="count">${o.count}</span>`
-                }
-              </strata-checkbox>`;
-            })}
-          </fieldset>`,
-      )}
+            ${f.options
+              .filter((o) => this.isValidOption(o))
+              .map((o) => {
+                const checked = selected.includes(o.value);
+                return html`<strata-checkbox
+                  name=${f.name}
+                  value=${o.value}
+                  ?checked=${checked}
+                  @strata-input=${this.stopChildEvent}
+                  @strata-change=${(event: Event) => this.toggleOption(f.name, o.value, event)}
+                >
+                  ${o.label}
+                  ${
+                    o.count === undefined
+                      ? ""
+                      : html`<span class="count">${o.count}</span>`
+                  }
+                </strata-checkbox>`;
+              })}
+          </fieldset>`;
+        })}
       <slot></slot>
       <strata-button
         type="submit"
@@ -128,7 +176,13 @@ export class StrataFacetPanel extends StrataElement {
     // Checkbox emits a bubbling change event; the panel normalizes it into
     // one aggregate event so consumers never receive both child and parent.
     event.stopPropagation();
-    const current = Object.prototype.hasOwnProperty.call(this.selected, facetName)
+    // Los nombres reservados de Object.prototype nunca se escriben en
+    // `selected`, aunque lleguen desde un checkbox mal formado.
+    if (DANGEROUS_FACET_NAMES.has(facetName)) return;
+    const current = Object.prototype.hasOwnProperty.call(
+      this.selected,
+      facetName,
+    )
       ? this.selected[facetName]
       : [];
     const selected = new Set(Array.isArray(current) ? current : []);

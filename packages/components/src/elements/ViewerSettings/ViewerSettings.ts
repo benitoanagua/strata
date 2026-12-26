@@ -69,9 +69,9 @@ export class StrataViewerSettings extends LitElement {
     key: K,
     value: string,
   ): ViewerSettingsValue[K] {
-    return (SETTING_OPTIONS[key].includes(value)
-      ? value
-      : SETTING_DEFAULTS[key]) as ViewerSettingsValue[K];
+    return (
+      SETTING_OPTIONS[key].includes(value) ? value : SETTING_DEFAULTS[key]
+    ) as ViewerSettingsValue[K];
   }
 
   private get accessibleLabel() {
@@ -90,10 +90,8 @@ export class StrataViewerSettings extends LitElement {
     // Consumers receive one normalized event with the complete settings value.
     event.stopPropagation();
     const value = (event as CustomEvent<{ value: string }>).detail?.value;
-    if (
-      typeof value !== "string" ||
-      !SETTING_OPTIONS[key].includes(value)
-    ) return;
+    if (typeof value !== "string" || !SETTING_OPTIONS[key].includes(value))
+      return;
     (this as unknown as Record<SettingKey, string>)[key] = value;
     this.dispatchEvent(
       new CustomEvent("strata-change", {
