@@ -31,7 +31,7 @@ async function mount() {
   document.body.append(panel);
   await panel.updateComplete;
   await Promise.all(
-    [...panel.shadowRoot?.querySelectorAll("strata-checkbox")].map((checkbox) =>
+    [...(panel.shadowRoot?.querySelectorAll("strata-checkbox") ?? [])].map((checkbox) =>
       (checkbox as HTMLElement & { updateComplete: Promise<unknown> })
         .updateComplete,
     ),
@@ -48,9 +48,9 @@ describe("strata-facet-panel", () => {
     const panel = await mount();
     expect(panel.shadowRoot?.querySelector("form[aria-label]")).toBeTruthy();
     expect(panel.shadowRoot?.querySelectorAll("fieldset")).toHaveLength(2);
-    expect(panel.querySelectorAll("strata-checkbox")).toHaveLength(3);
+    expect(panel.shadowRoot?.querySelectorAll("strata-checkbox")).toHaveLength(3);
     expect(panel.shadowRoot?.textContent).toContain("Draft");
-    expect(panel.textContent).toContain("Published");
+    expect(panel.shadowRoot?.textContent).toContain("Published");
     panel.remove();
   });
 
