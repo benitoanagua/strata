@@ -118,7 +118,7 @@ export class StrataUploadQueue extends StrataElement {
                       ? html`<progress
                           max="100"
                           value=${progress}
-                          aria-label=${"Progreso de " + item.name}
+                          aria-label=${this.t("upload.progressFor", { name: item.name })}
                         ></progress>`
                       : nothing
                   }
