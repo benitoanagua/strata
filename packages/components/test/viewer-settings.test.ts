@@ -129,9 +129,7 @@ describe("strata-viewer-settings", () => {
       const popover = popoverOf(element);
       toggle(element).click();
       await popover.updateComplete;
-      document.body.dispatchEvent(
-        new Event("pointerdown", { bubbles: true }),
-      );
+      document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
       await popover.updateComplete;
       await element.updateComplete;
 
