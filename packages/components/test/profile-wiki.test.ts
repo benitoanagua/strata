@@ -18,12 +18,16 @@ describe("strata wiki profile entry point", () => {
 
   it("does not register media or extra-profile elements", () => {
     for (const tag of [
+      "strata-card",
       "strata-carousel",
-      "strata-slideshow",
       "strata-gallery",
       "strata-grille",
+      "strata-logo",
+      "strata-slideshow",
+      "strata-theme-toggle",
       "strata-ticker",
-      "strata-quote",
+      "strata-tile",
+      "strata-viewer-settings",
       "strata-ranked-list",
       "strata-sticky",
     ]) {
