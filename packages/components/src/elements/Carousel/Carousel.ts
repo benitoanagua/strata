@@ -259,10 +259,17 @@ export class StrataCarousel extends LitElement {
     clone.setAttribute("tabindex", "-1");
     clone.setAttribute("inert", "");
     clone.setAttribute("data-clone", "true");
+    const focusableSelector = [
+      "a[href]",
+      "button",
+      "input",
+      "select",
+      "textarea",
+      "[tabindex]",
+      "[contenteditable='true']",
+    ].join(", ");
     clone
-      .querySelectorAll<HTMLElement>(
-        "a[href], button, input, select, textarea, [tabindex], [contenteditable='true']",
-      )
+      .querySelectorAll<HTMLElement>(focusableSelector)
       .forEach((element) => element.setAttribute("tabindex", "-1"));
     return clone;
   }
