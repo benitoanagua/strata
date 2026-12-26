@@ -1697,6 +1697,11 @@ export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
     stories[0].wide = true;
     stories[0].previewHtml = hatnoteContext();
   }
+  // ViewerSettings is a low-frequency utility: its single quick-view story
+  // must start with the popover closed so nothing floats over the gallery.
+  if (entry.id === "viewer-settings") {
+    stories[0].args = { ...stories[0].args, open: false };
+  }
 
   const excluded = QUICK_VIEW_EXCLUDED_CONTROLS[entry.id] ?? [];
   for (const control of entry.controls) {

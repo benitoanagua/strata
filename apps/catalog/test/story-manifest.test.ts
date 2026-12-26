@@ -68,7 +68,9 @@ describe("Quick view story manifest", () => {
   });
 
   it("keeps ViewerSettings to one closed default quick-view story", () => {
-    const viewerSettings = catalog.find((entry) => entry.id === "viewer-settings")!;
+    const viewerSettings = catalog.find(
+      (entry) => entry.id === "viewer-settings",
+    )!;
     const stories = createStoryManifest(viewerSettings);
 
     expect(stories).toHaveLength(1);
