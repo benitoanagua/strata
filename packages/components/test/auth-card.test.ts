@@ -29,9 +29,7 @@ describe("strata-auth-card", () => {
 
     const heading = element.shadowRoot?.querySelector("h1");
     expect(heading?.textContent?.trim()).toBe("Iniciar sesión");
-    expect(
-      heading?.classList.contains("strata-auth-card__title"),
-    ).toBe(true);
+    expect(heading?.classList.contains("strata-auth-card__title")).toBe(true);
   });
 
   it("renders an optional description only when provided", async () => {
