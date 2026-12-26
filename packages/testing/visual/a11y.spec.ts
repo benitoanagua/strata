@@ -37,10 +37,12 @@ async function assertOpenPopupAccessible(
   tag: string,
   openSelector: string,
   openPopupSelector: string,
+  popupInShadowRoot = false,
 ) {
   await page.evaluate(
     ({ t }) => {
       const el = document.createElement(t);
+      el.id = "a11y-popup-under-test";
       document.body.appendChild(el);
     },
     { t: tag },
@@ -61,7 +63,10 @@ async function assertOpenPopupAccessible(
   );
   // Lit necesita un turno para renderizar el panel portaled.
   await page.waitForTimeout(150);
-  const visible = await page.locator(openPopupSelector).isVisible();
+  const popup = popupInShadowRoot
+    ? page.locator("#a11y-popup-under-test").locator(openPopupSelector)
+    : page.locator(openPopupSelector);
+  const visible = await popup.isVisible();
   const openState = await page.evaluate((t) => {
     const el = document.querySelector(t);
     return el ? (el as any).open : null;
@@ -137,5 +142,6 @@ test("popover panel abierto no tiene violaciones críticas de axe", async ({
     "strata-popover",
     ".strata-popover__trigger",
     ".strata-popover",
+    true,
   );
 });
