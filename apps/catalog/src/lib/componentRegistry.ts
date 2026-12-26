@@ -1024,6 +1024,7 @@ const catalogEntries: CatalogEntrySeed[] = [
         "Feature image",
         "https://picsum.photos/seed/strata-card/1200/900",
       ),
+      text("image_alt", "Image alt text", "A landscape photograph"),
       select("media_align", "Media align", "left", ["left", "right", "bottom"]),
       select("media_width", "Media width", "is-half", [
         "is-full",
