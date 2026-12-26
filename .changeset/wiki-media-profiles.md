@@ -3,4 +3,4 @@
 "@strata-design-system/core": patch
 ---
 
-Wiki/media component profiles and new editorial components. `STRATA_COMPONENT_PROFILES` marks every catalog tag as `wiki` or `media`; new subpath exports `@strata-design-system/components/wiki` and `/media` ship profile-scoped entry points. New components: `strata-code-block` (syntax-highlighted, text-safe), `strata-correction`, `strata-stat`, `strata-stat-group` and `strata-editor-frame`.
+Add the canonical three-profile distribution model (wiki, media and extra), classify the 12 catalog Extras under individual entrypoints, and keep the root entrypoint backwards compatible. The Wiki profile no longer registers the redundant ContextSwitcher wrapper; consumers should use Select or host-owned context patterns. Also add localized upload-progress and audit metadata labels.
