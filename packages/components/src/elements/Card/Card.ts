@@ -1,4 +1,4 @@
-import { LitElement, html, PropertyValues, unsafeCSS } from "lit";
+import { LitElement, html, nothing, PropertyValues, unsafeCSS } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Card.css?inline";
@@ -95,11 +95,11 @@ export class StrataCard extends BaseClass {
     this.imageObserver?.disconnect();
   }
 
-  private getCardClasses() {
+  private getCardClasses(hasImage = Boolean(this.feature_image)) {
     const classes = ["strata-card", `strata-card--size-${this.size}`];
     if (this.bordered) classes.push("strata-card--bordered");
     if (this.elevation) classes.push("strata-card--elevated");
-    if (this.elevation && this.feature_image)
+    if (this.elevation && hasImage)
       classes.push(`strata-card--elevated-media-${this.media_align}`);
     if (this.inline_mobile) classes.push("strata-card--inline-mobile");
     classes.push(`strata-card--font-${this.font_group}`);
@@ -107,8 +107,8 @@ export class StrataCard extends BaseClass {
     return classes.join(" ");
   }
 
-  private getFlexClass() {
-    if (this.feature_image && this.media_width === "is-full")
+  private getFlexClass(hasImage = Boolean(this.feature_image)) {
+    if (hasImage && this.media_width === "is-full")
       return "strata-card__container--column";
     if (this.media_align === "left" && this.inline_mobile)
       return "strata-card__container--row";
@@ -166,80 +166,95 @@ export class StrataCard extends BaseClass {
     const tagUrl = safeHref(this.tag_url);
     const featureImage = safeHref(this.feature_image);
     const authorProfileImage = safeHref(this.author_profile_image);
+
+    const image = featureImage
+      ? html`
+          <img
+            src=${featureImage}
+            alt=${this.title}
+            class=${this.getImageClasses()}
+          />
+        `
+      : nothing;
+
     return html`
-      <div class="${this.getCardClasses()}">
-        <div class="strata-card__container ${this.getFlexClass()}">
-          ${
-            featureImage
-              ? html`
-                  <figure class="strata-card__figure ${this.getFigureClass()}">
-                    ${url ? html`<a href="${url}">` : ""}
-                      <img
-                        src="${featureImage}"
-                        alt="${this.title}"
-                        class="${this.getImageClasses()} ${this.monochrome ? "strata-card__image--monochrome" : ""}"
-                      />
-                    ${url ? html`</a>` : ""}
-                  </figure>
-                `
-              : ""
-          }
+      <div class=${this.getCardClasses(Boolean(featureImage))}>
+        <div class="strata-card__container ${this.getFlexClass(Boolean(featureImage))}">
+          ${image
+            ? html`
+                <figure class="strata-card__figure ${this.getFigureClass()}">
+                  ${url ? html`<a href=${url}>${image}</a>` : image}
+                </figure>
+              `
+            : nothing}
 
           <div class="strata-card__content">
-            ${
-              this.tag_name || this.author_name
-                ? html`
-                    <div class="strata-card__byline">
-                      ${
-                        this.tag_name
-                          ? html`<strata-badge
-                              label=${this.tag_name}
-                              hue="auto"
-                              href=${tagUrl}
-                            ></strata-badge>`
-                          : ""
-                      }
-                      ${
-                        this.author_name
-                          ? html`
-                              <span class="strata-card__author">
-                                <strata-avatar
-                                  size="small"
-                                  variant="photo"
-                                  label=${this.author_name}
-                                  src=${authorProfileImage}
-                                  aria-hidden="true"
-                                ></strata-avatar>
-                                ${authorUrl ? html`<a href="${authorUrl}" class="strata-card__author-link">${this.author_name}</a>` : html`<span class="strata-card__author-link">${this.author_name}</span>`}
-                              </span>
-                            `
-                          : ""
-                      }
-                    </div>
-                  `
-                : ""
-            }
+            ${this.tag_name || this.author_name
+              ? html`
+                  <div class="strata-card__byline">
+                    ${this.tag_name
+                      ? html`
+                          <strata-badge
+                            label=${this.tag_name}
+                            hue="auto"
+                            href=${tagUrl}
+                          ></strata-badge>
+                        `
+                      : nothing}
+                    ${this.author_name
+                      ? html`
+                          <span class="strata-card__author">
+                            <strata-avatar
+                              size="small"
+                              variant="photo"
+                              label=${this.author_name}
+                              src=${authorProfileImage}
+                              aria-hidden="true"
+                            ></strata-avatar>
+                            ${authorUrl
+                              ? html`<a
+                                  href=${authorUrl}
+                                  class="strata-card__author-link"
+                                  >${this.author_name}</a
+                                >`
+                              : html`<span class="strata-card__author-link"
+                                  >${this.author_name}</span
+                                >`}
+                          </span>
+                        `
+                      : nothing}
+                  </div>
+                `
+              : nothing}
 
             ${url
-              ? html`<a href="${url}" class="strata-card__title-link">${this.renderTitle()}</a>`
-              : html`<div class="strata-card__title-link">${this.renderTitle()}</div>`
-            }
+              ? html`<a href=${url} class="strata-card__title-link"
+                  >${this.renderTitle()}</a
+                >`
+              : html`<div class="strata-card__title-link">
+                  ${this.renderTitle()}
+                </div>`}
 
-            ${
-              this.excerpt
-                ? html`<p class="strata-card__excerpt">${this.excerpt}</p>`
-                : ""
-            }
-            ${
-              this.published_at || this.reading_time
-                ? html`
-                    <div class="strata-card__meta">
-                      ${this.published_at ? html`<span class="strata-card__meta-item">${this.published_at}</span>` : ""}
-                      ${this.reading_time ? html`<span class="strata-card__meta-item">${this.reading_time}</span>` : ""}
-                    </div>
-                  `
-                : ""
-            }
+            ${this.excerpt
+              ? html`<p class="strata-card__excerpt">${this.excerpt}</p>`
+              : nothing}
+
+            ${this.published_at || this.reading_time
+              ? html`
+                  <div class="strata-card__meta">
+                    ${this.published_at
+                      ? html`<span class="strata-card__meta-item"
+                          >${this.published_at}</span
+                        >`
+                      : nothing}
+                    ${this.reading_time
+                      ? html`<span class="strata-card__meta-item"
+                          >${this.reading_time}</span
+                        >`
+                      : nothing}
+                  </div>
+                `
+              : nothing}
           </div>
         </div>
       </div>
