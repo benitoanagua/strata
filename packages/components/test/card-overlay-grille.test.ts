@@ -35,6 +35,22 @@ describe("strata-card contract", () => {
     card.remove();
   });
 
+  it("rejects obfuscated executable URLs for card links and media", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & {
+      title: string;
+      url: string;
+      feature_image: string;
+      updateComplete: Promise<unknown>;
+    };
+    card.title = "Unsafe URL";
+    card.url = "java\\nscript:alert(1)";
+    card.feature_image = "data:text/html,<script>alert(1)</script>";
+    await card.updateComplete;
+    expect(card.querySelector("a.strata-card__title-link")).toBeNull();
+    expect(card.querySelector("figure img")).toBeNull();
+    card.remove();
+  });
+
   it("reflects the heading level into the rendered tag", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
       title: string;
