@@ -62,7 +62,9 @@ describe("strata-facet-panel", () => {
   it("emits exactly one aggregate change for each checkbox interaction", async () => {
     const panel = await mount();
     const changes = vi.fn();
+    const inputs = vi.fn();
     panel.addEventListener("strata-change", changes);
+    panel.addEventListener("strata-input", inputs);
     const checkbox = panel.shadowRoot?.querySelector(
       "strata-checkbox",
     ) as HTMLElement & { updateComplete: Promise<unknown> };
@@ -71,6 +73,7 @@ describe("strata-facet-panel", () => {
     await panel.updateComplete;
 
     expect(changes).toHaveBeenCalledTimes(1);
+    expect(inputs).not.toHaveBeenCalled();
     expect((changes.mock.calls[0][0] as CustomEvent).detail).toEqual({
       facet: "status",
       value: "draft",
