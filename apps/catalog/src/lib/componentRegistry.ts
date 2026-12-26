@@ -2605,35 +2605,6 @@ const catalogEntries: CatalogEntrySeed[] = [
     notes: "The server owns result ranking, snippets and authorization.",
   },
   {
-    id: "context-switcher",
-    name: "ContextSwitcher",
-    category: "Navigation",
-    tagName: "strata-context-switcher",
-    description:
-      "Context picker for switching the active organization, workspace or case context; composes strata-select.",
-    maturity: "beta",
-    controls: [
-      text("label", "Label", "Espacio de trabajo"),
-      text("value", "Value", "wiki"),
-      text("name", "Name", "context"),
-      list(
-        "options",
-        "Options (JSON)",
-        '[{"label":"Wiki","value":"wiki"},{"label":"Investigaciones","value":"research"}]',
-      ),
-    ],
-    events: [
-      {
-        name: "strata-change",
-        detail: "{ value }",
-        description: "Emitted when the selected context changes.",
-      },
-    ],
-    a11y: "Delegates to strata-select: combobox + listbox, full keyboard support, labelled trigger.",
-    notes:
-      "Composes strata-select for all selection behavior; selection emits strata-change (and strata-input) which bubble to the host. The host must validate membership and perform navigation or context changes.",
-  },
-  {
     id: "notification-item",
     name: "NotificationItem",
     category: "Feedback",
