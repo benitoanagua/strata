@@ -108,7 +108,7 @@ export class StrataViewerSettings extends LitElement {
     return html`
       <strata-select
         label=${label}
-        .value=${this[key]}
+        .value=${this.validValue(key, this[key])}
         .options=${[...options]}
         @strata-change=${(event: Event) => this.onSetting(key, event)}
       ></strata-select>
