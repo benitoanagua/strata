@@ -30,6 +30,7 @@ describe("strata wiki profile entry point", () => {
       "strata-viewer-settings",
       "strata-ranked-list",
       "strata-sticky",
+      "strata-context-switcher",
     ]) {
       expect(customElements.get(tag), tag).toBeUndefined();
     }
