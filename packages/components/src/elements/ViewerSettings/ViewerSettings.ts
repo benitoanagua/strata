@@ -77,52 +77,52 @@ export class StrataViewerSettings extends LitElement {
   }
 
   private setting(key: SettingKey, label: string, options: readonly string[]) {
-    return html\`
+    return html`
       <strata-select
-        label=\${label}
-        .value=\${this[key]}
-        .options=\${[...options]}
-        @strata-change=\${(event: Event) => this.onSetting(key, event)}
+        label=${label}
+        .value=${this[key]}
+        .options=${[...options]}
+        @strata-change=${(event: Event) => this.onSetting(key, event)}
       ></strata-select>
-    \`;
+    `;
   }
 
   render() {
-    return html\`
+    return html`
       <strata-popover
-        .open=\${this.open}
-        label=\${this.accessibleLabel}
-        @popover-open=\${this.onPopoverOpen}
-        @popover-close=\${this.onPopoverClose}
+        .open=${this.open}
+        label=${this.accessibleLabel}
+        @popover-open=${this.onPopoverOpen}
+        @popover-close=${this.onPopoverClose}
       >
         <button
           slot="trigger"
           type="button"
           class="vs-toggle"
           aria-haspopup="dialog"
-          aria-expanded=\${this.open}
+          aria-expanded=${this.open}
         >
           <iconify-icon
             icon="carbon:settings"
             aria-hidden="true"
           ></iconify-icon>
-          <span>\${this.accessibleLabel}</span>
+          <span>${this.accessibleLabel}</span>
         </button>
-        <div class="vs-panel" role="group" aria-label=\${this.accessibleLabel}>
-          \${this.setting("theme", strataTranslate(this, "control.settingTheme"), ["system", "light", "dark"])}
-          \${this.setting(
+        <div class="vs-panel" role="group" aria-label=${this.accessibleLabel}>
+          ${this.setting("theme", strataTranslate(this, "control.settingTheme"), ["system", "light", "dark"])}
+          ${this.setting(
             "surface",
             strataTranslate(this, "control.settingSurface"),
             ["auto", "light", "dark", "grid"],
           )}
-          \${this.setting(
+          ${this.setting(
             "viewport",
             strataTranslate(this, "control.settingViewport"),
             ["desktop", "tablet", "mobile"],
           )}
-          \${this.setting("motion", strataTranslate(this, "control.settingMotion"), ["system", "reduced"])}
+          ${this.setting("motion", strataTranslate(this, "control.settingMotion"), ["system", "reduced"])}
         </div>
       </strata-popover>
-    \`;
+    `;
   }
 }
