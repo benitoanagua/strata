@@ -96,6 +96,16 @@ describe("Popover trigger and panel semantics", () => {
 });
 
 describe("Popover open/close lifecycle", () => {
+  it("emits popover-open when the panel opens", async () => {
+    const popover = mountPopover();
+    await popover.updateComplete;
+    const events: string[] = [];
+    popover.addEventListener("popover-open", () => events.push("open"));
+    popover.open = true;
+    await popover.updateComplete;
+    expect(events).toEqual(["open"]);
+  });
+
   it("does not close when clicking inside the panel", async () => {
     const popover = mountPopover();
     await popover.updateComplete;
