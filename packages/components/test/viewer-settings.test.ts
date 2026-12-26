@@ -125,20 +125,20 @@ describe("strata-viewer-settings", () => {
   it(
     "closes on outside pointerdown and removes listeners on disconnect",
     async () => {
-    const element = await mount();
-    const popover = popoverOf(element);
-    toggle(element).click();
-    await popover.updateComplete;
-    document.body.dispatchEvent(
-      new Event("pointerdown", { bubbles: true }),
-    );
-    await popover.updateComplete;
-    await element.updateComplete;
+      const element = await mount();
+      const popover = popoverOf(element);
+      toggle(element).click();
+      await popover.updateComplete;
+      document.body.dispatchEvent(
+        new Event("pointerdown", { bubbles: true }),
+      );
+      await popover.updateComplete;
+      await element.updateComplete;
 
-    expect(toggle(element).getAttribute("aria-expanded")).toBe("false");
-    toggle(element).click();
-    await popover.updateComplete;
-    element.remove();
+      expect(toggle(element).getAttribute("aria-expanded")).toBe("false");
+      toggle(element).click();
+      await popover.updateComplete;
+      element.remove();
       document.body.dispatchEvent(
         new Event("pointerdown", { bubbles: true }),
       );
@@ -155,7 +155,7 @@ describe("strata-viewer-settings", () => {
       const select = element.shadowRoot?.querySelector(
         'strata-select[label="Theme"]',
       ) as HTMLElement & { updateComplete: Promise<unknown> };
-  
+
       select.shadowRoot
         ?.querySelector(".strata-select__trigger")
         ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -169,7 +169,7 @@ describe("strata-viewer-settings", () => {
       );
       await popover.updateComplete;
       await element.updateComplete;
-  
+
       expect(toggle(element).getAttribute("aria-expanded")).toBe("true");
       element.remove();
     },
