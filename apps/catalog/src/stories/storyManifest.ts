@@ -1,7 +1,18 @@
 import type { CatalogEntry, ControlValue } from "../lib/componentRegistry";
+import { AVATAR_PHOTO, AVATAR_PHOTO_MISSING } from "../lib/componentRegistry";
 
 export type StoryGroup =
-  "Base" | "Appearance" | "States" | "Composition" | "Responsive";
+  | "Base"
+  | "Appearance"
+  | "States"
+  | "Composition"
+  | "Responsive"
+  | "Navigation"
+  | "Transitions"
+  | "Behavior"
+  | "Formats"
+  | "Interaction"
+  | "Integration";
 
 export interface CatalogStory {
   id: string;
@@ -10,10 +21,18 @@ export interface CatalogStory {
   args: Record<string, ControlValue>;
   slotHtml?: string;
   slotContent?: string;
+  /** Raw HTML mounted directly into the preview stage (composition stories). */
+  previewHtml?: string;
   /** Render the quick-view card at full gallery width. */
   wide?: boolean;
   /** Claim two of the four quarter tracks (half width) in the gallery. */
   span?: 1 | 2;
+  /**
+   * Mount the preview inside a shadow root so the demo is its own document
+   * scope. Required for components whose state is root-global (cite
+   * numbering) — otherwise every card on the page shares one bibliography.
+   */
+  shadowScope?: boolean;
 }
 
 /**
@@ -25,9 +44,29 @@ export interface CatalogStory {
 export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
   modal: ["size", "position", "variant", "animation"],
   alert: ["mode", "placement"],
+  // Navigation variants are authored as curated stories with a shared,
+  // comparable fixture instead of a per-option matrix.
+  carousel: ["navigation"],
+  slideshow: ["navigation"],
   // Popover quick-view cards mount the real closed trigger; an "Open · On"
   // thumbnail would float an open panel over the gallery.
   popover: ["open"],
+  // ViewerSettings is a low-frequency utility: keep one canonical quick view.
+  // Never generate an "Open · On" card that floats over the gallery.
+  "viewer-settings": ["theme", "surface", "viewport", "motion", "open"],
+  // Avatar's behavior is explained through curated resolution stories; the
+  // raw variant/size option matrix would duplicate them.
+  avatar: ["variant", "size"],
+  // Accordion: show the four authored states (default/multiple/bordered/separated)
+  // as explicit stories so each variant/state is visibly distinct.
+  accordion: ["multiple", "variant"],
+  // Annotation lifecycle states are authored as full stories (label, author,
+  // date, anchor) — a bare per-option matrix would drop that context.
+  annotation: ["status"],
+  // Cite formats and preview only make sense beside a References list; the
+  // curated article stories carry that context (author-date degrades to the
+  // numeric marker without resolvable entry metadata).
+  cite: ["format", "preview"],
 };
 
 /**
@@ -39,6 +78,21 @@ const QUICK_VIEW_SPANS: Record<string, Record<string, 1 | 2>> = {
     "orientation-vertical": 2,
     "divider-on": 2,
   },
+  // Text-heavy correction records need more than a quarter track to stay
+  // legible; compact stays narrow on purpose (it demos the stacked layout).
+  correction: {
+    detailed: 2,
+    "long-content": 2,
+    "multiple-records": 2,
+  },
+  // Article + TOC compositions need half the gallery to stay legible.
+  toc: {
+    "article-index": 2,
+    "article-progress": 2,
+    "article-collapsible": 2,
+    "article-compact": 2,
+    "article-rail": 2,
+  },
 };
 
 const story = (
@@ -47,6 +101,69 @@ const story = (
   group: StoryGroup,
   args: Record<string, ControlValue>,
 ): CatalogStory => ({ id, title, group, args });
+
+/**
+ * Navigation variants share one identical six-item fixture (two items fit
+ * per view at this width) so the difference between the configurations is
+ * the navigation itself, never the content.
+ */
+const navigationArticles = () =>
+  `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 1</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Mapas departamentales del archivo histórico.</p></article>` +
+  `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 2</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Serie histórica de hojas relevadas entre 1962 y 1978.</p></article>` +
+  `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 3</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Especificaciones técnicas para series cartográficas digitales.</p></article>` +
+  `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 4</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Cartografía participativa en comunidades altoandinas.</p></article>` +
+  `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 5</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Tesis doctoral: metodología y límites de la escala local.</p></article>` +
+  `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 6</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Resolución INAC-041 y normativa de publicación de series.</p></article>`;
+
+const navigationStory = (
+  id: string,
+  title: string,
+  navigation: "none" | "dots" | "arrows-dots",
+): CatalogStory => ({
+  id,
+  title,
+  group: "Navigation" as StoryGroup,
+  args: { navigation, gap: "small" },
+  wide: true,
+  previewHtml:
+    `<strata-carousel navigation="${navigation}" gap="medium">` +
+    navigationArticles() +
+    `</strata-carousel>`,
+});
+
+/**
+ * Editorial slideshow fixture: three slides sharing one realistic editorial
+ * composition (background image + eyebrow + headline + description) so the
+ * difference between the navigation variants is the controls themselves,
+ * never the content. Different image proportions exercise cover/contain
+ * fitting. The background image is supplied inline per slide; the component
+ * renders it full-cover with a semantic surface fallback when absent.
+ */
+const slideshowSlides = () =>
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Landscape</small><h2 class="slide-heading" style="margin:0 0 8px 0">A wider view</h2><p class="slide-description" style="margin:0">One story takes the full stage.</p></article>' +
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Panoramic</small><h2 class="slide-heading" style="margin:0 0 8px 0">Beyond the horizon</h2><p class="slide-description" style="margin:0">Move between complete visual compositions.</p></article>' +
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">03 / Square</small><h2 class="slide-heading" style="margin:0 0 8px 0">A tighter frame</h2><p class="slide-description" style="margin:0">Editorial imagery with clear navigation.</p></article>';
+
+/** Slideshow fixture with no image — a solid semantic background fallback. */
+const slideshowSolidSlides = () =>
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:var(--strata-color-surface-subtle)"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Fallback</small><h2 class="slide-heading" style="margin:0 0 8px 0">Without an image</h2><p class="slide-description" style="margin:0">The semantic surface preserves the composition.</p></article>' +
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:var(--strata-color-surface-subtle)"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Solid</small><h2 class="slide-heading" style="margin:0 0 8px 0">Same structure</h2><p class="slide-description" style="margin:0">Controls behave identically with or without an image.</p></article>';
+
+const slideshowStory = (
+  id: string,
+  title: string,
+  navigation: "none" | "dots" | "arrows-dots",
+): CatalogStory => ({
+  id,
+  title,
+  group: "Navigation" as StoryGroup,
+  args: { navigation },
+  wide: true,
+  previewHtml:
+    `<strata-slideshow navigation="${navigation}" transition="fade" aspect-ratio="16 / 9">` +
+    slideshowSlides() +
+    `</strata-slideshow>`,
+});
 
 /**
  * Curated stories document useful combinations that cannot be inferred from a
@@ -64,7 +181,224 @@ const QUICK_VIEW_GRILLE = ["A", "B", "C", "D", "E", "F"]
   )
   .join("");
 
+/**
+ * SCR-W03-inspired article: TOC rail, long-form prose body and a provenance
+ * panel — all synthetic demo content, mirroring how a wiki host composes the
+ * three slots. Shared by the page-layout stories below.
+ */
+const PAGE_LAYOUT_ARTICLE =
+  "<strata-page-layout sticky>" +
+  '<strata-toc slot="aside-start" target="#pl-demo-body" levels="2-3" heading="Contenido" numbered></strata-toc>' +
+  '<article id="pl-demo-body"><strata-prose>' +
+  "<h2>Introducción</h2><p>Artículo sintético de demostración. El layout editorial responde al ancho de su contenedor mediante container queries, no al del viewport.</p>" +
+  "<h2>Procedimiento</h2><p>Primer paso del procedimiento documentado.</p><p>Segundo paso con una tabla de verificación.</p>" +
+  "<h3>Verificación</h3><p>Subsección de control intermedio.</p>" +
+  "<h2>Validación</h2><p>Criterios de aceptación y evidencia esperada.</p>" +
+  "<h2>Conclusión</h2><p>Cierre del artículo de ejemplo.</p>" +
+  "</strata-prose></article>" +
+  '<section slot="aside-end" class="strata-stack" aria-label="Procedencia">' +
+  '<strata-section-header heading="Procedencia"></strata-section-header>' +
+  '<div class="strata-badge-group">' +
+  '<strata-badge label="Fuente sintética A" hue="blue"></strata-badge>' +
+  '<strata-badge label="Fuente sintética B" hue="green"></strata-badge>' +
+  '<strata-badge label="Relación: caso" hue="violet"></strata-badge>' +
+  "</div>" +
+  "</section>" +
+  "</strata-page-layout>";
+
+/** Wraps the article in a fixed-width frame to exercise container queries. */
+const plContainer = (width: number, inner: string) =>
+  `<div style="width:${width}px;max-width:100%;outline:1px dashed var(--strata-color-border-subtle);outline-offset:4px">${inner}</div>`;
+
+/**
+ * Article + TOC composition for scroll-spy stories. Each story gets its own
+ * article id so `target` resolves to its own fixture, never a sibling card.
+ */
+const TOC_HEADINGS =
+  "<h2>Introducción</h2><p>Artículo sintético de demostración con suficiente cuerpo para evaluar la jerarquía del índice.</p>" +
+  "<h2>Procedimiento</h2><p>Primer paso del procedimiento documentado.</p><p>Segundo paso con una tabla de verificación.</p>" +
+  "<h3>Verificación</h3><p>Subsección de control intermedio.</p>" +
+  "<h3>Riesgos</h3><p>Riesgos identificados y mitigaciones previstas.</p>" +
+  "<h2>Validación</h2><p>Criterios de aceptación y evidencia esperada.</p>" +
+  "<h2>Conclusión</h2><p>Cierre del artículo de ejemplo.</p>";
+
+const tocArticle = (id: string, toc: string, extra = "") =>
+  `<div style="display:flex;gap:24px;align-items:flex-start">${toc}` +
+  `<article id="${id}" style="flex:1;min-width:0"><strata-prose>${TOC_HEADINGS}</strata-prose></article>` +
+  `${extra}</div>`;
+
+/**
+ * Cite + References composition. Entries carry structured bibliographic
+ * metadata (author/year/title/venue render as `Author (Year). Title. Venue.`)
+ * plus kind/description for author-date markers and the preview card; `label`
+ * stays the plain citation used for tooltips and text fallback.
+ *
+ * All stories share the same three ids on purpose: cite numbering is
+ * document-global, so reusing r1/r2/r3 keeps every card self-consistent
+ * ([1], [2], [3]) instead of producing gaps or offsets across the gallery.
+ */
+const CITE_SOURCES = [
+  {
+    id: "r1",
+    label:
+      "García, M. (2024). Manual de cartografía andina. Instituto Andino, pp. 24–26.",
+    author: "García, M.",
+    year: "2024",
+    title: "Manual de cartografía andina",
+    venue: "Instituto Andino, pp. 24–26.",
+    kind: "Libro",
+    description:
+      "Metodología de relevamiento y digitalización de cartografía territorial andina.",
+  },
+  {
+    id: "r2",
+    label:
+      "Instituto Andino de Cartografía (2023). Normativa de publicación de series territoriales.",
+    author: "Instituto Andino de Cartografía",
+    year: "2023",
+    title: "Normativa de publicación de series territoriales",
+    venue: "Instituto Andino de Cartografía",
+    kind: "Documento institucional",
+    description:
+      "Lineamientos oficiales para la publicación y actualización de series cartográficas.",
+  },
+  {
+    id: "r3",
+    label:
+      "López, P. y Ríos, A. (2025). Deriva documental en wikis territoriales. Revista Andina, 14(2).",
+    author: "López, P. y Ríos, A.",
+    year: "2025",
+    title: "Deriva documental en wikis territoriales",
+    venue: "Revista Andina, 14(2)",
+    kind: "Artículo",
+    description:
+      "Estudio sobre la obsolescencia de fuentes citadas en documentación colaborativa.",
+  },
+  {
+    id: "r4",
+    label:
+      "Archivo General de la Nación (1962–1978). Serie histórica de mapas departamentales. Fondo cartográfico, cajas 14–22.",
+    author: "Archivo General de la Nación",
+    year: "1962–1978",
+    title: "Serie histórica de mapas departamentales",
+    venue: "Fondo cartográfico, cajas 14–22",
+    kind: "Archivo",
+    description:
+      "Colección física de hojas departamentales relevadas entre 1962 y 1978, previa digitalización.",
+  },
+  {
+    id: "r5",
+    label:
+      "Resolución INAC-041 (2021). Especificaciones técnicas para series territoriales digitales. Instituto Andino de Cartografía.",
+    author: "Instituto Andino de Cartografía",
+    year: "2021",
+    title: "Especificaciones técnicas para series territoriales digitales",
+    venue: "Resolución INAC-041",
+    kind: "Norma técnica",
+    description:
+      "Estándar de formato, metadatos y control de calidad para la publicación de cartografía digital.",
+  },
+  {
+    id: "r6",
+    label:
+      "Quispe, R. (2019). Tesis doctoral: cartografía participativa en comunidades altoandinas. Universidad Andina, cap. 7.",
+    author: "Quispe, R.",
+    year: "2019",
+    title:
+      "Cartografía participativa en comunidades altoandinas: metodología y límites de la escala local",
+    venue: "Universidad Andina, cap. 7",
+    kind: "Tesis",
+    description:
+      "Trabajo de campo con nueve comunidades; el capítulo 7 discute la trazabilidad de las fuentes orales.",
+  },
+];
+
+const citeItems = (...ids: string[]) =>
+  JSON.stringify(CITE_SOURCES.filter((s) => ids.includes(s.id)));
+
+/** Prose + bibliography share one reading measure so the list stays connected. */
+const citeArticle = (prose: string, ids: string[] = ["r1", "r2", "r3"]) =>
+  `<div style="max-width:36rem;padding:6px 2px"><strata-prose>${prose}</strata-prose>` +
+  `<strata-references heading="Referencias" items='${citeItems(...ids)}'></strata-references></div>`;
+
+/** Bibliography at reading measure — the References component's own view. */
+const refsList = (ids: string[], heading = "Referencias") =>
+  `<div style="max-width:36rem;padding:6px 2px"><strata-references heading="${heading}" items='${citeItems(...ids)}'></strata-references></div>`;
+
+/** Main preview: a legible bibliography with the full shared source set. */
+const refsOverview = () =>
+  `<div style="max-width:40rem;padding:6px 2px"><strata-references heading="Referencias" items='${citeItems("r1", "r2", "r3", "r4", "r5", "r6")}'></strata-references></div>`;
+
+/** Prose fragment whose cites give the bibliography real back-links. */
+const refsBacklinks = () =>
+  `<div style="max-width:36rem;padding:6px 2px"><strata-prose>` +
+  '<p>El método de relevamiento del manual<strata-cite ref="r1"></strata-cite> se complementa con la normativa de series<strata-cite ref="r2"></strata-cite>, y la serie histórica del archivo<strata-cite ref="r4"></strata-cite> aporta el soporte gráfico original. La misma fuente metodológica vuelve a citarse al contrastar escalas<strata-cite ref="r1" locator="p. 31"></strata-cite>.</p>' +
+  '<p>La especificación técnica vigente<strata-cite ref="r5"></strata-cite> y el trabajo de campo reciente<strata-cite refs="r3|r6"></strata-cite> cierran el arco argumental.</p>' +
+  "</strata-prose></div>" +
+  refsList(["r1", "r2", "r3", "r4", "r5", "r6"]);
+
+/** The one story that unites hatnote + cite + references in a real article. */
+const integratedArticle = () =>
+  `<div style="max-width:44rem;padding:6px 2px">` +
+  `<strata-hatnote lead="Para otros usos de «cartografía andina», véase" items='${JSON.stringify(
+    [
+      {
+        label: "Sistema de información territorial andino",
+        href: "/wiki/sistema-informacion-territorial",
+      },
+      {
+        label: "Serie histórica de mapas departamentales",
+        href: "/wiki/serie-historica-mapas",
+      },
+      { label: "Río Paraguay", href: "/wiki/rio-paraguay" },
+    ],
+  )}'></strata-hatnote>` +
+  `<strata-article-header heading="Cartografía andina: del archivo al wiki" category="Ensayo" author="Redacción STRATA" date="2026"></strata-article-header>` +
+  `<strata-prose>` +
+  '<p>La cartografía territorial andina pasó del archivo físico al documento vivo<strata-cite ref="r1"></strata-cite>. El cambio no es solo de soporte: la normativa de publicación de series<strata-cite ref="r2"></strata-cite> exige trazabilidad que los sistemas colaborativos apenas empiezan a ofrecer.</p>' +
+  '<p>Los estudios recientes confirman la intuición<strata-cite refs="r1|r3"></strata-cite>: las fuentes citadas en enciclopedias comunitarias envejecen más rápido que el propio territorio<strata-cite ref="r1" locator="p. 31"></strata-cite>.</p>' +
+  '<p>La serie histórica del archivo<strata-cite ref="r4"></strata-cite> y la especificación técnica vigente<strata-cite ref="r5"></strata-cite> muestran ambos extremos del arco: del papel a la norma digital.</p>' +
+  "</strata-prose>" +
+  `<strata-references heading="Referencias" items='${citeItems("r1", "r2", "r3", "r4", "r5")}'></strata-references></div>`;
+
+/** Hatnote in editorial context: the note sits above the article title. */
+const hatnoteContext = () =>
+  `<div style="max-width:44rem;padding:6px 2px">` +
+  `<strata-hatnote lead="Para otros usos de «cartografía andina», véase" items='${JSON.stringify(
+    [
+      {
+        label: "Sistema de información territorial andino",
+        href: "/wiki/sistema-informacion-territorial",
+      },
+      {
+        label: "Serie histórica de mapas departamentales",
+        href: "/wiki/serie-historica-mapas",
+      },
+      { label: "Río Paraguay", href: "/wiki/rio-paraguay" },
+    ],
+  )}'></strata-hatnote>` +
+  `<strata-article-header heading="Cartografía andina: del archivo al wiki" category="Ensayo" author="Redacción STRATA" date="2026"></strata-article-header>` +
+  `<strata-prose><p>La cartografía territorial andina pasó del archivo físico al documento vivo.</p></strata-prose></div>`;
+
+/** Hatnote link sets stay inside the same andina wiki universe. */
+const hatnoteItems = (pairs: [string, string][]) =>
+  JSON.stringify(pairs.map(([label, href]) => ({ label, href })));
+
 const curated: Record<string, CatalogStory[]> = {
+  accordion: [
+    {
+      id: "multiple-open",
+      title: "Multiple open",
+      group: "States" as StoryGroup,
+      args: { multiple: true },
+      slotHtml:
+        '<strata-accordion-item open><span slot="header">Section one</span>Content for the first section.</strata-accordion-item>' +
+        '<strata-accordion-item open><span slot="header">Section two</span>Content for the second section.</strata-accordion-item>' +
+        '<strata-accordion-item><span slot="header">Section three</span>Content for the third section.</strata-accordion-item>',
+    },
+    story("bordered", "Bordered", "Appearance", { variant: "bordered" }),
+    story("separated", "Separated", "Appearance", { variant: "separated" }),
+  ],
   button: [
     story("icon-leading", "Leading icon", "Composition", {
       icon: "carbon:add",
@@ -78,6 +412,204 @@ const curated: Record<string, CatalogStory[]> = {
       variant: "filled",
       loading: true,
     }),
+  ],
+  "code-block": [
+    story("with-filename", "With filename", "Base", {
+      filename: "invoice.ts",
+      language: "ts",
+    }),
+  ],
+  badge: [
+    {
+      id: "semantic-status",
+      title: "Semantic status",
+      group: "Appearance" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+        '<strata-badge tone="error" label="Error"></strata-badge>' +
+        '<strata-badge tone="warning" label="Warning"></strata-badge>' +
+        '<strata-badge tone="success" label="Success"></strata-badge>' +
+        '<strata-badge tone="info" label="Info"></strata-badge>' +
+        '<strata-badge tone="neutral" label="Neutral"></strata-badge>' +
+        "</div>",
+    },
+    {
+      id: "category-taxonomy",
+      title: "Category / taxonomy",
+      group: "Appearance" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+        '<strata-badge hue="auto" label="Auto"></strata-badge>' +
+        '<strata-badge hue="red" label="Red"></strata-badge>' +
+        '<strata-badge hue="orange" label="Orange"></strata-badge>' +
+        '<strata-badge hue="yellow" label="Yellow"></strata-badge>' +
+        '<strata-badge hue="green" label="Green"></strata-badge>' +
+        '<strata-badge hue="blue" label="Blue"></strata-badge>' +
+        '<strata-badge hue="indigo" label="Indigo"></strata-badge>' +
+        '<strata-badge hue="violet" label="Violet"></strata-badge>' +
+        "</div>",
+    },
+    {
+      id: "interaction-states",
+      title: "Interaction states",
+      group: "States" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+        '<strata-badge label="Default"></strata-badge>' +
+        '<strata-badge interactive label="Toggle"></strata-badge>' +
+        '<strata-badge interactive pressed label="Pressed"></strata-badge>' +
+        '<strata-badge removable label="Removable"></strata-badge>' +
+        '<strata-badge disabled label="Disabled"></strata-badge>' +
+        '<strata-badge tone="success" interactive pressed label="Selected"></strata-badge>' +
+        "</div>",
+    },
+  ],
+  annotation: [
+    {
+      id: "status-pending",
+      title: "Pending",
+      group: "States" as StoryGroup,
+      args: {
+        label: "Nota editorial",
+        author: "Equipo editorial",
+        date: "2026-12-09",
+        status: "pending",
+        href: "#section-2",
+      },
+      slotContent: "Verificar la atribución de esta fuente antes de publicar.",
+    },
+    {
+      id: "status-in-review",
+      title: "In review",
+      group: "States" as StoryGroup,
+      args: {
+        label: "Nota editorial",
+        author: "Equipo editorial",
+        date: "2026-12-10",
+        status: "in-review",
+        href: "#section-2",
+      },
+      slotContent: "Verificar la atribución de esta fuente antes de publicar.",
+    },
+    {
+      id: "status-resolved",
+      title: "Resolved",
+      group: "States" as StoryGroup,
+      args: {
+        label: "Nota editorial",
+        author: "Equipo editorial",
+        date: "2026-12-11",
+        status: "resolved",
+        href: "#section-2",
+      },
+      slotContent: "Verificar la atribución de esta fuente antes de publicar.",
+    },
+    {
+      id: "status-rejected",
+      title: "Rejected",
+      group: "States" as StoryGroup,
+      args: {
+        label: "Nota editorial",
+        author: "Equipo editorial",
+        date: "2026-12-12",
+        status: "rejected",
+        href: "#section-2",
+      },
+      slotContent: "Verificar la atribución de esta fuente antes de publicar.",
+    },
+    {
+      id: "status-dismissed",
+      title: "Dismissed",
+      group: "States" as StoryGroup,
+      args: {
+        label: "Nota editorial",
+        author: "Equipo editorial",
+        date: "2026-12-13",
+        status: "dismissed",
+        href: "#section-2",
+      },
+      slotContent: "Verificar la atribución de esta fuente antes de publicar.",
+    },
+  ],
+  correction: [
+    {
+      id: "detailed",
+      title: "Detailed",
+      group: "Composition" as StoryGroup,
+      args: { date: "12 dic 2026", author: "Redacción" },
+      slotHtml:
+        "<p>La primera versión de este artículo situaba la erupción en 1991. La cronología oficial revisada la data en 1989; se ha actualizado el texto y la tabla de eventos.</p>" +
+        "<p>Las citas procedentes de la fuente afectada conservan su fecha original y se enlazan al registro de la corrección.</p>",
+    },
+    story("with-author", "With author", "Composition", {
+      author: "Equipo editorial",
+      date: "",
+    }),
+    story("with-date", "With date", "Composition", {
+      date: "14 dic 2026",
+      author: "",
+    }),
+    {
+      id: "previous-corrected",
+      title: "Previous · corrected",
+      group: "Composition" as StoryGroup,
+      args: {},
+      // Wide card + fixed frame: the two-column comparison only appears
+      // when the container is genuinely wide — this story demonstrates it.
+      wide: true,
+      previewHtml:
+        '<div style="width:min(720px,100%)">' +
+        '<strata-correction date="12 dic 2026" author="Redacción" href="#articulo-fecha">' +
+        "<p>Se rectificó la fecha de publicación que aparecía en la ficha del artículo.</p>" +
+        '<span slot="previous">Fecha de publicación: 12 de marzo.</span>' +
+        '<span slot="corrected">Fecha de publicación: 14 de marzo.</span>' +
+        "</strata-correction></div>",
+    },
+    {
+      id: "compact",
+      title: "Compact",
+      group: "Responsive" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="width:280px;max-width:100%">' +
+        '<strata-correction date="12 dic 2026"><p>Se corrigió la fecha de publicación del artículo.</p></strata-correction>' +
+        "</div>",
+    },
+    {
+      id: "long-content",
+      title: "Long content",
+      group: "Responsive" as StoryGroup,
+      args: { date: "12 dic 2026" },
+      slotHtml:
+        "<p>Se ha rectificado el apartado de contexto histórico, que atribuyó el descubrimiento a una expedición de 1968. La documentación revisada sitúa el hallazgo en la campaña de 1971, por lo que se han corregido la cronología, la tabla de expediciones y las dos citas asociadas.</p>" +
+        "<p>La primera versión permanece accesible a través del historial de versiones del artículo; esta nota se mantiene visible hasta que el equipo editorial confirme que el cambio ha sido suficientemente difundido.</p>",
+    },
+    {
+      id: "multiple-records",
+      title: "Multiple records",
+      group: "Composition" as StoryGroup,
+      args: {},
+      previewHtml:
+        // width:100% — the stage is a centered flex row; without it the
+        // wrapper shrink-wraps to the records' zero intrinsic width.
+        '<div style="display:grid;gap:12px;width:100%">' +
+        '<strata-correction date="3 nov 2026" author="Redacción"><p>Se corrigió el nombre del entrevistado en la sección de testimonios.</p></strata-correction>' +
+        '<strata-correction date="18 dic 2026" author="Equipo editorial"><p>Se actualizó la cifra de población citada en el resumen.</p><span slot="previous">41.000 habitantes</span><span slot="corrected">43.500 habitantes</span></strata-correction>' +
+        "</div>",
+    },
+  ],
+  "search-field": [
+    {
+      id: "vs-text-field",
+      title: "vs TextField",
+      group: "Composition" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="display:flex;gap:32px;align-items:flex-start"><div style="min-width:280px"><strata-text-field label="Text field" placeholder="Escriba aquí…"></strata-text-field></div><div style="min-width:280px"><strata-search-field label="Search field" placeholder="Buscar…" value="wiki"></strata-search-field></div></div>',
+    },
   ],
   card: [
     story("media-left", "Media · left", "Composition", {
@@ -146,6 +678,26 @@ const curated: Record<string, CatalogStory[]> = {
         '<tfoot><tr><td data-label="Artículo">3 artículos</td><td data-label="Estado"></td><td data-label="Acciones"></td></tr></tfoot>' +
         "</table>",
     },
+  ],
+  filters: [
+    story("category-selected", "Category selected", "States", {
+      value: "Historia",
+    }),
+    story("category-disabled", "Disabled category", "States", {
+      items: JSON.stringify([
+        { label: "Historia" },
+        { label: "Ciencia", disabled: true },
+        { label: "Arte" },
+        { label: "Geografía" },
+      ]),
+    }),
+    story("chips-neutral", "Neutral chips", "Appearance", { hues: false }),
+  ],
+  select: [
+    story("long-options", "Long options", "Appearance", {
+      options:
+        "Borrador|Publicada tras dos rondas de revisión editorial|Archivada|En verificación",
+    }),
   ],
   list: [
     {
@@ -349,10 +901,754 @@ const curated: Record<string, CatalogStory[]> = {
         '<div><dt>Enlace</dt><dd><a href="#/button">Ver artículo</a></dd></div>',
     },
   ],
+  "page-layout": [
+    {
+      // SCR-W03-inspired composition: TOC rail · article · provenance panel.
+      id: "article-composition",
+      title: "Artículo con rails",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: PAGE_LAYOUT_ARTICLE,
+    },
+    {
+      id: "start-only",
+      title: "Start rail only",
+      group: "Composition" as StoryGroup,
+      args: {},
+      previewHtml: PAGE_LAYOUT_ARTICLE.replace(
+        /<section slot="aside-end"[\s\S]*?<\/section>/,
+        "",
+      ),
+    },
+    {
+      id: "end-only",
+      title: "End rail only",
+      group: "Composition" as StoryGroup,
+      args: {},
+      previewHtml: PAGE_LAYOUT_ARTICLE.replace(
+        /<strata-toc slot="aside-start"[\s\S]*?<\/strata-toc>/,
+        "",
+      ),
+    },
+    {
+      // Same article inside fixed-width wrappers: the distribution must
+      // follow the container, never the viewport.
+      id: "compact-container",
+      title: "Compact · 420px",
+      group: "Responsive" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: plContainer(420, PAGE_LAYOUT_ARTICLE),
+    },
+    {
+      id: "reading-container",
+      title: "Reading · 840px",
+      group: "Responsive" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: plContainer(840, PAGE_LAYOUT_ARTICLE),
+    },
+    {
+      id: "editorial-container",
+      title: "Editorial · 1240px",
+      group: "Responsive" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: plContainer(1240, PAGE_LAYOUT_ARTICLE),
+    },
+  ],
+  toc: [
+    // Real scroll-spy composition: the index is generated from the article's
+    // own h2/h3 headings, numbered hierarchically (1, 2, 2.1, 2.2, 3, 4).
+    {
+      id: "article-index",
+      title: "Article · scroll-spy",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: tocArticle(
+        "toc-article-index",
+        '<strata-toc target="#toc-article-index" levels="2-3" heading="Contenido" numbered></strata-toc>',
+      ),
+    },
+    {
+      id: "article-progress",
+      title: "Article · progress",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: tocArticle(
+        "toc-article-progress",
+        '<strata-toc target="#toc-article-progress" levels="2-3" heading="Contenido" numbered progress></strata-toc>',
+      ),
+    },
+    {
+      id: "article-collapsible",
+      title: "Article · collapsible",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: tocArticle(
+        "toc-article-collapsible",
+        '<strata-toc target="#toc-article-collapsible" levels="2-3" heading="Contenido" numbered collapsible></strata-toc>',
+      ),
+    },
+    // The same composition inside a 640px frame: the TOC keeps its measure
+    // and the article reflows — the index never compresses the prose.
+    {
+      id: "article-compact",
+      title: "Article · 640px",
+      group: "Responsive" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: plContainer(
+        640,
+        tocArticle(
+          "toc-article-compact",
+          '<strata-toc target="#toc-article-compact" levels="2-3" heading="Contenido" numbered></strata-toc>',
+        ),
+      ),
+    },
+    // Rail variant beside the article: tick marks indent by heading depth
+    // and the active section gets the longer primary mark.
+    {
+      id: "article-rail",
+      title: "Article · rail",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: tocArticle(
+        "toc-article-rail",
+        '<strata-toc target="#toc-article-rail" levels="2-3" variant="rail" sticky></strata-toc>',
+      ),
+    },
+    // Manual list whose labels already carry numbering: `numbered` must not
+    // render a second set of figures.
+    {
+      id: "manual-numbered",
+      title: "Manual · own numbering",
+      group: "Composition" as StoryGroup,
+      args: {
+        numbered: true,
+        heading: "Contenido",
+        items: JSON.stringify([
+          { label: "1. Introducción", level: 2 },
+          { label: "2. Procedimiento", level: 2 },
+          { label: "2.1 Verificación", level: 3 },
+          { label: "3. Validación", level: 2 },
+        ]),
+      },
+    },
+  ],
+  cite: [
+    // ── Formats ────────────────────────────────────────────────────
+    {
+      id: "format-superscript",
+      title: "Superscript",
+      group: "Formats" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<p>La documentación confirma este procedimiento<strata-cite ref="r1" format="superscript"></strata-cite> y la normativa institucional lo respalda<strata-cite ref="r2" format="superscript"></strata-cite>.</p>',
+        ["r1", "r2"],
+      ),
+    },
+    // Author-date resolves author/year from the References entry — the cite
+    // never carries bibliographic data of its own.
+    {
+      id: "format-author-date",
+      title: "Author-date",
+      group: "Formats" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<p>La metodología de relevamiento fue establecida por García<strata-cite ref="r1" format="author-date"></strata-cite>, mientras la normativa de publicación corresponde al organismo rector<strata-cite ref="r2" format="author-date"></strata-cite>.</p>',
+        ["r1", "r2"],
+      ),
+    },
+    // ── Composition ────────────────────────────────────────────────
+    // One marker, several sources: every number keeps its own link and its
+    // own back-link inside References.
+    {
+      id: "grouped",
+      title: "Grouped citations",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<p>Varias fuentes respaldan esta conclusión<strata-cite refs="r1|r2|r3"></strata-cite>, aunque el método principal sigue siendo el del manual<strata-cite ref="r1"></strata-cite>.</p>',
+      ),
+    },
+    {
+      id: "locator",
+      title: "Locator",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<p>El método de relevamiento se describe en el capítulo dedicado<strata-cite ref="r1" locator="p. 24"></strata-cite>, y la verificación de series figura en la sección de control<strata-cite ref="r2" locator="sec. 3.2"></strata-cite>.</p>',
+        ["r1", "r2"],
+      ),
+    },
+    // The same source cited twice keeps one number and accumulates lettered
+    // back-links in References.
+    {
+      id: "repeated",
+      title: "Repeated reference",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<p>La primera mención establece el método<strata-cite ref="r1"></strata-cite>.</p><p>La segunda recurrencia reutiliza el mismo número sin crear una entrada nueva<strata-cite ref="r1"></strata-cite>, y la normativa aporta el marco institucional<strata-cite ref="r2"></strata-cite>.</p>',
+        ["r1", "r2"],
+      ),
+    },
+    // ── Interaction ────────────────────────────────────────────────
+    // `preview` swaps the native tooltip for a rich source card resolved
+    // from the References entry (author, title, kind, locator, action).
+    {
+      id: "preview",
+      title: "Interactive preview",
+      group: "Interaction" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: citeArticle(
+        '<p>Pasa el cursor o el foco sobre el marcador para previsualizar la fuente<strata-cite ref="r1" preview locator="p. 24"></strata-cite>; el clic sigue llevando a la entrada completa<strata-cite ref="r2" preview></strata-cite>.</p>',
+        ["r1", "r2"],
+      ),
+    },
+    // ── Integration ────────────────────────────────────────────────
+    // Full composition: article in the reading column, bibliography in the
+    // end aside — page-layout stacks both under narrow containers.
+    {
+      id: "article-layout",
+      title: "Article + references",
+      group: "Integration" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml:
+        "<strata-page-layout>" +
+        "<article><strata-prose>" +
+        '<h2>Metodología</h2><p>El relevamiento sigue el protocolo del manual<strata-cite ref="r1"></strata-cite>, complementado por la normativa de series<strata-cite ref="r2"></strata-cite>.</p>' +
+        '<h2>Hallazgos</h2><p>La deriva documental observada coincide con estudios recientes<strata-cite ref="r3"></strata-cite> y refuerza la necesidad de revisar fuentes antiguas<strata-cite ref="r1" locator="p. 31"></strata-cite>.</p>' +
+        '<h2>Conclusión</h2><p>Las tres fuentes convergen en la misma recomendación operativa<strata-cite refs="r1|r2|r3"></strata-cite>.</p>' +
+        "</strata-prose></article>" +
+        `<strata-references slot="aside-end" heading="Referencias" items='${citeItems("r1", "r2", "r3")}'></strata-references>` +
+        "</strata-page-layout>",
+    },
+  ],
+  // References owns the bibliography: numbering column, structured lines,
+  // back-links to citations. Cites appear only where they demonstrate the
+  // link back — never as decoration.
+  references: [
+    {
+      id: "long-entries",
+      title: "Long entries",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: refsList(["r4", "r6", "r2"]),
+    },
+    {
+      id: "source-kinds",
+      title: "Source kinds",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: refsList(["r1", "r4", "r5", "r6"]),
+    },
+    {
+      id: "backlinks",
+      title: "Back-links to citations",
+      group: "Interaction" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: refsBacklinks(),
+    },
+    {
+      id: "slotted-entries",
+      title: "Slotted entries",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml:
+        `<div style="max-width:36rem;padding:6px 2px"><strata-references heading="Referencias">` +
+        `<li id="m1">García, M. (2024). Manual de cartografía andina. Instituto Andino, pp. 24–26.</li>` +
+        `<li id="m2">Instituto Andino de Cartografía (2023). Normativa de publicación de series territoriales.</li>` +
+        `</strata-references></div>`,
+    },
+    {
+      id: "article-integrated",
+      title: "Article · hatnote + citations + bibliography",
+      group: "Integration" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml: integratedArticle(),
+    },
+  ],
+  // Hatnote owns the disambiguation/navigation line: lead + link set, always
+  // quieter than the title it precedes.
+  hatnote: [
+    {
+      id: "disambiguation",
+      title: "Disambiguation",
+      group: "Composition" as StoryGroup,
+      args: {
+        lead: "Para otros usos de «cartografía andina», véase",
+        items: hatnoteItems([
+          [
+            "Sistema de información territorial andino",
+            "/wiki/sistema-informacion-territorial",
+          ],
+          [
+            "Serie histórica de mapas departamentales",
+            "/wiki/serie-historica-mapas",
+          ],
+          ["Río Paraguay", "/wiki/rio-paraguay"],
+        ]),
+      },
+    },
+    {
+      id: "see-also",
+      title: "See also",
+      group: "Composition" as StoryGroup,
+      args: {
+        lead: "Véase también",
+        items: hatnoteItems([
+          [
+            "Normativa de publicación de series territoriales",
+            "/wiki/normativa-series-territoriales",
+          ],
+          ["Cartografía participativa", "/wiki/cartografia-participativa"],
+        ]),
+      },
+    },
+    {
+      id: "related-content",
+      title: "Related content",
+      group: "Composition" as StoryGroup,
+      args: {
+        lead: "Contenido relacionado",
+        items: hatnoteItems([
+          ["Cuenca del Plata", "/wiki/cuenca-del-plata"],
+          ["Archivo General de la Nación", "/wiki/archivo-general"],
+          ["Río Bermejo", "/wiki/rio-bermejo"],
+        ]),
+        separator: " · ",
+      },
+    },
+    {
+      id: "specific-page",
+      title: "Link to a section",
+      group: "Composition" as StoryGroup,
+      args: {
+        lead: "Para el método de relevamiento, véase",
+        items: hatnoteItems([
+          ["capítulo 3 del Manual de cartografía andina", "/wiki/manual#cap-3"],
+        ]),
+      },
+    },
+    {
+      id: "no-lead",
+      title: "Items only",
+      group: "Composition" as StoryGroup,
+      args: {
+        // Empty lead overrides the playground default so the note shows
+        // bare destinations.
+        lead: "",
+        items: hatnoteItems([
+          [
+            "Deriva documental en wikis territoriales",
+            "/wiki/deriva-documental",
+          ],
+          ["Especificaciones técnicas INAC-041", "/wiki/inac-041"],
+        ]),
+      },
+    },
+  ],
+  carousel: [
+    // Layout — Default editorial: standard horizontal browsing with arrows.
+    {
+      id: "editorial-default",
+      title: "Default editorial",
+      group: "Composition" as StoryGroup,
+      args: {},
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="arrows-dots" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium);min-width:220px"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">01 / FIELD</small><h3 style="margin:8px 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Cartografía andina</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Metodología de relevamiento y digitalización de cartografía territorial.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium);min-width:220px"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">02 / IMAGE</small><h3 style="margin:8px 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Serie histórica de mapas</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Colección física de hojas departamentales relevadas entre 1962 y 1978.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium);min-width:220px"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">03 / BRIEF</small><h3 style="margin:8px 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Normativa de series</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Lineamientos oficiales para la publicación de series cartográficas.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium);min-width:220px"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">04 / NOTES</small><h3 style="margin:8px 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Trazabilidad</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Estándar de formato, metadatos y control de calidad.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Layout — Compact container: one card fills the width, next item peeks.
+    {
+      id: "compact-container",
+      title: "Compact container",
+      group: "Responsive" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="width:300px;max-width:100%;border:1px dashed var(--strata-color-border-subtle);padding:6px"><strata-carousel navigation="arrows-dots" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Ajustado</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Un solo elemento visible en contenedor estrecho; el siguiente se asoma parcialmente.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Desplazamiento</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Navega horizontalmente entre elementos sin perder la jerarquía.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Lectura</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El texto conserva su anchura de lectura aunque el contenedor sea estrecho.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Layout — Standard composition: two cards with balanced proportions.
+    {
+      id: "standard-composition",
+      title: "Standard composition",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:720px;padding:6px 2px"><strata-carousel navigation="arrows-dots" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Manual de cartografía</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">García, M. (2024). Instituto Andino.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Normativa de series</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Instituto Andino de Cartografía (2023).</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Deriva documental</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">López, P. y Ríos, A. (2025). Revista Andina.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Layout — Desktop items: two items fit per view at desktop width.
+    {
+      id: "desktop-items-2",
+      title: "Desktop items · 2",
+      group: "Responsive" as StoryGroup,
+      args: { minItemWidth: 340 },
+      wide: true,
+      slotHtml:
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Uno</h3></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Dos</h3></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Tres</h3></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Cuatro</h3></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Cinco</h3></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Seis</h3></article>`,
+    },
+    // Layout — Expanded composition: multiple cards in a clear sequence.
+    {
+      id: "expanded-composition",
+      title: "Expanded composition",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:1200px;padding:6px 2px"><strata-carousel navigation="arrows-dots" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapas departamentales</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Archivo General de la Nación (1962–1978).</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Especificaciones técnicas</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Resolución INAC-041 (2021).</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Cartografía participativa</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Quispe, R. (2019). Universidad Andina.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Tesis doctoral</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Metodología y límites de la escala local.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Layout — Wide editorial cards: explicit min/max width for controlled proportions.
+    {
+      id: "wide-editorial-cards",
+      title: "Wide editorial cards",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:960px;padding:6px 2px"><strata-carousel navigation="arrows-dots" gap="medium" min-item-width="340" max-item-width="420">` +
+        `<article style="padding:20px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">01 / MAPA</small><h3 style="margin:10px 0 6px;font:var(--strata-type-title-large) var(--strata-font-serif)">Sistema de información territorial</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Plataforma digital para la consulta y gestión de cartografía andina a nivel departamental.</p></article>` +
+        `<article style="padding:20px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">02 / ARCHIVO</small><h3 style="margin:10px 0 6px;font:var(--strata-type-title-large) var(--strata-font-serif)">Serie histórica de mapas</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Colección física de hojas departamentales relevadas entre 1962 y 1978, previa digitalización.</p></article>` +
+        `<article style="padding:20px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><small style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">03 / NORMATIVA</small><h3 style="margin:10px 0 6px;font:var(--strata-type-title-large) var(--strata-font-serif)">Especificaciones técnicas</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Estándar de formato, metadatos y control de calidad para la publicación de cartografía digital.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Content — Mixed content: cards with different content lengths.
+    {
+      id: "mixed-content",
+      title: "Mixed content",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="arrows-dots" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Breve</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Nota corta.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Contenido extendido</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Este elemento contiene un texto más largo que el anterior para demostrar que el carrusel mantiene proporciones consistentes aunque las tarjetas tengan distintas longitudes de contenido sin romper la composición global.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Medio</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Un elemento de longitud intermedia entre los dos anteriores.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Content — Image cards: visual content in editorial cards.
+    {
+      id: "image-cards",
+      title: "Image cards",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="arrows-dots" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><div style="width:48px;height:48px;border-radius:var(--strata-radius-small);background:var(--strata-color-border-subtle);margin-bottom:8px"></div><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Carta de navegación</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Una sola pieza a la vez, con foco total en el contenido.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><div style="width:48px;height:48px;border-radius:var(--strata-radius-small);background:var(--strata-color-border-subtle);margin-bottom:8px"></div><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Deriva documental</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Estudio sobre la obsolescencia de fuentes citadas en documentación colaborativa.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><div style="width:48px;height:48px;border-radius:var(--strata-radius-small);background:var(--strata-color-border-subtle);margin-bottom:8px"></div><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Trazabilidad</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Estándar de formato y metadatos para la publicación de series cartográficas digitales.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Content — Text cards: purely editorial content.
+    {
+      id: "text-cards",
+      title: "Text cards",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="arrows-dots" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Introducción</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">La cartografía territorial andina pasó del archivo físico al documento vivo.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Metodología</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El relevamiento sigue el protocolo del manual, complementado por la normativa de series.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Conclusión</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Las fuentes convergen en la misma recomendación operativa para el equipo editorial.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Navigation · none — pure scroll track without any controls.
+    navigationStory("navigation-none", "Navigation · None", "none"),
+    // Navigation · dots — centered dot indicators only, no arrows.
+    navigationStory("navigation-dots", "Navigation · Dots", "dots"),
+    // Navigation · arrows-dots — previous arrow, centered indicators, next arrow.
+    navigationStory(
+      "navigation-arrows-dots",
+      "Navigation · Arrows + Dots",
+      "arrows-dots",
+    ),
+    // Navigation — Keyboard navigation: arrows move between cards.
+    {
+      id: "keyboard-navigation",
+      title: "Keyboard navigation",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="arrows-dots" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Uno</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Navega con las flechas izquierda y derecha.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Dos</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El foco se mantiene visible en los controles.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Tres</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Scroll-snap detiene cada tarjeta al inicio.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Behavior — No navigation: pure scroll track without controls.
+    {
+      id: "no-navigation",
+      title: "No navigation",
+      group: "Behavior" as StoryGroup,
+      args: { navigation: "none" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="none" gap="small">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Uno</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Primer elemento del recorrido.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Dos</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Segundo elemento del recorrido.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Tres</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Tercer elemento del recorrido.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Behavior — Disabled navigation: controls present but non-interactive.
+    {
+      id: "disabled",
+      title: "Disabled navigation",
+      group: "States" as StoryGroup,
+      args: { disabled: true, navigation: "arrows" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel disabled navigation="arrows-dots">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Bloqueado</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Sin navegación disponible; los controles están deshabilitados.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Estático</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El carrusel permanece fijo sin desplazamiento.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Behavior — Single item: one card only, no unnecessary navigation.
+    {
+      id: "single-item",
+      title: "Single item",
+      group: "Behavior" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:480px;padding:6px 2px"><strata-carousel navigation="arrows-dots" min-item-width="100%">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Destacado</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Una sola pieza a la vez, con foco total en el contenido. No hay más elementos que navegar.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Behavior — Nested container: independent sizing inside a wide viewport.
+    {
+      id: "nested-container",
+      title: "Nested container",
+      group: "Responsive" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:1200px;padding:24px"><div style="width:340px;border:1px dashed var(--strata-color-border-subtle);border-radius:var(--strata-radius-medium);padding:8px"><strata-carousel navigation="arrows-dots" gap="medium">` +
+        `<article style="padding:12px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-small)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-small) var(--strata-font-serif)">Dentro</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El carrusel responde al ancho de su contenedor inmediato, no al del viewport.</p></article>` +
+        `<article style="padding:12px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-small)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-small) var(--strata-font-serif)">Fuera</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">El viewport amplio no afecta la composición interna del carrusel anidado.</p></article>` +
+        `</strata-carousel></div></div>`,
+    },
+    // Infinite Loop — Loop enabled: continuous wrap in both directions.
+    {
+      id: "loop-enabled",
+      title: "Loop enabled",
+      group: "Behavior" as StoryGroup,
+      args: { loop: true, navigation: "arrows" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-carousel loop navigation="arrows-dots" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">A</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Primera tarjeta.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">B</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Segunda tarjeta.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">C</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Tercera tarjeta.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Infinite Loop — Loop enabled with multiple visible cards.
+    {
+      id: "loop-multiple-visible",
+      title: "Loop · multiple visible",
+      group: "Behavior" as StoryGroup,
+      args: { loop: true, navigation: "dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:960px;padding:6px 2px"><strata-carousel loop navigation="dots" gap="medium">` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 1</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Mapas departamentales.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 2</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Serie histórica.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 3</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Cuenca del Plata.</p></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 4</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Río Paraguay.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+    // Infinite Loop — Loop enabled inside a compact container.
+    {
+      id: "loop-compact",
+      title: "Loop · compact container",
+      group: "Responsive" as StoryGroup,
+      args: { loop: true, navigation: "arrows" },
+      wide: true,
+      previewHtml:
+        `<div style="width:340px;max-width:100%;border:1px dashed var(--strata-color-border-subtle);padding:6px"><strata-carousel loop navigation="arrows-dots" gap="medium">` +
+        `<article style="padding:12px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-small)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-small) var(--strata-font-serif)">A</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Una.</p></article>` +
+        `<article style="padding:12px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-small)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-small) var(--strata-font-serif)">B</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Dos.</p></article>` +
+        `<article style="padding:12px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-small)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-small) var(--strata-font-serif)">C</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Tres.</p></article>` +
+        `</strata-carousel></div>`,
+    },
+  ],
+  slideshow: [
+    // Default — Editorial Slideshow: monochrome imagery, full-bleed images,
+    // top progress indicators, centered side arrows, playback icon, looped.
+    {
+      id: "slideshow-default",
+      title: "Default — Editorial Slideshow",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows-dots", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Color — Original imagery: image treatment disabled, original colors.
+    {
+      id: "slideshow-color",
+      title: "Color — Original imagery",
+      group: "Composition" as StoryGroup,
+      args: {
+        navigation: "arrows-dots",
+        imageTreatment: "original",
+        loop: true,
+      },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="original" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Fallback — No image: semantic STRATA background, same editorial structure.
+    {
+      id: "slideshow-fallback",
+      title: "Fallback — No image",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows-dots", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSolidSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Navigation — Minimal: progress indicators only, no arrows.
+    {
+      id: "slideshow-navigation-minimal",
+      title: "Navigation — Minimal",
+      group: "Navigation" as StoryGroup,
+      args: { navigation: "dots", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Playback — Autoplay: advances automatically with play/pause icon.
+    {
+      id: "slideshow-playback",
+      title: "Playback — Autoplay",
+      group: "Behavior" as StoryGroup,
+      args: {
+        navigation: "arrows-dots",
+        autoPlay: true,
+        interval: 3000,
+        loop: true,
+      },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow auto-play navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Transitions — Fade: cross-fade between slides (default transition).
+    {
+      id: "slideshow-transition",
+      title: "Transitions — Fade",
+      group: "Transitions" as StoryGroup,
+      args: { navigation: "arrows-dots", transition: "fade", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Compact container: reduced typography and control spacing.
+    {
+      id: "slideshow-compact-container",
+      title: "Compact container",
+      group: "Responsive" as StoryGroup,
+      args: { navigation: "arrows-dots", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="width:340px;max-width:100%;border:1px dashed var(--strata-color-border-subtle);padding:6px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+  ],
+
   tile: [],
   avatar: [
-    story("initials", "Initials", "Base", { variant: "initials" }),
-    story("photo", "Photo", "Composition", { variant: "photo" }),
+    // Automatic resolution with a valid image source.
+    story("auto-photo", "Auto · photo", "Composition", {
+      label: "Ana Beltrán",
+      src: AVATAR_PHOTO,
+      alt: "Ana Beltrán",
+    }),
+    // Automatic fallback when the image source fails to load.
+    story("auto-fallback", "Auto · fallback", "States", {
+      label: "María Fernández",
+      src: AVATAR_PHOTO_MISSING,
+      alt: "María Fernández",
+    }),
+    // Size scale shown together for quick comparison.
+    {
+      id: "sizes",
+      title: "Sizes",
+      group: "Appearance",
+      args: {},
+      wide: true,
+      previewHtml:
+        '<div style="display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:8px 0">' +
+        '<div style="display:grid;gap:8px;justify-items:center"><strata-avatar size="small" label="Ana Beltrán"></strata-avatar><span style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">SMALL</span></div>' +
+        '<div style="display:grid;gap:8px;justify-items:center"><strata-avatar size="medium" label="Ana Beltrán"></strata-avatar><span style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">MEDIUM</span></div>' +
+        '<div style="display:grid;gap:8px;justify-items:center"><strata-avatar size="large" label="Ana Beltrán"></strata-avatar><span style="font:var(--strata-type-label-small) var(--strata-font-mono);color:var(--strata-color-text-secondary)">LARGE</span></div>' +
+        "</div>",
+    },
+    // Explicit initials override (real contract: `initials` property).
+    story("initials-override", "Initials · override", "Composition", {
+      label: "Ada Lovelace",
+      initials: "ADA",
+      src: "",
+      alt: "Ada Lovelace",
+    }),
   ],
   modal: [
     story("compact-confirmation", "Compact confirmation", "Composition", {
@@ -373,10 +1669,39 @@ const curated: Record<string, CatalogStory[]> = {
 
 /** Resolve a complete, deterministic story list before rendering the gallery. */
 export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
-  const stories: CatalogStory[] = [story("default", "Default", "Base", {})];
+  const defaultTitle = entry.id === "avatar" ? "Default · initials" : "Default";
+  const stories: CatalogStory[] = [story("default", defaultTitle, "Base", {})];
   // The default horizontal presentation only differs from vertical once
   // the container is wide enough for two columns.
   if (entry.id === "description-list") stories[0].wide = true;
+  // Cite's default card is a numeric citation inside a paragraph — the
+  // simplest demonstration of the component. The complete article
+  // demonstration lives in the featured "Article" story.
+  if (entry.id === "cite") {
+    stories[0].title = "Cita numérica";
+    stories[0].wide = true;
+    stories[0].previewHtml = citeArticle(
+      '<p>La cartografía territorial andina pasó del archivo físico al documento vivo<strata-cite ref="r1"></strata-cite>. El cambio no es solo de soporte: la normativa de publicación de series<strata-cite ref="r2"></strata-cite> exige trazabilidad que los sistemas colaborativos apenas empiezan a ofrecer.</p>',
+      ["r1", "r2"],
+    );
+  }
+  // References opens on a legible bibliography, not a bare two-item list.
+  if (entry.id === "references") {
+    stories[0].title = "Bibliography · overview";
+    stories[0].wide = true;
+    stories[0].previewHtml = refsOverview();
+  }
+  // Hatnote opens in editorial context — the note above the article title.
+  if (entry.id === "hatnote") {
+    stories[0].title = "Article · disambiguation";
+    stories[0].wide = true;
+    stories[0].previewHtml = hatnoteContext();
+  }
+  // ViewerSettings is a low-frequency utility: its single quick-view story
+  // must start with the popover closed so nothing floats over the gallery.
+  if (entry.id === "viewer-settings") {
+    stories[0].args = { ...stories[0].args, open: false };
+  }
 
   const excluded = QUICK_VIEW_EXCLUDED_CONTROLS[entry.id] ?? [];
   for (const control of entry.controls) {
@@ -449,6 +1774,12 @@ export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
     }
   }
 
+  // Every cite/references demo is an isolated document: numbering and
+  // back-links are root-global, so without a shadow scope all cards would
+  // share one bibliography and every "r1" would collect the gallery's letters.
+  if (entry.id === "cite" || entry.id === "references")
+    for (const item of stories) item.shadowScope = true;
+
   // Grille's full editorial fixture is too dense for a compact thumbnail.
   // Keep the real component but use short cells so all column states remain legible.
   if (entry.id === "grille") {
@@ -471,7 +1802,16 @@ export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
     const normalized = Object.fromEntries(
       Object.entries(item.args).sort(([a], [b]) => a.localeCompare(b)),
     );
-    const signature = JSON.stringify(normalized);
+    // Composition stories may intentionally share empty args (e.g. a size
+    // matrix) while rendering custom markup; key them by id. Stories with the
+    // same args but different markup (e.g. responsive widths) are keyed by
+    // their markup length too, so they are not collapsed into one another.
+    const signature =
+      (item.slotHtml || item.previewHtml) &&
+      Object.keys(normalized).length === 0
+        ? `composition:${item.id}`
+        : JSON.stringify(normalized) +
+          (item.previewHtml ? `|${item.previewHtml.length}` : "");
     if (seen.has(signature)) return false;
     seen.add(signature);
     return true;

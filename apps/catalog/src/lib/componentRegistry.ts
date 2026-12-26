@@ -137,8 +137,12 @@ const list = (name: string, label: string, defaultValue = ""): PropControl => ({
 
 // Self-contained demo portrait (grayscale silhouette) so the Avatar photo
 // variant never depends on an external image service.
-const AVATAR_PHOTO =
+export const AVATAR_PHOTO =
   "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%3E%3Crect%20width%3D%2296%22%20height%3D%2296%22%20fill%3D%22%23DBDBDB%22/%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2235%22%20r%3D%2217%22%20fill%3D%22%238F8F8F%22/%3E%3Cpath%20d%3D%22M14%2092c2-22%2016-32%2034-32s32%2010%2034%2032z%22%20fill%3D%22%238F8F8F%22/%3E%3C/svg%3E";
+
+// A path that always 404s: demos the automatic initials fallback when a
+// photograph fails to load, without depending on an external image service.
+export const AVATAR_PHOTO_MISSING = "/retratos/maria-fernandez.jpg";
 
 const VALUE_EVENTS: readonly EventDoc[] = [
   {
@@ -438,6 +442,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     maturity: "beta",
     controls: [
       text("label", "Label", "Choose an option"),
+      bool("hideLabel", "Hide label"),
       text("name", "Name", "choice"),
       text("value", "Value"),
       list("options", "Options", "alpha|beta|gamma"),
@@ -592,7 +597,7 @@ const catalogEntries: CatalogEntrySeed[] = [
   {
     id: "sticky",
     name: "Sticky",
-    category: "Navigation",
+    category: "Extras",
     tagName: "strata-sticky",
     description:
       "Keeps a slotted element attached to a viewport edge while its containing section scrolls.",
@@ -846,6 +851,7 @@ const catalogEntries: CatalogEntrySeed[] = [
       bool("removable", "Removable"),
       bool("interactive", "Interactive"),
       bool("pressed", "Pressed"),
+      bool("disabled", "Disabled"),
     ],
     events: [
       {
@@ -853,9 +859,9 @@ const catalogEntries: CatalogEntrySeed[] = [
         description: "Fired when the remove button is clicked.",
       },
     ],
-    a11y: "Status tones include a distinct icon alongside text; taxonomy hues always retain the text label. Use tone for state and hue for category.",
+    a11y: "Status tones include a distinct icon alongside text; taxonomy hues always retain the text label. Use tone for state and hue for category — the two channels are mutually exclusive on one badge.",
     notes:
-      "Semantic tones resolve the shared --strata-feedback-* palette (same status tokens as Alert, MessageBar and NotificationItem); the neutral fallback is a paper-like surface-raised chip with a border-subtle hairline, softened to 2 px corners. hue stays purely taxonomic via --strata-tag-* ink/tint and never borrows status colors. Interactive pressed state inverts onto --strata-feedback-strong for tones.",
+      "Every badge is a horizontal capsule (border-radius: 9999px — straight sides, semicircular ends). Two visual families stay deliberately distinct: semantic tones (error/warning/success/info) render as solid status chips — the status*Solid fill with its contrast-paired status*OnSolid ink — while hue (auto/red/orange/yellow/green/blue/indigo/violet) renders as tinted taxonomy chips via --strata-tag-* ink/tint, always discrete and editorial. tone=neutral keeps the paper-like surface-raised chip with a border-subtle hairline. tone and hue are mutually exclusive: when tone is set the hue resolves to neutral so status and taxonomy never express the same meaning twice. Interactive pressed is a selected state inside each channel (solid tones keep the fill and draw the on-solid edge; neutral/hue channels use tint + accent), never a primary button. Wrap badge groups in `.strata-badge-group` (shipped in styles.css) so wrapped rows keep a constant flex-gap rhythm — never line-height.",
   },
   {
     id: "empty-state",
@@ -931,11 +937,19 @@ const catalogEntries: CatalogEntrySeed[] = [
     name: "Tooltip",
     category: "Feedback",
     tagName: "strata-tooltip",
-    description: "Reveals helper text on hover or focus; Escape dismisses.",
+    description:
+      "Compact capsule hint on hover or focus; flips sides and stays inside the viewport.",
     maturity: "beta",
-    controls: [text("text", "Text", "Helpful hint")],
+    controls: [
+      text("text", "Text", "Helpful hint"),
+      select("position", "Position", "top", ["top", "bottom", "left", "right"]),
+      select("align", "Align", "center", ["start", "center", "end"]),
+      num("delay", "Show delay (ms)", 150),
+    ],
     slotContent: "Hover target",
     slots: [{ name: "default", description: "The trigger element." }],
+    notes:
+      "The bubble renders in a body-level floating layer, so overflow, transform and contain ancestors cannot clip it; it flips to the opposite side when the preferred one lacks room and clamps to the viewport. Capsule geometry (9999px), dark overlay surface with light foreground, max-width 16rem, pointer-events none, brief opacity/translate transition disabled under prefers-reduced-motion. Show delay is configurable via the delay property; Escape hides an open tooltip without reaching overlays beneath.",
     a11y: "role=tooltip shown on hover/focus-within; aria-hidden toggles with visibility. For full AT support prefer visible text or aria-describedby on the trigger.",
   },
 
@@ -1010,6 +1024,7 @@ const catalogEntries: CatalogEntrySeed[] = [
         "Feature image",
         "https://picsum.photos/seed/strata-card/1200/900",
       ),
+      text("image_alt", "Image alt text", "A landscape photograph"),
       select("media_align", "Media align", "left", ["left", "right", "bottom"]),
       select("media_width", "Media width", "is-half", [
         "is-full",
@@ -1427,29 +1442,31 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Extras",
     tagName: "strata-carousel",
     description:
-      "A responsive horizontal track for browsing multiple content items.",
+      "A responsive horizontal track for browsing multiple content items. " +
+      "Layout responds to container width via CSS container queries; " +
+      "navigation and layout responsibilities are independent.",
     maturity: "beta",
     controls: [
-      num("desktop", "Desktop items", 3),
-      num("mobile", "Mobile items", 1),
+      num("minItemWidth", "Min item width (px)", 220),
       select("gap", "Gap", "medium", ["0", "small", "medium", "large"], {
         desktop: 2,
       }),
-      bool("autoPlay", "Auto play"),
-      num("interval", "Interval (ms)", 5000),
-      bool("showArrows", "Show arrows", true),
-      select("navigation", "Navigation", "counter", [
-        "counter",
-        "dots",
+      select("navigation", "Navigation", "arrows-dots", [
         "none",
+        "dots",
+        "arrows-dots",
       ]),
       bool("loop", "Loop"),
+      bool("autoPlay", "Auto play"),
+      num("interval", "Interval (ms)", 5000),
+      bool("disabled", "Disabled"),
+      num("initialIndex", "Initial index", 0),
       text("label", "Accessible label", "Featured content"),
     ],
     slotHtml:
       '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>01 / FIELD</small><h3>Editorial story</h3><p>A distinct item in a continuous horizontal sequence.</p></article>' +
       '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>02 / IMAGE</small><h3>Visual feature</h3><p>Browse several items without losing the next item from view.</p></article>' +
-      '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>03 / BRIEF</small><h3>Short briefing</h3><p>Spacing and visible item count adapt to the viewport.</p></article>' +
+      '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>03 / BRIEF</small><h3>Short briefing</h3><p>Spacing and visible item count adapt to the container.</p></article>' +
       '<article style="min-height:190px;padding:20px;background:var(--strata-color-surface-subtle)"><small>04 / NOTES</small><h3>Field notes</h3><p>Native scrolling, snap points and keyboard navigation.</p></article>',
     slots: [
       {
@@ -1474,27 +1491,44 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Extras",
     tagName: "strata-slideshow",
     description:
-      "A single active slide with editorial navigation and optional transitions.",
+      "A single active editorial slide with navigation, optional transitions " +
+      "and autoplay. Carousel browses several items; Slideshow presents one " +
+      "visual story at a time.",
     maturity: "beta",
     controls: [
-      select("animation", "Animation", "fade", ["fade", "slide"]),
-      select("ratio", "Aspect ratio", "16 / 9", [
+      select("aspectRatio", "Aspect ratio", "16 / 9", [
         "16 / 9",
         "4 / 3",
         "3 / 2",
         "1 / 1",
       ]),
-      bool("autoPlay", "Auto play"),
+      select("fit", "Media fit", "cover", ["cover", "contain"]),
+      select("imageTreatment", "Image treatment", "monochrome", [
+        "monochrome",
+        "original",
+      ]),
+      select("alignment", "Content alignment", "bottom-left", [
+        "bottom-left",
+        "center",
+      ]),
+      select("transition", "Transition", "fade", ["none", "fade", "slide"]),
+      num("duration", "Duration (ms)", 500),
+      select("navigation", "Navigation", "dots", [
+        "none",
+        "dots",
+        "arrows-dots",
+      ]),
+      bool("loop", "Loop", false),
+      bool("autoPlay", "Auto play", false),
       num("interval", "Interval (ms)", 5000),
-      bool("showArrows", "Show arrows", true),
-      select("navigation", "Navigation", "dots", ["dots", "counter", "none"]),
-      bool("loop", "Loop", true),
+      bool("pauseOnHover", "Pause on hover", true),
+      bool("pauseOnFocus", "Pause on focus", true),
       text("label", "Accessible label", "Featured stories"),
     ],
     slotHtml:
-      '<article style="box-sizing:border-box;display:grid;align-content:end;min-height:100%;padding:clamp(24px,5vw,64px);color:white;background:linear-gradient(transparent,rgba(0,0,0,.72)),url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400) center/cover"><small>01 / LANDSCAPE</small><h2 style="font-size:clamp(28px,5vw,56px)">A wider view</h2><p>One story takes the full stage.</p></article>' +
-      '<article style="box-sizing:border-box;display:grid;align-content:end;min-height:100%;padding:clamp(24px,5vw,64px);color:white;background:linear-gradient(transparent,rgba(0,0,0,.72)),url(https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1400) center/cover"><small>02 / FOREST</small><h2 style="font-size:clamp(28px,5vw,56px)">Into the green</h2><p>Move between complete visual compositions.</p></article>' +
-      '<article style="box-sizing:border-box;display:grid;align-content:end;min-height:100%;padding:clamp(24px,5vw,64px);color:white;background:linear-gradient(transparent,rgba(0,0,0,.72)),url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400) center/cover"><small>03 / HORIZON</small><h2 style="font-size:clamp(28px,5vw,56px)">Beyond the horizon</h2><p>Editorial imagery with clear navigation.</p></article>',
+      '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:linear-gradient(135deg,#e7d8cc 0%,#d9c4b0 100%)"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / LANDSCAPE</small><h2 class="slide-heading" style="margin:0 0 8px 0">A wider view</h2><p class="slide-description" style="margin:0">One story takes the full stage.</p></article>' +
+      '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:linear-gradient(135deg,#d8e2dc 0%,#b8c4b8 100%)"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / FOREST</small><h2 class="slide-heading" style="margin:0 0 8px 0">Into the green</h2><p class="slide-description" style="margin:0">Move between complete visual compositions.</p></article>' +
+      '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:linear-gradient(135deg,#e3d5ca 0%,#c9b7a6 100%)"><div class="slide-overlay"></div><small class="slide-eyebrow">03 / HORIZON</small><h2 class="slide-heading" style="margin:0 0 8px 0">Beyond the horizon</h2><p class="slide-description" style="margin:0">Editorial imagery with clear navigation.</p></article>',
     slots: [
       {
         name: "default",
@@ -1556,17 +1590,20 @@ const catalogEntries: CatalogEntrySeed[] = [
     name: "Avatar",
     category: "Data & Content",
     tagName: "strata-avatar",
-    description: "Represents a user with initials or an image.",
+    description:
+      "Represents a user with an automatically resolved avatar. Displays a photograph when a valid image source is provided, otherwise generates initials from the user's label.",
     maturity: "stable",
     controls: [
-      select("variant", "Variant", "initials", ["initials", "photo"]),
+      select("variant", "Variant", "auto", ["auto", "initials", "photo"]),
       select("size", "Size", "medium", ["small", "medium", "large"]),
-      text("label", "Label", "Ada Lovelace"),
+      text("label", "Label", "Ana Beltrán"),
       text("initials", "Initials override", ""),
-      text("alt", "Alt", "Portrait of Ada Lovelace"),
-      text("src", "Photo URL", AVATAR_PHOTO),
+      text("src", "Photo URL", ""),
+      text("alt", "Alt", "Ana Beltrán"),
     ],
-    a11y: "role=img with aria-label, or presentation when unnamed. Without src (or on photo error) the avatar renders initials derived from label — or the explicit initials override — as text, never an artificial image.",
+    a11y: 'role=img with aria-label (alt, or label) when the person is identified; the inner photo carries alt="" so the name is announced once, and the initials are visual text inside the labelled box. Unnamed avatars render role=presentation with the placeholder glyph hidden from assistive technology.',
+    notes:
+      "Variant auto (default) resolves the representation automatically: photo when src loads, initials derived from label (first + last name, max two characters, uppercased) when src is absent or fails. The initials property overrides the derivation. Variants initials and photo remain available as explicit overrides. There is no tone property by design: STRATA reserves the accent ink for links, focus and selection (DESIGN-LAWS), so avatars stay monotone.",
   },
   {
     id: "divider",
@@ -1578,6 +1615,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     controls: [
       select("variant", "Variant", "solid", ["solid", "double", "dashed"]),
     ],
+    a11y: "Renders a native <hr> with role=separator. The distinction between solid, double and dashed is visual structure, not meaning.",
   },
   {
     id: "logo",
@@ -1595,7 +1633,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Data & Content",
     tagName: "strata-prose",
     description:
-      "Reading wrapper for long-form content. Requires @strata-design-system/prose/prose.css.",
+      "Reading wrapper for long-form content. Headings within the prose automatically receive permalink anchors (linked to their section). Requires @strata-design-system/prose/prose.css.",
     maturity: "beta",
     controls: [],
     slotHtml: `<h1>On the architecture of quiet interfaces</h1>
@@ -1607,7 +1645,7 @@ const catalogEntries: CatalogEntrySeed[] = [
 <p>Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search. A footnote marker looks like this.<sup class="footnote-ref"><a href="#fn1" id="fnref1">1</a></sup></p>
 <div class="footnotes"><ol><li id="fn1">See <em>Design Laws</em>, §3, for the measure contract.</li></ol></div>`,
     notes:
-      "Import '@strata-design-system/prose/prose.css' in the host page; the element only adds the .strata-prose class.",
+      "Import '@strata-design-system/prose/prose.css' in the host page. Headings inside the prose receive permalink anchors automatically (levels and label are configurable).",
   },
 
   // ── Editorial ──────────────────────────────────────────────────────────
@@ -1815,7 +1853,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     id: "ticker",
     fill: true,
     name: "Ticker",
-    category: "Editorial",
+    category: "Extras",
     tagName: "strata-ticker",
     description:
       "Scroll-snapping strip of short headlines; optional auto-advance.",
@@ -1864,7 +1902,9 @@ const catalogEntries: CatalogEntrySeed[] = [
           "Fired when a category, search, facet or view control changes.",
       },
     ],
-    a11y: "Chips use aria-pressed; view/sort tools are toggle buttons.",
+    a11y: "Chips are interactive Badge instances (real buttons with aria-pressed); view/sort tools are toggle buttons.",
+    notes:
+      'Category chips render strata-badge interactive — the same component documented under Badge, not a parallel chip system. Category tones resolve through hue="auto" (--strata-tag-* taxonomy tokens); the pressed state is Badge\'s selected treatment (tint + accent), not a primary button. Items given as JSON objects may set disabled: true to render an inert category.',
   },
   {
     id: "index-list",
@@ -1888,7 +1928,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     id: "ranked-list",
     fill: true,
     name: "RankedList",
-    category: "Editorial",
+    category: "Extras",
     tagName: "strata-ranked-list",
     description: "Numbered list with tabular numerals: most read, most edited.",
     maturity: "beta",
@@ -1908,7 +1948,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     id: "gallery",
     fill: true,
     name: "Gallery",
-    category: "Editorial",
+    category: "Extras",
     tagName: "strata-gallery",
     description:
       "Responsive image/video gallery with masonry, variable-size mosaic and uniform layouts.",
@@ -2007,13 +2047,24 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Editorial",
     tagName: "strata-page-layout",
     description:
-      "Start aside (TOC) · article · end aside (infobox); empty asides collapse.",
+      "Editorial reading layout driven by container queries: start rail (TOC) · article · end rail (context). Empty asides collapse; compact stacks article-first, reading adds one rail, editorial shows three columns.",
     maturity: "beta",
     controls: [bool("sticky", "Sticky asides", true)],
+    notes:
+      "Distribution responds to the component's own width (inline-size container queries at 48rem/70rem), not the viewport — a narrow card never triggers three columns. Aside rails get subtle surfaces; the article keeps the editorial measure. `sticky` only engages in the wide editorial distribution and caps rail height with internal scroll.",
     slotHtml:
-      '<strata-ranked-list slot="aside-start" label="Contenido" items="Introducción|Historia|Geografía" variant="none"></strata-ranked-list>' +
-      "<strata-prose><p>Cuerpo del artículo con medida de lectura.</p></strata-prose>" +
-      '<strata-badge slot="aside-end" label="Historia" hue="auto"></strata-badge> <strata-badge slot="aside-end" label="Geografía" hue="auto"></strata-badge>',
+      '<strata-toc slot="aside-start" target="#pl-article" levels="2-3" heading="Contenido" numbered></strata-toc>' +
+      '<article id="pl-article"><strata-prose>' +
+      "<h2>Introducción</h2><p>Artículo de demostración con medida de lectura editorial. El layout responde al ancho del contenedor, no al del viewport.</p>" +
+      "<h2>Desarrollo</h2><p>Segundo bloque de contenido para evaluar la composición de las tres regiones.</p>" +
+      "<h2>Conclusión</h2><p>Cierre del artículo de ejemplo.</p>" +
+      "</strata-prose></article>" +
+      '<section slot="aside-end" class="strata-stack" aria-label="Procedencia"><strata-section-header heading="Procedencia"></strata-section-header>' +
+      '<div class="strata-badge-group">' +
+      '<strata-badge label="Fuente sintética A" hue="blue"></strata-badge>' +
+      '<strata-badge label="Fuente sintética B" hue="green"></strata-badge>' +
+      '<strata-badge label="Relación: caso" hue="violet"></strata-badge>' +
+      "</div></section>",
     slots: [
       { name: "aside-start", description: "Left rail (TOC, index)." },
       { name: "default", description: "Article body." },
@@ -2028,7 +2079,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Article Navigation",
     tagName: "strata-toc",
     description:
-      "Scroll-spy TOC built from a target's headings (or a manual list); list or rail variant, numbering, collapsible groups.",
+      "Editorial navigation with scroll-spy: built from a target's headings or a manual list, with hierarchical numbering, collapsible groups, a compact rail variant and optional reading progress.",
     maturity: "beta",
     controls: [
       text("label", "Label", "Contents"),
@@ -2037,6 +2088,7 @@ const catalogEntries: CatalogEntrySeed[] = [
       select("variant", "Variant", "list", ["list", "rail"]),
       bool("numbered", "Numbered", true),
       bool("collapsible", "Collapsible"),
+      bool("progress", "Progress"),
       text("levels", "Levels", "2-3"),
       num("offset", "Scroll offset", 0),
       bool("sticky", "Sticky"),
@@ -2052,7 +2104,7 @@ const catalogEntries: CatalogEntrySeed[] = [
         ),
       ),
     ],
-    a11y: "nav landmark; current section marked with aria-current=location.",
+    a11y: "nav landmark labelled by label; current section marked with aria-current=location; collapsible groups expose aria-expanded/aria-controls; rail ticks carry aria-labels; progress is a real progressbar.",
   },
   {
     id: "reading-time",
@@ -2110,15 +2162,24 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Article Navigation",
     tagName: "strata-cite",
     description:
-      "Inline [n] citation marker, numbered by first appearance; pairs with References.",
+      "Inline citation marker ([n], superscript or author-date), numbered by first appearance; pairs with References. Supports grouped citations, locators and an optional source preview.",
     maturity: "beta",
     controls: [
       text("ref", "Reference id", "r1"),
+      text("refs", "Grouped ids (a|b)", ""),
+      select("format", "Format", "numeric", [
+        "numeric",
+        "superscript",
+        "author-date",
+      ]),
+      text("locator", "Locator", ""),
+      bool("preview", "Preview"),
       text("label", "Label override", ""),
       text("note", "Tooltip note", "Ríos, A. (2021). Cartografía andina."),
     ],
+    a11y: "Each marker is a link with an accessible reference label; grouped markers expose one link per source. Preview opens on hover and focus and closes on Escape or outside press.",
     notes:
-      "Numbers are assigned globally by order of first appearance in the document.",
+      "Numbers are assigned globally by order of first appearance in the document. Author-date markers resolve author/year from the References entry; locators render inside the marker for numeric and author-date formats.",
   },
   {
     id: "references",
@@ -2127,7 +2188,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Article Navigation",
     tagName: "strata-references",
     description:
-      "Numbered references in citation order, with lettered back-links to each citation.",
+      "Numbered bibliography in citation order: structured entries (author, year, title, venue), lettered back-links to each citation, and reveal() deep-linking from cite markers.",
     maturity: "beta",
     controls: [
       text("heading", "Heading", "Referencias"),
@@ -2180,22 +2241,6 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("nextLabel", "Next label", "Siguiente"),
     ],
     a11y: "nav landmark with rel=prev/next semantics.",
-  },
-  {
-    id: "heading-anchors",
-    name: "HeadingAnchors",
-    category: "Article Navigation",
-    tagName: "strata-heading-anchors",
-    description:
-      "Adds permalink anchors to a target's headings (renders nothing itself).",
-    maturity: "beta",
-    controls: [
-      text("target", "Target selector", "article"),
-      text("levels", "Levels", "2-4"),
-      text("label", "Anchor label", "Link to this section"),
-    ],
-    notes:
-      "This enhancer intentionally renders no standalone UI. In the preview, look for the # permalink next to each target heading; it appends anchors to the selected article rather than drawing a separate component.",
   },
   {
     id: "tree",
@@ -2451,13 +2496,19 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("label", "Label", "Nota editorial"),
       text("author", "Author", "Equipo editorial"),
       text("date", "Date", "2026-12-09"),
-      text("status", "Status", "Pendiente"),
+      select("status", "Status", "pending", [
+        "pending",
+        "in-review",
+        "resolved",
+        "rejected",
+        "dismissed",
+      ]),
       text("href", "Anchor URL", "#section-2"),
     ],
     slotContent: "Verificar la atribución de esta fuente antes de publicar.",
-    a11y: "Named aside with optional author, date and a link to the host-provided anchor.",
+    a11y: "Named aside with a status badge (icon + text, never color alone), optional author, date and a link to the host-provided anchor.",
     notes:
-      "Does not create, resolve or persist annotations; anchor IDs and access checks belong to the host.",
+      "Status is a typed lifecycle reported by the host (pending → warning, in-review → info, resolved → success, rejected → error, dismissed → neutral); empty string hides the badge. Does not create, resolve or persist annotations; anchor IDs and access checks belong to the host.",
   },
   {
     id: "upload-queue",
@@ -2555,35 +2606,6 @@ const catalogEntries: CatalogEntrySeed[] = [
     notes: "The server owns result ranking, snippets and authorization.",
   },
   {
-    id: "context-switcher",
-    name: "ContextSwitcher",
-    category: "Navigation",
-    tagName: "strata-context-switcher",
-    description:
-      "Context picker for switching the active organization, workspace or case context; composes strata-select.",
-    maturity: "beta",
-    controls: [
-      text("label", "Label", "Espacio de trabajo"),
-      text("value", "Value", "wiki"),
-      text("name", "Name", "context"),
-      list(
-        "options",
-        "Options (JSON)",
-        '[{"label":"Wiki","value":"wiki"},{"label":"Investigaciones","value":"research"}]',
-      ),
-    ],
-    events: [
-      {
-        name: "strata-change",
-        detail: "{ value }",
-        description: "Emitted when the selected context changes.",
-      },
-    ],
-    a11y: "Delegates to strata-select: combobox + listbox, full keyboard support, labelled trigger.",
-    notes:
-      "Composes strata-select for all selection behavior; selection emits strata-change (and strata-input) which bubble to the host. The host must validate membership and perform navigation or context changes.",
-  },
-  {
     id: "notification-item",
     name: "NotificationItem",
     category: "Feedback",
@@ -2618,6 +2640,19 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("details", "Details", "Se modificó la clasificación."),
       text("eventId", "Event ID", "evt_123"),
       text("correlationId", "Correlation ID", "corr_456"),
+      select("type", "Type", "info", [
+        "create",
+        "update",
+        "delete",
+        "approve",
+        "review",
+        "info",
+      ]),
+      select("variant", "Variant", "default", [
+        "default",
+        "compact",
+        "detailed",
+      ]),
     ],
     a11y: "Semantic article with readable event description and machine identifiers.",
     notes:
@@ -2669,18 +2704,18 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Editorial",
     tagName: "strata-correction",
     description:
-      "Editorial correction notice with optional date/author metadata and slotted body.",
+      "Editorial transparency record for published content: what was rectified, when, by whom, and optionally the before/after values and affected content.",
     maturity: "beta",
     controls: [
       text("label", "Label", ""),
       text("date", "Date", "10 dic 2026"),
       text("author", "Author", "Redacción"),
-      text("href", "Link", ""),
+      text("href", "Affected content URL", ""),
     ],
     slotHtml: "<p>Se corrigió la fecha de publicación del artículo.</p>",
-    a11y: "Rendered as an aside landmark with a visible heading; status uses a warning filete plus text, never color alone.",
+    a11y: "Named aside landmark with a visible heading, a decorative warning StatusIndicator, optional date/author metadata, labelled before/after slots and a reference link — meaning never depends on color alone.",
     notes:
-      "Body content is trusted host markup supplied through the default slot.",
+      "Composition slots: default = explanation, previous/corrected = before/after values (each side optional and independently hidden), reference = affected-content markup that overrides the href convenience prop. The wrapper is an inline-size container query container: the before/after record stacks when narrow and sits side by side when wide. The host owns the editorial history — render one record per correction; nothing is stored or versioned here.",
   },
   {
     id: "stat",

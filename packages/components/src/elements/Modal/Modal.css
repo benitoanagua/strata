@@ -1,8 +1,8 @@
 .strata-modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 50;
-  background: color-mix(in srgb, var(--strata-color-black) 42%, transparent);
+  z-index: var(--strata-z-modal);
+  background: color-mix(in srgb, var(--strata-color-overlay) 42%, transparent);
   animation: strata-modal-overlay-in var(--strata-motion-normal)
     var(--strata-ease-standard);
 }
@@ -10,7 +10,7 @@
 .strata-modal-container {
   position: fixed;
   inset: 0;
-  z-index: 51;
+  z-index: var(--strata-z-modal-content);
   display: grid;
   place-items: center;
   padding: clamp(1rem, 4vw, 2rem);
@@ -47,8 +47,8 @@
 
 .strata-modal > strata-close-button {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 0.75rem;
+  right: 0.75rem;
   z-index: 2;
 }
 
@@ -56,7 +56,7 @@
   display: flex;
   align-items: center;
   min-height: 3.5rem;
-  padding: 1rem 4rem 1rem 1.5rem;
+  padding: 1rem 3rem 1rem 1.5rem;
   border-bottom: 1px solid var(--strata-color-border-subtle);
 }
 
@@ -140,7 +140,7 @@
   }
 
   .strata-modal__header {
-    padding: 1rem 4rem 1rem 1rem;
+    padding: 1rem 3rem 1rem 1rem;
   }
 
   .strata-modal__body,

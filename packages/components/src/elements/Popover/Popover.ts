@@ -9,6 +9,7 @@ import {
   removeOverlay,
 } from "../../utils/overlay.js";
 import { positionAnchoredPanel } from "../../utils/anchored-panel.js";
+import { floatingLayerOwnsEvent } from "../../utils/floating-layer.js";
 
 /**
  * Floating content associated with an optional trigger. Opens by click or
@@ -36,7 +37,7 @@ export class StrataPopover extends StrataElement {
         position: fixed;
         top: 0;
         left: 0;
-        z-index: 80;
+        z-index: var(--strata-z-popover);
         width: max-content;
         min-width: 220px;
         max-width: min(360px, calc(100vw - 16px));
@@ -135,6 +136,7 @@ export class StrataPopover extends StrataElement {
         // vice versa), and track scroll/resize to keep the panel anchored.
         pushOverlay(this);
         this.addRepositionListeners();
+        this.emitOpen();
       } else {
         removeOverlay(this);
         this.removeRepositionListeners();
@@ -165,6 +167,12 @@ export class StrataPopover extends StrataElement {
     if (typeof window === "undefined") return;
     window.removeEventListener("scroll", this.boundReposition, true);
     window.removeEventListener("resize", this.boundReposition);
+  }
+
+  private emitOpen() {
+    this.dispatchEvent(
+      new CustomEvent("popover-open", { bubbles: true, composed: true }),
+    );
   }
 
   private emitClose() {
@@ -206,7 +214,11 @@ export class StrataPopover extends StrataElement {
 
   private handleOutside = (event: Event) => {
     if (!this.open || !this.closeOnOutside) return;
-    if (!event.composedPath().includes(this)) this.open = false;
+    // Portaled floating layers (select popups, tooltips) owned by content
+    // inside this popover count as inside for outside-dismissal.
+    const path = event.composedPath();
+    if (!path.includes(this) && !floatingLayerOwnsEvent(event, this))
+      this.open = false;
   };
 
   private handleKeydown = (event: KeyboardEvent) => {

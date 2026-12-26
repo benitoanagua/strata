@@ -6,15 +6,17 @@ The canonical inventory is `STRATA_COMPONENT_CATALOG` in `packages/components/sr
 
 Every catalog entry must declare exactly one consumer profile:
 
-- **wiki** — default profile for knowledge management, navigation, forms, dashboard/data presentation, articles, review, provenance, history and audit.
-- **media** — optional profile for media/editorial presentation components: Carousel, Slideshow, Gallery, Ticker, Grille, RankedList, Share, Slider and AuthorBox.
+- **wiki** — core knowledge, navigation, forms, data, search, review, provenance, history, audit and app-shell components.
+- **media** — media-specific components. Quote is currently the only canonical member.
+- **extra** — optional presentation and catalog-oriented components, available through individual `./extras/<name>` entrypoints and excluded from Wiki and Media bundles.
 
-The classification describes packaging and recommendation, not whether a component is supported by the library. Existing consumers may continue using the root entry. The `./wiki` and `./media` subpath exports are shipped (`src/wiki.ts`, `src/media.ts`) and verified against generated declarations; the ASP.NET adapter additionally emits a `strata-wiki.js` bundle built from the wiki entry. Measured at `0.2.0-next.5`: `strata-wiki.js` ≈ 112 kB vs `strata.js` ≈ 659 kB.
+The classification describes packaging and responsibility, not whether a component is supported by the library. The root entry remains available for backwards compatibility. The `./wiki` and `./media` subpath exports are verified against the canonical profile catalog; Extras are imported individually rather than through a combined bundle.
 
-| Profile | Scope                                                                 | Recommendation                            |
-| ------- | --------------------------------------------------------------------- | ----------------------------------------- |
-| wiki    | Article, navigation, forms, data, search, review, audit and app shell | Recommended for MamayaWiki                |
-| media   | Carousel/gallery/slideshow/ticker and supporting editorial widgets    | Opt in when the host needs these elements |
+| Profile | Current count | Scope                                                                 | Recommendation                                   |
+| ------- | ------------: | --------------------------------------------------------------------- | ------------------------------------------------ |
+| wiki    |            89 | Article, navigation, forms, data, search, review, audit and app shell | Recommended for MamayaWiki                       |
+| media   |             1 | Quote                                                                 | Opt in when required                             |
+| extra   |            12 | Optional presentation and catalog widgets                             | Import only the individual Extras the host needs |
 
 ## Actions
 
@@ -26,7 +28,7 @@ TextField · Textarea · SearchField · NumberField · DateField · Select · Ch
 
 ## Navigation
 
-NavItem · Tabs · Breadcrumb · Menu · MenuItem · Tree · Sticky · AppShell · PageHeader
+NavItem · Tabs · Breadcrumb · Menu · MenuItem · Tree · AppShell · PageHeader
 
 ## Feedback
 
@@ -38,7 +40,9 @@ Surface · AuthCard · Dialog · Modal · Drawer · BottomSheet · Popover
 
 ## Extras
 
-Tile · ThemeToggle · ViewerSettings · Logo · Grille · Carousel · Slideshow · Card — opt-in components, always documented in the catalog but excluded from the main entrypoint. Import each individually via `@strata-design-system/components/extras/<name>`.
+Sticky · Card · Tile · ThemeToggle · Carousel · Slideshow · Grille · Logo · Ticker · RankedList · Gallery · ViewerSettings.
+
+All 12 are optional catalog components. They are excluded from the Wiki and Media profile bundles and imported individually via `@strata-design-system/components/extras/<name>`. The root entry remains available for backwards compatibility.
 
 ## Data & Content
 
@@ -46,11 +50,11 @@ DataTable · DescriptionList · Pagination · CursorPagination · List · ListIt
 
 ## Editorial
 
-Meta · TagList · SectionHeader · AuthorBox · Share · Comment · CommentThread · ArticleHeader · Entry · Quote · Ticker · FilterBar · IndexList · RankedList · Gallery · PageLayout
+Meta · TagList · SectionHeader · AuthorBox · Share · Comment · CommentThread · ArticleHeader · Entry · Quote · FilterBar · IndexList · PageLayout
 
 ## Review, provenance and audit
 
-CopyField · Timeline · Diff · Provenance · ReviewChecklist · RelationshipGraph · UploadQueue · FacetPanel · SearchResult · ContextSwitcher · NotificationItem · AuditEvent · Annotation · Correction · EditorFrame
+CopyField · Timeline · Diff · Provenance · ReviewChecklist · RelationshipGraph · UploadQueue · FacetPanel · SearchResult · NotificationItem · AuditEvent · Annotation · Correction · EditorFrame
 
 ## Article Navigation
 
@@ -58,6 +62,8 @@ Toc · ReadingTime · ReadingProgress · BackToTop · Cite · References · Hatn
 
 ## Contract
 
-Every component documents purpose, anatomy, variants, size, states, accessibility, responsive behavior, tokens, examples and tests. The source implementation, public Lit metadata, canonical inventory, catalog registry and executable tests must remain synchronized. Every entry declares exactly one `wiki` or `media` profile via `STRATA_COMPONENT_PROFILES`; profile-based exports are shipped and covered by `packages/components/test/profiles*.test.ts`.
+Every component documents purpose, anatomy, variants, size, states, accessibility, responsive behavior, tokens, examples and tests. The source implementation, public Lit metadata, canonical inventory, catalog registry and executable tests must remain synchronized. Every canonical entry declares exactly one `wiki`, `media` or `extra` profile via `STRATA_COMPONENT_PROFILES`; profile entrypoints and Extras distribution are covered by `packages/components/test/profiles*.test.ts` and `extras-distribution.test.ts`.
+
+ContextSwitcher is retained only as a legacy root-bundle export and is not part of the canonical catalog or the Wiki profile.
 
 See [Editorial components](EDITORIAL-COMPONENTS.md), [Catalog guide](CATALOG-GUIDE.md), [Design laws](DESIGN-LAWS.md) and [ADR 0002](adr/0002-wiki-media-profiles.md).

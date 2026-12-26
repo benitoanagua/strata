@@ -2,8 +2,20 @@ import { LitElement, html, unsafeCSS } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Slideshow.css?inline";
-import type { SlideshowChangeSource } from "../../types/slideshow.js";
+import type {
+  SlideshowAlignment,
+  SlideshowChangeSource,
+  SlideshowChangeEvent,
+  SlideshowFit,
+  SlideshowImageTreatment,
+  SlideshowNavigation,
+  SlideshowTransition,
+} from "../../types/slideshow.js";
 import { strataTranslate } from "../../i18n.js";
+// Arrow navigation reuses the existing STRATA IconButton so the controls
+// share the official look and every interactive state instead of inventing
+// an independent visual language.
+import "../IconButton/IconButton.js";
 
 const INTERACTIVE_SELECTOR = [
   "a[href]",
@@ -45,20 +57,40 @@ type AttributeSnapshot = Map<SlideAttribute, string | null>;
 export class StrataSlideshow extends LitElement {
   static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
 
-  @property({ type: String }) animation: "slide" | "fade" = "fade";
-  @property({ type: String }) ratio = "16 / 9";
+  /** Navigation controls: none / dots / arrows-dots. */
+  @property({ type: String }) navigation: SlideshowNavigation = "dots";
+  /** When true, navigation wraps from last to first and back seamlessly. */
+  @property({ type: Boolean }) loop = false;
+  /** Auto-advance to the next slide. */
   @property({ type: Boolean, attribute: "auto-play" }) autoPlay = false;
+  /** Autoplay interval in milliseconds (minimum 1000). */
   @property({ type: Number }) interval = 5000;
-  @property({ type: Boolean, attribute: "show-arrows" }) showArrows = true;
-  @property({ type: String }) navigation: "dots" | "counter" | "none" = "dots";
-  @property({ type: Boolean }) loop = true;
+  /** Slide transition: none / fade / slide. */
+  @property({ type: String }) transition: SlideshowTransition = "fade";
+  /** Transition duration in milliseconds. */
+  @property({ type: Number }) duration = 500;
+  /** Slide aspect ratio (e.g. "16 / 9", "1 / 1"). */
+  @property({ type: String }) aspectRatio = "16 / 9";
+  /** Media fitting: cover (default) or contain. */
+  @property({ type: String }) fit: SlideshowFit = "cover";
+  /** Image treatment: monochrome (default) or original. Applied to the image
+   *  layer only, never to the editorial content or controls. */
+  @property({ type: String }) imageTreatment: SlideshowImageTreatment =
+    "monochrome";
+  /** Editorial content alignment: bottom-left or center. */
+  @property({ type: String }) alignment: SlideshowAlignment = "bottom-left";
+  /** Pause autoplay when the pointer hovers the slideshow. */
+  @property({ type: Boolean }) pauseOnHover = true;
+  /** Pause autoplay when the slideshow has focus. */
+  @property({ type: Boolean }) pauseOnFocus = true;
+  /** Accessible label for the slideshow region. */
   @property({ type: String }) label = "";
 
   @state() private index = 0;
   @state() private count = 0;
   @state() private autoplayPaused = false;
+  @query(".viewport") private viewport?: HTMLElement;
   @query(".track") private track?: HTMLElement;
-  @query(".frame") private frame?: HTMLElement;
   @query("slot") private slotElement?: HTMLSlotElement;
 
   private timer?: number;
@@ -99,9 +131,13 @@ export class StrataSlideshow extends LitElement {
     const section = this.renderRoot.querySelector<HTMLElement>("section");
     if (section) {
       const valid = /^\s*\d+(?:\.\d+)?\s*(?:\/\s*\d+(?:\.\d+)?\s*)?$/.test(
-        this.ratio,
+        this.aspectRatio,
       );
-      section.style.setProperty("--ratio", valid ? this.ratio : "16 / 9");
+      section.style.setProperty("--ratio", valid ? this.aspectRatio : "16 / 9");
+      section.style.setProperty(
+        "--duration",
+        `${Math.max(0, this.duration)}ms`,
+      );
     }
     if (changed.has("autoPlay")) {
       this.autoplayPaused = false;
@@ -113,8 +149,15 @@ export class StrataSlideshow extends LitElement {
     ) {
       this.syncAutoplay();
     }
-    if (changed.has("index") || changed.has("animation")) {
+    if (
+      changed.has("index") ||
+      changed.has("transition") ||
+      changed.has("alignment")
+    ) {
       this.updateSlides();
+    }
+    if (changed.has("pauseOnHover") || changed.has("pauseOnFocus")) {
+      this.syncAutoplay();
     }
   }
 
@@ -130,6 +173,11 @@ export class StrataSlideshow extends LitElement {
       (typeof window !== "undefined" &&
         !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
     );
+  }
+
+  /** Last index that still leaves at least one slide out of view. */
+  private get maxIndex() {
+    return Math.max(0, this.count - 1);
   }
 
   private snapshotSlide(slide: HTMLElement) {
@@ -167,7 +215,7 @@ export class StrataSlideshow extends LitElement {
     currentSlides.forEach((slide) => this.snapshotSlide(slide));
 
     this.count = currentSlides.size;
-    this.index = Math.min(this.index, Math.max(0, this.count - 1));
+    this.index = Math.min(this.index, this.maxIndex);
     this.updateSlides();
     this.syncAutoplay();
     if (previousIndex !== this.index) this.dispatchChange("refresh");
@@ -186,21 +234,29 @@ export class StrataSlideshow extends LitElement {
         "aria-label",
         `Slide ${position + 1} of ${this.count}`,
       );
-      // Slides are scrollable regions (overflow:auto); the visible slide must
-      // be keyboard reachable so its content can be scrolled.
+      // Only the active slide is keyboard reachable; hidden slides must not
+      // create confusing focus behavior.
       slide.setAttribute("tabindex", active ? "0" : "-1");
+      // The monochrome filter applies to the image layer only (the
+      // ::before pseudo-element), never to the editorial content or controls.
+      slide.style.setProperty(
+        "--strata-slideshow-image-filter",
+        this.imageTreatment === "monochrome" ? "grayscale(0.7)" : "none",
+      );
     });
 
-    if (this.track && this.animation === "slide") {
-      this.track.style.transform = `translate3d(${-this.index * 100}%, 0, 0)`;
-    } else if (this.track) {
-      this.track.style.removeProperty("transform");
+    if (this.track) {
+      if (this.transition === "slide" || this.transition === "none") {
+        this.track.style.transform = `translate3d(${-this.index * 100}%, 0, 0)`;
+      } else {
+        this.track.style.removeProperty("transform");
+      }
     }
   }
 
   private goTo(index: number, source: SlideshowChangeSource) {
     if (this.count < 1) return;
-    const next = Math.max(0, Math.min(index, this.count - 1));
+    const next = Math.max(0, Math.min(index, this.maxIndex));
     if (next === this.index) return;
     this.index = next;
     this.dispatchChange(source);
@@ -208,14 +264,20 @@ export class StrataSlideshow extends LitElement {
 
   private moveNext(source: SlideshowChangeSource) {
     if (this.count < 2) return;
-    if (this.index < this.count - 1) this.goTo(this.index + 1, source);
-    else if (this.loop) this.goTo(0, source);
+    if (this.index < this.maxIndex) {
+      this.goTo(this.index + 1, source);
+    } else if (this.loop) {
+      this.goTo(0, source);
+    }
   }
 
   private movePrevious(source: SlideshowChangeSource) {
     if (this.count < 2) return;
-    if (this.index > 0) this.goTo(this.index - 1, source);
-    else if (this.loop) this.goTo(this.count - 1, source);
+    if (this.index > 0) {
+      this.goTo(this.index - 1, source);
+    } else if (this.loop) {
+      this.goTo(this.maxIndex, source);
+    }
   }
 
   private next = () => this.moveNext("next");
@@ -223,11 +285,14 @@ export class StrataSlideshow extends LitElement {
 
   private dispatchChange(source: SlideshowChangeSource) {
     this.dispatchEvent(
-      new CustomEvent("strata-slideshow-change", {
-        detail: { index: this.index, total: this.count, source },
-        bubbles: true,
-        composed: true,
-      }),
+      new CustomEvent<SlideshowChangeEvent["detail"]>(
+        "strata-slideshow-change",
+        {
+          detail: { index: this.index, total: this.count, source },
+          bubbles: true,
+          composed: true,
+        },
+      ),
     );
   }
 
@@ -264,7 +329,7 @@ export class StrataSlideshow extends LitElement {
       y: event.clientY,
     };
     try {
-      this.frame?.setPointerCapture(event.pointerId);
+      this.viewport?.setPointerCapture(event.pointerId);
     } catch {
       // Pointer capture is unavailable for synthetic events and some embedded browsers.
     }
@@ -274,8 +339,8 @@ export class StrataSlideshow extends LitElement {
     const id = pointerId ?? this.pointerStart?.id;
     if (id === undefined) return;
     try {
-      if (this.frame?.hasPointerCapture?.(id))
-        this.frame.releasePointerCapture(id);
+      if (this.viewport?.hasPointerCapture?.(id))
+        this.viewport.releasePointerCapture(id);
     } catch {
       // The pointer may already have been released by the browser.
     }
@@ -327,7 +392,10 @@ export class StrataSlideshow extends LitElement {
       !this.autoPlay ||
       this.autoplayPaused ||
       this.count < 2 ||
-      this.reducedMotion
+      this.reducedMotion ||
+      (this.pauseOnHover && this.matches(":hover")) ||
+      (this.pauseOnFocus && this.matches(":focus-within")) ||
+      document.hidden
     )
       return;
 
@@ -336,12 +404,12 @@ export class StrataSlideshow extends LitElement {
       : 5000;
     this.timer = window.setInterval(() => {
       if (
-        this.matches(":hover") ||
-        this.matches(":focus-within") ||
+        (this.pauseOnHover && this.matches(":hover")) ||
+        (this.pauseOnFocus && this.matches(":focus-within")) ||
         document.hidden
       )
         return;
-      if (!this.loop && this.index === this.count - 1) {
+      if (!this.loop && this.index === this.maxIndex) {
         this.stopAutoplay();
         return;
       }
@@ -366,45 +434,93 @@ export class StrataSlideshow extends LitElement {
     this.syncAutoplay();
   };
 
+  /** All navigation lives inside the image viewport — there is no external
+   *  control area and no reserved space for controls that are not rendered. */
   private renderNavigation() {
     if (this.navigation === "none" || this.count < 2) return html``;
 
-    if (this.navigation === "counter") {
-      return html`<output class="counter" aria-live="polite" aria-atomic="true">
-        ${String(this.index + 1).padStart(2, "0")}
-        <span>/</span>
-        ${String(this.count).padStart(2, "0")}
-      </output>`;
-    }
+    const showArrows = this.navigation === "arrows-dots";
+    const showDots =
+      this.navigation === "dots" || this.navigation === "arrows-dots";
 
-    return html`<div
-      class="dots"
-      role="group"
-      aria-label=${strataTranslate(this, "media.chooseSlide")}
-    >
-      ${Array.from(
-        { length: this.count },
-        (_, position) => html`
-          <button
-            type="button"
-            class="dot"
-            ?data-active=${position === this.index}
-            aria-label=${strataTranslate(this, "media.goToSlide", { index: position + 1 })}
-            aria-current=${position === this.index ? "true" : "false"}
-            tabindex=${position === this.index ? 0 : -1}
-            @click=${() => this.goTo(position, "dot")}
-          ></button>
-        `,
-      )}
+    return html`<div class="controls">
+      ${
+        showDots
+          ? html`<div
+              class="progress"
+              role="group"
+              aria-label=${strataTranslate(this, "media.chooseSlide")}
+            >
+              ${Array.from(
+                { length: this.count },
+                (_, position) => html`
+                  <button
+                    type="button"
+                    class="progress__item"
+                    ?data-active=${position === this.index}
+                    aria-label=${strataTranslate(this, "media.goToSlide", {
+                      index: position + 1,
+                    })}
+                    aria-current=${position === this.index ? "true" : "false"}
+                    tabindex=${position === this.index ? 0 : -1}
+                    @click=${() => this.goTo(position, "dot")}
+                  ></button>
+                `,
+              )}
+            </div>`
+          : html``
+      }
+      ${
+        showArrows
+          ? html`<strata-icon-button
+              size="small"
+              class="nav-arrow nav-arrow--prev"
+              label=${strataTranslate(this, "media.previousSlide")}
+              icon="carbon:arrow-left"
+              ?disabled=${!this.loop && this.index === 0}
+              @click=${this.previous}
+            ></strata-icon-button>`
+          : html``
+      }
+      ${
+        showArrows
+          ? html`<strata-icon-button
+              size="small"
+              class="nav-arrow nav-arrow--next"
+              label=${strataTranslate(this, "media.nextSlide")}
+              icon="carbon:arrow-right"
+              ?disabled=${!this.loop && this.index === this.maxIndex}
+              @click=${this.next}
+            ></strata-icon-button>`
+          : html``
+      }
+      ${
+        this.autoPlay && this.count > 1
+          ? html`<button
+              type="button"
+              class="playback"
+              aria-label=${
+                this.autoplayPaused
+                  ? strataTranslate(this, "media.resumeSlideshow")
+                  : strataTranslate(this, "media.pauseSlideshow")
+              }
+              @click=${this.toggleAutoplay}
+            >
+              <iconify-icon
+                class="playback__icon"
+                icon=${this.autoplayPaused ? "carbon:play" : "carbon:pause"}
+                aria-hidden="true"
+              ></iconify-icon>
+            </button>`
+          : html``
+      }
     </div>`;
   }
 
   render() {
-    const hasNavigation = this.navigation !== "none" && this.count > 1;
-    const hasAutoplayControl = this.autoPlay && this.count > 1;
-
+    const classes = `slideshow slideshow--${this.transition} slideshow--align-${this.alignment}`;
     return html`<section
-      class="slideshow slideshow--${this.animation}"
+      class=${classes}
       role="region"
       aria-roledescription="slideshow"
       aria-label=${this.label || strataTranslate(this, "media.featuredStories")}
@@ -412,64 +528,15 @@ export class StrataSlideshow extends LitElement {
       tabindex="0"
     >
       <div
-        class="frame"
+        class="viewport"
         @pointerdown=${this.onPointerDown}
         @pointerup=${this.onPointerUp}
         @pointercancel=${this.onPointerCancel}
         @lostpointercapture=${this.onPointerCancel}
       >
         <div class="track"><slot @slotchange=${this.refresh}></slot></div>
-        ${
-          this.showArrows && this.count > 1
-            ? html`
-                <button
-                  type="button"
-                  class="arrow previous"
-                  aria-label=${strataTranslate(this, "media.previousSlide")}
-                  ?disabled=${!this.loop && this.index === 0}
-                  @click=${this.previous}
-                >
-                  ←
-                </button>
-                <button
-                  type="button"
-                  class="arrow next"
-                  aria-label=${strataTranslate(this, "media.nextSlide")}
-                  ?disabled=${!this.loop && this.index === this.count - 1}
-                  @click=${this.next}
-                >
-                  →
-                </button>
-              `
-            : ""
-        }
+        ${this.renderNavigation()}
       </div>
-      ${
-        hasNavigation || hasAutoplayControl
-          ? html`
-              <div
-                class="footer"
-                ?data-with-controls=${hasNavigation && hasAutoplayControl}
-              >
-                ${hasNavigation ? this.renderNavigation() : ""}
-                ${
-                  hasAutoplayControl
-                    ? html`
-                        <button
-                          type="button"
-                          class="autoplay-toggle"
-                          aria-label=${this.autoplayPaused ? strataTranslate(this, "media.resumeSlideshow") : strataTranslate(this, "media.pauseSlideshow")}
-                          @click=${this.toggleAutoplay}
-                        >
-                          ${this.autoplayPaused ? strataTranslate(this, "common.play") : strataTranslate(this, "common.pause")}
-                        </button>
-                      `
-                    : ""
-                }
-              </div>
-            `
-          : ""
-      }
     </section>`;
   }
 }

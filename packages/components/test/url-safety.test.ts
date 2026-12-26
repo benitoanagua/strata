@@ -38,14 +38,45 @@ describe("URL safety contract", () => {
     const hrefs = [...card.querySelectorAll("a")].map((a) =>
       a.getAttribute("href"),
     );
-    expect(hrefs.length).toBeGreaterThanOrEqual(3);
+    expect(hrefs.length).toBeGreaterThanOrEqual(1);
     for (const href of hrefs) {
       expect(href ?? "").not.toMatch(/^\s*javascript:/i);
     }
-    // Unsafe title/media URLs degrade to empty hrefs, never javascript:.
-    expect(
-      card.querySelector("a.strata-card__title-link")?.getAttribute("href"),
-    ).toBe("");
+    // Unsafe destinations are not rendered as empty or dangerous links.
+    expect(card.querySelector("a.strata-card__title-link")).toBeNull();
+    expect(card.querySelector("figure a")).toBeNull();
+    card.remove();
+  });
+
+  it("strata-card omits unsafe image sources and renders an unlinked image safely", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & {
+      title: string;
+      feature_image: string;
+      image_alt: string;
+      author_profile_image: string;
+      author_name: string;
+      updateComplete: Promise<unknown>;
+    };
+    card.title = "Unsafe media";
+    card.feature_image = "javascript:alert(1)";
+    card.author_name = "Author";
+    card.author_profile_image = "data:image/svg+xml,<svg/>";
+    await card.updateComplete;
+    expect(card.querySelector(".strata-card__figure")).toBeNull();
+    const avatar = card.querySelector("strata-avatar");
+    expect(avatar).toBeTruthy();
+    expect(avatar?.getAttribute("src") ?? "").not.toMatch(/^data:/i);
+
+    card.feature_image = "https://example.test/safe.jpg";
+    card.image_alt = "Landscape photograph";
+    await card.updateComplete;
+    expect(card.querySelector("img")?.getAttribute("src")).toBe(
+      "https://example.test/safe.jpg",
+    );
+    expect(card.querySelector("img")?.getAttribute("alt")).toBe(
+      "Landscape photograph",
+    );
+    expect(card.querySelector(".strata-card__figure a")).toBeNull();
     card.remove();
   });
 

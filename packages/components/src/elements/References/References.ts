@@ -11,11 +11,17 @@ import {
 import { safeHref } from "../../utils/items.js";
 import { prefersReducedMotion } from "../../utils/headings.js";
 
-interface Entry {
+export interface Entry {
   id: string;
   nodes?: Node[];
   text: string;
   href?: string;
+  author?: string;
+  year?: string;
+  title?: string;
+  venue?: string;
+  kind?: string;
+  description?: string;
 }
 
 /**
@@ -29,19 +35,29 @@ export class StrataReferences extends StrataElement {
   static styles = [
     strataComponentStyles,
     css`
+      /* Numbering lives in its own grid column, not ::marker: outside
+         markers overflow the ol's left padding and get clipped by card
+         stages. The fixed track fits multi-digit numbers and right-aligns
+         them so the gap to the entry stays uniform. */
       ol {
         margin: 12px 0 0;
-        padding-left: 3ch;
+        padding: 0;
+        list-style: none;
         font: var(--strata-type-reading-small) var(--strata-font-serif);
       }
       li {
+        display: grid;
+        grid-template-columns: var(--strata-space-12) minmax(0, 1fr);
+        column-gap: var(--strata-space-3);
+        align-items: start;
         padding: 4px 6px;
         margin: 0 0 2px;
         border-radius: var(--strata-radius-small);
       }
-      li::marker {
+      .num {
         font: var(--strata-type-numeric-small) var(--strata-font-mono);
         color: var(--strata-color-text-secondary);
+        text-align: end;
       }
       li[data-hit] {
         background: var(--strata-color-surface-selected);
@@ -66,6 +82,9 @@ export class StrataReferences extends StrataElement {
       }
       .src {
         color: var(--strata-color-text-primary);
+      }
+      .ve {
+        color: var(--strata-color-text-secondary);
       }
     `,
   ];
@@ -119,13 +138,34 @@ export class StrataReferences extends StrataElement {
             typeof e === "string"
               ? { label: e }
               : (e as Record<string, unknown>);
-          const text = String(o?.label ?? o?.text ?? "").trim();
+          const author = o.author ? String(o.author) : undefined;
+          const year =
+            (o.year ?? o.date) ? String(o.year ?? o.date) : undefined;
+          const title = o.title ? String(o.title) : undefined;
+          const venue =
+            (o.venue ?? o.publication ?? o.publisher)
+              ? String(o.venue ?? o.publication ?? o.publisher)
+              : undefined;
+          const who = [author, year ? `(${year})` : ""]
+            .filter(Boolean)
+            .join(" ");
+          const text =
+            String(o?.label ?? o?.text ?? "").trim() ||
+            (title
+              ? `${who ? `${who}. ` : ""}${title}${venue ? `. ${venue}` : ""}`
+              : "");
           if (!text) return [];
           return [
             {
               id: String(o.id ?? `ref-${i + 1}`),
               text,
               href: safeHref(o.href ?? o.url),
+              author,
+              year,
+              title,
+              venue,
+              kind: o.kind ? String(o.kind) : undefined,
+              description: o.description ? String(o.description) : undefined,
             },
           ];
         })
@@ -145,6 +185,11 @@ export class StrataReferences extends StrataElement {
   /** Plain text of an entry (used for cite tooltips). */
   textFor(id: string): string {
     return this.entries().find((e) => e.id === id)?.text ?? "";
+  }
+
+  /** Full entry record — cite markers use it for author-date and preview. */
+  entryFor(id: string): Entry | undefined {
+    return this.entries().find((e) => e.id === id);
   }
 
   /** Scroll to and highlight an entry. Returns false if it does not exist. */
@@ -172,8 +217,32 @@ export class StrataReferences extends StrataElement {
     (c as CiteLike & { focusLink?: () => void }).focusLink?.();
   }
 
+  /**
+   * Bibliographic line: when the entry carries structured metadata
+   * (author/year/title/venue) it renders as `Author (Year). Title. Venue.`
+   * with the title in italic — the plain `text` label stays the fallback
+   * for tooltip/preview resolution.
+   */
+  private entryBody(e: Entry) {
+    const body = e.title ? this.structuredLine(e) : e.text;
+    return e.href ? html`<a href=${e.href}>${body}</a>` : body;
+  }
+
+  private structuredLine(e: Entry) {
+    const who = e.author
+      ? `${e.author}${e.year ? ` (${e.year})` : ""}`
+      : e.year
+        ? `(${e.year})`
+        : "";
+    return html`${who ? html`${who}. ` : nothing}<em>${e.title}</em>${
+      e.venue ? html`. <span class="ve">${e.venue}</span>` : nothing
+    }`;
+  }
+
   private backlinks(id: string) {
-    const cites = listCites(this.getRootNode()).filter((c) => c.ref === id);
+    const cites = listCites(this.getRootNode()).filter((c) =>
+      c.citeRefs?.length ? c.citeRefs.includes(id) : c.ref === id,
+    );
     if (!cites.length) return nothing;
     return html`<span class="back">
       <iconify-icon icon="carbon:arrow-up" aria-hidden="true"></iconify-icon>
@@ -204,19 +273,18 @@ export class StrataReferences extends StrataElement {
       ></strata-section-header>
       <ol>
         ${entries.map(
-          (e) =>
+          (e, i) =>
             html`<li
               data-ref=${e.id}
               tabindex="-1"
               ?data-hit=${this.hit === e.id}
             >
-              ${this.backlinks(e.id)}
-              <span class="src">
-                ${
-                  e.nodes ??
-                  (e.href ? html`<a href=${e.href}>${e.text}</a>` : e.text)
-                }
-              </span>
+              <span class="num" aria-hidden="true">${i + 1}.</span>
+              <span class="entry"
+                >${this.backlinks(e.id)}<span class="src"
+                  >${e.nodes ?? this.entryBody(e)}</span
+                ></span
+              >
             </li>`,
         )}
       </ol>

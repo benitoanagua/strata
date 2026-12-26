@@ -331,7 +331,7 @@ export class StrataSortable extends StrataElement {
       ghost.style.cssText = [
         "position:fixed",
         "pointer-events:none",
-        "z-index:2147483647",
+        "z-index:var(--strata-z-drag-overlay)",
         "box-sizing:border-box",
         `width:${rect.width}px`,
         `height:${rect.height}px`,
@@ -358,7 +358,7 @@ export class StrataSortable extends StrataElement {
     }
     const targetHost = this.hostFromPoint(event.clientX, event.clientY);
     if (!targetHost || !drag.placeholder) return;
-    const targetItems = targetHost.items();
+    const targetItems = targetHost.items().filter((item) => item !== drag.item);
     if (!targetItems.length) {
       targetHost.append(drag.placeholder);
       return;

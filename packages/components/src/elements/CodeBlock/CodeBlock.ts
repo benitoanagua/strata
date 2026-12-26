@@ -2,10 +2,14 @@ import { css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
+import "../Button/Button.js";
+
 /**
  * Read-only code snippet. `code` is always rendered as text — markup inside
  * it is never parsed. An optional filename/language label and a copy action
- * (clipboard + `strata-copy` event) are provided.
+ * (clipboard + `strata-copy` event) are provided. The Copy action is a real
+ * `strata-button` (not a native button), so it inherits every Button state:
+ * hover, active, focus-visible and disabled.
  */
 @customElement("strata-code-block")
 export class StrataCodeBlock extends StrataElement {
@@ -37,19 +41,10 @@ export class StrataCodeBlock extends StrataElement {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      .copy {
+      /* Keep the real strata-button from flex-shrinking so it stays aligned
+         to the right of the header next to the filename/language label. */
+      .head > strata-button {
         flex: none;
-        min-height: 28px;
-        padding: 2px 8px;
-        border: 1px solid var(--strata-color-border-subtle);
-        border-radius: var(--strata-radius-micro);
-        background: var(--strata-color-surface-default);
-        color: var(--strata-color-text-primary);
-        font: var(--strata-type-label-small) var(--strata-font-sans);
-      }
-      .copy:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
       }
       pre {
         margin: 0;
@@ -64,6 +59,12 @@ export class StrataCodeBlock extends StrataElement {
         font: var(--strata-type-label-small) var(--strata-font-sans);
         color: var(--strata-color-text-secondary);
       }
+      .status--success {
+        color: var(--strata-color-status-success);
+      }
+      .status--error {
+        color: var(--strata-color-status-error);
+      }
     `,
   ];
 
@@ -73,13 +74,16 @@ export class StrataCodeBlock extends StrataElement {
   @property({ type: String }) label = "";
   @property({ type: Boolean }) copyable = true;
   @state() private status = "";
+  @state() private _statusKind: "success" | "error" | "" = "";
+  @state() private copying = false;
 
   private get meta(): string {
     return this.filename || this.language;
   }
 
   private async copy() {
-    if (!this.code) return;
+    if (!this.code || this.copying) return;
+    this.copying = true;
     try {
       if (globalThis.navigator?.clipboard?.writeText) {
         await globalThis.navigator.clipboard.writeText(this.code);
@@ -96,6 +100,7 @@ export class StrataCodeBlock extends StrataElement {
         if (!copied) throw new Error("Clipboard unavailable");
       }
       this.status = this.t("common.copied");
+      this._statusKind = "success";
       this.dispatchEvent(
         new CustomEvent("strata-copy", {
           bubbles: true,
@@ -104,7 +109,10 @@ export class StrataCodeBlock extends StrataElement {
         }),
       );
     } catch {
+      this._statusKind = "error";
       this.status = this.t("common.copyFailed");
+    } finally {
+      this.copying = false;
     }
   }
 
@@ -118,14 +126,17 @@ export class StrataCodeBlock extends StrataElement {
                 <span class="meta">${meta}</span>
                 ${
                   this.copyable
-                    ? html`<button
-                        type="button"
-                        class="copy"
-                        aria-label=${`${this.t("common.copy")}: ${meta || this.t("control.codeBlock")}`}
-                        @click=${() => this.copy()}
-                      >
-                        ${this.t("common.copy")}
-                      </button>`
+                    ? html`<strata-button
+                        variant="outlined"
+                        size="small"
+                        icon="carbon:copy"
+                        label=${this.t("common.copy")}
+                        aria-label=${`${this.t("common.copy")}: ${
+                          meta || this.t("control.codeBlock")
+                        }`}
+                        ?disabled=${this.copying}
+                        @click=${this.copy}
+                      ></strata-button>`
                     : nothing
                 }
               </div>`
@@ -135,7 +146,18 @@ export class StrataCodeBlock extends StrataElement {
           tabindex="0"
           aria-label=${this.label || this.t("control.codeBlock")}
         ><code>${this.code}</code></pre>
-        ${this.status ? html`<div class="status" role="status">${this.status}</div>` : nothing}
+        ${
+          this.status
+            ? html`<div
+                class=${`status${
+                  this._statusKind ? " status--" + this._statusKind : ""
+                }`}
+                role="status"
+              >
+                ${this.status}
+              </div>`
+            : nothing
+        }
       </div>
     `;
   }

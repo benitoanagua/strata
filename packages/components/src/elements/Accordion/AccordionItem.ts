@@ -67,15 +67,27 @@ export class StrataAccordionItem
     this.updateClasses();
   }
 
+  private _uid = Math.random().toString(36).slice(2, 9);
+
+  private get headerId() {
+    return `strata-accordion-header-${this._uid}`;
+  }
+
+  private get panelId() {
+    return `strata-accordion-panel-${this._uid}`;
+  }
+
   render() {
     return html`
       <div class="strata-accordion-item">
         <button
+          id="${this.headerId}"
           class="strata-accordion-item__header"
           @click="${this.toggle}"
           @keydown="${this.handleKeyDown}"
           ?disabled="${this.disabled}"
           aria-expanded="${this.open}"
+          aria-controls="${this.panelId}"
           aria-disabled="${this.disabled}"
         >
           <span class="strata-accordion-item__label">
@@ -89,7 +101,13 @@ export class StrataAccordionItem
             ></iconify-icon>
           </span>
         </button>
-        <div class="strata-accordion-item__panel" ?hidden="${!this.open}">
+        <div
+          id="${this.panelId}"
+          class="strata-accordion-item__panel"
+          role="region"
+          aria-labelledby="${this.headerId}"
+          ?hidden="${!this.open}"
+        >
           <div class="strata-accordion-item__content">
             <slot></slot>
           </div>

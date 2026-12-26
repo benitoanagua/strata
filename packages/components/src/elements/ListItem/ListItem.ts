@@ -122,7 +122,7 @@ export class StrataListItem extends StrataElement {
       }
       strong {
         color: var(--strata-color-text-primary);
-        font: var(--strata-type-label-medium) var(--strata-font-sans);
+        font: var(--strata-type-title-small) var(--strata-font-sans);
       }
       .description {
         color: var(--strata-color-text-secondary);
@@ -136,7 +136,7 @@ export class StrataListItem extends StrataElement {
          property fallbacks above. */
       ::slotted([slot="title"]) {
         color: var(--strata-color-text-primary);
-        font: var(--strata-type-label-medium) var(--strata-font-sans);
+        font: var(--strata-type-title-small) var(--strata-font-sans);
       }
       ::slotted([slot="description"]) {
         color: var(--strata-color-text-secondary);

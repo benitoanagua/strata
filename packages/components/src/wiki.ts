@@ -13,15 +13,10 @@ registerStrataIcons();
 
 export { StrataAccordion } from "./elements/Accordion/Accordion.js";
 export { StrataButton } from "./elements/Button/Button.js";
-export { StrataCard } from "./elements/Card/Card.js";
 export { StrataCloseButton } from "./elements/CloseButton/CloseButton.js";
-export { StrataLogo } from "./elements/Logo/Logo.js";
 export { StrataModal } from "./elements/Modal/Modal.js";
-export { StrataTile } from "./elements/Tile/Tile.js";
 export { StrataTab } from "./elements/Tab/Tab.js";
 export { StrataTabs } from "./elements/Tab/Tabs.js";
-export { StrataThemeToggle } from "./elements/ThemeToggle/ThemeToggle.js";
-export { StrataSticky } from "./elements/Sticky/Sticky.js";
 export { StrataSurface } from "./elements/Surface/Surface.js";
 export { StrataDivider } from "./elements/Divider/Divider.js";
 export { StrataBadge } from "./elements/Badge/Badge.js";
@@ -43,7 +38,11 @@ export { StrataFieldset } from "./elements/Fieldset/Fieldset.js";
 export { StrataFormRow } from "./elements/FormRow/FormRow.js";
 export { StrataFormActions } from "./elements/FormActions/FormActions.js";
 export { StrataPagination } from "./elements/Pagination/Pagination.js";
-export { StrataAvatar } from "./elements/Avatar/Avatar.js";
+export {
+  StrataAvatar,
+  type StrataAvatarSize,
+  type StrataAvatarVariant,
+} from "./elements/Avatar/Avatar.js";
 export { StrataBreadcrumb } from "./elements/Breadcrumb/Breadcrumb.js";
 export { StrataMenu } from "./elements/Menu/Menu.js";
 export { StrataMenuItem } from "./elements/MenuItem/MenuItem.js";
@@ -86,9 +85,7 @@ export { StrataCite } from "./elements/Cite/Cite.js";
 export { StrataReferences } from "./elements/References/References.js";
 export { StrataHatnote } from "./elements/Hatnote/Hatnote.js";
 export { StrataArticleNav } from "./elements/ArticleNav/ArticleNav.js";
-export { StrataHeadingAnchors } from "./elements/HeadingAnchors/HeadingAnchors.js";
 export { StrataTree } from "./elements/Tree/Tree.js";
-export { StrataViewerSettings } from "./elements/ViewerSettings/ViewerSettings.js";
 export { StrataCopyField } from "./elements/CopyField/CopyField.js";
 export { StrataTimeline } from "./elements/Timeline/Timeline.js";
 export { StrataDiff } from "./elements/Diff/Diff.js";
@@ -100,7 +97,6 @@ export { StrataUploadQueue } from "./elements/UploadQueue/UploadQueue.js";
 export { StrataRelationshipGraph } from "./elements/RelationshipGraph/RelationshipGraph.js";
 export { StrataFacetPanel } from "./elements/FacetPanel/FacetPanel.js";
 export { StrataSearchResult } from "./elements/SearchResult/SearchResult.js";
-export { StrataContextSwitcher } from "./elements/ContextSwitcher/ContextSwitcher.js";
 export { StrataNotificationItem } from "./elements/NotificationItem/NotificationItem.js";
 export { StrataAuditEvent } from "./elements/AuditEvent/AuditEvent.js";
 export { StrataCodeBlock } from "./elements/CodeBlock/CodeBlock.js";
@@ -112,15 +108,10 @@ export { StrataEditorFrame } from "./elements/EditorFrame/EditorFrame.js";
 export const STRATA_WIKI_TAGS = [
   "strata-accordion",
   "strata-button",
-  "strata-card",
   "strata-close-button",
-  "strata-logo",
   "strata-modal",
-  "strata-tile",
   "strata-tab",
   "strata-tabs",
-  "strata-theme-toggle",
-  "strata-sticky",
   "strata-surface",
   "strata-divider",
   "strata-badge",
@@ -185,9 +176,7 @@ export const STRATA_WIKI_TAGS = [
   "strata-references",
   "strata-hatnote",
   "strata-article-nav",
-  "strata-heading-anchors",
   "strata-tree",
-  "strata-viewer-settings",
   "strata-copy-field",
   "strata-timeline",
   "strata-diff",
@@ -199,7 +188,6 @@ export const STRATA_WIKI_TAGS = [
   "strata-relationship-graph",
   "strata-facet-panel",
   "strata-search-result",
-  "strata-context-switcher",
   "strata-notification-item",
   "strata-audit-event",
   "strata-code-block",

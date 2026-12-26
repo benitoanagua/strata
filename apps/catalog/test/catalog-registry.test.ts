@@ -8,6 +8,10 @@ import "@strata-design-system/components/extras/grille";
 import "@strata-design-system/components/extras/carousel";
 import "@strata-design-system/components/extras/slideshow";
 import "@strata-design-system/components/extras/card";
+import "@strata-design-system/components/extras/sticky";
+import "@strata-design-system/components/extras/ticker";
+import "@strata-design-system/components/extras/ranked-list";
+import "@strata-design-system/components/extras/gallery";
 import { STRATA_COMPONENT_CATALOG } from "@strata-design-system/components";
 import { catalog, categories, entryById } from "../src/lib/componentRegistry";
 import { deriveControls } from "../src/lib/props";
@@ -44,7 +48,7 @@ describe("catalog registry", () => {
     for (const entry of catalog) {
       const controls = deriveControls(entry);
       // These elements expose no public reactive properties by design.
-      if (["theme-toggle", "logo", "prose"].includes(entry.id)) {
+      if (["theme-toggle", "logo"].includes(entry.id)) {
         expect(controls).toHaveLength(0);
         continue;
       }

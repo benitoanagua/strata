@@ -9,11 +9,14 @@ export class StrataProgress extends LitElement {
     :host {
       display: block;
       width: 100%;
+      /* Ancho intrínseco mínimo para que no se encoja a 0 dentro de un
+         contenedor flex centrado; aún honra width: 100% en layouts. */
+      min-width: var(--strata-space-10);
     }
 
     .strata-progress__track {
-      height: 4px;
-      background: var(--strata-color-gray-200);
+      height: 6px;
+      background: var(--strata-color-surface-hover);
       overflow: hidden;
     }
 

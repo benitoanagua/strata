@@ -28,20 +28,38 @@ const allowedRadiusSelectors = [
   { files: ["NotificationItem.ts"], selectors: [".marker"] },
   // Review checklist status mark.
   { files: ["ReviewChecklist.ts"], selectors: [".mark"] },
+  // Audit event status dot.
+  { files: ["AuditEvent.ts"], selectors: [".status-dot"] },
+  // Shared timeline list marker dot.
+  { files: ["timeline-styles.ts"], selectors: [".marker"] },
   // Standalone Spinner component (mirrors .strata-spinner in StrataBase).
   { files: ["Spinner.ts"], selectors: [".strata-spinner"] },
   // Timeline event dot.
   { files: ["Timeline.ts"], selectors: [".marker"] },
+
+  // Provenance relation marker dot.
+  { files: ["Provenance.ts"], selectors: [".marker"] },
   // Editor frame status dot.
   { files: ["EditorFrame.ts"], selectors: [".status::before"] },
+  // Badge is a capsule control in every variant (status, taxonomy hue,
+  // removable, interactive) — fully rounded ends by definition.
+  { files: ["Badge.ts"], selectors: [".strata-badge"] },
+  // Shared StatusIndicator primitive: success state is a circle by
+  // definition; the other geometries use clip-path, not radius.
+  {
+    files: ["status-indicator-styles.ts"],
+    selectors: [".strata-status-indicator"],
+  },
+  // Tooltip bubble is a capsule hint — fully rounded ends by definition.
+  { files: ["Tooltip.ts"], selectors: [".strata-tooltip__bubble"] },
 ];
 
-// Elevation law: resting components never cast a shadow. Only floating layers
-// (popover, modal, drawer, snackbar) may use the shadow tokens, and only
-// through var(--strata-shadow-*): no literal shadows anywhere.
+// Balanced elevation law: cards may use the semantic card shadow; floating
+// layers may use popover/modal shadows. No literal shadows are permitted.
 const allowedShadow = /^none$/;
-const shadowToken = /^var\(--strata-shadow-(popover|modal)\)$/;
+const shadowToken = /^var\(--strata-shadow-(card|popover|modal)\)$/;
 const floatingLayerFiles = [
+  "Card.css",
   "Popover.ts",
   "Modal.css",
   "Drawer.css",
@@ -51,6 +69,8 @@ const floatingLayerFiles = [
   "Select.ts",
   // Mobile collapsible sidebar renders as a fixed drawer overlay.
   "AppShell.ts",
+  // Cite preview card renders through the shared floating layer.
+  "Cite.ts",
 ];
 
 const allowedBorderWidth =
@@ -58,6 +78,25 @@ const allowedBorderWidth =
 const rawColor = /#[0-9a-fA-F]{3,8}\b|\brgb\(|\brgba\(|\bhsl\(|\bhsla\(/;
 const removedColorToken =
   /--strata-color-(?:red|orange|yellow|green|blue|indigo|violet)\b|--strata-color-status-(?:caution|context|special)\b/;
+// Deprecated monochrome aliases: --strata-color-black/white remain emitted for
+// external compatibility only; components must use overlay roles instead. The
+// gray* ramp was retired and must never reappear.
+const deprecatedColorToken = /--strata-color-(?:black|white|gray(?:-\d+)?)\b/;
+// Components consume semantic roles, never Radix primitive scales; primitive
+// vars exist solely for the Foundations inspection page in apps/catalog.
+const primitiveColorToken = /--strata-primitive-[\w-]+/;
+// Page-level stacking uses --strata-z-* tokens; literals below 20 are allowed
+// for intra-component stacking contexts only.
+const literalZIndex = /z-index\s*:\s*(?:[2-9]\d|\d{3,})/;
+
+// Caracteres usados como sustitutos de iconos (símbolos geométricos y de
+// acción que nunca deberían renderizarse como tipografía). STRATA usa
+// iconos oficiales de Carbon vía `iconify-icon`. Esta lista cubre los
+// sustitutos más comunes; los caracteres de uso editorial legítimo (p. ej.
+// separadores en texto de usuario) se excluyen comprobando que no estén en
+// comentarios ni sean meros separadores de frase.
+const unicodeIconSubstitutes = /[✓✔✕×●○•◉◎◌]/;
+const iconCaretOrArrow = />\s*[⌄›↗←→↑↓]\s*</;
 
 // Generated artifacts synced from @strata-design-system/tokens / @strata-design-system/prose.
 const GENERATED = /^strata-(tokens|fonts|prose)\.css$/;
@@ -100,6 +139,36 @@ function checkFile(file) {
       violations.push(
         `${file}:${n} removed spectrum/status token; use semantic or status-* tokens`,
       );
+    if (deprecatedColorToken.test(line))
+      violations.push(
+        `${file}:${n} deprecated monochrome alias; use --strata-color-overlay* or a semantic role`,
+      );
+    if (primitiveColorToken.test(line))
+      violations.push(
+        `${file}:${n} Radix primitive token; components must consume semantic roles`,
+      );
+    const trimmed = line.trimStart();
+    const isComment =
+      trimmed.startsWith("//") ||
+      trimmed.startsWith("/*") ||
+      trimmed.startsWith("*") ||
+      (trimmed.includes("/*") && trimmed.includes("*/"));
+    if (!isComment) {
+      if (unicodeIconSubstitutes.test(line)) {
+        violations.push(
+          `${file}:${n} Unicode icon substitute; use an official Carbon icon via iconify-icon`,
+        );
+      }
+      if (iconCaretOrArrow.test(line)) {
+        violations.push(
+          `${file}:${n} Unicode caret/arrow used as icon; use an official Carbon icon via iconify-icon`,
+        );
+      }
+    }
+    if (literalZIndex.test(line))
+      violations.push(
+        `${file}:${n} literal page-level z-index; use a --strata-z-* token (locals < 20 are exempt)`,
+      );
     const shadow = line.match(/box-shadow\s*:\s*([^;]+)/);
     if (shadow) {
       const value = shadow[1].trim();
@@ -111,7 +180,7 @@ function checkFile(file) {
           );
       } else if (!allowedShadow.test(value))
         violations.push(
-          `${file}:${n} box-shadow must be "none" or var(--strata-shadow-popover|modal) on a floating layer`,
+          `${file}:${n} box-shadow must be "none" or a semantic card/popover/modal shadow token on an approved surface`,
         );
     }
     const radius = line.match(/border-radius\s*:\s*([^;]+)/);

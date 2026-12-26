@@ -35,6 +35,65 @@ describe("strata-card contract", () => {
     card.remove();
   });
 
+  it("rejects obfuscated executable URLs for card links and media", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & {
+      title: string;
+      url: string;
+      feature_image: string;
+      updateComplete: Promise<unknown>;
+    };
+    card.title = "Unsafe URL";
+    card.url = "java\nscript:alert(1)";
+    card.feature_image = "data:text/html,<script>alert(1)</script>";
+    await card.updateComplete;
+    expect(card.querySelector("a.strata-card__title-link")).toBeNull();
+    expect(card.querySelector("figure img")).toBeNull();
+    card.remove();
+  });
+
+  it("rejects space-obfuscated and uppercase executable URLs for card links", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & {
+      title: string;
+      url: string;
+      updateComplete: Promise<unknown>;
+    };
+    card.title = "Unsafe URL";
+    for (const url of [
+      "java script:alert(1)",
+      "java\tscript:alert(1)",
+      "JAVASCRIPT:alert(1)",
+      "data:text/html,x",
+    ]) {
+      card.url = url;
+      await card.updateComplete;
+      expect(card.querySelector("a.strata-card__title-link")).toBeNull();
+    }
+    card.remove();
+  });
+
+  it("allows safe schemes and valid relative URLs for card links without altering them", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & {
+      title: string;
+      url: string;
+      updateComplete: Promise<unknown>;
+    };
+    card.title = "Safe URL";
+    for (const url of [
+      "https://example.test/",
+      "/post?id=1#sec",
+      "mailto:ana@test.c",
+      "tel:+34600000000",
+      "#section",
+    ]) {
+      card.url = url;
+      await card.updateComplete;
+      expect(
+        card.querySelector("a.strata-card__title-link")?.getAttribute("href"),
+      ).toBe(url);
+    }
+    card.remove();
+  });
+
   it("reflects the heading level into the rendered tag", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
       title: string;

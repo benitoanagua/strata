@@ -44,15 +44,17 @@ The ASP.NET integration ships two JS bundles (`strata.js` for all components, `s
 | ID   | Scope                                                                   | Current branch evidence                                                                                                                | Status                |
 | ---- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
 | D-01 | Record separate wiki and media consumer profiles                        | ADR 0002 and component catalog guidance                                                                                                | Documented            |
-| D-02 | Mark every canonical catalog item with profile metadata                 | `STRATA_COMPONENT_PROFILES` in `ComponentCatalog.ts` marks all 104 tags as `wiki` or `media`                                           | Implemented           |
+| D-02 | Mark every canonical catalog item with profile metadata                 | `STRATA_COMPONENT_PROFILES` in `ComponentCatalog.ts` assigns all 102 canonical components to `wiki` (89), `media` (1) or `extra` (12)  | Implemented           |
 | D-03 | Add `./wiki` and `./media` package subpaths                             | `@strata-design-system/components/wiki` and `/media` exports added                                                                     | Implemented           |
 | D-04 | Build and measure `strata-wiki.js` excluding media                      | `strata-wiki.js` emitted (~112 kB vs ~659 kB for `strata.js`); `manifest.json` `profiles.wiki` lists its elements                      | Implemented           |
 | D-05 | Add dashboard stats, code block, correction and editor frame components | `strata-code-block`, `strata-correction`, `strata-stat`, `strata-stat-group`, `strata-editor-frame` exported and cataloged             | Implemented           |
 | D-06 | Add prose contract for sanitized versioned Markdown                     | Existing prose package exists; host sanitization remains a MamayaWiki concern                                                          | Partially documented  |
 | D-07 | Add TagHelpers for ASP.NET ModelState                                   | `StrataFormTagHelper` binds `asp-for` → name/label/required/value and ModelState → `error`/`error-message`; verified in the sample app | Implemented           |
 | D-08 | Font self-hosting opt-in                                                | Evaluated and rejected — design law keeps Google Fonts; see ADR-0003 and `integrations/aspnet/README.md`                               | Rejected (documented) |
+| D-09 | Align history and organization-switching composition contracts          | Timeline + host-selected version + Diff; Popover/Menu or Entry + server-owned POST; documented in the MamayaWiki adoption guide        | Documented            |
+| D-10 | Keep AuthCard as a reusable access composite                            | Shared by login, no-access and expired-session views; focused accessibility and slot-contract tests                                    | Implemented           |
 
-Release D is now implemented for profiles, subpaths, the wiki bundle, new components and TagHelpers; self-hosted fonts remain intentionally rejected.
+Release D is implemented for profiles, subpaths, the wiki bundle, new components and TagHelpers; the current catalog split is 89 Wiki, 1 Media and 12 Extras. History and organization switching remain host-owned compositions. Self-hosted fonts remain intentionally rejected.
 
 ## Current integration contract
 

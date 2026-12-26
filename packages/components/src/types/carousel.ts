@@ -1,7 +1,9 @@
 export type CarouselGap = "0" | "small" | "medium" | "large";
 
+export type CarouselNavigation = "none" | "dots" | "arrows-dots";
+
 export type CarouselChangeSource =
-  "next" | "previous" | "scroll" | "dot" | "refresh";
+  "next" | "previous" | "scroll" | "dot" | "arrows" | "refresh" | "autoplay";
 
 export interface CarouselChangeDetail {
   index: number;

@@ -202,7 +202,11 @@ test("every component is selectable and mounts a real element", async ({
     await page.evaluate((hash) => (location.hash = hash), `#/${id}`);
     const launcher = page.locator(".preview-stage > .preview-launch");
     if (await launcher.count()) await launcher.click();
-    await expect(page.locator(`.preview-stage > strata-${id}`)).toBeAttached({
+    // Descendant selector: story previews may mount inside a shadow-scope
+    // wrapper (cite numbering is document-global), which Playwright pierces.
+    await expect(
+      page.locator(`.preview-stage strata-${id}`).first(),
+    ).toBeAttached({
       timeout: 5_000,
     });
   }
@@ -477,9 +481,10 @@ test("single-line form controls share one control height", async ({ page }) => {
   const textField = await measure("/#/text-field", "strata-text-field");
   const select = await measure("/#/select", "strata-select");
   const searchField = await measure("/#/search-field", "strata-search-field");
-  // All single-line field controls render the same 44px control box.
+  // All single-line field controls render the same 40px control box
+  // (--strata-control-height-medium).
   for (const h of [textField, select, searchField]) {
-    expect(Math.round(h)).toBe(44);
+    expect(Math.round(h)).toBe(40);
   }
 });
 

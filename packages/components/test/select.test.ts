@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import "../src/elements/index.ts";
+import { floatingLayerRoot } from "../src/utils/floating-layer.js";
 
 async function mount(attrs: Record<string, string> = {}) {
   const el = document.createElement("strata-select") as HTMLElement & {
@@ -17,8 +18,9 @@ async function mount(attrs: Record<string, string> = {}) {
 }
 
 function listboxOptions(el: HTMLElement) {
+  // The listbox renders in the body-level floating layer, not the shadow root.
   return Array.from(
-    el.shadowRoot?.querySelectorAll('[role="option"]') ?? [],
+    floatingLayerRoot(el)?.querySelectorAll('[role="option"]') ?? [],
   ) as HTMLElement[];
 }
 
@@ -95,7 +97,9 @@ function trigger(el: HTMLElement) {
 }
 
 function popup(el: HTMLElement) {
-  return el.shadowRoot?.querySelector(".strata-select__popup") as HTMLElement;
+  return floatingLayerRoot(el)?.querySelector(
+    ".strata-select__popup",
+  ) as HTMLElement;
 }
 
 function keydown(el: Element, key: string) {
@@ -248,6 +252,23 @@ describe("strata-select picker", () => {
     el.remove();
   });
 
+  it("sizes the popup to content, never forcing the trigger width", async () => {
+    const el = (await mount()) as SelectEl;
+    el.options = [
+      "Short",
+      "A considerably longer option label that must remain fully readable",
+    ];
+    await el.updateComplete;
+    trigger(el).click();
+    await el.updateComplete;
+    const pop = popup(el);
+    // The popup must grow to fit option labels: no inline width lock to the
+    // trigger rect (the old applyWidth behaviour truncated long labels).
+    expect(pop.style.width).toBe("");
+    expect(pop.style.minWidth).not.toBe("");
+    el.remove();
+  });
+
   it("keeps the chevron inside the trigger and syncs it with open state", async () => {
     const el = (await mount()) as SelectEl;
     el.options = ["a", "b"];
@@ -284,9 +305,26 @@ describe("strata-select accessibility", () => {
     await el.updateComplete;
 
     const label = el.shadowRoot?.querySelector(".strata-select__label");
-    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    const listbox = floatingLayerRoot(el)?.querySelector('[role="listbox"]');
     expect(listbox?.getAttribute("aria-labelledby")).toBe(label?.id);
     expect(listbox?.getAttribute("aria-labelledby")).toBeTruthy();
+    el.remove();
+  });
+
+  it("hide-label keeps the accessible name without a visible label row", async () => {
+    const el = (await mount({ label: "Status", "hide-label": "" })) as SelectEl;
+    el.options = ["Draft", "Published"];
+    await el.updateComplete;
+
+    const label = el.shadowRoot!.querySelector(".strata-select__label")!;
+    expect(label.classList.contains("strata-select__label--hidden")).toBe(true);
+    // The hidden label still names the trigger and the listbox.
+    const btn = trigger(el);
+    expect(btn.getAttribute("aria-labelledby")).toContain(label.id);
+    btn.click();
+    await el.updateComplete;
+    const listbox = floatingLayerRoot(el)!.querySelector('[role="listbox"]');
+    expect(listbox?.getAttribute("aria-labelledby")).toBe(label.id);
     el.remove();
   });
 
@@ -299,7 +337,7 @@ describe("strata-select accessibility", () => {
     await el.updateComplete;
 
     const value = el.shadowRoot?.querySelector(".strata-select__value");
-    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    const listbox = floatingLayerRoot(el)?.querySelector('[role="listbox"]');
     expect(listbox?.getAttribute("aria-labelledby")).toBe(value?.id);
     el.remove();
   });

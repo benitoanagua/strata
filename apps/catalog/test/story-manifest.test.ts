@@ -22,7 +22,11 @@ describe("Quick view story manifest", () => {
       expect(new Set(stories.map((item) => item.id)).size, entry.id).toBe(
         stories.length,
       );
-      const signatures = stories.map((item) => signature(item.args));
+      const signatures = stories.map((item) =>
+        item.slotHtml || item.previewHtml
+          ? `composition:${item.id}:${signature(item.args)}`
+          : signature(item.args),
+      );
       expect(new Set(signatures).size, entry.id).toBe(signatures.length);
     }
   });
@@ -61,6 +65,17 @@ describe("Quick view story manifest", () => {
         ).toBe(true);
       }
     }
+  });
+
+  it("keeps ViewerSettings to one closed default quick-view story", () => {
+    const viewerSettings = catalog.find(
+      (entry) => entry.id === "viewer-settings",
+    )!;
+    const stories = createStoryManifest(viewerSettings);
+
+    expect(stories).toHaveLength(1);
+    expect(stories[0]?.id).toBe("default");
+    expect(stories[0]?.args.open).toBe(false);
   });
 
   it("keeps behavior-driven alert modes out of static quick-view cards", () => {

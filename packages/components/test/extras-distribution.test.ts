@@ -17,6 +17,10 @@ const EXTRA_TAGS = [
   "strata-grille-item",
   "strata-carousel",
   "strata-slideshow",
+  "strata-sticky",
+  "strata-ticker",
+  "strata-ranked-list",
+  "strata-gallery",
 ] as const;
 
 describe("extras distribution", () => {
@@ -92,5 +96,31 @@ describe("extras distribution", () => {
     await import("../src/extras/card.js");
     expect(customElements.get("strata-card")).toBeDefined();
     expect(customElements.get("strata-auth-card")).toBeDefined();
+  });
+
+  it("the sticky entrypoint registers only strata-sticky", async () => {
+    await import("../src/extras/sticky.js");
+    expect(customElements.get("strata-sticky")).toBeDefined();
+    expect(customElements.get("strata-ticker")).toBeUndefined();
+    expect(customElements.get("strata-ranked-list")).toBeUndefined();
+    expect(customElements.get("strata-gallery")).toBeUndefined();
+  });
+
+  it("the ticker entrypoint registers only strata-ticker", async () => {
+    await import("../src/extras/ticker.js");
+    expect(customElements.get("strata-ticker")).toBeDefined();
+    expect(customElements.get("strata-ranked-list")).toBeUndefined();
+    expect(customElements.get("strata-gallery")).toBeUndefined();
+  });
+
+  it("the ranked-list entrypoint registers only strata-ranked-list", async () => {
+    await import("../src/extras/ranked-list.js");
+    expect(customElements.get("strata-ranked-list")).toBeDefined();
+    expect(customElements.get("strata-gallery")).toBeUndefined();
+  });
+
+  it("the gallery entrypoint registers only strata-gallery", async () => {
+    await import("../src/extras/gallery.js");
+    expect(customElements.get("strata-gallery")).toBeDefined();
   });
 });

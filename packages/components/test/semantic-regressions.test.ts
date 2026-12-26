@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/ticker.js";
 
 async function mount<T extends HTMLElement>(tag: string): Promise<T> {
   const el = document.createElement(tag) as T;

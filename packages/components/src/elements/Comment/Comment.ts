@@ -19,13 +19,13 @@ export class StrataComment extends StrataElement {
       article {
         display: grid;
         grid-template-columns: auto 1fr;
-        gap: 4px 12px;
+        gap: var(--strata-space-1) var(--strata-space-3);
       }
       header {
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
-        gap: 2px 10px;
+        gap: var(--strata-space-1) var(--strata-space-3);
       }
       .author {
         font: var(--strata-type-title-small) var(--strata-font-sans);
@@ -48,8 +48,8 @@ export class StrataComment extends StrataElement {
       }
       .actions {
         display: flex;
-        gap: 12px;
-        margin-top: 4px;
+        gap: var(--strata-space-3);
+        margin-top: var(--strata-space-1);
       }
       button {
         border: 0;
@@ -69,19 +69,19 @@ export class StrataComment extends StrataElement {
       }
       .replies {
         grid-column: 2;
-        margin-top: 12px;
-        padding-left: 16px;
+        margin-top: var(--strata-space-3);
+        padding-left: var(--strata-space-4);
         border-left: var(--strata-border-medium) solid
           var(--strata-color-border-subtle);
         display: grid;
-        gap: 16px;
+        gap: var(--strata-space-4);
       }
       .replies[hidden] {
         display: none;
       }
       @media (max-width: 480px) {
         .replies {
-          padding-left: 8px;
+          padding-left: var(--strata-space-2);
         }
       }
     `,
@@ -123,11 +123,11 @@ export class StrataComment extends StrataElement {
     return html`<article
       aria-label=${this.author ? this.t("editorial.commentBy", { author: this.author }) : this.t("editorial.comment")}
     >
+      <!-- Auto resolution: photo when the avatar URL is set, initials otherwise. -->
       <strata-avatar
         .label=${this.author}
         .src=${this.avatar}
         .alt=${this.author}
-        variant="photo"
       ></strata-avatar>
       <div>
         <header>

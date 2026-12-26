@@ -10,6 +10,9 @@ export const strataComponentStyles = css`
   ${strataFieldLayoutStyles}
   ${strataFieldErrorStyles}
   :host {
+    --strata-control-height-small: 32px;
+    --strata-control-height-medium: 40px;
+    --strata-control-height-large: 48px;
     display: block;
     min-width: 0;
     font-family: var(--strata-font-sans);
@@ -33,25 +36,40 @@ export const strataComponentStyles = css`
   [aria-disabled="true"] {
     cursor: not-allowed;
   }
+
+  ::selection,
+  ::target-text {
+    background: color-mix(
+      in srgb,
+      var(--strata-color-action-primary) 20%,
+      transparent
+    );
+    color: var(--strata-color-text-primary);
+  }
   :host {
     --strata-component-radius: var(--strata-radius-medium);
     --strata-component-border: var(--strata-border-medium);
+    --strata-control-height: var(--strata-control-height-medium);
   }
   :host([size="micro"]) {
     --strata-component-radius: var(--strata-radius-micro);
     --strata-component-border: var(--strata-border-micro);
+    --strata-control-height: var(--strata-control-height-small);
   }
   :host([size="small"]) {
     --strata-component-radius: var(--strata-radius-small);
     --strata-component-border: var(--strata-border-small);
+    --strata-control-height: var(--strata-control-height-small);
   }
   :host([size="large"]) {
     --strata-component-radius: var(--strata-radius-large);
     --strata-component-border: var(--strata-border-large);
+    --strata-control-height: var(--strata-control-height-large);
   }
   :host([size="hero"]) {
     --strata-component-radius: var(--strata-radius-hero);
     --strata-component-border: var(--strata-border-hero);
+    --strata-control-height: var(--strata-control-height-large);
   }
   .strata-title {
     margin: 0;
@@ -109,12 +127,12 @@ export const strataComponentStyles = css`
     position: fixed;
     inset: 0 auto 0 0;
     width: min(88vw, 360px);
-    z-index: 100;
+    z-index: var(--strata-z-overlay-panel);
   }
   .strata-bottom-sheet {
     position: fixed;
     inset: auto 0 0;
-    z-index: 100;
+    z-index: var(--strata-z-overlay-panel);
     border-radius: var(--strata-radius-large) var(--strata-radius-large) 0 0;
   }
   .strata-drawer header,

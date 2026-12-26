@@ -111,18 +111,20 @@ export const strataFieldLayoutStyles = css`
     accent-color: var(--strata-color-action-primary);
   }
   .strata-field {
-    min-height: 44px;
+    min-height: var(--strata-control-height-medium);
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 10px;
-    border: 1px solid var(--strata-color-border-subtle);
-    border-radius: var(--strata-radius-small);
-    background: var(--strata-color-surface-default);
+    padding: 6px 10px;
+    border: var(--strata-border-small) solid var(--strata-color-border-strong);
+    border-radius: var(--strata-radius-medium);
+    /* Same paper surface as strata-text-field and strata-select so every
+       single-line control shares one chromatic treatment. */
+    background: var(--strata-color-surface-page);
   }
   .strata-field[data-density="compact"] {
-    min-height: 36px;
-    padding: 5px 10px;
+    min-height: var(--strata-control-height-small);
+    padding: 4px 10px;
   }
   .strata-field[data-density="compact"] input {
     font: var(--strata-type-label-medium) var(--strata-font-sans);
@@ -136,6 +138,7 @@ export const strataFieldLayoutStyles = css`
     outline: 0;
     min-width: 0;
     flex: 1;
+    padding: 0;
     background: transparent;
     color: inherit;
   }
@@ -605,8 +608,8 @@ export const strataTextEntryStyles = css`
     width: 100%;
     min-width: 0;
     padding: 9px 12px;
-    border: var(--strata-border-small) solid var(--strata-color-border-subtle);
-    border-radius: var(--strata-radius-small);
+    border: var(--strata-border-small) solid var(--strata-color-border-strong);
+    border-radius: var(--strata-radius-medium);
     background: var(--strata-color-surface-page);
     color: var(--strata-color-text-primary);
     font: var(--strata-type-body-medium) var(--strata-font-sans);

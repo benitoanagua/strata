@@ -68,6 +68,26 @@
       "import": "./dist/extras-card.js",
       "default": "./dist/extras-card.js"
     },
+    "./extras/sticky": {
+      "types": "./dist/extras-sticky.d.ts",
+      "import": "./dist/extras-sticky.js",
+      "default": "./dist/extras-sticky.js"
+    },
+    "./extras/ticker": {
+      "types": "./dist/extras-ticker.d.ts",
+      "import": "./dist/extras-ticker.js",
+      "default": "./dist/extras-ticker.js"
+    },
+    "./extras/ranked-list": {
+      "types": "./dist/extras-ranked-list.d.ts",
+      "import": "./dist/extras-ranked-list.js",
+      "default": "./dist/extras-ranked-list.js"
+    },
+    "./extras/gallery": {
+      "types": "./dist/extras-gallery.d.ts",
+      "import": "./dist/extras-gallery.js",
+      "default": "./dist/extras-gallery.js"
+    },
     "./styles.css": "./dist/components.css"
   },
   "files": [

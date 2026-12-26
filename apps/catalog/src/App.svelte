@@ -31,13 +31,16 @@
     mountStrataElement,
     type StrataMountHandle,
   } from "./lib/renderer";
+  import tokens from "@strata-design-system/tokens/tokens.json";
 
   type Route =
     | { kind: "component"; id: string }
-    | { kind: "scenario"; id: string };
+    | { kind: "scenario"; id: string }
+    | { kind: "foundations" };
 
   function parseHash(): Route {
     const hash = location.hash.replace(/^#\/?/, "");
+    if (hash === "foundations") return { kind: "foundations" };
     if (hash.startsWith("scenario/")) {
       const id = hash.slice("scenario/".length);
       if (scenarioById(id)) return { kind: "scenario", id };
@@ -87,8 +90,56 @@
   function onViewerChange(event: Event) {
     const value = (event as CustomEvent<{ value: ViewerSettingsValue }>)
       .detail?.value;
-    if (value) prefs = { ...prefs, ...value };
+    if (
+      !value ||
+      !["system", "light", "dark"].includes(value.theme) ||
+      !["auto", "light", "dark", "grid"].includes(value.surface) ||
+      !["desktop", "tablet", "mobile"].includes(value.viewport) ||
+      !["system", "reduced"].includes(value.motion)
+    ) return;
+    prefs = { ...prefs, ...value };
   }
+
+  const foundationPalettes = [
+    { name: "Sand", family: "sand", role: "Neutral surfaces" },
+    { name: "Teal", family: "teal", role: "Brand and interaction" },
+    { name: "Red", family: "red", role: "Error and destructive" },
+    { name: "Amber", family: "amber", role: "Warnings" },
+    { name: "Green", family: "green", role: "Success" },
+    { name: "Blue", family: "blue", role: "Information" },
+  ];
+  const foundationSteps = Array.from({ length: 12 }, (_, index) => index + 1);
+  const foundationThemes = ["light", "dark"];
+
+  const kebab = (name: string) =>
+    name.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+
+  const foundationTypeScale = Object.entries(tokens.typography).map(
+    ([name, spec]) => ({
+      cssName: kebab(name),
+      label: name,
+      ...spec,
+    }),
+  );
+  const foundationSpacing = Object.entries(tokens.spacing).map(
+    ([name, px]) => ({ name, px }),
+  );
+  const foundationMotionDurations = Object.entries(tokens.motion);
+  const foundationMotionEasings = Object.entries(tokens.ease);
+  const foundationIconSizes = Object.entries(tokens.icon);
+  const foundationControlHeights = Object.entries(tokens.controlHeight);
+  const foundationSemanticSwatches = [
+    { label: "Page", role: "surface-page" },
+    { label: "Raised", role: "surface-raised" },
+    { label: "Subtle", role: "surface-subtle" },
+    { label: "Hover", role: "surface-hover" },
+    { label: "Selected", role: "surface-selected" },
+    { label: "Action", role: "action-primary" },
+    { label: "Border", role: "border-subtle" },
+    { label: "Focus", role: "focus-ring" },
+    { label: "Overlay", role: "overlay" },
+  ];
+  const foundationZLayers = Object.entries(tokens.zIndex);
 
   let selectedEntry = $derived(
     route.kind === "component" ? entryById(route.id) : undefined,
@@ -103,7 +154,7 @@
   let values = $state<Record<string, ControlValue>>({});
 
   const treeNodes = $derived(buildTreeNodes(search));
-  const selectedNodeId = $derived(nodeIdForRoute(route));
+  const selectedNodeId = $derived(route.kind === "foundations" ? "" : nodeIdForRoute(route));
 
   function defaults() {
     return Object.fromEntries(
@@ -131,12 +182,21 @@
 
   const quickViewStories = $derived.by(() => {
     if (!selectedEntry) return [];
-    return createStoryManifest(selectedEntry).map((story) => ({
-      ...story,
-      props: presetProps(story.args),
-      slotHtml: story.slotHtml ?? selectedEntry.slotHtml,
-      slotContent: story.slotContent ?? selectedEntry.slotContent,
-    }));
+    return createStoryManifest(selectedEntry).map((story) => {
+      // Composition stories may provide raw preview HTML (multiple elements)
+      // instead of mounting a single custom element instance.
+      const previewHtml = story.previewHtml;
+      return {
+        ...story,
+        previewTagName: selectedEntry.tagName,
+        previewHtml,
+        props: previewHtml ? {} : presetProps(story.args),
+        slotHtml: previewHtml ? undefined : (story.slotHtml ?? selectedEntry.slotHtml),
+        slotContent: previewHtml
+          ? undefined
+          : (story.slotContent ?? selectedEntry.slotContent),
+      };
+    });
   });
 
   function presetProps(preset: Record<string, ControlValue>) {
@@ -176,7 +236,15 @@
   $effect(() => {
     selectedEntry;
     controls;
-    selectedStoryId = "";
+    // These components open on their editorial overview stories: a bare
+    // marker or empty hatnote is meaningless without article context, so
+    // the composed demo is the default view. Like any selected story it
+    // takes over the preview stage.
+    selectedStoryId = ["cite", "references", "hatnote"].includes(
+      selectedEntry?.id ?? "",
+    )
+      ? "default"
+      : "";
     values = selectedEntry && usesRichPreviewFixture(selectedEntry.id)
       ? initialPlaygroundValues(selectedEntry.id, defaults())
       : defaults();
@@ -219,11 +287,13 @@
     const storyProps: Record<string, unknown> = {};
     let storySlotHtml = entry.slotHtml;
     let storySlotContent = entry.slotContent;
+    let storyPreviewHtml: string | undefined;
     const selectedStory = quickViewStories.find((s) => s.id === selectedStoryId);
     if (selectedStory) {
       Object.assign(storyProps, selectedStory.props);
       storySlotHtml = selectedStory.slotHtml ?? entry.slotHtml;
       storySlotContent = selectedStory.slotContent ?? entry.slotContent;
+      storyPreviewHtml = selectedStory.previewHtml;
     } else {
       for (const control of controls) {
         const value = values[control.name];
@@ -231,7 +301,7 @@
       }
     }
 
-    const articleEnhancers = new Set(["toc", "reading-progress", "heading-anchors"]);
+    const articleEnhancers = new Set(["toc", "reading-progress"]);
     const needsArticleFixture = articleEnhancers.has(entry.id);
     if (needsArticleFixture) storyProps.target = "#strata-catalog-article";
 
@@ -366,6 +436,25 @@
 
     mountedTag = entry.tagName;
     mountedStoryId = storyId;
+
+    // Composition stories may render raw HTML (multiple elements) rather than
+    // mounting a single custom element.
+    if (storyPreviewHtml) {
+      host.replaceChildren();
+      if (selectedStory?.shadowScope) {
+        // Isolated document scope (cite numbering is root-global). The
+        // wrapper needs a definite width: flex-stage children size to
+        // max-content, which collapses to 0 inside shadow-slot grids.
+        const scope = document.createElement("div");
+        scope.style.cssText = "display:block;width:100%;min-width:0";
+        host.appendChild(scope);
+        scope.attachShadow({ mode: "open" }).innerHTML = storyPreviewHtml;
+      } else {
+        host.innerHTML = storyPreviewHtml;
+      }
+      return;
+    }
+
     // Mount into the real preview host so layout-dependent components
     // (ResizeObserver, container queries and percentage sizing) measure their
     // actual dimensions on first render. A stale async mount removes only its
@@ -383,7 +472,6 @@
       previewHandle = handle;
       if (article) {
         handle.element.style.flex = entry.id === "reading-progress" ? "0 0 100%" : "0 0 220px";
-        if (entry.id === "heading-anchors") handle.element.style.display = "none";
         host.insertBefore(handle.element, article);
       } else if (entry.fill) {
         // Page-level components span the stage instead of shrink-wrapping
@@ -487,6 +575,9 @@
 
     <p class="sidebar-caption">LIBRARY · {catalog.length}</p>
     <nav class="sidebar-nav" aria-label="Component navigation">
+      <a class="foundations-link" href="#/foundations" aria-current={route.kind === "foundations" ? "page" : undefined}>
+        <span class="foundations-link-mark">◫</span><span>Foundations</span>
+      </a>
       <strata-tree
         label="Component library"
         expand-mode="single"
@@ -506,7 +597,452 @@
   {/if}
 
   <main class="main-content">
-    {#if selectedEntry}
+    {#if route.kind === "foundations"}
+      <header class="topbar">
+        <div class="breadcrumbs">
+          <span>Library</span>
+          <span class="breadcrumb-divider">/</span>
+          <strong>Foundations</strong>
+        </div>
+        <div class="topbar-meta">
+          <strata-viewer-settings
+            theme={prefs.theme}
+            surface={prefs.surface}
+            viewport={prefs.viewport}
+            motion={prefs.motion}
+            onstrata-change={onViewerChange}
+          ></strata-viewer-settings>
+          <span class="maturity maturity-beta">foundation</span>
+        </div>
+      </header>
+
+      <div class="page-content foundations-page">
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow">
+              DESIGN SYSTEM
+              <span class="eyebrow-separator">/</span>
+              FOUNDATIONS
+            </p>
+            <h1>Foundations<span class="heading-period">.</span></h1>
+            <p class="lead">
+              The visual language behind STRATA: warm neutrals, teal interaction,
+              semantic color and balanced depth.
+            </p>
+          </div>
+          <code class="element-tag">Sand · Teal</code>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-colors-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">01 / COLOR PRIMITIVES</p>
+              <h2 id="foundation-colors-title">Radix color scales</h2>
+            </div>
+            <p>Radix Colors 3.0.0 · 12 steps · Light and Dark</p>
+          </div>
+
+          <div class="foundation-palette-grid">
+            {#each foundationPalettes as palette}
+              {#each foundationThemes as theme}
+                <article class="foundation-palette-card">
+                  <header>
+                    <div>
+                      <h3>{palette.name}{theme === "dark" ? " Dark" : ""}</h3>
+                      <p>{palette.role}</p>
+                    </div>
+                    <span class="foundation-theme-label">{theme}</span>
+                  </header>
+
+                  <div class="foundation-swatches">
+                    {#each foundationSteps as step}
+                      <div class="foundation-swatch">
+                        <div
+                          class="foundation-swatch-chip"
+                          style={"background: var(--strata-primitive-" + palette.family + (theme === "dark" ? "-dark" : "") + "-" + step + ")"}
+                        ></div>
+                        <span>{String(step).padStart(2, "0")}</span>
+                      </div>
+                    {/each}
+                  </div>
+                </article>
+              {/each}
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-semantic-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">02 / SEMANTIC TOKENS</p>
+              <h2 id="foundation-semantic-title">Surfaces and actions</h2>
+            </div>
+            <p>Change Viewer settings to compare themes.</p>
+          </div>
+
+          <div class="foundation-semantic-grid">
+            <article
+              class="foundation-semantic-card"
+              style="background: var(--strata-color-surface-page); color: var(--strata-color-text-primary)"
+            >
+              <span class="foundation-token-label">SURFACE PAGE</span>
+              <h3>Reading surface</h3>
+              <p>
+                Primary content canvas with high-contrast text and a warm neutral
+                base.
+              </p>
+              <div
+                class="foundation-semantic-inset"
+                style="background: var(--strata-color-surface-raised); border: 1px solid var(--strata-color-border-subtle)"
+              >
+                Raised surface
+              </div>
+            </article>
+
+            <article
+              class="foundation-semantic-card"
+              style="background: var(--strata-color-surface-default); color: var(--strata-color-text-primary); border: 1px solid var(--strata-color-border-subtle)"
+            >
+              <span class="foundation-token-label">ACTION PRIMARY</span>
+              <h3>Teal interaction</h3>
+              <p>
+                Use the accent for primary actions, links and meaningful active
+                states.
+              </p>
+              <button class="foundation-action">Primary action</button>
+            </article>
+
+            <article
+              class="foundation-semantic-card"
+              style="background: var(--strata-color-surface-default); color: var(--strata-color-text-primary); border: 1px solid var(--strata-color-border-subtle)"
+            >
+              <span class="foundation-token-label">FOCUS RING</span>
+              <h3>Keyboard clarity</h3>
+              <p>
+                Focus is visible without overwhelming the selected component.
+              </p>
+              <button class="foundation-focus-demo">Focus treatment</button>
+            </article>
+          </div>
+
+          <div class="foundation-theme-compare">
+            {#each foundationThemes as theme}
+              <article class="foundation-theme-panel" data-theme={theme}>
+                <header>
+                  <span class="foundation-token-label"
+                    >{theme.toUpperCase()}</span
+                  >
+                  <strong>{theme === "light" ? "Paper" : "Ink"}</strong>
+                </header>
+                <div class="foundation-theme-swatches">
+                  {#each foundationSemanticSwatches as swatch}
+                    <div
+                      class="foundation-theme-swatch"
+                      style={"background: var(--strata-color-" +
+                        swatch.role +
+                        "); border: 1px solid var(--strata-color-border-subtle)"}
+                    >
+                      <span>{swatch.label}</span>
+                    </div>
+                  {/each}
+                </div>
+              </article>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-status-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">03 / FEEDBACK</p>
+              <h2 id="foundation-status-title">Functional status colors</h2>
+            </div>
+            <p>Color is paired with explicit meaning.</p>
+          </div>
+
+          <div class="foundation-status-grid">
+            {#each [
+              { name: "Error", key: "error" },
+              { name: "Warning", key: "warning" },
+              { name: "Success", key: "success" },
+              { name: "Information", key: "info" },
+            ] as status}
+              <article
+                class="foundation-status-card"
+                style={"background: var(--strata-color-status-" + status.key + "-background); border: 1px solid var(--strata-color-status-" + status.key + "-border); color: var(--strata-color-status-" + status.key + ")"}
+              >
+                <span class="foundation-token-label">
+                  {status.name.toUpperCase()}
+                </span>
+                <strong>{status.name}</strong>
+                <span>Semantic feedback state</span>
+              </article>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-depth-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">04 / DEPTH AND GEOMETRY</p>
+              <h2 id="foundation-depth-title">Balanced surfaces</h2>
+            </div>
+            <p>Depth supports spatial hierarchy, not decoration.</p>
+          </div>
+
+          <div class="foundation-depth-grid">
+            <article class="foundation-depth-card">
+              <span class="foundation-token-label">ELEVATION 0</span>
+              <strong>Page</strong>
+              <p>Flat editorial canvas.</p>
+            </article>
+            <article class="foundation-depth-card foundation-depth-card-raised">
+              <span class="foundation-token-label">ELEVATION 1</span>
+              <strong>Card</strong>
+              <p>Subtle resting separation.</p>
+            </article>
+            <article class="foundation-depth-card foundation-depth-popover">
+              <span class="foundation-token-label">ELEVATION 2</span>
+              <strong>Popover</strong>
+              <p>Floating interactive layer.</p>
+            </article>
+            <article class="foundation-depth-card foundation-depth-modal">
+              <span class="foundation-token-label">ELEVATION 3</span>
+              <strong>Modal</strong>
+              <p>Highest surface priority.</p>
+            </article>
+          </div>
+
+          <div class="foundation-radius-row">
+            {#each ["micro", "small", "medium", "large", "hero"] as size}
+              <div>
+                <div
+                  class="foundation-radius-sample"
+                  style={"border-radius: var(--strata-radius-" + size + ")"}
+                ></div>
+                <span>{size}</span>
+              </div>
+            {/each}
+          </div>
+
+          <div class="foundation-layout-row">
+            {#each Object.entries(tokens.editorial) as [name, value]}
+              <div class="foundation-control-row">
+                <span class="foundation-space-name">editorial-{name}</span>
+                <span class="foundation-space-px">{value}px</span>
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-type-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">05 / TYPOGRAPHY</p>
+              <h2 id="foundation-type-title">Type scale</h2>
+            </div>
+            <p>Hierarchy carried by size, weight and tracking.</p>
+          </div>
+
+          <div class="foundation-type-list">
+            {#each foundationTypeScale as spec}
+              <div class="foundation-type-row">
+                <span class="foundation-type-name">{spec.label}</span>
+                <span
+                  class="foundation-type-specimen"
+                  style={"font: var(--strata-type-" +
+                    spec.cssName +
+                    ") var(--strata-font-sans); letter-spacing: var(--strata-type-" +
+                    spec.cssName +
+                    "-tracking)"}
+                  >Ag</span
+                >
+                <span class="foundation-type-meta"
+                  >{spec.size}px / {spec.lineHeight}px · {spec.weight} ·
+                  {spec.letterSpacing}px</span
+                >
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-space-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">06 / SPACING</p>
+              <h2 id="foundation-space-title">Space scale</h2>
+            </div>
+            <p>Rhythm in 4 px increments on a perceptual ramp.</p>
+          </div>
+
+          <div class="foundation-space-list">
+            {#each foundationSpacing as step}
+              <div class="foundation-space-row">
+                <span
+                  class="foundation-space-bar"
+                  style={"width: var(--strata-space-" + step.name + ")"}
+                ></span>
+                <span class="foundation-space-name">space-{step.name}</span>
+                <span class="foundation-space-px">{step.px}px</span>
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-motion-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">07 / MOTION</p>
+              <h2 id="foundation-motion-title">Durations and easing</h2>
+            </div>
+            <p>Short, purposeful transitions; reduced motion is respected.</p>
+          </div>
+
+          <div class="foundation-motion-grid">
+            {#each foundationMotionDurations as [name, ms]}
+              <div class="foundation-motion-card">
+                <span class="foundation-token-label"
+                  >{name.toUpperCase()}</span
+                >
+                <strong>{ms}ms</strong>
+                <span class="foundation-motion-easing"
+                  >var(--strata-motion-{name})</span
+                >
+              </div>
+            {/each}
+            {#each foundationMotionEasings as [name, curve]}
+              <div class="foundation-motion-card">
+                <span class="foundation-token-label"
+                  >{name.toUpperCase()} EASE</span
+                >
+                <strong class="foundation-motion-curve">{curve}</strong>
+                <span class="foundation-motion-easing"
+                  >var(--strata-ease-{name})</span
+                >
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-icon-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">08 / ICONOGRAPHY</p>
+              <h2 id="foundation-icon-title">Icon sizes</h2>
+            </div>
+            <p>
+              Glyph sizes follow the component scale; touchTarget keeps a 48 px
+              hit area.
+            </p>
+          </div>
+
+          <div class="foundation-icon-list">
+            {#each foundationIconSizes as [name, px]}
+              <div class="foundation-icon-row">
+                <span
+                  class="foundation-icon-glyph"
+                  style={"width: var(--strata-icon-" +
+                    name +
+                    "); height: var(--strata-icon-" +
+                    name +
+                    ");"}
+                  aria-hidden="true"
+                ></span>
+                <span class="foundation-space-name">icon-{name}</span>
+                <span class="foundation-space-px">{px}px</span>
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-control-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">09 / CONTROL HEIGHTS</p>
+              <h2 id="foundation-control-title">Shared control heights</h2>
+            </div>
+            <p>
+              Buttons, fields and pickers share the same effective heights per
+              size.
+            </p>
+          </div>
+
+          <div class="foundation-control-list">
+            {#each foundationControlHeights as [name, px]}
+              <div class="foundation-control-row">
+                <span
+                  class="foundation-control-bar"
+                  style={"height: var(--strata-control-height-" + name + ")"}
+                ></span>
+                <span class="foundation-space-name">{name}</span>
+                <span class="foundation-space-px">{px}px</span>
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <section
+          class="foundation-section"
+          aria-labelledby="foundation-layers-title"
+        >
+          <div class="foundation-section-heading">
+            <div>
+              <p class="eyebrow">10 / LAYERS</p>
+              <h2 id="foundation-layers-title">Z-index contract</h2>
+            </div>
+            <p>
+              Page-level stacking uses named tokens; local stacking stays inside
+              components.
+            </p>
+          </div>
+
+          <div class="foundation-z-list">
+            {#each foundationZLayers as [name, value]}
+              <div class="foundation-z-row">
+                <span class="foundation-space-name">z-{name}</span>
+                <span
+                  class="foundation-z-track"
+                  style={"width: " + Math.min(100, Number(value) / 10) + "%"}
+                ></span>
+                <span class="foundation-space-px">{value}</span>
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <span>STRATA DESIGN SYSTEM</span>
+          <span>SAND · TEAL · SEMANTIC COLOR · BALANCED DEPTH</span>
+        </footer>
+      </div>
+    {:else if selectedEntry}
       {@const entry = selectedEntry}
       <header class="topbar">
         <div class="breadcrumbs">
@@ -615,13 +1151,15 @@
                 id={story.id}
                 label={story.title}
                 group={story.group}
-                tagName={entry.tagName}
+                tagName={story.previewTagName}
                 props={story.props}
                 slotHtml={story.slotHtml}
                 slotContent={story.slotContent}
+                previewHtml={story.previewHtml}
                 size={quickViewSize(entry.id)}
-                wide={story.wide || (entry.id === "carousel" && (story.id.startsWith("desktop-") || story.id.startsWith("gap-") || story.id.startsWith("navigation-")))}
+                wide={story.wide || (entry.id === "carousel" && (story.id.startsWith("gap-") || story.id.startsWith("navigation-")))}
                 span={story.span ?? 1}
+                shadowScope={story.shadowScope}
                 selected={story.id === selectedStoryId}
                 onSelect={(storyId) => onStorySelect(storyId)}
               />
@@ -741,7 +1279,7 @@
         </strata-tabs>
 
         <footer class="page-footer">
-          <span>STRATA DESIGN SYSTEM</span><span>MONOCHROME · SEMANTIC COLOR · SCALE LAW</span>
+          <span>STRATA DESIGN SYSTEM</span><span>SAND · TEAL · SEMANTIC COLOR · BALANCED DEPTH</span>
         </footer>
       </div>
     {:else if selectedScenario}

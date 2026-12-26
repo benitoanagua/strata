@@ -4,6 +4,8 @@
 }
 
 .slideshow {
+  /* Container queries drive the internal composition; the component responds
+     to its actual container width, never the viewport. */
   container-name: strata-slideshow;
   container-type: inline-size;
   width: 100%;
@@ -11,15 +13,13 @@
   color: var(--strata-color-text-primary);
 }
 
-.frame {
-  position: relative;
-  width: 100%;
-  min-width: 0;
+/* ── Viewport ── the single editorial canvas; the background image fills it ── */
+.viewport {
   overflow: hidden;
-  isolation: isolate;
+  position: relative;
   aspect-ratio: var(--ratio, 16 / 9);
   background: var(--strata-color-surface-subtle);
-  touch-action: pan-y;
+  isolation: isolate;
 }
 
 .track {
@@ -28,19 +28,52 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
-  transition: transform 550ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: transform var(--duration, 500ms) var(--strata-ease-standard);
 }
 
-.track ::slotted(*) {
-  display: block;
-  box-sizing: border-box;
+.slideshow--none .track {
+  transition: none;
+}
+
+/* Every slide fills the viewport. The background image is supplied by the
+   consumer's inline style (background-image) and rendered by the ::before
+   pseudo-element so that image treatments (monochrome) never affect the
+   editorial content or controls. When no image is supplied the semantic
+   fallback surface on the article shows through. */
+.track ::slotted(article) {
+  position: relative;
   flex: 0 0 100%;
   width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
+  box-sizing: border-box;
+  overflow: hidden;
+  /* No background-image here — the consumer sets it inline and it is
+     inherited by the ::before image layer. */
+}
+
+.track ::slotted(article)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: inherit;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  /* The image treatment (monochrome) is applied here only, so headings,
+     descriptions, progress indicators, navigation arrows and playback
+     controls are never affected. */
+  filter: var(--strata-slideshow-image-filter, none);
+}
+
+.track ::slotted(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: var(--fit, cover);
+  object-position: center;
+  display: block;
 }
 
 .slideshow--fade .track {
@@ -50,14 +83,14 @@
   transition: none;
 }
 
-.slideshow--fade .track ::slotted(*) {
+.slideshow--fade .track ::slotted(article) {
   grid-area: 1 / 1;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 450ms ease,
-    visibility 0s linear 450ms;
+    opacity var(--duration, 500ms) var(--strata-ease-standard),
+    visibility var(--duration, 500ms) linear;
 }
 
 .slideshow--fade .track ::slotted([data-active]) {
@@ -65,177 +98,254 @@
   visibility: visible;
   pointer-events: auto;
   transition:
-    opacity 450ms ease,
+    opacity var(--duration, 500ms) var(--strata-ease-standard),
     visibility 0s;
 }
 
-.arrow {
+/* ── Editorial content layer ─────────────────────────────────────────── */
+/* Overlay — strongest around the text region (bottom), fading naturally
+   toward the top so the image keeps its visual character. Darkens the
+   image enough for the editorial text to stay readable in both themes. */
+.track ::slotted(.slide-overlay) {
   position: absolute;
-  top: 50%;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 30%,
+    color-mix(in srgb, var(--strata-color-overlay) 0.45, transparent) 70%,
+    color-mix(in srgb, var(--strata-color-overlay) 0.65, transparent) 100%
+  );
+  pointer-events: none;
+}
+
+.track ::slotted(.slide-eyebrow) {
+  position: relative;
   z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  transform: translateY(-50%);
-  border: 1px solid
-    color-mix(in srgb, var(--strata-color-white) 55%, transparent);
-  border-radius: var(--strata-radius-small);
-  background: color-mix(in srgb, var(--strata-color-black) 34%, transparent);
-  color: var(--strata-color-white);
-  font: inherit;
-  font-size: 1.25rem;
-  cursor: pointer;
-  backdrop-filter: blur(8px);
-  transition:
-    background-color 180ms ease,
-    opacity 180ms ease;
-}
-
-.arrow:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--strata-color-black) 65%, transparent);
-}
-
-.arrow:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.arrow:focus-visible,
-.dot:focus-visible,
-.autoplay-toggle:focus-visible,
-.slideshow:focus-visible {
-  outline: 2px solid var(--strata-color-focus-ring);
-  outline-offset: 3px;
-}
-
-.previous {
-  inset-inline-start: var(--strata-space-4);
-}
-
-.next {
-  inset-inline-end: var(--strata-space-4);
-}
-
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--strata-space-3);
-  min-height: 2.5rem;
-  padding-block-start: var(--strata-space-3);
-}
-
-.footer[data-with-controls] {
-  justify-content: space-between;
-}
-
-.dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--strata-space-1);
-}
-
-.dot {
-  display: grid;
-  flex: 0 0 2rem;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--strata-radius-small);
-  background: transparent;
-  cursor: pointer;
-}
-
-.dot::before {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: var(--strata-radius-small);
-  background: var(--strata-color-border-strong);
-  opacity: 0.7;
-  content: "";
-  transition:
-    width 160ms ease,
-    opacity 160ms ease,
-    background-color 160ms ease;
-}
-
-.dot[data-active]::before {
-  width: 1.2rem;
-  background: var(--strata-color-text-primary);
-  opacity: 1;
-}
-
-.counter {
-  color: var(--strata-color-text-secondary);
-  font: var(--strata-type-label-medium) var(--strata-font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.counter span {
-  padding-inline: var(--strata-space-2);
-  color: var(--strata-color-border-strong);
-}
-
-.autoplay-toggle {
-  min-height: 2rem;
-  padding-inline: var(--strata-space-3);
-  border: 1px solid var(--strata-color-border-subtle);
-  border-radius: var(--strata-radius-small);
-  background: transparent;
-  color: var(--strata-color-text-secondary);
+  margin: 0;
   font: var(--strata-type-label-medium) var(--strata-font-sans);
-  cursor: pointer;
+  letter-spacing: var(--strata-type-label-medium-tracking);
+  text-transform: uppercase;
+  color: var(--strata-color-text-secondary);
 }
 
-.autoplay-toggle:hover {
-  border-color: var(--strata-color-border-strong);
+.track ::slotted(.slide-heading) {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 var(--strata-space-2) 0;
+  font: var(--strata-type-title-large) var(--strata-font-serif);
   color: var(--strata-color-text-primary);
 }
 
-/* Controls adapt to the slideshow's own width, including embedded layouts. */
+.track ::slotted(.slide-description) {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font: var(--strata-type-body-medium) var(--strata-font-serif);
+  color: var(--strata-color-text-secondary);
+  max-width: var(--strata-editorial-measure, 560px);
+}
+
+.slideshow--align-bottom-left .track ::slotted(article) {
+  justify-content: flex-end;
+  align-items: flex-start;
+  text-align: left;
+  padding: var(--strata-space-4);
+}
+
+.slideshow--align-center .track ::slotted(article) {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: var(--strata-space-6);
+}
+
+/* ── All controls live inside the image viewport ─────────────────────── */
+/* There is no external navigation region and no reserved space for controls
+   that are not rendered. Every control is absolutely positioned within the
+   image canvas so it never escapes or overlaps the content. */
+.controls {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: contents;
+}
+
+/* Progress indicators — small horizontal rectangles near the top. */
+.progress {
+  position: absolute;
+  top: var(--strata-space-3);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--strata-space-2);
+  z-index: 2;
+}
+
+.progress__item {
+  /* Small horizontal progress marker, never oversized. */
+  width: 0.75rem;
+  height: 0.25rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: calc(var(--strata-radius-small) / 2);
+  background: color-mix(
+    in srgb,
+    var(--strata-color-text-primary) 0.3,
+    transparent
+  );
+  opacity: 0.6;
+  cursor: pointer;
+  transition:
+    background-color var(--strata-motion-fast) var(--strata-ease-standard),
+    transform var(--strata-motion-fast) var(--strata-ease-standard);
+}
+
+.progress__item[data-active] {
+  background: var(--strata-color-accent-link);
+  opacity: 1;
+  transform: scale(1, 1.4);
+}
+
+.progress__item:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Side arrows — vertically centered, inside the image, equal dimensions. */
+.nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.nav-arrow--prev {
+  left: var(--strata-space-3);
+}
+
+.nav-arrow--next {
+  right: var(--strata-space-3);
+}
+
+/* Playback icon — right side of the content area, icon only, no container. */
+.playback {
+  position: absolute;
+  right: var(--strata-space-3);
+  bottom: var(--strata-space-4);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: var(--strata-radius-small);
+  background: transparent;
+  color: var(--strata-color-text-primary);
+  cursor: pointer;
+  transition:
+    background-color var(--strata-motion-fast) var(--strata-ease-standard),
+    color var(--strata-motion-fast) var(--strata-ease-standard);
+}
+
+.playback:hover {
+  background: color-mix(
+    in srgb,
+    var(--strata-color-text-primary) 0.1,
+    transparent
+  );
+}
+
+.playback:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.playback__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* ── Container-query composition ───────────────────────────────────── */
+
+/* Compact: reduced scale, compact spacing, controls safely inside the image. */
 @container strata-slideshow (max-width: 40rem) {
-  .arrow {
+  .slideshow--align-bottom-left .track ::slotted(article) {
+    padding: var(--strata-space-3);
+  }
+  .slideshow--align-center .track ::slotted(article) {
+    padding: var(--strata-space-4);
+  }
+  .track ::slotted(.slide-eyebrow) {
+    font: var(--strata-type-label-small) var(--strata-font-sans);
+  }
+  .track ::slotted(.slide-heading) {
+    font: var(--strata-type-title-medium) var(--strata-font-serif);
+    margin-bottom: var(--strata-space-1);
+  }
+  .track ::slotted(.slide-description) {
+    font: var(--strata-type-body-small) var(--strata-font-serif);
+    max-width: 42ch;
+  }
+  .progress {
+    top: var(--strata-space-2);
+    gap: var(--strata-space-1);
+  }
+  .progress__item {
+    width: 0.5rem;
+    height: 0.1875rem;
+  }
+  .nav-arrow--prev {
+    left: var(--strata-space-2);
+  }
+  .nav-arrow--next {
+    right: var(--strata-space-2);
+  }
+  .playback {
+    right: var(--strata-space-2);
+    bottom: var(--strata-space-3);
     width: 2.25rem;
     height: 2.25rem;
   }
+}
 
-  .previous {
-    inset-inline-start: var(--strata-space-2);
+/* Standard: balanced editorial image and text composition. */
+@container strata-slideshow (min-width: 40rem) and (max-width: 70rem) {
+  .track ::slotted(.slide-eyebrow) {
+    font: var(--strata-type-label-medium) var(--strata-font-sans);
   }
-
-  .next {
-    inset-inline-end: var(--strata-space-2);
+  .track ::slotted(.slide-heading) {
+    font: var(--strata-type-title-large) var(--strata-font-serif);
   }
-
-  .footer {
-    min-height: 2.25rem;
-    flex-wrap: wrap;
-    justify-content: center;
+  .track ::slotted(.slide-description) {
+    font: var(--strata-type-body-medium) var(--strata-font-serif);
+    max-width: 56ch;
   }
+}
 
-  .footer[data-with-controls] {
-    justify-content: space-between;
+/* Expanded: more expressive typography and greater breathing room. */
+@container strata-slideshow (min-width: 70rem) {
+  .track ::slotted(.slide-eyebrow) {
+    font: var(--strata-type-label-medium) var(--strata-font-sans);
   }
-
-  .dot {
-    flex-basis: 1.75rem;
-    width: 1.75rem;
-    height: 1.75rem;
+  .track ::slotted(.slide-heading) {
+    font: var(--strata-type-headline-small) var(--strata-font-serif);
   }
-
-  .autoplay-toggle {
-    min-height: 1.875rem;
+  .track ::slotted(.slide-description) {
+    font: var(--strata-type-body-large) var(--strata-font-serif);
+    max-width: 65ch;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .track,
-  .slideshow--fade .track ::slotted(*),
-  .dot::before {
+  .slideshow--fade .track ::slotted(article),
+  .progress__item {
     transition: none;
   }
 }

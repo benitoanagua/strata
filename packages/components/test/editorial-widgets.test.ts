@@ -25,7 +25,7 @@ describe("strata-code-block", () => {
     el.remove();
   });
 
-  it("copies the code and emits strata-copy", async () => {
+  it("copies the code using strata-button and emits strata-copy", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
@@ -34,7 +34,13 @@ describe("strata-code-block", () => {
     const el = await mount("strata-code-block", { code: "x = 1" });
     const copied = vi.fn();
     el.addEventListener("strata-copy", copied);
-    el.shadowRoot.querySelector(".copy").click();
+    const button = el.shadowRoot.querySelector("strata-button");
+    expect(button).toBeTruthy();
+    // The copy action is the real strata-button, placed directly in the
+    // header; there is no parallel native <button> for Copy.
+    expect(el.shadowRoot.querySelector(".head > strata-button")).toBeTruthy();
+    expect(el.shadowRoot.querySelector(".head > button")).toBeNull();
+    button.click();
     await Promise.resolve();
     await Promise.resolve();
     await el.updateComplete;
@@ -51,33 +57,175 @@ describe("strata-code-block", () => {
       code: "x",
       copyable: false,
     });
-    expect(el.shadowRoot.querySelector(".copy")).toBeNull();
+    expect(el.shadowRoot.querySelector("strata-button")).toBeNull();
+    expect(el.shadowRoot.querySelector("button")).toBeNull();
+    el.remove();
+  });
+
+  it("shows error feedback when the clipboard fails", async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error("boom"));
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    const el = await mount("strata-code-block", { code: "x = 1" });
+    const button = el.shadowRoot.querySelector("strata-button")!;
+    button.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    await el.updateComplete;
+    const status = el.shadowRoot.querySelector(".status");
+    expect(status).toBeTruthy();
+    expect(status.textContent).toContain("Could not copy");
+    expect(status.classList.contains("status--error")).toBe(true);
+    el.remove();
+  });
+
+  it("disables the strata-button while a copy is pending (no double activation)", async () => {
+    let resolveCopy: (value?: unknown) => void = () => {};
+    const writeText = vi.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveCopy = resolve;
+        }),
+    );
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    const el = await mount("strata-code-block", { code: "x = 1" });
+    const button = el.shadowRoot.querySelector("strata-button")!;
+    button.click();
+    await el.updateComplete;
+    // While the copy is pending the real button is disabled.
+    expect(button.hasAttribute("disabled")).toBe(true);
+    // A second click must not trigger another clipboard write.
+    button.click();
+    expect(writeText).toHaveBeenCalledTimes(1);
+    resolveCopy();
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(button.hasAttribute("disabled")).toBe(false);
     el.remove();
   });
 });
 
 describe("strata-correction", () => {
-  it("renders an aside landmark with heading and joined metadata", async () => {
+  it("renders an aside landmark with heading, indicator and joined metadata", async () => {
     const el = await mount(
       "strata-correction",
-      { date: "10 dic 2026", author: "Redacción" },
+      { date: "10 dic 2026", author: "Redacción", dateTime: "2026-12-10" },
       "<p>Texto corregido.</p>",
     );
-    const aside = el.shadowRoot.querySelector("aside.correction");
+    const aside = el.shadowRoot.querySelector("aside.panel");
     expect(aside).toBeTruthy();
     expect(aside.getAttribute("aria-label")).toBe("Correction");
+    const mark = el.shadowRoot.querySelector(
+      ".strata-status-indicator[data-status='warning']",
+    );
+    expect(mark).toBeTruthy();
+    expect(mark.getAttribute("aria-hidden")).toBe("true");
+    expect(
+      el.shadowRoot.querySelector(".meta time")?.getAttribute("datetime"),
+    ).toBe("2026-12-10");
     expect(el.shadowRoot.querySelector(".meta").textContent).toContain(
       "10 dic 2026 · Redacción",
     );
     el.remove();
   });
 
-  it("drops unsafe hrefs", async () => {
+  it("hides the before/after record and reference footer when slots are empty", async () => {
+    const el = await mount("strata-correction", {}, "<p>Rectificación.</p>");
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector(".compare").hasAttribute("hidden")).toBe(
+      true,
+    );
+    expect(el.shadowRoot.querySelector(".foot").hasAttribute("hidden")).toBe(
+      true,
+    );
+    el.remove();
+  });
+
+  it("renders previous/corrected slots with accessible labels", async () => {
+    const el = await mount(
+      "strata-correction",
+      {},
+      "<p>Se rectificó la fecha de publicación.</p>" +
+        '<span slot="previous">12 de marzo</span>' +
+        '<span slot="corrected">14 de marzo</span>',
+    );
+    await el.updateComplete;
+    await el.updateComplete;
+    const compare = el.shadowRoot.querySelector(".compare");
+    expect(compare.hasAttribute("hidden")).toBe(false);
+    const labels = [...el.shadowRoot.querySelectorAll(".compare-label")].map(
+      (n) => n.textContent,
+    );
+    expect(labels).toEqual(["Previous information", "Corrected information"]);
+    // Slotted values live in light DOM; assert they are assigned to the
+    // corrected slot rather than duplicated into the shadow tree.
+    const correctedSlot = el.shadowRoot.querySelector('slot[name="corrected"]');
+    const assigned = correctedSlot.assignedNodes({ flatten: true });
+    expect(
+      assigned.some((n: Node) => n.textContent?.includes("14 de marzo")),
+    ).toBe(true);
+    el.remove();
+  });
+
+  it("shows only the populated side of the comparison", async () => {
+    const el = await mount(
+      "strata-correction",
+      {},
+      '<span slot="corrected">14 de marzo</span>',
+    );
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(
+      el.shadowRoot
+        .querySelector(".compare-item--previous")
+        .hasAttribute("hidden"),
+    ).toBe(true);
+    expect(
+      el.shadowRoot
+        .querySelector(".compare-item--corrected")
+        .hasAttribute("hidden"),
+    ).toBe(false);
+    el.remove();
+  });
+
+  it("renders the href as a labelled reference link and drops unsafe hrefs", async () => {
     const el = await mount("strata-correction", {
-      date: "hoy",
+      href: "/wiki/articulo#fecha",
+    });
+    await el.updateComplete;
+    await el.updateComplete;
+    const link = el.shadowRoot.querySelector(".foot a");
+    expect(link?.getAttribute("href")).toBe("/wiki/articulo#fecha");
+    expect(link?.textContent).toBe("View affected content");
+    el.remove();
+
+    const unsafe = await mount("strata-correction", {
       href: "javascript:alert(1)",
     });
-    expect(el.shadowRoot.querySelector(".meta a")).toBeNull();
+    await unsafe.updateComplete;
+    expect(unsafe.shadowRoot.querySelector(".foot a")).toBeNull();
+    expect(
+      unsafe.shadowRoot.querySelector(".foot").hasAttribute("hidden"),
+    ).toBe(true);
+    unsafe.remove();
+  });
+
+  it("lets the reference slot override the href convenience prop", async () => {
+    const el = await mount(
+      "strata-correction",
+      { href: "/wiki/articulo" },
+      '<a slot="reference" href="/wiki/seccion">Artículo afectado</a>',
+    );
+    await el.updateComplete;
+    await el.updateComplete;
+    const foot = el.shadowRoot.querySelector(".foot");
+    expect(foot.querySelector("a")).toBeNull();
+    expect(foot.textContent).not.toContain("View affected content");
     el.remove();
   });
 });

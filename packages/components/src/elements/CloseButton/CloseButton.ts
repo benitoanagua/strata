@@ -17,11 +17,12 @@ export class StrataCloseButton extends StrataElement {
       button {
         display: inline-grid;
         place-items: center;
-        width: 36px;
-        height: 36px;
+        width: var(--strata-control-height-small);
+        height: var(--strata-control-height-small);
         padding: 0;
-        border: 1px solid var(--strata-color-border-subtle);
-        border-radius: var(--strata-radius-small);
+        border: var(--strata-border-medium) solid
+          var(--strata-color-border-subtle);
+        border-radius: var(--strata-radius-medium);
         background: transparent;
         color: var(--strata-color-text-secondary);
         cursor: pointer;

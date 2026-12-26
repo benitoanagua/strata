@@ -2,6 +2,7 @@ import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { arrayProp } from "../../utils/array-prop.js";
+import { timelineListStyles } from "../../utils/timeline-styles.js";
 
 export interface StrataTimelineEvent {
   id?: string;
@@ -19,33 +20,8 @@ export interface StrataTimelineEvent {
 export class StrataTimeline extends StrataElement {
   static styles = [
     strataComponentStyles,
+    timelineListStyles,
     css`
-      ol {
-        display: grid;
-        gap: 0;
-        list-style: none;
-        margin: 0;
-        padding: 0;
-      }
-      li {
-        display: grid;
-        grid-template-columns: 16px minmax(0, 1fr);
-        gap: 10px;
-        padding: 0 0 16px;
-      }
-      .marker {
-        width: 9px;
-        height: 9px;
-        margin: 5px 0 0 3px;
-        border-radius: 50%;
-        background: var(--strata-color-action-primary);
-        outline: 3px solid var(--strata-color-surface-selected);
-      }
-      .content {
-        min-width: 0;
-        padding-bottom: 12px;
-        border-bottom: 1px solid var(--strata-color-border-subtle);
-      }
       h3 {
         margin: 0;
         font: var(--strata-type-title-small) var(--strata-font-sans);
@@ -53,18 +29,18 @@ export class StrataTimeline extends StrataElement {
       .meta {
         display: flex;
         flex-wrap: wrap;
-        gap: 4px 10px;
-        margin-top: 4px;
+        gap: var(--strata-space-1) var(--strata-space-3);
+        margin-top: var(--strata-space-1);
         color: var(--strata-color-text-secondary);
-        font: var(--strata-type-label-small) var(--strata-font-mono);
+        font: var(--strata-type-label-small) var(--strata-font-sans);
       }
       p {
-        margin: 6px 0 0;
+        margin: var(--strata-space-2) 0 0;
         color: var(--strata-color-text-secondary);
         font: var(--strata-type-reading-small) var(--strata-font-serif);
       }
       .reason {
-        margin-top: 5px;
+        margin-top: var(--strata-space-1);
         font: var(--strata-type-label-small) var(--strata-font-sans);
       }
     `,
@@ -85,7 +61,7 @@ export class StrataTimeline extends StrataElement {
                     (event) => html`
                       <li>
                         <span class="marker" aria-hidden="true"></span>
-                        <div class="content">
+                        <div class="timeline-content">
                           <h3>${event.title}</h3>
                           <div class="meta">
                             ${
@@ -96,8 +72,16 @@ export class StrataTimeline extends StrataElement {
                                   >`
                                 : nothing
                             }
-                            ${event.actor ? html`<span>${event.actor}</span>` : nothing}
-                            ${event.status ? html`<span>${event.status}</span>` : nothing}
+                            ${
+                              event.actor
+                                ? html`<span>${event.actor}</span>`
+                                : nothing
+                            }
+                            ${
+                              event.status
+                                ? html`<span>${event.status}</span>`
+                                : nothing
+                            }
                           </div>
                           ${
                             event.description
@@ -117,8 +101,9 @@ export class StrataTimeline extends StrataElement {
                   )}
                 </ol>
               `
-            : html`<slot></slot>`
+            : nothing
         }
+        ${events.length === 0 ? html`<slot></slot>` : nothing}
       </section>
     `;
   }

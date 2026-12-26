@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import "../src/elements/index.ts";
+import { floatingLayerRoot } from "../src/utils/floating-layer.js";
 
 describe("Search and activity components", () => {
   it("registers all five missing components", () => {
@@ -14,7 +15,7 @@ describe("Search and activity components", () => {
     }
   });
 
-  it("renders native facet controls with selected values and safe form action", async () => {
+  it("renders official facet controls with selected values and safe form action", async () => {
     const el = document.createElement("strata-facet-panel") as any;
     el.action = "javascript:alert(1)";
     el.facets = [
@@ -28,9 +29,11 @@ describe("Search and activity components", () => {
     document.body.append(el);
     await el.updateComplete;
     expect(el.shadowRoot.querySelector("form").getAttribute("action")).toBe("");
-    expect(el.shadowRoot.querySelector('input[type="checkbox"]').checked).toBe(
-      true,
-    );
+    const checkbox = el.shadowRoot.querySelector("strata-checkbox");
+    expect(checkbox).toBeTruthy();
+    expect(checkbox.checked).toBe(true);
+    expect(checkbox.getAttribute("name")).toBe("kind");
+    expect(checkbox.getAttribute("value")).toBe("article");
     expect(el.shadowRoot.querySelector("fieldset legend").textContent).toBe(
       "Tipo",
     );
@@ -70,8 +73,10 @@ describe("Search and activity components", () => {
     ) as HTMLButtonElement;
     trigger.click();
     await select.updateComplete;
-    const options = select.shadowRoot.querySelectorAll(
-      ".strata-select__option",
+    const options = Array.from(
+      floatingLayerRoot(select)!.querySelectorAll<HTMLElement>(
+        ".strata-select__option",
+      ),
     );
     options[1].click();
     await select.updateComplete;

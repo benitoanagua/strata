@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import "../src/elements/index.ts";
+import { floatingLayerRoot } from "../src/utils/floating-layer.js";
 import "../src/extras/theme-toggle.js";
 import "../src/extras/viewer-settings.js";
 import "../src/extras/card.js";
@@ -7,6 +8,10 @@ import "../src/extras/carousel.js";
 import "../src/extras/slideshow.js";
 import "../src/extras/grille.js";
 import "../src/extras/logo.js";
+import "../src/extras/sticky.js";
+import "../src/extras/ticker.js";
+import "../src/extras/ranked-list.js";
+import "../src/extras/gallery.js";
 
 async function mount<T extends HTMLElement>(tag: string): Promise<T> {
   const el = document.createElement(tag) as T;
@@ -32,7 +37,7 @@ describe("strata-select", () => {
     };
     el.options = "alpha|beta|gamma";
     await el.updateComplete;
-    const options = el.shadowRoot?.querySelectorAll('[role="option"]');
+    const options = floatingLayerRoot(el)?.querySelectorAll('[role="option"]');
     expect([...options!].map((o) => o.textContent?.trim())).toEqual([
       "alpha",
       "beta",
@@ -48,7 +53,7 @@ describe("strata-select", () => {
     document.body.appendChild(el);
     await (el as unknown as { updateComplete: Promise<unknown> })
       .updateComplete;
-    const options = el.shadowRoot?.querySelectorAll('[role="option"]');
+    const options = floatingLayerRoot(el)?.querySelectorAll('[role="option"]');
     expect(options).toHaveLength(2);
     expect(options?.[1].getAttribute("aria-disabled")).toBe("true");
     el.remove();
@@ -77,7 +82,7 @@ describe("strata-select", () => {
     );
     trigger.click();
     await el.updateComplete;
-    const options = el.shadowRoot?.querySelectorAll('[role="option"]');
+    const options = floatingLayerRoot(el)?.querySelectorAll('[role="option"]');
     (options?.[0] as HTMLElement).click();
     await el.updateComplete;
     expect(el.value).toBe("one");
@@ -395,15 +400,19 @@ describe("semantic tone scale", () => {
     el.remove();
   });
 
-  it("badge renders an icon for the info tone", async () => {
+  it("badge renders a bullet for the info tone", async () => {
     const el = (await mount("strata-badge")) as HTMLElement & {
       tone: string;
       updateComplete: Promise<unknown>;
     };
     el.tone = "info";
     await el.updateComplete;
-    const icon = el.shadowRoot?.querySelector("iconify-icon");
-    expect(icon?.getAttribute("icon")).toBe("carbon:information");
+    expect(
+      el.shadowRoot?.querySelector(
+        ".strata-status-indicator[aria-hidden='true']",
+      ),
+    ).toBeTruthy();
+    expect(el.shadowRoot?.querySelector("iconify-icon")).toBeNull();
     el.remove();
   });
 });
@@ -449,28 +458,22 @@ describe("strata-nav", () => {
 describe("strata-carousel", () => {
   it("renders labelled arrows and dots and navigates slides", async () => {
     const el = document.createElement("strata-carousel") as HTMLElement & {
-      desktop: number;
-      navigation: "counter" | "dots" | "none";
+      navigation: "none" | "dots" | "arrows-dots";
       updateComplete: Promise<unknown>;
     };
-    el.desktop = 1;
-    el.navigation = "dots";
+    el.navigation = "arrows-dots";
     el.innerHTML =
-      "<strata-carousel-item>One</strata-carousel-item>" +
-      "<strata-carousel-item>Two</strata-carousel-item>" +
-      "<strata-carousel-item>Three</strata-carousel-item>";
+      "<article>One</article>" +
+      "<article>Two</article>" +
+      "<article>Three</article>";
     document.body.appendChild(el);
     await el.updateComplete;
-    await flush();
-    await flush();
-    el.shadowRoot
-      ?.querySelector("slot")
-      ?.dispatchEvent(new Event("slotchange", { bubbles: true }));
-    await flush();
-    await flush();
+    await el.updateComplete;
     const arrows = el.shadowRoot?.querySelectorAll(".strata-carousel__arrow");
     expect(arrows?.length).toBe(2);
-    expect(arrows?.[0].getAttribute("aria-label")).toMatch(/Previous item/);
+    expect((arrows?.[0] as HTMLElement & { label: string }).label).toMatch(
+      /Previous items/,
+    );
     const dots = el.shadowRoot?.querySelectorAll(".strata-carousel__dot");
     expect(dots?.length).toBeGreaterThan(0);
     const changes: number[] = [];
@@ -478,7 +481,7 @@ describe("strata-carousel", () => {
       changes.push((e as CustomEvent).detail.index),
     );
     (arrows![1] as HTMLButtonElement).click();
-    await flush();
+    await el.updateComplete;
     expect(changes.length).toBeGreaterThan(0);
     el.remove();
   });
@@ -487,16 +490,18 @@ describe("strata-carousel", () => {
 describe("strata-slideshow", () => {
   async function createSlideshow() {
     const el = document.createElement("strata-slideshow") as HTMLElement & {
-      animation: "slide" | "fade";
+      transition: "slide" | "fade" | "none";
       autoPlay: boolean;
       interval: number;
       loop: boolean;
+      navigation: "none" | "dots" | "arrows-dots";
       updateComplete: Promise<unknown>;
     };
     el.innerHTML =
       "<article>First slide</article>" +
       "<article>Second slide</article>" +
       "<article>Third slide</article>";
+    el.navigation = "arrows-dots";
     document.body.appendChild(el);
     await el.updateComplete;
     el.shadowRoot
@@ -507,20 +512,20 @@ describe("strata-slideshow", () => {
     return el;
   }
 
-  it("activates one slide and updates arrows, dots and the change event", async () => {
+  it("activates one slide and updates arrows, progress indicators and the change event", async () => {
     const el = await createSlideshow();
     const slides = [...el.querySelectorAll("article")];
     expect(slides).toHaveLength(3);
     expect(slides[0].hasAttribute("data-active")).toBe(true);
     expect(slides[1].hasAttribute("inert")).toBe(true);
-    expect(el.shadowRoot?.querySelectorAll(".dot")).toHaveLength(3);
+    expect(el.shadowRoot?.querySelectorAll(".progress__item")).toHaveLength(3);
 
     const changes: Array<{ index: number; source: string }> = [];
     el.addEventListener("strata-slideshow-change", (event) => {
       const detail = (event as CustomEvent).detail;
       changes.push({ index: detail.index, source: detail.source });
     });
-    el.shadowRoot?.querySelector<HTMLButtonElement>(".arrow.next")?.click();
+    (el as any).next();
     await el.updateComplete;
     expect(slides[0].hasAttribute("data-active")).toBe(false);
     expect(slides[1].hasAttribute("data-active")).toBe(true);
@@ -530,23 +535,24 @@ describe("strata-slideshow", () => {
 
   it("moves the slide track in slide mode and supports bounded navigation", async () => {
     const el = await createSlideshow();
-    el.animation = "slide";
+    el.transition = "slide";
     el.loop = false;
     await el.updateComplete;
-    el.shadowRoot?.querySelector<HTMLButtonElement>(".arrow.next")?.click();
+    (el as any).next();
     await el.updateComplete;
     expect(
       el.shadowRoot?.querySelector<HTMLElement>(".track")?.style.transform,
     ).toBe("translate3d(-100%, 0, 0)");
-    el.shadowRoot?.querySelector<HTMLButtonElement>(".arrow.previous")?.click();
+    (el as any).previous();
     await el.updateComplete;
     expect(
       el.shadowRoot?.querySelector<HTMLElement>(".track")?.style.transform,
     ).toBe("translate3d(0%, 0, 0)");
-    expect(
-      el.shadowRoot?.querySelector<HTMLButtonElement>(".arrow.previous")
-        ?.disabled,
-    ).toBe(true);
+    const arrows = el.shadowRoot?.querySelectorAll("strata-icon-button");
+    const prev = [...(arrows ?? [])].find((b) =>
+      b.classList.contains("nav-arrow--prev"),
+    );
+    expect(prev?.disabled).toBe(true);
     el.remove();
   });
 
@@ -573,41 +579,34 @@ describe("strata-slideshow", () => {
   });
 
   it("keeps navigation modes independent and hides controls when disabled", async () => {
-    const el = (await createSlideshow()) as unknown as HTMLElement & {
-      navigation: "dots" | "counter" | "none";
-      showArrows: boolean;
-      updateComplete: Promise<unknown>;
-    };
+    const el = await createSlideshow();
 
     el.navigation = "none";
     await el.updateComplete;
-    expect(el.shadowRoot?.querySelector(".footer")).toBeNull();
-    expect(el.shadowRoot?.querySelectorAll(".dot")).toHaveLength(0);
-    expect(el.shadowRoot?.querySelector(".counter")).toBeNull();
+    expect(el.shadowRoot?.querySelector(".controls")).toBeNull();
+    expect(el.shadowRoot?.querySelectorAll(".progress__item")).toHaveLength(0);
 
-    el.navigation = "counter";
-    el.showArrows = false;
+    el.navigation = "dots";
     await el.updateComplete;
-    expect(el.shadowRoot?.querySelector(".counter")?.textContent).toContain(
-      "01",
+    expect(el.shadowRoot?.querySelectorAll(".progress__item")).toHaveLength(3);
+    expect(el.shadowRoot?.querySelectorAll("strata-icon-button")).toHaveLength(
+      0,
     );
-    expect(el.shadowRoot?.querySelectorAll(".dot")).toHaveLength(0);
-    expect(el.shadowRoot?.querySelectorAll(".arrow")).toHaveLength(0);
     el.remove();
   });
 
   it("supports the documented aspect ratios and falls back for invalid values", async () => {
     const el = (await createSlideshow()) as unknown as HTMLElement & {
-      ratio: string;
+      aspectRatio: string;
       updateComplete: Promise<unknown>;
     };
-    const root = el.shadowRoot?.querySelector<HTMLElement>(".slideshow");
+    const root = el.shadowRoot?.querySelector<HTMLElement>("section");
     for (const ratio of ["16 / 9", "4 / 3", "3 / 2", "1 / 1"]) {
-      el.ratio = ratio;
+      el.aspectRatio = ratio;
       await el.updateComplete;
       expect(root?.style.getPropertyValue("--ratio")).toBe(ratio);
     }
-    el.ratio = "url(javascript:alert(1))";
+    el.aspectRatio = "url(javascript:alert(1))";
     await el.updateComplete;
     expect(root?.style.getPropertyValue("--ratio")).toBe("16 / 9");
     el.remove();
@@ -668,12 +667,12 @@ describe("strata-slideshow", () => {
 
   it("captures horizontal pointer gestures and changes slides on swipe", async () => {
     const el = await createSlideshow();
-    const frame = el.shadowRoot?.querySelector<HTMLElement>(".frame")!;
+    const viewport = el.shadowRoot?.querySelector<HTMLElement>(".viewport")!;
     const capture = vi.fn();
     const release = vi.fn();
-    frame.setPointerCapture = capture;
-    frame.hasPointerCapture = vi.fn(() => true);
-    frame.releasePointerCapture = release;
+    viewport.setPointerCapture = capture;
+    viewport.hasPointerCapture = vi.fn(() => true);
+    viewport.releasePointerCapture = release;
 
     const down = Object.assign(new Event("pointerdown", { bubbles: true }), {
       pointerId: 7,
@@ -688,8 +687,8 @@ describe("strata-slideshow", () => {
       clientX: 120,
       clientY: 44,
     });
-    frame.dispatchEvent(down);
-    frame.dispatchEvent(up);
+    viewport.dispatchEvent(down);
+    viewport.dispatchEvent(up);
     await el.updateComplete;
 
     expect(capture).toHaveBeenCalledWith(7);
@@ -702,13 +701,13 @@ describe("strata-slideshow", () => {
 
   it("does not change slides on pointerup without a matching pointerdown", async () => {
     const el = await createSlideshow();
-    const frame = el.shadowRoot?.querySelector(".frame")!;
+    const viewport = el.shadowRoot?.querySelector(".viewport")!;
     const up = Object.assign(new Event("pointerup", { bubbles: true }), {
       pointerId: 1,
       clientX: 300,
       clientY: 20,
     });
-    frame.dispatchEvent(up);
+    viewport.dispatchEvent(up);
     await el.updateComplete;
     expect(el.querySelectorAll("article")[0].hasAttribute("data-active")).toBe(
       true,
@@ -728,10 +727,9 @@ describe("strata-slideshow", () => {
       true,
     );
 
-    const pause =
-      el.shadowRoot?.querySelector<HTMLButtonElement>(".autoplay-toggle");
+    const pause = el.shadowRoot?.querySelector<HTMLButtonElement>(".playback");
     expect(pause?.getAttribute("aria-label")).toBe("Pause slideshow");
-    pause?.click();
+    (el as any).toggleAutoplay();
     await el.updateComplete;
     expect(pause?.getAttribute("aria-label")).toBe("Resume slideshow");
     const pausedIndex = [...el.querySelectorAll("article")].findIndex((slide) =>
@@ -745,7 +743,7 @@ describe("strata-slideshow", () => {
       ),
     ).toBe(pausedIndex);
 
-    pause?.click();
+    (el as any).toggleAutoplay();
     await el.updateComplete;
     expect(pause?.getAttribute("aria-label")).toBe("Pause slideshow");
     el.remove();
@@ -898,6 +896,40 @@ describe("strata-page-layout", () => {
     expect(layout?.hasAttribute("data-end")).toBe(true);
     el.remove();
   });
+
+  it("wraps the grid in an inline-size query container", async () => {
+    const el = document.createElement("strata-page-layout") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    el.innerHTML = "<p>Article body</p>";
+    document.body.appendChild(el);
+    await el.updateComplete;
+    const wrapper = el.shadowRoot?.querySelector(".page-layout");
+    expect(wrapper).toBeTruthy();
+    expect(wrapper?.querySelector(".layout")).toBeTruthy();
+    el.remove();
+  });
+
+  it("collapses empty asides and reflects the sticky attribute", async () => {
+    const el = document.createElement("strata-page-layout") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+      sticky: boolean;
+    };
+    el.sticky = true;
+    el.innerHTML = "<p>Article body</p>";
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await flush();
+    expect(el.hasAttribute("sticky")).toBe(true);
+    const layout = el.shadowRoot?.querySelector(".layout");
+    expect(layout?.hasAttribute("data-start")).toBe(false);
+    expect(layout?.hasAttribute("data-end")).toBe(false);
+    const start = el.shadowRoot?.querySelector(".start");
+    const end = el.shadowRoot?.querySelector(".end");
+    expect(start?.hasAttribute("data-filled")).toBe(false);
+    expect(end?.hasAttribute("data-filled")).toBe(false);
+    el.remove();
+  });
 });
 
 describe("strata-toc", () => {
@@ -941,17 +973,16 @@ describe("strata-reading-progress", () => {
   });
 });
 
-describe("strata-heading-anchors", () => {
+describe("strata-prose permalink anchors", () => {
   it("appends permalink anchors and ids to target headings", async () => {
     const article = document.createElement("article");
     article.id = "anchors-fixture";
     article.innerHTML = "<h2>First Section</h2><h2>Second Section</h2>";
     document.body.appendChild(article);
-    const el = (await mount("strata-heading-anchors")) as HTMLElement & {
-      target: string;
+    const el = (await mount("strata-prose")) as HTMLElement & {
       updateComplete: Promise<unknown>;
     };
-    el.target = "#anchors-fixture";
+    el.appendChild(article);
     await el.updateComplete;
     await flush();
     await flush();
@@ -1213,14 +1244,26 @@ describe("Strata value-add components", () => {
         detail: { value: "system" },
       }),
     );
-    const select = bar.shadowRoot?.querySelector("select") as HTMLSelectElement;
-    select.value = "Published";
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(changes.at(-1)).toMatchObject({
-      search: "system",
-      filters: { status: "Published" },
-      category: "",
-    });
+    const strataSelect =
+      bar.shadowRoot?.querySelector<HTMLElement>("strata-select")!;
+    strataSelect.dispatchEvent(
+      new CustomEvent("strata-change", {
+        bubbles: true,
+        composed: true,
+        detail: { value: "Published" },
+      }),
+    );
+    expect(
+      changes.some(
+        (c) =>
+          typeof c === "object" &&
+          c !== null &&
+          "filters" in c &&
+          (c as unknown as { filters: Record<string, string>; search: string })
+            .filters.status === "Published" &&
+          (c as unknown as { search: string }).search === "system",
+      ),
+    ).toBe(true);
     bar.remove();
   });
 

@@ -12,283 +12,184 @@
   width: 100%;
 }
 
+/* ----- Item (inside <strata-accordion-item> shadow) ----- */
+
 .strata-accordion-item {
   background-color: transparent;
-
-  border-bottom-width: 1px;
-  border-bottom-style: solid;
-  border-color: color-mix(
-    in srgb,
-    var(--strata-color-border-strong) 30%,
-    transparent
-  );
-
-  transition-property: all;
-  transition-duration: 200ms;
-}
-
-.strata-accordion-item:last-child {
-  border-bottom: 0;
-}
-
-.strata-accordion-item--flat {
-  border-radius: 0;
+  border-radius: var(--strata-radius-small);
+  transition:
+    background-color var(--strata-motion-fast) var(--strata-ease-standard),
+    border-color var(--strata-motion-fast) var(--strata-ease-standard);
 }
 
 :host([open]) .strata-accordion-item {
   background-color: transparent;
-
-  border-bottom-color: color-mix(
-    in srgb,
-    var(--strata-color-border-strong) 50%,
-    transparent
-  );
-}
-
-.strata-accordion-item:hover {
-  border-bottom-color: color-mix(
-    in srgb,
-    var(--strata-color-border-strong) 60%,
-    transparent
-  );
 }
 
 .strata-accordion-item__header {
   width: 100%;
-  padding: 1rem;
+  padding: var(--strata-space-4);
   border: 0;
   background-color: transparent;
-  color: var(--strata-color-text-primary);
-  font-weight: 500;
-
+  color: var(--strata-color-text-secondary);
+  font: var(--strata-type-title-small) var(--strata-font-sans);
+  font-weight: 600;
   cursor: pointer;
-  transition-property: all;
-  transition-duration: 200ms;
-
+  transition:
+    background-color var(--strata-motion-fast) var(--strata-ease-standard),
+    color var(--strata-motion-fast) var(--strata-ease-standard),
+    border-color var(--strata-motion-fast) var(--strata-ease-standard);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-
+  gap: var(--strata-space-4);
   outline: none;
-
-  border-left-width: var(--strata-border-large);
-  border-color: transparent;
-}
-@media (min-width: 769px) {
-  .strata-accordion-item__header {
-    padding: 1rem;
-  }
+  border-radius: var(--strata-radius-small);
 }
 
 .strata-accordion-item__header:hover {
-  background-color: color-mix(
-    in srgb,
-    var(--strata-color-surface-subtle) 50%,
-    transparent
-  );
-
-  border-left-color: color-mix(
-    in srgb,
-    var(--strata-color-border-strong) 40%,
-    transparent
-  );
+  background-color: var(--strata-color-surface-hover);
+  color: var(--strata-color-text-primary);
 }
 
 .strata-accordion-item__header:focus-visible {
-  outline-width: 2px;
-  outline-color: var(--strata-color-action-primary);
+  outline: var(--strata-border-medium) solid var(--strata-color-focus-ring);
   outline-offset: 2px;
-
-  border-left-color: color-mix(
-    in srgb,
-    var(--strata-color-action-primary) 60%,
-    transparent
-  );
 }
 
-:host([open]) .strata-accordion-item .strata-accordion-item__header {
-  border-left-color: var(--strata-color-action-primary);
-
-  background-color: transparent;
+:host([open]) .strata-accordion-item__header {
+  color: var(--strata-color-text-primary);
+  background-color: var(--strata-color-surface-hover);
+  border-radius: var(--strata-radius-small);
 }
 
-:host([open]) .strata-accordion-item .strata-accordion-item__header:hover {
-  background-color: color-mix(
-    in srgb,
-    var(--strata-color-surface-subtle) 30%,
-    transparent
-  );
+:host([open]) .strata-accordion-item__header:hover {
+  background-color: var(--strata-color-surface-hover);
 }
 
 .strata-accordion-item__header:disabled {
   cursor: not-allowed;
-  opacity: 0.4;
-
-  border-left-color: transparent;
+  opacity: 0.45;
 }
 
 .strata-accordion-item__label {
   flex: 1 1 0%;
   text-align: left;
-
-  transition-property:
-    color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-duration: 200ms;
-}
-
-:host([open]) .strata-accordion-item .strata-accordion-item__label {
-  color: var(--strata-color-action-primary);
 }
 
 .strata-accordion-item__icon {
   width: 1.25rem;
   height: 1.25rem;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-
   color: var(--strata-color-text-secondary);
-
-  transition-property: all;
-  transition-duration: 300ms;
-
   flex-shrink: 0;
+  transition:
+    transform var(--strata-motion-normal) var(--strata-ease-standard),
+    color var(--strata-motion-fast) var(--strata-ease-standard);
+}
+
+.strata-accordion-item__chevron {
+  display: inline-flex;
+  transition: transform var(--strata-motion-normal) var(--strata-ease-standard);
 }
 
 .strata-accordion-item__header:hover .strata-accordion-item__icon {
   color: var(--strata-color-text-primary);
 }
 
-:host([open]) .strata-accordion-item .strata-accordion-item__icon {
+:host([open]) .strata-accordion-item__icon,
+.strata-accordion-item__chevron.is-open {
+  color: var(--strata-color-text-primary);
+}
+
+.strata-accordion-item__chevron.is-open {
   transform: rotate(180deg);
-  color: var(--strata-color-action-primary);
 }
 
 .strata-accordion-item__panel {
   background-color: transparent;
-
   overflow: hidden;
-
-  transition-property: all;
-  transition-duration: 300ms;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-
-  border-top-width: 1px;
-  border-top-style: solid;
-  border-color: color-mix(
-    in srgb,
-    var(--strata-color-border-strong) 20%,
-    transparent
-  );
+  border-top: var(--strata-border-small) solid var(--strata-color-border-subtle);
 }
 
 .strata-accordion-item__panel[hidden] {
   display: none !important;
-
   border-top: 0;
 }
 
 .strata-accordion-item__content {
-  padding: 1rem;
-  padding-top: 1rem;
+  padding: var(--strata-space-3) var(--strata-space-4) var(--strata-space-4);
+  padding-left: var(--strata-space-4);
   color: var(--strata-color-text-secondary);
-  font-family: var(--strata-font-serif);
-
-  transition-property: opacity;
-  transition-duration: 300ms;
-
-  border-left-width: var(--strata-border-large);
-  border-color: color-mix(
-    in srgb,
-    var(--strata-color-action-primary) 20%,
-    transparent
-  );
-  margin-left: 1rem;
-}
-@media (min-width: 769px) {
-  .strata-accordion-item__content {
-    padding: 1rem;
-  }
+  font: var(--strata-type-body-medium) var(--strata-font-serif);
 }
 
-.strata-accordion-item__content:hover {
-  color: var(--strata-color-text-primary);
-}
+/* ----- Bordered variant (container shadow) ----- */
 
 .strata-accordion--bordered {
-  border-width: 1px;
-  border-style: solid;
-  border-color: color-mix(
-    in srgb,
-    var(--strata-color-border-strong) 40%,
-    transparent
-  );
+  border: var(--strata-border-small) solid var(--strata-color-border-subtle);
   border-radius: var(--strata-radius-medium);
-
-  padding: 0.5rem;
+  padding: var(--strata-space-2);
+  background-color: transparent;
 }
 
-.strata-accordion--bordered .strata-accordion-item {
-  border-bottom-width: 1px;
-  border-bottom-style: solid;
-  border-color: color-mix(
-    in srgb,
-    var(--strata-color-border-strong) 20%,
-    transparent
-  );
+/* ----- Separated variant (container shadow) ----- */
+
+.strata-accordion--separated {
+  display: grid;
+  gap: var(--strata-space-2);
 }
 
-.strata-accordion--bordered .strata-accordion-item:last-child {
+/* Host-box styling for slotted items (applies in accordion shadow). */
+.strata-accordion--bordered ::slotted(strata-accordion-item) {
+  border-bottom: var(--strata-border-small) solid
+    var(--strata-color-border-subtle);
+  border-radius: var(--strata-radius-small);
+}
+
+.strata-accordion--bordered ::slotted(strata-accordion-item:last-child) {
   border-bottom: 0;
 }
 
-.strata-accordion--separated .strata-accordion-item {
-  margin-bottom: 0.5rem;
-
-  border-width: 1px;
-  border-style: solid;
-  border-color: color-mix(
-    in srgb,
-    var(--strata-color-border-strong) 40%,
-    transparent
-  );
-  border-radius: var(--strata-radius-small);
-
-  transition-property: all;
-  transition-duration: 200ms;
+.strata-accordion--separated ::slotted(strata-accordion-item) {
+  border: var(--strata-border-small) solid var(--strata-color-border-subtle);
+  border-radius: var(--strata-radius-medium);
+  overflow: hidden;
 }
 
-.strata-accordion--separated .strata-accordion-item:last-child {
-  margin-bottom: 0;
+.strata-accordion--separated ::slotted(strata-accordion-item[open]) {
+  border-color: var(--strata-color-border-subtle);
 }
 
-.strata-accordion--separated .strata-accordion-item:hover {
-  border-color: color-mix(
-    in srgb,
-    var(--strata-color-border-strong) 70%,
-    transparent
-  );
+/* Default: separators between items. */
+.strata-accordion--default ::slotted(strata-accordion-item),
+.strata-accordion--flat ::slotted(strata-accordion-item) {
+  border-bottom: var(--strata-border-small) solid
+    var(--strata-color-border-subtle);
 }
 
-.strata-accordion--separated :host([open]) .strata-accordion-item {
-  border-color: color-mix(
-    in srgb,
-    var(--strata-color-action-primary) 60%,
-    transparent
-  );
+.strata-accordion--default ::slotted(strata-accordion-item:last-child),
+.strata-accordion--flat ::slotted(strata-accordion-item:last-child) {
+  border-bottom: 0;
 }
+
+.strata-accordion--default ::slotted(strata-accordion-item:hover),
+.strata-accordion--flat ::slotted(strata-accordion-item:hover) {
+  border-bottom-color: var(--strata-color-border-strong);
+}
+
+/* ----- Responsive ----- */
 
 @media (max-width: 768px) {
   .strata-accordion-item__header {
-    padding: 0.75rem;
+    padding: var(--strata-space-3);
   }
 
   .strata-accordion-item__content {
-    padding: 0.75rem;
-    padding-top: 0.5rem;
-
-    margin-left: 0.5rem;
+    padding: var(--strata-space-2) var(--strata-space-3) var(--strata-space-3);
+    padding-left: var(--strata-space-3);
   }
 
   .strata-accordion-item__icon {
@@ -301,12 +202,9 @@
   .strata-accordion-item,
   .strata-accordion-item__header,
   .strata-accordion-item__icon,
+  .strata-accordion-item__chevron,
   .strata-accordion-item__panel,
   .strata-accordion-item__content {
-    transition-property: none;
-  }
-
-  :host([open]) .strata-accordion-item .strata-accordion-item__icon {
-    animation: none !important;
+    transition: none !important;
   }
 }

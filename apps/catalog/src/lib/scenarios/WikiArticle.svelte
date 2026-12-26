@@ -60,14 +60,13 @@
   </strata-page-layout>
 
   <strata-back-to-top variant="floating" label="Volver arriba" target="#wiki-body"></strata-back-to-top>
-  <strata-heading-anchors target="#wiki-body" levels="2-4"></strata-heading-anchors>
 </div>
 
 <style>
   .scenario-wiki { display:grid; gap:1.25rem; }
   .wiki-body { min-width:0; }
   .wiki-source-rail { display:grid; gap:.75rem; font-family:var(--strata-font-sans); }
-  .rail-caption { color:var(--strata-color-text-tertiary); font:.65rem var(--strata-font-mono); letter-spacing:.08em; }
+  .rail-caption { color:var(--strata-color-text-secondary); font:.65rem var(--strata-font-mono); letter-spacing:.08em; }
   .wiki-source-rail h2 { margin:0; font:1.1rem var(--strata-font-serif); }
   .wiki-source-rail article { display:grid; gap:.25rem; padding:.75rem 0; border-bottom:1px solid var(--strata-color-border-subtle); }
   .wiki-source-rail article strong { font-size:.82rem; line-height:1.4; }

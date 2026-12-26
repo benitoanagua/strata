@@ -7,6 +7,10 @@ import "@strata-design-system/components/extras/grille";
 import "@strata-design-system/components/extras/carousel";
 import "@strata-design-system/components/extras/slideshow";
 import "@strata-design-system/components/extras/card";
+import "@strata-design-system/components/extras/sticky";
+import "@strata-design-system/components/extras/ticker";
+import "@strata-design-system/components/extras/ranked-list";
+import "@strata-design-system/components/extras/gallery";
 
 export {
   STRATA_COMPONENT_CATALOG,

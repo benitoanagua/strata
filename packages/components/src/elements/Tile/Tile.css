@@ -68,12 +68,12 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: color-mix(in srgb, var(--strata-color-black) 52%, transparent);
+  background: color-mix(in srgb, var(--strata-color-overlay) 52%, transparent);
   pointer-events: none;
 }
 
 .strata-tile--fill-full {
-  --tile-ink: var(--strata-color-white);
+  --tile-ink: var(--strata-color-overlay-foreground);
 }
 
 .strata-tile__content {
@@ -121,7 +121,7 @@
   border: 1px solid color-mix(in srgb, var(--tile-ink) 72%, transparent);
   border-radius: var(--strata-radius-small);
   color: var(--tile-ink);
-  background: color-mix(in srgb, var(--strata-color-black) 16%, transparent);
+  background: color-mix(in srgb, var(--strata-color-overlay) 16%, transparent);
   text-decoration: none;
   line-height: 1.2;
 }

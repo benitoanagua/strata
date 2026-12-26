@@ -3,6 +3,10 @@ import "../src/elements/index.ts";
 import "../src/extras/card.js";
 import "../src/extras/carousel.js";
 import "../src/extras/slideshow.js";
+import "../src/extras/sticky.js";
+import "../src/extras/ticker.js";
+import "../src/extras/ranked-list.js";
+import "../src/extras/gallery.js";
 
 describe("STRATA element registration", () => {
   const names = [

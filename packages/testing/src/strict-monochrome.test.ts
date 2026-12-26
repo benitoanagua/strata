@@ -4,7 +4,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const tokensPath = path.resolve(here, "../../tokens/src/tokens.json");
+// src/tokens.json stores "@palette.step" references; the public contract is
+// the resolved artifact emitted by build-css.mjs to dist/tokens.json.
+const tokensPath = path.resolve(here, "../../tokens/dist/tokens.json");
 const tokens = JSON.parse(fs.readFileSync(tokensPath, "utf8"));
 
 function luminance(hex: string) {
@@ -21,14 +23,6 @@ function contrast(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const STATUSES = [
-  "statusError",
-  "statusWarning",
-  "statusSuccess",
-  "statusInfo",
-];
-const STATUS_SUFFIXES = ["", "Background", "Border", "Accent", "Strong"];
-const TEXT_GRADE = ["", "Accent", "Strong"];
 const SURFACES = [
   "surfacePage",
   "surfaceDefault",
@@ -38,46 +32,16 @@ const SURFACES = [
   "surfaceSelected",
 ];
 
-describe("strict-monochrome status colors", () => {
-  it("tokens define the flag and a grayscale status map for every role", () => {
-    expect(tokens).toHaveProperty("strictMonochrome");
-    for (const theme of ["light", "dark"] as const)
-      for (const status of STATUSES)
-        for (const suffix of STATUS_SUFFIXES) {
-          const value = tokens.monochromeStatus[theme][`${status}${suffix}`];
-          expect(value, `${theme}.${status}${suffix}`).toMatch(
-            /^#[0-9A-Fa-f]{6}$/,
-          );
-        }
-  });
-
-  it("text-grade monochrome roles stay grayscale and keep WCAG AA", () => {
-    for (const theme of ["light", "dark"] as const) {
-      const surfaces = SURFACES.map((key) => tokens.semantic[theme][key]);
-      for (const status of STATUSES) {
-        const bg = tokens.monochromeStatus[theme][`${status}Background`];
-        for (const suffix of TEXT_GRADE) {
-          const value = tokens.monochromeStatus[theme][`${status}${suffix}`];
-          const [r, g, b] = [1, 3, 5].map((i) =>
-            parseInt(value.slice(i, i + 2), 16),
-          );
-          expect(r, `${theme}.${status}${suffix}`).toBe(g);
-          expect(g, `${theme}.${status}${suffix}`).toBe(b);
-          for (const surface of [...surfaces, bg])
-            expect(
-              contrast(value, surface),
-              `${status}${suffix} ${value} on ${surface}`,
-            ).toBeGreaterThanOrEqual(4.5);
-        }
-        // Backgrounds/borders are surface neutrals, not required to be gray.
-        expect(
-          contrast(tokens.monochromeStatus[theme][`${status}Accent`], bg),
-        ).toBeGreaterThanOrEqual(3);
-        expect(
-          contrast(tokens.monochromeStatus[theme][`${status}Border`], bg),
-        ).toBeGreaterThanOrEqual(2);
-      }
-    }
+describe("monochrome neutral ramp", () => {
+  // The Radix foundations contract replaced the retired strictMonochrome /
+  // monochromeStatus status map with a single neutral ramp; statuses are
+  // chromatic roles under semantic.* (covered by semantic-color.test.ts).
+  it("tokens define a resolved neutral ramp", () => {
+    expect(tokens).toHaveProperty("monochrome");
+    const ramp = tokens.monochrome as Record<string, string>;
+    expect(Object.keys(ramp).length).toBeGreaterThan(0);
+    for (const [name, value] of Object.entries(ramp))
+      expect(value, `monochrome.${name}`).toMatch(/^#[0-9A-Fa-f]{6}$/);
   });
 });
 

@@ -61,6 +61,22 @@ export class StrataUploadQueue extends StrataElement {
         color: var(--strata-color-text-secondary);
         font: var(--strata-type-label-small) var(--strata-font-sans);
       }
+      /* El texto de estado de cada subida comunica el resultado por color,
+         no solo el nombre del estado. */
+      .top [data-status="complete"] {
+        color: var(--strata-color-status-success);
+      }
+      .top [data-status="failed"] {
+        color: var(--strata-color-status-error);
+      }
+      .top [data-status="uploading"],
+      .top [data-status="processing"] {
+        color: var(--strata-color-status-info);
+      }
+      .top [data-status="queued"],
+      .top [data-status="quarantined"] {
+        color: var(--strata-color-status-warning);
+      }
     `,
   ];
   @property({ type: String }) label = "";
@@ -90,7 +106,9 @@ export class StrataUploadQueue extends StrataElement {
                 return html`<li>
                   <div class="top">
                     <span class="name">${item.name}</span
-                    ><span>${this.statusLabel(item.status)}</span>
+                    ><span data-status=${item.status}>
+                      ${this.statusLabel(item.status)}
+                    </span>
                   </div>
                   <div class="meta">${item.size || nothing}</div>
                   ${
@@ -100,7 +118,7 @@ export class StrataUploadQueue extends StrataElement {
                       ? html`<progress
                           max="100"
                           value=${progress}
-                          aria-label=${"Progreso de " + item.name}
+                          aria-label=${this.t("upload.progressFor", { name: item.name })}
                         ></progress>`
                       : nothing
                   }
