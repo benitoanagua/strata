@@ -136,6 +136,7 @@ export class StrataPopover extends StrataElement {
         // vice versa), and track scroll/resize to keep the panel anchored.
         pushOverlay(this);
         this.addRepositionListeners();
+        this.emitOpen();
       } else {
         removeOverlay(this);
         this.removeRepositionListeners();
@@ -166,6 +167,12 @@ export class StrataPopover extends StrataElement {
     if (typeof window === "undefined") return;
     window.removeEventListener("scroll", this.boundReposition, true);
     window.removeEventListener("resize", this.boundReposition);
+  }
+
+  private emitOpen() {
+    this.dispatchEvent(
+      new CustomEvent("popover-open", { bubbles: true, composed: true }),
+    );
   }
 
   private emitClose() {
