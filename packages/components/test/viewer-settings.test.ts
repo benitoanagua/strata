@@ -32,9 +32,7 @@ function toggle(element: HTMLElement): HTMLElement {
 }
 
 function popoverOf(element: HTMLElement): PopoverElement {
-  return element.shadowRoot?.querySelector(
-    "strata-popover",
-  ) as PopoverElement;
+  return element.shadowRoot?.querySelector("strata-popover") as PopoverElement;
 }
 
 describe("strata-viewer-settings", () => {
@@ -44,8 +42,8 @@ describe("strata-viewer-settings", () => {
     expect(button).toBeTruthy();
     expect(button.getAttribute("aria-expanded")).toBe("false");
     expect(
-      popoverOf(element).shadowRoot
-        ?.querySelector(".strata-popover")
+      popoverOf(element)
+        .shadowRoot?.querySelector(".strata-popover")
         ?.hasAttribute("hidden"),
     ).toBe(true);
     element.remove();
@@ -69,9 +67,8 @@ describe("strata-viewer-settings", () => {
     const selects = element.shadowRoot?.querySelectorAll("strata-select");
     expect(selects).toHaveLength(4);
     for (const select of selects ?? []) {
-      const options = floatingLayerRoot(select)?.querySelectorAll(
-        '[role="option"]',
-      );
+      const options =
+        floatingLayerRoot(select)?.querySelectorAll('[role="option"]');
       expect(options?.length).toBeGreaterThan(0);
     }
     element.remove();
@@ -122,54 +119,46 @@ describe("strata-viewer-settings", () => {
     element.remove();
   });
 
-  it(
-    "closes on outside pointerdown and removes listeners on disconnect",
-    async () => {
-      const element = await mount();
-      const popover = popoverOf(element);
-      toggle(element).click();
-      await popover.updateComplete;
-      document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-      await popover.updateComplete;
-      await element.updateComplete;
+  it("closes on outside pointerdown and removes listeners on disconnect", async () => {
+    const element = await mount();
+    const popover = popoverOf(element);
+    toggle(element).click();
+    await popover.updateComplete;
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await popover.updateComplete;
+    await element.updateComplete;
 
-      expect(toggle(element).getAttribute("aria-expanded")).toBe("false");
-      toggle(element).click();
-      await popover.updateComplete;
-      element.remove();
-      document.body.dispatchEvent(
-        new Event("pointerdown", { bubbles: true }),
-      );
-    },
-  );
+    expect(toggle(element).getAttribute("aria-expanded")).toBe("false");
+    toggle(element).click();
+    await popover.updateComplete;
+    element.remove();
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+  });
 
-  it(
-    "keeps the panel open when pointerdown lands in a select floating layer",
-    async () => {
-      const element = await mount();
-      const popover = popoverOf(element);
-      toggle(element).click();
-      await popover.updateComplete;
-      const select = element.shadowRoot?.querySelector(
-        'strata-select[label="Theme"]',
-      ) as HTMLElement & { updateComplete: Promise<unknown> };
+  it("keeps the panel open when pointerdown lands in a select floating layer", async () => {
+    const element = await mount();
+    const popover = popoverOf(element);
+    toggle(element).click();
+    await popover.updateComplete;
+    const select = element.shadowRoot?.querySelector(
+      'strata-select[label="Theme"]',
+    ) as HTMLElement & { updateComplete: Promise<unknown> };
 
-      select.shadowRoot
-        ?.querySelector(".strata-select__trigger")
-        ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-      await select.updateComplete;
-      const option = floatingLayerRoot(select)?.querySelector(
-        '[role="option"]',
-      ) as HTMLElement;
-      expect(option).toBeTruthy();
-      option.dispatchEvent(
-        new MouseEvent("pointerdown", { bubbles: true, composed: true }),
-      );
-      await popover.updateComplete;
-      await element.updateComplete;
+    select.shadowRoot
+      ?.querySelector(".strata-select__trigger")
+      ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await select.updateComplete;
+    const option = floatingLayerRoot(select)?.querySelector(
+      '[role="option"]',
+    ) as HTMLElement;
+    expect(option).toBeTruthy();
+    option.dispatchEvent(
+      new MouseEvent("pointerdown", { bubbles: true, composed: true }),
+    );
+    await popover.updateComplete;
+    await element.updateComplete;
 
-      expect(toggle(element).getAttribute("aria-expanded")).toBe("true");
-      element.remove();
-    },
-  );
+    expect(toggle(element).getAttribute("aria-expanded")).toBe("true");
+    element.remove();
+  });
 });

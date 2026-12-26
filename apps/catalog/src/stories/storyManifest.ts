@@ -1533,7 +1533,11 @@ const curated: Record<string, CatalogStory[]> = {
       id: "slideshow-color",
       title: "Color — Original imagery",
       group: "Composition" as StoryGroup,
-      args: { navigation: "arrows-dots", imageTreatment: "original", loop: true },
+      args: {
+        navigation: "arrows-dots",
+        imageTreatment: "original",
+        loop: true,
+      },
       wide: true,
       previewHtml:
         `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="original" loop transition="fade" aspect-ratio="16 / 9">` +
@@ -1569,7 +1573,12 @@ const curated: Record<string, CatalogStory[]> = {
       id: "slideshow-playback",
       title: "Playback — Autoplay",
       group: "Behavior" as StoryGroup,
-      args: { navigation: "arrows-dots", autoPlay: true, interval: 3000, loop: true },
+      args: {
+        navigation: "arrows-dots",
+        autoPlay: true,
+        interval: 3000,
+        loop: true,
+      },
       wide: true,
       previewHtml:
         `<div style="max-width:640px;padding:6px 2px"><strata-slideshow auto-play navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
@@ -1601,7 +1610,6 @@ const curated: Record<string, CatalogStory[]> = {
         `</strata-slideshow></div>`,
     },
   ],
-
 
   tile: [],
   avatar: [
