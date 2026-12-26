@@ -172,7 +172,9 @@ export class StrataCard extends BaseClass {
           <img
             src=${featureImage}
             alt=${this.title}
-            class=${`${this.getImageClasses()} ${this.monochrome ? "strata-card__image--monochrome" : ""}`}
+            class=${this.monochrome
+              ? `${this.getImageClasses()} strata-card__image--monochrome`
+              : this.getImageClasses()}
           />
         `
       : null;
