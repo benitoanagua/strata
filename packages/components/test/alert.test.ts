@@ -62,6 +62,34 @@ describe("strata-alert unified feedback API", () => {
     expect(dismiss.mock.calls[0][0].detail).toEqual({ reason: "timeout" });
   });
 
+  it("does not auto-dismiss error snackbars", async () => {
+    vi.useFakeTimers();
+    const alert = await mountAlert();
+    alert.mode = "snackbar";
+    alert.tone = "error";
+    alert.duration = 500;
+    await alert.updateComplete;
+    const dismiss = vi.fn();
+    alert.addEventListener("strata-dismiss", dismiss);
+    await vi.advanceTimersByTimeAsync(5000);
+    await alert.updateComplete;
+    expect(alert.open).toBe(true);
+    expect(dismiss).not.toHaveBeenCalled();
+  });
+
+  it("clears an existing timeout when a snackbar becomes an error", async () => {
+    vi.useFakeTimers();
+    const alert = await mountAlert();
+    alert.mode = "snackbar";
+    alert.duration = 500;
+    await alert.updateComplete;
+    await vi.advanceTimersByTimeAsync(200);
+    alert.tone = "error";
+    await alert.updateComplete;
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(alert.open).toBe(true);
+  });
+
   it("uses alert semantics only for errors and status semantics for other tones", async () => {
     const alert = await mountAlert();
     const region = alert.shadowRoot?.querySelector(".strata-alert");
