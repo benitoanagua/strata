@@ -172,6 +172,35 @@ describe("Slideshow", () => {
     el.remove();
   });
 
+  it("renders every progress marker with a visible non-active state", async () => {
+    const el = await mount(
+      "strata-slideshow",
+      { navigation: "dots" },
+      "<article>One</article><article>Two</article><article>Three</article>",
+    );
+    const dots = Array.from(
+      el.shadowRoot?.querySelectorAll<HTMLElement>(".progress__item") ?? [],
+    );
+    expect(dots).toHaveLength(3);
+    expect(dots[0].hasAttribute("data-active")).toBe(true);
+    expect(dots.slice(1).every((dot) => !dot.hasAttribute("data-active"))).toBe(true);
+    expect(dots.slice(1).every((dot) => getComputedStyle(dot).opacity === "1")).toBe(true);
+    el.remove();
+  });
+
+  it("keeps editorial slide content structured above the image layer", async () => {
+    const el = await mount(
+      "strata-slideshow",
+      {},
+      "<article><p class='slide-eyebrow'>FEATURE</p><h2 class='slide-heading'>A clear title</h2><p class='slide-description'>Readable supporting copy.</p></article><article>Two</article>",
+    );
+    const slide = el.querySelector("article");
+    expect(slide).toBeTruthy();
+    expect(slide?.querySelector(".slide-heading")?.textContent).toContain("A clear title");
+    expect(slide?.querySelector(".slide-description")?.textContent).toContain("Readable supporting copy.");
+    el.remove();
+  });
+
   it("ignores arrow keys from nested interactive controls", async () => {
     const el = await mount(
       "strata-slideshow",
