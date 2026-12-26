@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import "../src/elements/index.ts";
-import { floatingLayerRoot } from "../src/utils/floating-layer.js";
+import {
+  floatingLayerOwnsEvent,
+  floatingLayerRoot,
+} from "../src/utils/floating-layer.js";
 import "../src/extras/viewer-settings.js";
 
 type ViewerSettingsElement = HTMLElement & {
@@ -148,16 +151,25 @@ describe("strata-viewer-settings", () => {
     ) as HTMLElement & { updateComplete: Promise<unknown> };
 
     select.shadowRoot
-      ?.querySelector(".strata-select__trigger")
-      ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      ?.querySelector<HTMLButtonElement>(".strata-select__trigger")
+      ?.click();
     await select.updateComplete;
     const option = floatingLayerRoot(select)?.querySelector(
       '[role="option"]',
     ) as HTMLElement;
     expect(option).toBeTruthy();
+    let ownedByPopover = false;
+    document.addEventListener(
+      "pointerdown",
+      (event) => {
+        ownedByPopover = floatingLayerOwnsEvent(event, popover);
+      },
+      { capture: true, once: true },
+    );
     option.dispatchEvent(
       new MouseEvent("pointerdown", { bubbles: true, composed: true }),
     );
+    expect(ownedByPopover).toBe(true);
     await popover.updateComplete;
     await element.updateComplete;
 
