@@ -109,7 +109,11 @@ export class StrataViewerSettings extends LitElement {
           <span>${this.accessibleLabel}</span>
         </button>
         <div class="vs-panel" role="group" aria-label=${this.accessibleLabel}>
-          ${this.setting("theme", strataTranslate(this, "control.settingTheme"), ["system", "light", "dark"])}
+          ${this.setting(
+            "theme",
+            strataTranslate(this, "control.settingTheme"),
+            ["system", "light", "dark"],
+          )}
           ${this.setting(
             "surface",
             strataTranslate(this, "control.settingSurface"),
@@ -120,7 +124,11 @@ export class StrataViewerSettings extends LitElement {
             strataTranslate(this, "control.settingViewport"),
             ["desktop", "tablet", "mobile"],
           )}
-          ${this.setting("motion", strataTranslate(this, "control.settingMotion"), ["system", "reduced"])}
+          ${this.setting(
+            "motion",
+            strataTranslate(this, "control.settingMotion"),
+            ["system", "reduced"],
+          )}
         </div>
       </strata-popover>
     `;
