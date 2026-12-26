@@ -5,7 +5,13 @@ type UploadQueueElement = HTMLElement & {
   items: Array<{
     id: string;
     name: string;
-    status: "queued" | "uploading" | "processing" | "quarantined" | "complete" | "failed";
+    status:
+      | "queued"
+      | "uploading"
+      | "processing"
+      | "quarantined"
+      | "complete"
+      | "failed";
     progress?: number;
     size?: string;
     message?: string;
@@ -14,7 +20,9 @@ type UploadQueueElement = HTMLElement & {
 };
 
 async function mount() {
-  const queue = document.createElement("strata-upload-queue") as UploadQueueElement;
+  const queue = document.createElement(
+    "strata-upload-queue",
+  ) as UploadQueueElement;
   queue.setAttribute("lang", "es");
   document.body.append(queue);
   await queue.updateComplete;
@@ -38,9 +46,12 @@ describe("strata-upload-queue", () => {
     ];
     await queue.updateComplete;
     const progress = queue.shadowRoot?.querySelector("progress");
-    expect(progress?.getAttribute("aria-label")).toBe("Progreso de informe.pdf");
-    expect(queue.shadowRoot?.querySelector("[data-status]")?.textContent?.trim())
-      .toBe("Subiendo");
+    expect(progress?.getAttribute("aria-label")).toBe(
+      "Progreso de informe.pdf",
+    );
+    expect(
+      queue.shadowRoot?.querySelector("[data-status]")?.textContent?.trim(),
+    ).toBe("Subiendo");
     queue.remove();
   });
 
@@ -51,7 +62,9 @@ describe("strata-upload-queue", () => {
       { id: "high", name: "high.bin", status: "processing", progress: 140 },
     ];
     await queue.updateComplete;
-    const progress = [...(queue.shadowRoot?.querySelectorAll("progress") ?? [])];
+    const progress = [
+      ...(queue.shadowRoot?.querySelectorAll("progress") ?? []),
+    ];
     expect(progress.map((item) => item.value)).toEqual([0, 100]);
     queue.remove();
   });
