@@ -90,7 +90,9 @@ describe("strata-facet-panel", () => {
       const checkbox = (value: string) =>
         [
           ...(panel.shadowRoot?.querySelectorAll("strata-checkbox") ?? []),
-        ].find((item) => item.getAttribute("value") === value) as HTMLElement & {
+        ].find(
+          (item) => item.getAttribute("value") === value,
+        ) as HTMLElement & {
           updateComplete: Promise<unknown>;
         };
 
