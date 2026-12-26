@@ -24,7 +24,7 @@ describe("STRATA component profiles (ADR-0002)", () => {
     );
     expect(wiki.filter((n) => media.includes(n) || extra.includes(n))).toHaveLength(0);
     expect(media.filter((n) => extra.includes(n))).toHaveLength(0);
-    // Media profile contains the shared carousel, grid, slideshow and quote primitives.
+    // Quote remains in Media; the 12 optional catalog components are Extras.
     expect(media.sort()).toEqual(["quote"]);
     expect(extra.sort()).toEqual([
       "card",
