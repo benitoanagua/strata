@@ -107,7 +107,7 @@ export const STRATA_COMPONENT_CATALOG = [
 
 export type StrataComponentName = (typeof STRATA_COMPONENT_CATALOG)[number];
 
-export type StrataProfile = "wiki" | "media";
+export type StrataProfile = "wiki" | "media" | "extra";
 
 /**
  * ADR-0002 profile assignment for every canonical catalog component.
@@ -133,7 +133,7 @@ export const STRATA_COMPONENT_PROFILES: Record<
   tabs: "wiki",
   "theme-toggle": "wiki",
   slideshow: "media",
-  sticky: "wiki",
+  sticky: "extra",
   surface: "wiki",
   divider: "wiki",
   badge: "wiki",
@@ -184,11 +184,11 @@ export const STRATA_COMPONENT_PROFILES: Record<
   "article-header": "wiki",
   entry: "wiki",
   quote: "media",
-  ticker: "media",
+  ticker: "extra",
   filters: "wiki",
   "index-list": "wiki",
-  "ranked-list": "media",
-  gallery: "media",
+  "ranked-list": "extra",
+  gallery: "extra",
   sortable: "wiki",
   "page-layout": "wiki",
   "app-shell": "wiki",
