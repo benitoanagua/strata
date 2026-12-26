@@ -1665,6 +1665,126 @@ const curated: Record<string, CatalogStory[]> = {
     story("checked", "Checked", "States", { checked: true }),
     story("disabled", "Disabled", "States", { disabled: true }),
   ],
+  "auth-card": [
+    // 02 — With Content: form fields in the main content region.
+    {
+      id: "with-content",
+      title: "With Content",
+      group: "Composition" as StoryGroup,
+      args: {
+        title: "Acceso a tu cuenta",
+        description: "Introduce tus credenciales para continuar.",
+      },
+      previewHtml:
+        '<strata-auth-card title="Acceso a tu cuenta" description="Introduce tus credenciales para continuar.">' +
+        '<div slot="content">' +
+        '<label style="display:block;font:var(--strata-type-label-medium) var(--strata-font-sans);color:var(--strata-color-text-secondary);margin-bottom:4px">Correo electrónico</label>' +
+        '<input style="width:100%;padding:8px 10px;border:var(--strata-border-small) solid var(--strata-color-border-subtle);border-radius:var(--strata-radius-medium);font:var(--strata-type-body-medium) var(--strata-font-sans)" type="email" placeholder="correo@ejemplo.com" />' +
+        '<label style="display:block;margin-top:var(--strata-space-2);font:var(--strata-type-label-medium) var(--strata-font-sans);color:var(--strata-color-text-secondary);margin-bottom:4px">Contraseña</label>' +
+        '<input style="width:100%;padding:8px 10px;border:var(--strata-border-small) solid var(--strata-color-border-subtle);border-radius:var(--strata-radius-medium);font:var(--strata-type-body-medium) var(--strata-font-sans)" type="password" placeholder="••••••••" />' +
+        "</div>" +
+        '<strata-button slot="actions" variant="filled" label="Iniciar sesión" aria-label="Iniciar sesión"></strata-button>' +
+        "</strata-auth-card>",
+    },
+    // 03 — With Auxiliary Content: complementary links below the actions.
+    {
+      id: "with-auxiliary",
+      title: "With Auxiliary Content",
+      group: "Composition" as StoryGroup,
+      args: {
+        title: "Bienvenido",
+        description: "Accede a tu espacio de trabajo.",
+      },
+      previewHtml:
+        '<strata-auth-card title="Bienvenido" description="Accede a tu espacio de trabajo.">' +
+        '<strata-button slot="actions" variant="filled" label="Continuar" aria-label="Continuar"></strata-button>' +
+        '<div slot="aux">' +
+        '<a href="#" style="color:var(--strata-color-text-secondary);text-decoration:none;font:var(--strata-type-label-small) var(--strata-font-sans)">¿Olvidaste tu contraseña?</a>' +
+        '<span style="margin:0 var(--strata-space-1);color:var(--strata-color-text-secondary)">·</span>' +
+        '<a href="#" style="color:var(--strata-color-accent-link);text-decoration:none;font:var(--strata-type-label-small) var(--strata-font-sans)">Crear una cuenta</a>' +
+        "</div>" +
+        "</strata-auth-card>",
+    },
+    // 04 — Custom Header: consumer-provided header replaces the default title.
+    {
+      id: "custom-header",
+      title: "Custom Header",
+      group: "Composition" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-auth-card description="Accede a tu espacio de trabajo.">' +
+        '<div slot="header" style="display:flex;align-items:center;gap:var(--strata-space-2)">' +
+        '<div style="width:28px;height:28px;border-radius:var(--strata-radius-medium);background:var(--strata-color-border-subtle)"></div>' +
+        '<h1 style="margin:0;font:var(--strata-type-headline-small) var(--strata-font-serif);color:var(--strata-color-text-primary)">Mi espacio</h1>' +
+        "</div>" +
+        '<strata-button slot="actions" variant="filled" label="Continuar" aria-label="Continuar"></strata-button>' +
+        "</strata-auth-card>",
+    },
+    // 05 — Secondary Action: two actions side by side.
+    {
+      id: "secondary-action",
+      title: "Secondary Action",
+      group: "Composition" as StoryGroup,
+      args: {
+        title: "Acceder al espacio",
+        description: "Selecciona cómo deseas continuar.",
+      },
+      previewHtml:
+        '<strata-auth-card title="Acceder al espacio" description="Selecciona cómo deseas continuar.">' +
+        '<strata-button slot="actions" variant="filled" label="Continuar con correo electrónico" aria-label="Continuar con correo electrónico"></strata-button>' +
+        '<strata-button slot="actions" variant="text" label="Volver" aria-label="Volver"></strata-button>' +
+        "</strata-auth-card>",
+    },
+    // 06 — Compact: reduced vertical spacing for small surfaces.
+    {
+      id: "compact",
+      title: "Compact",
+      group: "Responsive" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="width:260px;max-width:100%"><strata-auth-card style="padding:var(--strata-space-4);gap:var(--strata-space-2)" title="Iniciar sesión" description="Acceso rápido.">' +
+        '<strata-button slot="actions" variant="filled" label="Entrar" aria-label="Entrar" style="width:100%"></strata-button>' +
+        "</strata-auth-card></div>",
+    },
+    // 07 — Recovery: access recovery scenario.
+    {
+      id: "recovery",
+      title: "Recovery",
+      group: "Composition" as StoryGroup,
+      args: {
+        title: "Recuperar acceso",
+        description: "Te ayudaremos a recuperar el acceso a tu cuenta.",
+      },
+      previewHtml:
+        '<strata-auth-card title="Recuperar acceso" description="Te ayudaremos a recuperar el acceso a tu cuenta.">' +
+        '<div slot="content">' +
+        '<label style="display:block;font:var(--strata-type-label-medium) var(--strata-font-sans);color:var(--strata-color-text-secondary);margin-bottom:4px">Correo electrónico</label>' +
+        '<input style="width:100%;padding:8px 10px;border:var(--strata-border-small) solid var(--strata-color-border-subtle);border-radius:var(--strata-radius-medium);font:var(--strata-type-body-medium) var(--strata-font-sans)" type="email" placeholder="correo@ejemplo.com" />' +
+        "</div>" +
+        '<strata-button slot="actions" variant="filled" label="Enviar instrucciones" aria-label="Enviar instrucciones"></strata-button>' +
+        '<div slot="aux">' +
+        '<a href="#" style="color:var(--strata-color-text-secondary);text-decoration:none;font:var(--strata-type-label-small) var(--strata-font-sans)">Volver a iniciar sesión</a>' +
+        "</div>" +
+        "</strata-auth-card>",
+    },
+    // 08 — Access Denied: informational restricted-access scenario.
+    {
+      id: "access-denied",
+      title: "Access Denied",
+      group: "States" as StoryGroup,
+      args: {
+        title: "Acceso no disponible",
+        description: "No tienes permisos para acceder a este recurso.",
+      },
+      previewHtml:
+        '<strata-auth-card title="Acceso no disponible" description="No tienes permisos para acceder a este recurso.">' +
+        '<strata-button slot="actions" variant="text" label="Volver" aria-label="Volver"></strata-button>' +
+        '<div slot="aux">' +
+        '<a href="#" style="color:var(--strata-color-text-secondary);text-decoration:none;font:var(--strata-type-label-small) var(--strata-font-sans)">Contactar con soporte</a>' +
+        "</div>" +
+        "</strata-auth-card>",
+    },
+  ],
 };
 
 /** Resolve a complete, deterministic story list before rendering the gallery. */
@@ -1701,6 +1821,18 @@ export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
   // must start with the popover closed so nothing floats over the gallery.
   if (entry.id === "viewer-settings") {
     stories[0].args = { ...stories[0].args, open: false };
+  }
+  // AuthCard default: minimal access card with a primary action.
+  if (entry.id === "auth-card") {
+    stories[0].title = "Default";
+    stories[0].args = {
+      title: "Iniciar sesión",
+      description: "Accede a tu espacio de trabajo.",
+    };
+    stories[0].previewHtml =
+      '<strata-auth-card title="Iniciar sesión" description="Accede a tu espacio de trabajo.">' +
+      '<strata-button slot="actions" variant="filled" label="Continuar" aria-label="Continuar"></strata-button>' +
+      "</strata-auth-card>";
   }
 
   const excluded = QUICK_VIEW_EXCLUDED_CONTROLS[entry.id] ?? [];

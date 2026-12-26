@@ -14,7 +14,10 @@ import { StrataElement, strataComponentStyles } from "../StrataBase.js";
  * second surface primitive.
  *
  * SSR-readable before upgrade: title, description and any slotted static
- * markup render in light DOM.
+ * markup render in light DOM. All slot regions are always rendered so slotted
+ * content projects correctly; empty regions collapse to zero height via CSS
+ * Grid (empty `div` children have no intrinsic height), so no unnecessary
+ * vertical space is created when a region is unused.
  */
 @customElement("strata-auth-card")
 export class StrataAuthCard extends StrataElement {

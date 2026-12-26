@@ -2377,15 +2377,23 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Surfaces",
     tagName: "strata-auth-card",
     description:
-      "Centered sign-in/access card with a real h1, description and actions slot.",
+      "Centered sign-in/access card with a real h1, description and named slots (header, content, actions, aux).",
     maturity: "beta",
     controls: [
       text("title", "Title", "Iniciar sesión"),
       text("description", "Description", "Accede a tu espacio de trabajo."),
     ],
     slotHtml:
-      '<strata-button variant="filled" label="Continuar" aria-label="Continuar"></strata-button>',
-    slots: [{ name: "default", description: "Primary action buttons." }],
+      '<strata-button slot="actions" variant="filled" label="Continuar" aria-label="Continuar"></strata-button>',
+    slots: [
+      {
+        name: "header",
+        description: "Custom header, replaces the default title.",
+      },
+      { name: "content", description: "Main content (form fields, etc.)." },
+      { name: "actions", description: "Primary and secondary actions." },
+      { name: "aux", description: "Auxiliary links and supporting content." },
+    ],
     a11y: "Real h1; reading-width column; content readable without JS.",
   },
 
