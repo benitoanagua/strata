@@ -64,13 +64,16 @@ describe("strata-viewer-settings", () => {
         ?.hasAttribute("hidden"),
     ).toBe(false);
 
-    const selects = element.shadowRoot?.querySelectorAll("strata-select");
+    const selects = [
+      ...(element.shadowRoot?.querySelectorAll("strata-select") ?? []),
+    ] as Array<HTMLElement & { value: string }>;
     expect(selects).toHaveLength(4);
-    for (const select of selects ?? []) {
-      const options =
-        floatingLayerRoot(select)?.querySelectorAll('[role="option"]');
-      expect(options?.length).toBeGreaterThan(0);
-    }
+    expect(selects.map((select) => select.value)).toEqual([
+      "system",
+      "auto",
+      "desktop",
+      "system",
+    ]);
     element.remove();
   });
 
