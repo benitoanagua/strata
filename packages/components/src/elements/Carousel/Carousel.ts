@@ -247,6 +247,26 @@ export class StrataCarousel extends LitElement {
    *  Clones live in the track DOM (not the slot), so they take part in
    *  layout and scrolling but are hidden from assistive tech and excluded
    *  from item counting. */
+  /** Create an inert visual clone without duplicate document IDs or
+   *  focusable descendants. Clones are presentation-only loop affordances. */
+  private createLoopClone(item: HTMLElement): HTMLElement {
+    const clone = item.cloneNode(true) as HTMLElement;
+    clone.removeAttribute("id");
+    clone.querySelectorAll("[id]").forEach((element) =>
+      element.removeAttribute("id"),
+    );
+    clone.setAttribute("aria-hidden", "true");
+    clone.setAttribute("tabindex", "-1");
+    clone.setAttribute("inert", "");
+    clone.setAttribute("data-clone", "true");
+    clone
+      .querySelectorAll<HTMLElement>(
+        "a[href], button, input, select, textarea, [tabindex], [contenteditable='true']",
+      )
+      .forEach((element) => element.setAttribute("tabindex", "-1"));
+    return clone;
+  }
+
   private syncClones() {
     const track = this.track;
     if (!track) return;
@@ -268,11 +288,7 @@ export class StrataCarousel extends LitElement {
 
     // Clone of the last item, prepended: scrolling "previous" from the first
     // real item briefly lands here before teleporting to the real last item.
-    const leadingClone = items[items.length - 1].cloneNode(true) as HTMLElement;
-    leadingClone.removeAttribute("id");
-    leadingClone.setAttribute("aria-hidden", "true");
-    leadingClone.setAttribute("tabindex", "-1");
-    leadingClone.setAttribute("data-clone", "true");
+    const leadingClone = this.createLoopClone(items[items.length - 1]);
     track.insertBefore(
       leadingClone,
       this.slotElement ?? track.firstChild ?? null,
@@ -280,11 +296,7 @@ export class StrataCarousel extends LitElement {
 
     // Clone of the first item, appended: scrolling "next" from the last real
     // item briefly lands here before teleporting to the real first item.
-    const trailingClone = items[0].cloneNode(true) as HTMLElement;
-    trailingClone.removeAttribute("id");
-    trailingClone.setAttribute("aria-hidden", "true");
-    trailingClone.setAttribute("tabindex", "-1");
-    trailingClone.setAttribute("data-clone", "true");
+    const trailingClone = this.createLoopClone(items[0]);
     track.appendChild(trailingClone);
 
     this.leadingClone = leadingClone;
