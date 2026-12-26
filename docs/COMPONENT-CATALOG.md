@@ -16,7 +16,7 @@ The classification describes packaging and responsibility, not whether a compone
 | ------- | ------------: | --------------------------------------------------------------------- | ------------------------------------------------ |
 | wiki    | 89            | Article, navigation, forms, data, search, review, audit and app shell | Recommended for MamayaWiki                       |
 | media   | 1             | Quote                                                                 | Opt in when required                             |
-| extra   | 12            | Optional presentation and catalog widgets                            | Import only the individual Extras the host needs |
+| extra   | 12            | Optional presentation and catalog widgets                            | Import only the individual Extras the host needs  |
 
 ## Actions
 
