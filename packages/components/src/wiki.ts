@@ -97,7 +97,6 @@ export { StrataUploadQueue } from "./elements/UploadQueue/UploadQueue.js";
 export { StrataRelationshipGraph } from "./elements/RelationshipGraph/RelationshipGraph.js";
 export { StrataFacetPanel } from "./elements/FacetPanel/FacetPanel.js";
 export { StrataSearchResult } from "./elements/SearchResult/SearchResult.js";
-export { StrataContextSwitcher } from "./elements/ContextSwitcher/ContextSwitcher.js";
 export { StrataNotificationItem } from "./elements/NotificationItem/NotificationItem.js";
 export { StrataAuditEvent } from "./elements/AuditEvent/AuditEvent.js";
 export { StrataCodeBlock } from "./elements/CodeBlock/CodeBlock.js";
@@ -189,7 +188,6 @@ export const STRATA_WIKI_TAGS = [
   "strata-relationship-graph",
   "strata-facet-panel",
   "strata-search-result",
-  "strata-context-switcher",
   "strata-notification-item",
   "strata-audit-event",
   "strata-code-block",
