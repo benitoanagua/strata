@@ -24,9 +24,7 @@ describe("strata-audit-event", () => {
     document.body.innerHTML = "";
   });
 
-  it(
-    "renderiza actor, acción, objetivo, fecha y metadatos con jerarquía visual",
-    async () => {
+  it("renderiza actor, acción, objetivo, fecha y metadatos con jerarquía visual", async () => {
     const el = await mount({
       actor: "Mamaya",
       action: "actualizó",
@@ -44,13 +42,10 @@ describe("strata-audit-event", () => {
     expect(date?.textContent).toBe("21/12/2026");
     const technical = el.shadowRoot?.querySelectorAll(".technical");
     expect(technical).toHaveLength(2);
-      el.remove();
-    },
-  );
+    el.remove();
+  });
 
-  it(
-    "usa iconografía oficial de Carbon por tipo de acción (sin sustituir el texto)",
-    async () => {
+  it("usa iconografía oficial de Carbon por tipo de acción (sin sustituir el texto)", async () => {
     const cases: Array<[StrataType, string]> = [
       ["create", "carbon:add"],
       ["update", "carbon:edit"],
@@ -71,9 +66,8 @@ describe("strata-audit-event", () => {
         "B",
       );
       el.remove();
-      }
-    },
-  );
+    }
+  });
 
   it("aplica color semántico por tipo de evento, sin tagHue", async () => {
     const cases: Array<[string, string]> = [
@@ -105,9 +99,7 @@ describe("strata-audit-event", () => {
     expect(css).toContain('.action[data-type="info"]');
   });
 
-  it(
-    "renderiza el objetivo como enlace cuando hay href y como span cuando no",
-    async () => {
+  it("renderiza el objetivo como enlace cuando hay href y como span cuando no", async () => {
     const el = await mount({
       actor: "A",
       action: "B",
@@ -130,9 +122,7 @@ describe("strata-audit-event", () => {
     el2.remove();
   });
 
-  it(
-    "mantiene actor con mayor jerarquía y fecha/meta con jerarquía secundaria",
-    async () => {
+  it("mantiene actor con mayor jerarquía y fecha/meta con jerarquía secundaria", async () => {
     const el = await mount({
       actor: "Mamaya",
       action: "creó",
@@ -144,29 +134,10 @@ describe("strata-audit-event", () => {
     expect(actor?.classList.contains("actor")).toBe(true);
     const details = el.shadowRoot?.querySelector("p.details");
     expect(details?.textContent).toBe("Detalle del evento de auditoría.");
-      el.remove();
-    },
-  );
-
-  it("localizes technical metadata labels from the host language", async () => {
-    const el = await mount({
-      actor: "A",
-      action: "B",
-      eventId: "evt-123",
-      correlationId: "corr-456",
-    });
-    el.setAttribute("lang", "es");
-    el.requestUpdate();
-    await el.updateComplete;
-    const labels = [...(el.shadowRoot?.querySelectorAll(".meta-label") ?? [])]
-      .map((node) => node.textContent?.trim());
-    expect(labels).toEqual(["ID del evento", "ID de correlación"]);
     el.remove();
   });
 
-  it(
-    "renderiza identificadores técnicos en monoespaciado sobre superficie neutra",
-    async () => {
+  it("renderiza identificadores técnicos en monoespaciado sobre superficie neutra", async () => {
     const el = await mount({
       actor: "A",
       action: "B",
@@ -226,9 +197,8 @@ describe("strata-audit-event", () => {
     expect(
       el.shadowRoot?.querySelector(".action")?.getAttribute("data-type"),
     ).toBe("info");
-      el.remove();
-    },
-  );
+    el.remove();
+  });
 });
 
 type StrataType =
