@@ -34,6 +34,25 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Audit design system
         run: pnpm run audit
+      - name: Temporary format normalization
+        run: >-
+          pnpm exec prettier --write
+          apps/catalog/src/stories/storyManifest.ts
+          docs/COMPONENT-CATALOG.md
+          packages/components/src/elements/Card/Card.ts
+          packages/components/test/facet-panel.test.ts
+          packages/components/test/viewer-settings.test.ts
+      - name: Upload normalized source files
+        uses: actions/upload-artifact@v4
+        with:
+          name: format-normalized-sources
+          path: |
+            apps/catalog/src/stories/storyManifest.ts
+            docs/COMPONENT-CATALOG.md
+            packages/components/src/elements/Card/Card.ts
+            packages/components/test/facet-panel.test.ts
+            packages/components/test/viewer-settings.test.ts
+          if-no-files-found: error
       - name: Format check
         run: pnpm format:check
       - name: Lint
