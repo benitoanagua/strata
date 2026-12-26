@@ -35,13 +35,12 @@
   transition: none;
 }
 
-/* Every slide fills the viewport. The background image is supplied by the
-   consumer's inline style (background-image) and rendered by the ::before
-   pseudo-element so that image treatments (monochrome) never affect the
-   editorial content or controls. When no image is supplied the semantic
-   fallback surface on the article shows through. */
+/* Every slide fills the viewport. Slotted slide content is layered above
+   the image treatment and receives a consistent editorial layout. */
 .track ::slotted(article) {
   position: relative;
+  display: flex;
+  flex-direction: column;
   flex: 0 0 100%;
   width: 100%;
   height: 100%;
@@ -111,13 +110,41 @@
   inset: 0;
   z-index: 1;
   background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    transparent 30%,
-    color-mix(in srgb, var(--strata-color-overlay) 0.45, transparent) 70%,
-    color-mix(in srgb, var(--strata-color-overlay) 0.65, transparent) 100%
+    180deg,
+    rgb(12 14 16 / 0.06) 0%,
+    rgb(12 14 16 / 0.16) 34%,
+    rgb(12 14 16 / 0.58) 72%,
+    rgb(12 14 16 / 0.82) 100%
   );
   pointer-events: none;
+}
+
+/* Text sits on a reliable darkened image field in both STRATA themes.
+   The photo treatment stays isolated to ::before; editorial text is never
+   filtered and keeps high contrast even when the host theme is light. */
+.track ::slotted(.slide-eyebrow),
+.track ::slotted(.slide-heading),
+.track ::slotted(.slide-description) {
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
+}
+
+.track ::slotted(.slide-eyebrow) {
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.track ::slotted(.slide-heading) {
+  max-width: 18ch;
+  font-weight: 600;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.track ::slotted(.slide-description) {
+  max-width: min(58ch, 78%);
+  line-height: 1.5;
+  opacity: 0.96;
 }
 
 .track ::slotted(.slide-eyebrow) {
@@ -192,12 +219,9 @@
   margin: 0;
   border: 0;
   border-radius: calc(var(--strata-radius-small) / 2);
-  background: color-mix(
-    in srgb,
-    var(--strata-color-text-primary) 0.3,
-    transparent
-  );
-  opacity: 0.6;
+  background: rgb(255 255 255 / 0.72);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.45);
+  opacity: 1;
   cursor: pointer;
   transition:
     background-color var(--strata-motion-fast) var(--strata-ease-standard),
@@ -206,8 +230,9 @@
 
 .progress__item[data-active] {
   background: var(--strata-color-accent-link);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.8), 0 1px 4px rgb(0 0 0 / 0.55);
   opacity: 1;
-  transform: scale(1, 1.4);
+  transform: scale(1, 1.5);
 }
 
 .progress__item:focus-visible {
@@ -246,7 +271,8 @@
   border: 0;
   border-radius: var(--strata-radius-small);
   background: transparent;
-  color: var(--strata-color-text-primary);
+  color: #fff;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.55));
   cursor: pointer;
   transition:
     background-color var(--strata-motion-fast) var(--strata-ease-standard),
