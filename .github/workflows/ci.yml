@@ -34,6 +34,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Audit design system
         run: pnpm run audit
+      - name: Print canonical AuthCard test formatting
+        run: pnpm exec prettier packages/components/test/auth-card.test.ts
       - name: Format check
         run: pnpm format:check
       - name: Lint
