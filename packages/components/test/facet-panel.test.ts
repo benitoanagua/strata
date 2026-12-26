@@ -11,7 +11,7 @@ type FacetPanelElement = HTMLElement & {
   updateComplete: Promise<unknown>;
 };
 
-async function mount() {
+async function mount(): Promise<FacetPanelElement> {
   const panel = document.createElement(
     "strata-facet-panel",
   ) as FacetPanelElement;
@@ -62,22 +62,22 @@ describe("strata-facet-panel", () => {
   it(
     "emits exactly one aggregate change for each checkbox interaction",
     async () => {
-    const panel = await mount();
-    const changes = vi.fn();
-    panel.addEventListener("strata-change", changes);
-    const checkbox = panel.shadowRoot?.querySelector(
-      "strata-checkbox",
-    ) as HTMLElement & { updateComplete: Promise<unknown> };
-    checkbox.shadowRoot?.querySelector<HTMLInputElement>("input")?.click();
-    await checkbox.updateComplete;
-    await panel.updateComplete;
+      const panel = await mount();
+      const changes = vi.fn();
+      panel.addEventListener("strata-change", changes);
+      const checkbox = panel.shadowRoot?.querySelector(
+        "strata-checkbox",
+      ) as HTMLElement & { updateComplete: Promise<unknown> };
+      checkbox.shadowRoot?.querySelector<HTMLInputElement>("input")?.click();
+      await checkbox.updateComplete;
+      await panel.updateComplete;
 
-    expect(changes).toHaveBeenCalledTimes(1);
-    expect((changes.mock.calls[0][0] as CustomEvent).detail).toEqual({
-      facet: "status",
-      value: "draft",
-      selected: { status: ["draft"] },
-    });
+      expect(changes).toHaveBeenCalledTimes(1);
+      expect((changes.mock.calls[0][0] as CustomEvent).detail).toEqual({
+        facet: "status",
+        value: "draft",
+        selected: { status: ["draft"] },
+      });
       expect(panel.selected.status).toEqual(["draft"]);
       panel.remove();
     },
@@ -86,26 +86,28 @@ describe("strata-facet-panel", () => {
   it(
     "supports toggling multiple values and removing a selected value",
     async () => {
-    const panel = await mount();
-    const checkbox = (value: string) =>
-      [...(panel.shadowRoot?.querySelectorAll("strata-checkbox") ?? [])].find(
-        (item) => item.getAttribute("value") === value,
-      ) as HTMLElement & { updateComplete: Promise<unknown> };
+      const panel = await mount();
+      const checkbox = (value: string) =>
+        [
+          ...(panel.shadowRoot?.querySelectorAll("strata-checkbox") ?? []),
+        ].find((item) => item.getAttribute("value") === value) as HTMLElement & {
+          updateComplete: Promise<unknown>;
+        };
 
-    for (const value of ["draft", "published"]) {
-      checkbox(value)
-        .shadowRoot?.querySelector<HTMLInputElement>("input")
-        ?.click();
-      await checkbox(value).updateComplete;
-      await panel.updateComplete;
-    }
+      for (const value of ["draft", "published"]) {
+        checkbox(value)
+          .shadowRoot?.querySelector<HTMLInputElement>("input")
+          ?.click();
+        await checkbox(value).updateComplete;
+        await panel.updateComplete;
+      }
       expect(panel.selected.status).toEqual(["draft", "published"]);
 
-    checkbox("draft")
-      .shadowRoot?.querySelector<HTMLInputElement>("input")
-      ?.click();
-    await checkbox("draft").updateComplete;
-    await panel.updateComplete;
+      checkbox("draft")
+        .shadowRoot?.querySelector<HTMLInputElement>("input")
+        ?.click();
+      await checkbox("draft").updateComplete;
+      await panel.updateComplete;
       expect(panel.selected.status).toEqual(["published"]);
       panel.remove();
     },
