@@ -35,6 +35,7 @@ export class StrataCard extends BaseClass {
   /** Images default to grayscale for the editorial monochrome system. */
   @property({ type: Boolean }) monochrome = true;
   @property({ type: String, attribute: "feature-image" }) feature_image = "";
+  @property({ type: String, attribute: "image-alt" }) image_alt = "";
   @property({ type: String, attribute: "tag-name" }) tag_name = "";
   @property({ type: String, attribute: "tag-url" }) tag_url = "";
   @property({ type: String, attribute: "author-name" }) author_name = "";
@@ -173,7 +174,7 @@ export class StrataCard extends BaseClass {
       ? html`
           <img
             src=${featureImage}
-            alt=${this.title}
+            alt=${this.image_alt || this.title}
             class=${this.monochrome
               ? `${this.getImageClasses()} strata-card__image--monochrome`
               : this.getImageClasses()}
