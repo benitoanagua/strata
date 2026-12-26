@@ -132,9 +132,11 @@ function composedContains(ancestor: Element, node: Element): boolean {
   let current: Node | null = node;
   while (current) {
     if (current === ancestor) return true;
-    const root = current.getRootNode();
     current =
-      root instanceof ShadowRoot ? root.host : (current.parentNode ?? null);
+      current.parentNode ??
+      (current.getRootNode() instanceof ShadowRoot
+        ? (current.getRootNode() as ShadowRoot).host
+        : null);
   }
   return false;
 }
