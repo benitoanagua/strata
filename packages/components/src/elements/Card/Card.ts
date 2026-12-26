@@ -170,7 +170,7 @@ export class StrataCard extends BaseClass {
       <div class="${this.getCardClasses()}">
         <div class="strata-card__container ${this.getFlexClass()}">
           ${
-            this.feature_image
+            featureImage
               ? html`
                   <figure class="strata-card__figure ${this.getFigureClass()}">
                     ${url ? html`<a href="${url}">` : ""}
