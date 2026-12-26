@@ -179,6 +179,30 @@ describe("Carousel", () => {
     el.remove();
   });
 
+  it("makes loop clones inert and removes duplicate descendant IDs", async () => {
+    const el = await mount(
+      "strata-carousel",
+      { loop: "", "min-item-width": "200" },
+      '<article id="card-one"><a id="link-one" href="/one">One</a></article>' +
+        '<article id="card-two"><button id="button-two">Two</button></article>',
+    );
+    const clones = [
+      ...(el.shadowRoot?.querySelectorAll<HTMLElement>("[data-clone]") ?? []),
+    ];
+    expect(clones).toHaveLength(2);
+    for (const clone of clones) {
+      expect(clone.hasAttribute("inert")).toBe(true);
+      expect(clone.getAttribute("aria-hidden")).toBe("true");
+      expect(clone.id).toBe("");
+      expect(clone.querySelector("[id]")).toBeNull();
+      const focusable = clone.querySelector<HTMLElement>(
+        "a[href], button, input, select, textarea, [tabindex]",
+      );
+      expect(focusable?.getAttribute("tabindex")).toBe("-1");
+    }
+    el.remove();
+  });
+
   it("loops from last to first when loop is enabled", async () => {
     const el = await mount(
       "strata-carousel",
