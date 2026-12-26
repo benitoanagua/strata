@@ -90,7 +90,14 @@
   function onViewerChange(event: Event) {
     const value = (event as CustomEvent<{ value: ViewerSettingsValue }>)
       .detail?.value;
-    if (value) prefs = { ...prefs, ...value };
+    if (
+      !value ||
+      !["system", "light", "dark"].includes(value.theme) ||
+      !["auto", "light", "dark", "grid"].includes(value.surface) ||
+      !["desktop", "tablet", "mobile"].includes(value.viewport) ||
+      !["system", "reduced"].includes(value.motion)
+    ) return;
+    prefs = { ...prefs, ...value };
   }
 
   const foundationPalettes = [
