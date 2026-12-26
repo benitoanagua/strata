@@ -252,9 +252,9 @@ export class StrataCarousel extends LitElement {
   private createLoopClone(item: HTMLElement): HTMLElement {
     const clone = item.cloneNode(true) as HTMLElement;
     clone.removeAttribute("id");
-    clone.querySelectorAll("[id]").forEach((element) =>
-      element.removeAttribute("id"),
-    );
+    clone.querySelectorAll("[id]").forEach((element) => {
+      element.removeAttribute("id");
+    });
     clone.setAttribute("aria-hidden", "true");
     clone.setAttribute("tabindex", "-1");
     clone.setAttribute("inert", "");
