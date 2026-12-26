@@ -13,9 +13,7 @@ registerStrataIcons();
 
 export { StrataQuote } from "./elements/Quote/Quote.js";
 
-export const STRATA_MEDIA_TAGS = [
-  "strata-quote",
-] as const;
+export const STRATA_MEDIA_TAGS = ["strata-quote"] as const;
 
 export type {
   StrataComponentName,
