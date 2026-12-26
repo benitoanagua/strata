@@ -12,11 +12,11 @@ Every catalog entry must declare exactly one consumer profile:
 
 The classification describes packaging and responsibility, not whether a component is supported by the library. The root entry remains available for backwards compatibility. The `./wiki` and `./media` subpath exports are verified against the canonical profile catalog; Extras are imported individually rather than through a combined bundle.
 
-| Profile | Current count | Scope | Recommendation |
-| ------- | ------------: | ----- | -------------- |
-| wiki | 89 | Article, navigation, forms, data, search, review, audit and app shell | Recommended for MamayaWiki |
-| media | 1 | Quote | Opt in when required |
-| extra | 12 | Optional presentation and catalog widgets | Import only the individual Extras the host needs |
+| Profile | Current count | Scope                                                                 | Recommendation                                   |
+| ------- | ------------: | --------------------------------------------------------------------- | ------------------------------------------------ |
+| wiki    | 89            | Article, navigation, forms, data, search, review, audit and app shell | Recommended for MamayaWiki                       |
+| media   | 1             | Quote                                                                 | Opt in when required                             |
+| extra   | 12            | Optional presentation and catalog widgets                            | Import only the individual Extras the host needs |
 
 ## Actions
 
