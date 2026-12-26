@@ -8,7 +8,7 @@ on:
 
 # Permisos mínimos por defecto; el job Release pide los suyos.
 permissions:
-  contents: read
+  contents: write
 
 # En main no se cancela: un run nuevo no debe matar un Release a medio publicar.
 concurrency:
@@ -42,6 +42,15 @@ jobs:
           packages/components/src/elements/Card/Card.ts
           packages/components/test/facet-panel.test.ts
           packages/components/test/viewer-settings.test.ts
+      - name: Persist normalized source formatting
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/catalog/src/stories/storyManifest.ts docs/COMPONENT-CATALOG.md packages/components/src/elements/Card/Card.ts packages/components/test/facet-panel.test.ts packages/components/test/viewer-settings.test.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "style: normalize Prettier formatting"
+            git push
+          fi
       - name: Upload normalized source files
         uses: actions/upload-artifact@v4
         with:
