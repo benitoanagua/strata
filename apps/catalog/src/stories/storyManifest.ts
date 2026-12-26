@@ -7,6 +7,7 @@ export type StoryGroup =
   | "States"
   | "Composition"
   | "Responsive"
+  | "Navigation"
   | "Formats"
   | "Interaction"
   | "Integration";
@@ -41,6 +42,9 @@ export interface CatalogStory {
 export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
   modal: ["size", "position", "variant", "animation"],
   alert: ["mode", "placement"],
+  // Navigation variants are authored as curated stories with a shared,
+  // comparable fixture instead of a per-option matrix.
+  carousel: ["navigation"],
   // Popover quick-view cards mount the real closed trigger; an "Open · On"
   // thumbnail would float an open panel over the gallery.
   popover: ["open"],
@@ -91,6 +95,35 @@ const story = (
   group: StoryGroup,
   args: Record<string, ControlValue>,
 ): CatalogStory => ({ id, title, group, args });
+
+/**
+ * Navigation variants share one identical six-item fixture (two items fit
+ * per view at this width) so the difference between the configurations is
+ * the navigation itself, never the content.
+ */
+const navigationArticles = () =>
+  `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 1</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Mapas departamentales del archivo histórico.</p></article>` +
+  `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 2</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Serie histórica de hojas relevadas entre 1962 y 1978.</p></article>` +
+  `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 3</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Especificaciones técnicas para series cartográficas digitales.</p></article>` +
+  `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 4</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Cartografía participativa en comunidades altoandinas.</p></article>` +
+  `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 5</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Tesis doctoral: metodología y límites de la escala local.</p></article>` +
+  `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Mapa 6</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Resolución INAC-041 y normativa de publicación de series.</p></article>`;
+
+const navigationStory = (
+  id: string,
+  title: string,
+  navigation: "none" | "arrows" | "dots" | "arrows-dots",
+): CatalogStory => ({
+  id,
+  title,
+  group: "Navigation" as StoryGroup,
+  args: { navigation, gap: "small" },
+  wide: true,
+  previewHtml:
+    `<strata-carousel navigation="${navigation}" gap="medium">` +
+    navigationArticles() +
+    `</strata-carousel>`,
+});
 
 /**
  * Curated stories document useful combinations that cannot be inferred from a
@@ -1238,6 +1271,21 @@ const curated: Record<string, CatalogStory[]> = {
         `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Deriva documental</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">López, P. y Ríos, A. (2025). Revista Andina.</p></article>` +
         `</strata-carousel></div>`,
     },
+    // Layout — Desktop items: two items fit per view at desktop width.
+    {
+      id: "desktop-items-2",
+      title: "Desktop items · 2",
+      group: "Responsive" as StoryGroup,
+      args: { minItemWidth: 340 },
+      wide: true,
+      slotHtml:
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Uno</h3></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Dos</h3></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Tres</h3></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Cuatro</h3></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Cinco</h3></article>` +
+        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Seis</h3></article>`,
+    },
     // Layout — Expanded composition: multiple cards in a clear sequence.
     {
       id: "expanded-composition",
@@ -1309,20 +1357,18 @@ const curated: Record<string, CatalogStory[]> = {
         `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Conclusión</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Las fuentes convergen en la misma recomendación operativa para el equipo editorial.</p></article>` +
         `</strata-carousel></div>`,
     },
-    // Navigation — Dots navigation: position indicators for direct access.
-    {
-      id: "dots-navigation",
-      title: "Dots navigation",
-      group: "Composition" as StoryGroup,
-      args: { navigation: "dots" },
-      wide: true,
-      previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-carousel navigation="dots" gap="medium">` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Sección A</h3></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Sección B</h3></article>` +
-        `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0;font:var(--strata-type-title-medium) var(--strata-font-serif)">Sección C</h3></article>` +
-        `</strata-carousel></div>`,
-    },
+    // Navigation · none — pure scroll track without any controls.
+    navigationStory("navigation-none", "Navigation · none", "none"),
+    // Navigation · dots — centered dot indicators only, no arrows.
+    navigationStory("navigation-dots", "Navigation · dots", "dots"),
+    // Navigation · arrows — previous arrow and next arrow, no indicators.
+    navigationStory("navigation-arrows", "Navigation · arrows", "arrows"),
+    // Navigation · arrows-dots — previous arrow, centered indicators, next arrow.
+    navigationStory(
+      "navigation-arrows-dots",
+      "Navigation · arrows-dots",
+      "arrows-dots",
+    ),
     // Navigation — Keyboard navigation: arrows move between cards.
     {
       id: "keyboard-navigation",

@@ -471,7 +471,9 @@ describe("strata-carousel", () => {
     await el.updateComplete;
     const arrows = el.shadowRoot?.querySelectorAll(".strata-carousel__arrow");
     expect(arrows?.length).toBe(2);
-    expect(arrows?.[0].getAttribute("aria-label")).toMatch(/Previous items/);
+    expect((arrows?.[0] as HTMLElement & { label: string }).label).toMatch(
+      /Previous items/,
+    );
     const dots = el.shadowRoot?.querySelectorAll(".strata-carousel__dot");
     expect(dots?.length).toBeGreaterThan(0);
     const changes: number[] = [];

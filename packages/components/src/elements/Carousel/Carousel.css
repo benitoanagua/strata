@@ -74,86 +74,41 @@
   scroll-snap-stop: always;
 }
 
-/* ── Navigation ── separated from the track, never overlaps content ── */
+/* ── Navigation region ── below the viewport, separated from the track and
+     never overlapping content. One flex row: previous · indicators · next.
+     Controls that are not rendered are absent from the DOM, so no empty
+     space is reserved for them. ───────────────────────────────────────── */
 .controls {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--strata-space-4);
-  min-height: 2.5rem;
   margin-top: var(--strata-space-4);
+  min-height: var(--strata-control-height-medium);
 }
 
-.counter {
-  color: var(--strata-color-text-secondary);
-  font: var(--strata-type-label-medium) var(--strata-font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.counter span {
-  padding-inline: var(--strata-space-1);
-  color: var(--strata-color-border-strong);
-}
-
-.arrows {
-  display: flex;
-  gap: var(--strata-space-2);
-  margin-inline-start: auto;
-}
-
-.arrows button {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid var(--strata-color-border-subtle);
-  border-radius: var(--strata-radius-small);
-  background: var(--strata-color-surface-page);
-  color: var(--strata-color-text-primary);
-  font: inherit;
-  font-size: 1.15rem;
-  cursor: pointer;
-  transition:
-    background-color var(--strata-motion-fast) var(--strata-ease-standard),
-    border-color var(--strata-motion-fast) var(--strata-ease-standard);
-}
-
-.arrows button iconify-icon {
-  font-size: 1em;
-  width: 1em;
-  height: 1em;
-  display: inline-block;
-}
-
-.arrows button:hover:not(:disabled) {
-  border-color: var(--strata-color-border-strong);
-  background: var(--strata-color-surface-hover);
-}
-
-.arrows button:disabled {
-  opacity: 0.32;
-  cursor: not-allowed;
-}
-
-.arrows button:focus-visible,
-.strata-carousel__dot:focus-visible {
-  outline: 2px solid var(--strata-color-focus-ring);
-  outline-offset: 3px;
-}
-
+/* Dots-only: the indicators are the only child, so they center themselves
+   independently in the region. arrows-dots: they flex between the arrows on
+   the same horizontal axis. arrows-only: the two arrows sit at the ends. */
 .dots {
+  flex: 1;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--strata-space-2);
 }
 
 .strata-carousel__dot {
+  /* content-box keeps the mark at 8 × 8 px while padding builds an
+     adequate hit area (≈ 24 × 24 px) around it. */
+  box-sizing: content-box;
   width: 0.5rem;
   height: 0.5rem;
-  flex: 0 0 0.5rem;
-  padding: 0;
+  padding: var(--strata-space-2);
+  margin: 0;
   border: 0;
   border-radius: 0;
+  background-clip: content-box;
   background: var(--strata-color-border-strong);
   opacity: 0.55;
   cursor: pointer;
@@ -164,15 +119,32 @@
   opacity: 1;
 }
 
+.strata-carousel__dot:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 3px;
+}
+
+/* Arrow navigation reuses strata-icon-button: neutral treatment with every
+   interactive state (hover, focus and disabled) provided by the existing
+   control, so no independent visual language is invented. */
+.strata-carousel__arrow {
+  display: inline-block;
+}
+
 /* ── Container-query composition ────────────────────────────────────── */
 
-/* Compact: one primary card fills the width, next item partially visible. */
+/* Compact: one primary card fills the width, next item partially visible.
+   Keep controls accessible and prevent overflow in narrow containers. */
 @container strata-carousel (max-width: 479px) {
   .carousel {
     --item-min-width: 100%;
   }
   .controls {
     margin-top: var(--strata-space-3);
+    gap: var(--strata-space-2);
+  }
+  .dots {
+    gap: var(--strata-space-1);
   }
 }
 
@@ -187,11 +159,5 @@
 @container strata-carousel (min-width: 800px) {
   .carousel {
     --item-min-width: 28%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .arrows button {
-    transition: none;
   }
 }

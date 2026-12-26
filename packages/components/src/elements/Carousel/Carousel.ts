@@ -3,6 +3,10 @@ import { customElement, property, query, state } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Carousel.css?inline";
 import { strataTranslate } from "../../i18n.js";
+// Arrow navigation reuses the existing STRATA IconButton so the controls
+// share the official look and every interactive state (hover, focus and
+// disabled) instead of inventing an independent visual language.
+import "../IconButton/IconButton.js";
 import type {
   CarouselChangeSource,
   CarouselChangeEvent,
@@ -500,34 +504,14 @@ export class StrataCarousel extends LitElement {
     return html`<div class="controls">
       ${
         showArrows
-          ? html`<div class="arrows">
-              <button
-                type="button"
-                class="strata-carousel__arrow"
-                aria-label=${strataTranslate(this, "media.previousItems")}
-                ?disabled=${this.disabled || (!this.loop && this.index === 0)}
-                @click=${this.previous}
-              >
-                <iconify-icon
-                  class="strata-carousel__arrow-icon"
-                  icon="carbon:arrow-left"
-                  aria-hidden="true"
-                ></iconify-icon>
-              </button>
-              <button
-                type="button"
-                class="strata-carousel__arrow"
-                aria-label=${strataTranslate(this, "media.nextItems")}
-                ?disabled=${this.disabled || (!this.loop && this.index === this.maxIndex)}
-                @click=${this.next}
-              >
-                <iconify-icon
-                  class="strata-carousel__arrow-icon"
-                  icon="carbon:arrow-right"
-                  aria-hidden="true"
-                ></iconify-icon>
-              </button>
-            </div>`
+          ? html`<strata-icon-button
+              size="small"
+              class="strata-carousel__arrow"
+              label=${strataTranslate(this, "media.previousItems")}
+              icon="carbon:arrow-left"
+              ?disabled=${this.disabled || (!this.loop && this.index === 0)}
+              @click=${this.previous}
+            ></strata-icon-button>`
           : html``
       }
       ${
@@ -544,6 +528,7 @@ export class StrataCarousel extends LitElement {
                     type="button"
                     class="strata-carousel__dot"
                     ?data-active=${position === this.index}
+                    ?disabled=${this.disabled}
                     aria-label=${strataTranslate(this, "media.goToGroup", {
                       index: position + 1,
                     })}
@@ -554,6 +539,18 @@ export class StrataCarousel extends LitElement {
                 `,
               )}
             </div>`
+          : html``
+      }
+      ${
+        showArrows
+          ? html`<strata-icon-button
+              size="small"
+              class="strata-carousel__arrow"
+              label=${strataTranslate(this, "media.nextItems")}
+              icon="carbon:arrow-right"
+              ?disabled=${this.disabled || (!this.loop && this.index === this.maxIndex)}
+              @click=${this.next}
+            ></strata-icon-button>`
           : html``
       }
     </div>`;

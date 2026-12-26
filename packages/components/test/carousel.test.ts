@@ -32,6 +32,21 @@ function gapOf(el: El) {
     : "";
 }
 
+/** Finds an arrow icon button by its accessible label. The label is a
+ *  property (not a reflected attribute) on strata-icon-button. */
+function arrowOf(
+  el: El,
+  name: "Previous items" | "Next items",
+): HTMLElement | null {
+  const buttons = el.shadowRoot?.querySelectorAll("strata-icon-button");
+  if (!buttons) return null;
+  for (const b of buttons) {
+    if ((b as HTMLElement & { label: string }).label === name)
+      return b as HTMLElement;
+  }
+  return null;
+}
+
 describe("Carousel", () => {
   it("applies gap variants as track spacing", async () => {
     const el = await mount(
@@ -108,11 +123,8 @@ describe("Carousel", () => {
       const detail = (event as CustomEvent).detail;
       changes.push({ index: detail.index, source: detail.source });
     });
-    el.shadowRoot
-      ?.querySelector<HTMLButtonElement>(
-        ".strata-carousel__arrow[aria-label='Next items']",
-      )
-      ?.click();
+    const arrowNext = arrowOf(el, "Next items");
+    arrowNext?.click();
     el.remove();
     expect(changes.length).toBeGreaterThan(0);
     expect(changes[0].source).toBe("next");
@@ -124,9 +136,7 @@ describe("Carousel", () => {
       { "min-item-width": "200" },
       "<article>One</article><article>Two</article><article>Three</article>",
     );
-    const arrowNext = el.shadowRoot?.querySelector<HTMLButtonElement>(
-      ".strata-carousel__arrow[aria-label='Next items']",
-    );
+    const arrowNext = arrowOf(el, "Next items");
     const changes: Array<{ index: number }> = [];
     el.addEventListener("strata-carousel-change", (event) => {
       changes.push({ index: (event as CustomEvent).detail.index });
@@ -145,11 +155,13 @@ describe("Carousel", () => {
       { disabled: "", "min-item-width": "200" },
       "<article>One</article><article>Two</article>",
     );
-    const arrows = el.shadowRoot?.querySelectorAll<HTMLButtonElement>(
-      ".strata-carousel__arrow",
+    const arrows = el.shadowRoot?.querySelectorAll("strata-icon-button");
+    expect((arrows?.[0] as HTMLElement & { disabled: boolean })?.disabled).toBe(
+      true,
     );
-    expect(arrows?.[0].disabled).toBe(true);
-    expect(arrows?.[1].disabled).toBe(true);
+    expect((arrows?.[1] as HTMLElement & { disabled: boolean })?.disabled).toBe(
+      true,
+    );
     el.remove();
   });
 
@@ -173,9 +185,7 @@ describe("Carousel", () => {
       { loop: "", "min-item-width": "200" },
       "<article>One</article><article>Two</article><article>Three</article>",
     );
-    const arrowNext = el.shadowRoot?.querySelector<HTMLButtonElement>(
-      ".strata-carousel__arrow[aria-label='Next items']",
-    );
+    const arrowNext = arrowOf(el, "Next items");
     const sources: Array<string> = [];
     el.addEventListener("strata-carousel-change", (event) => {
       sources.push((event as CustomEvent).detail.source);
@@ -192,9 +202,7 @@ describe("Carousel", () => {
       { loop: "", "min-item-width": "200" },
       "<article>One</article><article>Two</article><article>Three</article>",
     );
-    const arrowPrev = el.shadowRoot?.querySelector<HTMLButtonElement>(
-      ".strata-carousel__arrow[aria-label='Previous items']",
-    );
+    const arrowPrev = arrowOf(el, "Previous items");
     const sources: Array<string> = [];
     el.addEventListener("strata-carousel-change", (event) => {
       sources.push((event as CustomEvent).detail.source);
@@ -236,9 +244,7 @@ describe("Carousel", () => {
       { loop: "", "min-item-width": "200" },
       "<article>One</article><article>Two</article><article>Three</article>",
     );
-    const arrowNext = el.shadowRoot?.querySelector<HTMLButtonElement>(
-      ".strata-carousel__arrow[aria-label='Next items']",
-    );
+    const arrowNext = arrowOf(el, "Next items");
     const indexes: Array<number> = [];
     el.addEventListener("strata-carousel-change", (event) => {
       indexes.push((event as CustomEvent).detail.index);
