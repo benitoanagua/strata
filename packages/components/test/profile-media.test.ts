@@ -10,7 +10,15 @@ describe("strata media profile entry point", () => {
   });
 
   it("does not register wiki-profile elements", () => {
-    for (const tag of ["strata-button", "strata-text-field", "strata-diff"]) {
+    for (const tag of [
+      "strata-button",
+      "strata-text-field",
+      "strata-diff",
+      "strata-sticky",
+      "strata-ticker",
+      "strata-ranked-list",
+      "strata-gallery",
+    ]) {
       expect(customElements.get(tag), tag).toBeUndefined();
     }
   });
