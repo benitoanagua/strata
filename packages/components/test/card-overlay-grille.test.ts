@@ -43,7 +43,7 @@ describe("strata-card contract", () => {
       updateComplete: Promise<unknown>;
     };
     card.title = "Unsafe URL";
-    card.url = "java\\nscript:alert(1)";
+    card.url = "java\nscript:alert(1)";
     card.feature_image = "data:text/html,<script>alert(1)</script>";
     await card.updateComplete;
     expect(card.querySelector("a.strata-card__title-link")).toBeNull();
