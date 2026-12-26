@@ -274,7 +274,7 @@ export class StrataAuditEvent extends StrataElement {
       ${
         this.eventId
           ? html`<div class="technical">
-              <span class="meta-label">Event ID</span
+              <span class="meta-label">${this.t("audit.eventId")}</span
               ><code>${this.eventId}</code>
             </div>`
           : nothing
@@ -282,7 +282,7 @@ export class StrataAuditEvent extends StrataElement {
       ${
         this.correlationId
           ? html`<div class="technical">
-              <span class="meta-label">Correlation ID</span
+              <span class="meta-label">${this.t("audit.correlationId")}</span
               ><code>${this.correlationId}</code>
             </div>`
           : nothing
