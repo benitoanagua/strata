@@ -10,9 +10,7 @@ type AuthCardElement = HTMLElement & {
 async function mount(
   props: Partial<Pick<AuthCardElement, "title" | "description">> = {},
 ): Promise<AuthCardElement> {
-  const element = document.createElement(
-    "strata-auth-card",
-  ) as AuthCardElement;
+  const element = document.createElement("strata-auth-card") as AuthCardElement;
   Object.assign(element, props);
   document.body.append(element);
   await element.updateComplete;
