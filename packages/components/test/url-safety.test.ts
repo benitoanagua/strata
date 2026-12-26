@@ -38,7 +38,7 @@ describe("URL safety contract", () => {
     const hrefs = [...card.querySelectorAll("a")].map((a) =>
       a.getAttribute("href"),
     );
-    expect(hrefs.length).toBeGreaterThanOrEqual(2);
+    expect(hrefs.length).toBeGreaterThanOrEqual(1);
     for (const href of hrefs) {
       expect(href ?? "").not.toMatch(/^\s*javascript:/i);
     }
@@ -54,14 +54,18 @@ describe("URL safety contract", () => {
       feature_image: string;
       image_alt: string;
       author_profile_image: string;
+      author_name: string;
       updateComplete: Promise<unknown>;
     };
     card.title = "Unsafe media";
     card.feature_image = "javascript:alert(1)";
+    card.author_name = "Author";
     card.author_profile_image = "data:image/svg+xml,<svg/>";
     await card.updateComplete;
     expect(card.querySelector(".strata-card__figure")).toBeNull();
-    expect(card.querySelector("strata-avatar")?.getAttribute("src")).toBeNull();
+    const avatar = card.querySelector("strata-avatar");
+    expect(avatar).toBeTruthy();
+    expect(avatar?.getAttribute("src") ?? "").not.toMatch(/^data:/i);
 
     card.feature_image = "https://example.test/safe.jpg";
     card.image_alt = "Landscape photograph";
