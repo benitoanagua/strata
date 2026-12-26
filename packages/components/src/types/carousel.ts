@@ -1,6 +1,6 @@
 export type CarouselGap = "0" | "small" | "medium" | "large";
 
-export type CarouselNavigation = "none" | "arrows" | "dots" | "arrows-dots";
+export type CarouselNavigation = "none" | "dots" | "arrows-dots";
 
 export type CarouselChangeSource =
   "next" | "previous" | "scroll" | "dot" | "arrows" | "refresh" | "autoplay";

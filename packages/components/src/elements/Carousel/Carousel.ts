@@ -48,8 +48,8 @@ export class StrataCarousel extends LitElement {
   @property({ type: Number }) maxItemWidth: number | null = null;
   /** Gap between adjacent cards. */
   @property({ type: String }) gap: CarouselGap = "medium";
-  /** Navigation controls: none / arrows / dots / arrows-dots. */
-  @property({ type: String }) navigation: CarouselNavigation = "arrows";
+  /** Navigation controls: none / dots / arrows-dots. */
+  @property({ type: String }) navigation: CarouselNavigation = "arrows-dots";
   /** When true, navigation wraps from last to first and back seamlessly. */
   @property({ type: Boolean }) loop = false;
   /** Auto-advance to the next card group. */
@@ -496,8 +496,7 @@ export class StrataCarousel extends LitElement {
   private renderNavigation() {
     if (this.navigation === "none" || !this.canMove()) return html``;
 
-    const showArrows =
-      this.navigation === "arrows" || this.navigation === "arrows-dots";
+    const showArrows = this.navigation === "arrows-dots";
     const showDots =
       this.navigation === "dots" || this.navigation === "arrows-dots";
 

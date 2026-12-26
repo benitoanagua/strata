@@ -175,7 +175,7 @@ test.describe("STRATA responsive layout", () => {
     expect(Math.abs(gap.distance)).toBeLessThanOrEqual(1);
   });
 
-  test("Carousel dot navigation uses square indicators", async ({ page }) => {
+  test("Carousel dot navigation uses circular indicators", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/#/carousel");
     const story = page
@@ -185,14 +185,34 @@ test.describe("STRATA responsive layout", () => {
     await story.locator(".quick-view-card-select").click();
 
     // Playwright's CSS engine pierces shadow DOM by default.
-    const dot = page
+    const dots = page
       .locator(".preview-stage > strata-carousel")
-      .locator(".strata-carousel__dot")
-      .first();
-    await expect(dot).toBeVisible();
-    await expect(dot).toHaveCSS("border-radius", "0px");
-    await expect(dot).toHaveCSS("width", "8px");
-    await expect(dot).toHaveCSS("height", "8px");
+      .locator(".strata-carousel__dot");
+    await expect(dots.first()).toBeVisible();
+    await expect(dots.nth(1)).toBeVisible();
+    const activeDot = dots.first();
+    const inactiveDot = dots.nth(1);
+    await expect(activeDot).toBeVisible();
+    await expect(inactiveDot).toBeVisible();
+    // The interactive button is 32 × 32 px; the visible mark is an
+    // 8 × 8 px circular indicator centered within it.
+    await expect(activeDot).toHaveCSS("border-radius", "50%");
+    await expect(activeDot).toHaveCSS("width", "32px");
+    await expect(activeDot).toHaveCSS("height", "32px");
+    const mark = await inactiveDot.evaluate((el) => {
+      const style = window.getComputedStyle(el, "::before");
+      return {
+        width: style.width,
+        height: style.height,
+        borderRadius: style.borderRadius,
+        backgroundColor: style.backgroundColor,
+        opacity: style.opacity,
+      };
+    });
+    expect(mark.width).toBe("8px");
+    expect(mark.height).toBe("8px");
+    expect(mark.borderRadius).toBe("50%");
+    expect(mark.opacity).toBe("0.55");
   });
 
   test("Slideshow keeps its ratio and adapts controls to its container", async ({

@@ -458,7 +458,7 @@ describe("strata-nav", () => {
 describe("strata-carousel", () => {
   it("renders labelled arrows and dots and navigates slides", async () => {
     const el = document.createElement("strata-carousel") as HTMLElement & {
-      navigation: "none" | "arrows" | "dots" | "arrows-dots";
+      navigation: "none" | "dots" | "arrows-dots";
       updateComplete: Promise<unknown>;
     };
     el.navigation = "arrows-dots";

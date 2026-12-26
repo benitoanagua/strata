@@ -1450,9 +1450,8 @@ const catalogEntries: CatalogEntrySeed[] = [
       select("gap", "Gap", "medium", ["0", "small", "medium", "large"], {
         desktop: 2,
       }),
-      select("navigation", "Navigation", "arrows", [
+      select("navigation", "Navigation", "arrows-dots", [
         "none",
-        "arrows",
         "dots",
         "arrows-dots",
       ]),

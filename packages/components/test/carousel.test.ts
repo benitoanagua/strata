@@ -218,7 +218,7 @@ describe("Carousel", () => {
   it("loop single item does not show navigation", async () => {
     const el = await mount(
       "strata-carousel",
-      { loop: "", navigation: "arrows", "min-item-width": "100" },
+      { loop: "", navigation: "arrows-dots", "min-item-width": "100" },
       "<article>One</article>",
     );
     expect(el.shadowRoot?.querySelector(".controls")).toBeNull();
