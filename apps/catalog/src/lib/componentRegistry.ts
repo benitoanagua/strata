@@ -1502,6 +1502,10 @@ const catalogEntries: CatalogEntrySeed[] = [
         "1 / 1",
       ]),
       select("fit", "Media fit", "cover", ["cover", "contain"]),
+      select("imageTreatment", "Image treatment", "monochrome", [
+        "monochrome",
+        "original",
+      ]),
       select("alignment", "Content alignment", "bottom-left", [
         "bottom-left",
         "center",

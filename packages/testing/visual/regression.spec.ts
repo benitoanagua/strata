@@ -245,14 +245,10 @@ test.describe("STRATA responsive layout", () => {
       await slideshow.updateComplete;
       await customElements.whenDefined("strata-icon-button");
       // Wait for the arrow controls to render inside the viewport.
-      let arrows = slideshow.shadowRoot?.querySelectorAll(
-        "strata-icon-button",
-      );
-      for (let i = 0; !arrows || arrows.length < 2 && i < 50; i++) {
+      let arrows = slideshow.shadowRoot?.querySelectorAll("strata-icon-button");
+      for (let i = 0; !arrows || (arrows.length < 2 && i < 50); i++) {
         await new Promise((resolve) => setTimeout(resolve, 50));
-        arrows = slideshow.shadowRoot?.querySelectorAll(
-          "strata-icon-button",
-        );
+        arrows = slideshow.shadowRoot?.querySelectorAll("strata-icon-button");
       }
       const arrow = arrows?.[1] as HTMLElement;
       const viewport = slideshow.shadowRoot?.querySelector(

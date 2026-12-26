@@ -36,8 +36,10 @@
 }
 
 /* Every slide fills the viewport. The background image is supplied by the
-   consumer's inline style (background-image) and covered by this rule. When
-   no image is supplied the semantic fallback surface shows through. */
+   consumer's inline style (background-image) and rendered by the ::before
+   pseudo-element so that image treatments (monochrome) never affect the
+   editorial content or controls. When no image is supplied the semantic
+   fallback surface on the article shows through. */
 .track ::slotted(article) {
   position: relative;
   flex: 0 0 100%;
@@ -47,9 +49,23 @@
   min-height: 0;
   box-sizing: border-box;
   overflow: hidden;
+  /* No background-image here — the consumer sets it inline and it is
+     inherited by the ::before image layer. */
+}
+
+.track ::slotted(article)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: inherit;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  /* The image treatment (monochrome) is applied here only, so headings,
+     descriptions, progress indicators, navigation arrows and playback
+     controls are never affected. */
+  filter: var(--strata-slideshow-image-filter, none);
 }
 
 .track ::slotted(img) {
@@ -87,18 +103,26 @@
 }
 
 /* ── Editorial content layer ─────────────────────────────────────────── */
+/* Overlay — strongest around the text region (bottom), fading naturally
+   toward the top so the image keeps its visual character. Darkens the
+   image enough for the editorial text to stay readable in both themes. */
 .track ::slotted(.slide-overlay) {
   position: absolute;
   inset: 0;
-  background: color-mix(
-    in srgb,
-    var(--strata-color-text-primary) 0.2,
-    transparent
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 30%,
+    color-mix(in srgb, var(--strata-color-overlay) 0.45, transparent) 70%,
+    color-mix(in srgb, var(--strata-color-overlay) 0.65, transparent) 100%
   );
   pointer-events: none;
 }
 
 .track ::slotted(.slide-eyebrow) {
+  position: relative;
+  z-index: 2;
   margin: 0;
   font: var(--strata-type-label-medium) var(--strata-font-sans);
   letter-spacing: var(--strata-type-label-medium-tracking);
@@ -107,12 +131,16 @@
 }
 
 .track ::slotted(.slide-heading) {
+  position: relative;
+  z-index: 2;
   margin: 0 0 var(--strata-space-2) 0;
   font: var(--strata-type-title-large) var(--strata-font-serif);
   color: var(--strata-color-text-primary);
 }
 
 .track ::slotted(.slide-description) {
+  position: relative;
+  z-index: 2;
   margin: 0;
   font: var(--strata-type-body-medium) var(--strata-font-serif);
   color: var(--strata-color-text-secondary);

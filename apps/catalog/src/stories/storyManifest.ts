@@ -1515,162 +1515,93 @@ const curated: Record<string, CatalogStory[]> = {
     },
   ],
   slideshow: [
-    // Slideshow · Navigation · none — no navigation elements, no reserved space.
-    slideshowStory("slideshow-navigation-none", "Navigation · None", "none"),
-    // Slideshow · Navigation · dots — centered indicators only, no arrows.
-    slideshowStory("slideshow-navigation-dots", "Navigation · Dots", "dots"),
-    // Slideshow · Navigation · arrows-dots — previous arrow, centered indicators, next arrow.
-    slideshowStory(
-      "slideshow-navigation-arrows-dots",
-      "Navigation · Arrows + Dots",
-      "arrows-dots",
-    ),
-    // Slideshow · Transitions · None — no animation between slides.
+    // Default — Editorial Slideshow: monochrome imagery, full-bleed images,
+    // top progress indicators, centered side arrows, playback icon, looped.
     {
-      id: "slideshow-transition-none",
-      title: "Slideshow · Transition · None",
-      group: "Transitions" as StoryGroup,
-      args: { transition: "none", navigation: "arrows-dots" },
-      wide: true,
-      previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow transition="none" navigation="arrows-dots" aspect-ratio="16 / 9">` +
-        slideshowSlides() +
-        `</strata-slideshow></div>`,
-    },
-    // Slideshow · Transitions · Fade — cross-fade between slides.
-    {
-      id: "slideshow-transition-fade",
-      title: "Slideshow · Transition · Fade",
-      group: "Transitions" as StoryGroup,
-      args: { transition: "fade", navigation: "arrows-dots" },
-      wide: true,
-      previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow transition="fade" navigation="arrows-dots" aspect-ratio="16 / 9">` +
-        slideshowSlides() +
-        `</strata-slideshow></div>`,
-    },
-    // Slideshow · Transitions · Slide — horizontal track translation.
-    {
-      id: "slideshow-transition-slide",
-      title: "Slideshow · Transition · Slide",
-      group: "Transitions" as StoryGroup,
-      args: { transition: "slide", navigation: "arrows-dots" },
-      wide: true,
-      previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow transition="slide" navigation="arrows-dots" aspect-ratio="16 / 9">` +
-        slideshowSlides() +
-        `</strata-slideshow></div>`,
-    },
-    // Slideshow · Responsive · Compact container (340px).
-    {
-      id: "slideshow-compact-container",
-      title: "Slideshow · Compact · 340px",
-      group: "Responsive" as StoryGroup,
-      args: { navigation: "arrows-dots" },
-      wide: true,
-      previewHtml:
-        `<div style="width:340px;max-width:100%;border:1px dashed var(--strata-color-border-subtle);padding:6px"><strata-slideshow navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
-        slideshowSlides() +
-        `</strata-slideshow></div>`,
-    },
-    // Slideshow · Responsive · Standard container (640px).
-    {
-      id: "slideshow-standard-container",
-      title: "Slideshow · Standard · 640px",
-      group: "Responsive" as StoryGroup,
-      args: { navigation: "arrows-dots" },
-      wide: true,
-      previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
-        slideshowSlides() +
-        `</strata-slideshow></div>`,
-    },
-    // Slideshow · Responsive · Expanded container (1200px).
-    {
-      id: "slideshow-expanded-container",
-      title: "Slideshow · Expanded · 1200px",
-      group: "Responsive" as StoryGroup,
-      args: { navigation: "arrows-dots" },
-      wide: true,
-      previewHtml:
-        `<div style="max-width:1200px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
-        slideshowSlides() +
-        `</strata-slideshow></div>`,
-    },
-    // Slideshow · Responsive · Nested narrow container inside a wide viewport.
-    {
-      id: "slideshow-nested-container",
-      title: "Slideshow · Nested · 340px",
-      group: "Responsive" as StoryGroup,
-      args: { navigation: "arrows-dots" },
-      wide: true,
-      previewHtml:
-        `<div style="max-width:1200px;padding:24px"><div style="width:340px;border:1px dashed var(--strata-color-border-subtle);border-radius:var(--strata-radius-medium);padding:8px"><strata-slideshow navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
-        slideshowSlides() +
-        `</strata-slideshow></div></div>`,
-    },
-    // Slideshow · Composition · Solid-color fallback — no image.
-    {
-      id: "slideshow-solid-fallback",
-      title: "Slideshow · Fallback · Solid color",
+      id: "slideshow-default",
+      title: "Default — Editorial Slideshow",
       group: "Composition" as StoryGroup,
-      args: { navigation: "arrows-dots" },
+      args: { navigation: "arrows-dots", loop: true },
       wide: true,
       previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Color — Original imagery: image treatment disabled, original colors.
+    {
+      id: "slideshow-color",
+      title: "Color — Original imagery",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows-dots", imageTreatment: "original", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="original" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Fallback — No image: semantic STRATA background, same editorial structure.
+    {
+      id: "slideshow-fallback",
+      title: "Fallback — No image",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows-dots", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
         slideshowSolidSlides() +
         `</strata-slideshow></div>`,
     },
-    // Slideshow · Composition · Long editorial content.
+    // Navigation — Minimal: progress indicators only, no arrows.
     {
-      id: "slideshow-long-content",
-      title: "Slideshow · Long content",
-      group: "Composition" as StoryGroup,
-      args: { navigation: "dots" },
+      id: "slideshow-navigation-minimal",
+      title: "Navigation — Minimal",
+      group: "Navigation" as StoryGroup,
+      args: { navigation: "dots", loop: true },
       wide: true,
       previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="dots" transition="fade" aspect-ratio="16 / 9">` +
-        '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Feature</small><h2 class="slide-heading" style="margin:0 0 8px 0">A longer editorial statement</h2><p class="slide-description" style="margin:0">This description is deliberately longer to confirm that the composition holds without distortion: the text wraps within the editorial measure, the background image stays covered, and the progress indicators remain fixed at the top of the canvas regardless of content length.</p></article>' +
-        '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Brief</small><h2 class="slide-heading" style="margin:0 0 8px 0">Short</h2><p class="slide-description" style="margin:0">Brief copy.</p></article>' +
-        `</strata-slideshow></div>`,
-    },
-    // Slideshow · Behavior · Loop enabled — continuous wrap.
-    {
-      id: "slideshow-loop",
-      title: "Slideshow · Loop · On",
-      group: "Behavior" as StoryGroup,
-      args: { loop: true, navigation: "arrows-dots" },
-      wide: true,
-      previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow loop navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
         slideshowSlides() +
         `</strata-slideshow></div>`,
     },
-    // Slideshow · Behavior · Autoplay enabled — advances automatically.
+    // Playback — Autoplay: advances automatically with play/pause icon.
     {
-      id: "slideshow-autoplay",
-      title: "Slideshow · Autoplay · On",
+      id: "slideshow-playback",
+      title: "Playback — Autoplay",
       group: "Behavior" as StoryGroup,
-      args: { autoPlay: true, interval: 3000, navigation: "arrows-dots" },
+      args: { navigation: "arrows-dots", autoPlay: true, interval: 3000, loop: true },
       wide: true,
       previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow auto-play navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow auto-play navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
         slideshowSlides() +
         `</strata-slideshow></div>`,
     },
-    // Slideshow · Behavior · Single slide — no unnecessary navigation.
+    // Transitions — Fade: cross-fade between slides (default transition).
     {
-      id: "slideshow-single-slide",
-      title: "Slideshow · Single slide",
-      group: "Behavior" as StoryGroup,
-      args: { navigation: "arrows-dots" },
+      id: "slideshow-transition",
+      title: "Transitions — Fade",
+      group: "Transitions" as StoryGroup,
+      args: { navigation: "arrows-dots", transition: "fade", loop: true },
       wide: true,
       previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
-        '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Only</small><h2 class="slide-heading" style="margin:0 0 8px 0">One story</h2><p class="slide-description" style="margin:0">A single slide renders no navigation.</p></article>' +
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Compact container: reduced typography and control spacing.
+    {
+      id: "slideshow-compact-container",
+      title: "Compact container",
+      group: "Responsive" as StoryGroup,
+      args: { navigation: "arrows-dots", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="width:340px;max-width:100%;border:1px dashed var(--strata-color-border-subtle);padding:6px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
         `</strata-slideshow></div>`,
     },
   ],
+
 
   tile: [],
   avatar: [

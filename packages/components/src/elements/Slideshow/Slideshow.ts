@@ -7,6 +7,7 @@ import type {
   SlideshowChangeSource,
   SlideshowChangeEvent,
   SlideshowFit,
+  SlideshowImageTreatment,
   SlideshowNavigation,
   SlideshowTransition,
 } from "../../types/slideshow.js";
@@ -72,6 +73,10 @@ export class StrataSlideshow extends LitElement {
   @property({ type: String }) aspectRatio = "16 / 9";
   /** Media fitting: cover (default) or contain. */
   @property({ type: String }) fit: SlideshowFit = "cover";
+  /** Image treatment: monochrome (default) or original. Applied to the image
+   *  layer only, never to the editorial content or controls. */
+  @property({ type: String }) imageTreatment: SlideshowImageTreatment =
+    "monochrome";
   /** Editorial content alignment: bottom-left or center. */
   @property({ type: String }) alignment: SlideshowAlignment = "bottom-left";
   /** Pause autoplay when the pointer hovers the slideshow. */
@@ -232,6 +237,12 @@ export class StrataSlideshow extends LitElement {
       // Only the active slide is keyboard reachable; hidden slides must not
       // create confusing focus behavior.
       slide.setAttribute("tabindex", active ? "0" : "-1");
+      // The monochrome filter applies to the image layer only (the
+      // ::before pseudo-element), never to the editorial content or controls.
+      slide.style.setProperty(
+        "--strata-slideshow-image-filter",
+        this.imageTreatment === "monochrome" ? "grayscale(0.7)" : "none",
+      );
     });
 
     if (this.track) {
