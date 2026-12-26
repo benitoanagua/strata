@@ -7,7 +7,9 @@ describe("strata-audit-event localization", () => {
   });
 
   it("localizes technical metadata labels from the host language", async () => {
-    const element = document.createElement("strata-audit-event") as HTMLElement & {
+    const element = document.createElement(
+      "strata-audit-event",
+    ) as HTMLElement & {
       actor: string;
       action: string;
       eventId: string;
