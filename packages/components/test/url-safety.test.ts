@@ -52,6 +52,7 @@ describe("URL safety contract", () => {
     const card = (await mount("strata-card")) as HTMLElement & {
       title: string;
       feature_image: string;
+      image_alt: string;
       author_profile_image: string;
       updateComplete: Promise<unknown>;
     };
@@ -63,9 +64,13 @@ describe("URL safety contract", () => {
     expect(card.querySelector("strata-avatar")?.getAttribute("src")).toBe("");
 
     card.feature_image = "https://example.test/safe.jpg";
+    card.image_alt = "Landscape photograph";
     await card.updateComplete;
     expect(card.querySelector("img")?.getAttribute("src")).toBe(
       "https://example.test/safe.jpg",
+    );
+    expect(card.querySelector("img")?.getAttribute("alt")).toBe(
+      "Landscape photograph",
     );
     expect(card.querySelector(".strata-card__figure a")).toBeNull();
     card.remove();
