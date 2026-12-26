@@ -122,7 +122,9 @@ describe("strata-viewer-settings", () => {
     element.remove();
   });
 
-  it("closes on outside pointerdown and removes listeners on disconnect", async () => {
+  it(
+    "closes on outside pointerdown and removes listeners on disconnect",
+    async () => {
     const element = await mount();
     const popover = popoverOf(element);
     toggle(element).click();
@@ -137,10 +139,11 @@ describe("strata-viewer-settings", () => {
     toggle(element).click();
     await popover.updateComplete;
     element.remove();
-    document.body.dispatchEvent(
-      new Event("pointerdown", { bubbles: true }),
-    );
-  });
+      document.body.dispatchEvent(
+        new Event("pointerdown", { bubbles: true }),
+      );
+    },
+  );
 
   it(
     "keeps the panel open when pointerdown lands in a select floating layer",
