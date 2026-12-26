@@ -110,6 +110,28 @@ describe("strata-viewer-settings", () => {
     element.remove();
   });
 
+  it("ignores unsupported setting values and preserves the current state", async () => {
+    const element = await mount();
+    const events: unknown[] = [];
+    element.addEventListener("strata-change", (event) => {
+      events.push((event as CustomEvent).detail.value);
+    });
+    const select = element.shadowRoot?.querySelector(
+      'strata-select[label="Theme"]',
+    ) as HTMLElement;
+    select.dispatchEvent(
+      new CustomEvent("strata-change", {
+        bubbles: true,
+        composed: true,
+        detail: { value: "javascript:dark" },
+      }),
+    );
+    await element.updateComplete;
+    expect(element.getAttribute("theme")).toBeNull();
+    expect(events).toHaveLength(0);
+    element.remove();
+  });
+
   it("closes on Escape", async () => {
     const element = await mount();
     const popover = popoverOf(element);
