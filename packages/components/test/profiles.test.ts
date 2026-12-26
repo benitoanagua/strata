@@ -8,7 +8,7 @@ import {
 describe("STRATA component profiles (ADR-0002)", () => {
   it("assigns every canonical catalog component to exactly one profile", () => {
     for (const name of STRATA_COMPONENT_CATALOG) {
-      expect(["wiki", "media"]).toContain(STRATA_COMPONENT_PROFILES[name]);
+      expect(["wiki", "media", "extra"]).toContain(STRATA_COMPONENT_PROFILES[name]);
     }
     expect(Object.keys(STRATA_COMPONENT_PROFILES)).toHaveLength(
       STRATA_COMPONENT_CATALOG.length,
@@ -19,17 +19,23 @@ describe("STRATA component profiles (ADR-0002)", () => {
     const wiki = strataComponentsForProfile("wiki");
     const media = strataComponentsForProfile("media");
     const extra = strataComponentsForProfile("extra");
-    expect(wiki.length + media.length + extra.length).toBe(STRATA_COMPONENT_CATALOG.length);
+    expect(wiki.length + media.length + extra.length).toBe(
+      STRATA_COMPONENT_CATALOG.length,
+    );
     expect(wiki.filter((n) => media.includes(n) || extra.includes(n))).toHaveLength(0);
     expect(media.filter((n) => extra.includes(n))).toHaveLength(0);
-    // Media profile is the focused collection: galleries, carousels,
-    // slideshows, grids and editorial promotion — nothing else.
+    // Media profile contains the shared carousel, grid, slideshow and quote primitives.
     expect(media.sort()).toEqual([
       "carousel",
       "grille",
       "quote",
       "slideshow",
     ]);
-    expect(extra.sort()).toEqual(["gallery", "ranked-list", "sticky", "ticker"]);
+    expect(extra.sort()).toEqual([
+      "gallery",
+      "ranked-list",
+      "sticky",
+      "ticker",
+    ]);
   });
 });
