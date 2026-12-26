@@ -111,10 +111,9 @@ export type StrataProfile = "wiki" | "media" | "extra";
 
 /**
  * ADR-0002 profile assignment for every canonical catalog component.
- * `media` covers media collections (galleries, carousels, slideshows,
- * grids) and editorial promotion (tickers, pull quotes, ranked lists);
- * everything else is `wiki` (knowledge, navigation, forms, review,
- * provenance, prose and dashboard primitives).
+ * `media` contains media-specific primitives. `extra` contains optional
+ * presentation and editorial components exposed through individual entrypoints;
+ * `wiki` contains the core knowledge, navigation, forms and review components.
  */
 export const STRATA_COMPONENT_PROFILES: Record<
   StrataComponentName,
@@ -122,17 +121,17 @@ export const STRATA_COMPONENT_PROFILES: Record<
 > = {
   accordion: "wiki",
   button: "wiki",
-  card: "wiki",
-  carousel: "media",
+  card: "extra",
+  carousel: "extra",
   "close-button": "wiki",
-  grille: "media",
-  logo: "wiki",
+  grille: "extra",
+  logo: "extra",
   modal: "wiki",
-  tile: "wiki",
+  tile: "extra",
   tab: "wiki",
   tabs: "wiki",
-  "theme-toggle": "wiki",
-  slideshow: "media",
+  "theme-toggle": "extra",
+  slideshow: "extra",
   sticky: "extra",
   surface: "wiki",
   divider: "wiki",
@@ -203,7 +202,7 @@ export const STRATA_COMPONENT_PROFILES: Record<
   hatnote: "wiki",
   "article-nav": "wiki",
   tree: "wiki",
-  "viewer-settings": "wiki",
+  "viewer-settings": "extra",
   "copy-field": "wiki",
   timeline: "wiki",
   diff: "wiki",
