@@ -1678,10 +1678,8 @@ const curated: Record<string, CatalogStory[]> = {
       previewHtml:
         '<strata-auth-card title="Acceso a tu cuenta" description="Introduce tus credenciales para continuar.">' +
         '<div slot="content">' +
-        '<label style="display:block;font:var(--strata-type-label-medium) var(--strata-font-sans);color:var(--strata-color-text-secondary);margin-bottom:4px">Correo electrónico</label>' +
-        '<input style="width:100%;padding:8px 10px;border:var(--strata-border-small) solid var(--strata-color-border-subtle);border-radius:var(--strata-radius-medium);font:var(--strata-type-body-medium) var(--strata-font-sans)" type="email" placeholder="correo@ejemplo.com" />' +
-        '<label style="display:block;margin-top:var(--strata-space-2);font:var(--strata-type-label-medium) var(--strata-font-sans);color:var(--strata-color-text-secondary);margin-bottom:4px">Contraseña</label>' +
-        '<input style="width:100%;padding:8px 10px;border:var(--strata-border-small) solid var(--strata-color-border-subtle);border-radius:var(--strata-radius-medium);font:var(--strata-type-body-medium) var(--strata-font-sans)" type="password" placeholder="••••••••" />' +
+        '<strata-text-field label="Correo electrónico" type="email" placeholder="correo@ejemplo.com" name="email" autocomplete="email"></strata-text-field>' +
+        '<strata-text-field label="Contraseña" type="password" placeholder="Contraseña" name="password" autocomplete="current-password"></strata-text-field>' +
         "</div>" +
         '<strata-button slot="actions" variant="filled" label="Iniciar sesión" aria-label="Iniciar sesión"></strata-button>' +
         "</strata-auth-card>",
@@ -1758,8 +1756,7 @@ const curated: Record<string, CatalogStory[]> = {
       previewHtml:
         '<strata-auth-card title="Recuperar acceso" description="Te ayudaremos a recuperar el acceso a tu cuenta.">' +
         '<div slot="content">' +
-        '<label style="display:block;font:var(--strata-type-label-medium) var(--strata-font-sans);color:var(--strata-color-text-secondary);margin-bottom:4px">Correo electrónico</label>' +
-        '<input style="width:100%;padding:8px 10px;border:var(--strata-border-small) solid var(--strata-color-border-subtle);border-radius:var(--strata-radius-medium);font:var(--strata-type-body-medium) var(--strata-font-sans)" type="email" placeholder="correo@ejemplo.com" />' +
+        '<strata-text-field label="Correo electrónico" type="email" placeholder="correo@ejemplo.com" name="email" autocomplete="email"></strata-text-field>' +
         "</div>" +
         '<strata-button slot="actions" variant="filled" label="Enviar instrucciones" aria-label="Enviar instrucciones"></strata-button>' +
         '<div slot="aux">' +

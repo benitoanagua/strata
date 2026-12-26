@@ -2,4 +2,4 @@
 "@strata-design-system/components": patch
 ---
 
-`strata-auth-card`: superficie con mayor contraste frente al fondo, padding y ancho de lectura adecuados, filete visible y sin sombra en reposo. Ejemplo realista en el catálogo (marca, título, descripción, correo y contraseña, enlace de ayuda, acciones primaria y secundaria, mensaje de error opcional). Se conserva el `h1` real y el slot de acciones.
+`strata-auth-card`: superficie con mayor contraste frente al fondo, padding y ancho de lectura adecuados, filete visible y sin sombra en reposo. Los ejemplos del catálogo ahora componen `strata-text-field` (correo, contraseña) y `strata-button` en lugar de imitar los controles con HTML nativo, por lo que el lenguaje visual, la accesibilidad y el comportamiento coinciden exactamente con los componentes independientes. Se conserva el `h1` real y los slots `header`, `content`, `actions` y `aux`.

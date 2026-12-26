@@ -1,11 +1,32 @@
 import { afterEach, describe, expect, it } from "vitest";
-import "../src/elements/AuthCard/AuthCard.js";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+// Register every STRATA component so slotted strata-text-field /
+// strata-button elements upgrade inside AuthCard's slots.
+import "../src/elements/index.js";
 
 type AuthCardElement = HTMLElement & {
   title: string;
   description: string;
   updateComplete: Promise<unknown>;
 };
+
+type TextFieldElement = HTMLElement & {
+  label: string;
+  type: string;
+  name: string;
+};
+
+type ButtonElement = HTMLElement & {
+  label: string;
+  variant: string;
+};
+
+const manifestPath = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../apps/catalog/src/stories/storyManifest.ts",
+);
 
 const flush = () => new Promise((r) => setTimeout(r, 50));
 
@@ -221,5 +242,188 @@ describe("strata-auth-card", () => {
     // The aria-label is set on the projected element itself.
     expect(button.getAttribute("aria-label")).toBe("Continuar");
     element.remove();
+  });
+
+  it("projects a real strata-text-field into the content slot", async () => {
+    const field = document.createElement(
+      "strata-text-field",
+    ) as TextFieldElement;
+    field.label = "Correo electrónico";
+    field.type = "email";
+    field.name = "email";
+    field.setAttribute("slot", "content");
+
+    const element = await mountWithChildren([field], {
+      title: "Iniciar sesión",
+    });
+
+    const contentSlot = slotOf(element, "content")!;
+    const assigned = contentSlot.assignedElements();
+    expect(assigned).toHaveLength(1);
+    expect(assigned[0].tagName).toBe("STRATA-TEXT-FIELD");
+    expect((assigned[0] as TextFieldElement).label).toBe("Correo electrónico");
+    expect((assigned[0] as TextFieldElement).type).toBe("email");
+    element.remove();
+  });
+
+  it("projects a real strata-button into the actions slot", async () => {
+    const button = document.createElement("strata-button") as ButtonElement;
+    button.label = "Iniciar sesión";
+    button.variant = "filled";
+    button.setAttribute("slot", "actions");
+
+    const element = await mountWithChildren([button], {
+      title: "Iniciar sesión",
+    });
+
+    const actionsSlot = slotOf(element, "actions")!;
+    const assigned = actionsSlot.assignedElements();
+    expect(assigned).toHaveLength(1);
+    expect(assigned[0].tagName).toBe("STRATA-BUTTON");
+    expect((assigned[0] as ButtonElement).label).toBe("Iniciar sesión");
+    expect((assigned[0] as ButtonElement).variant).toBe("filled");
+    element.remove();
+  });
+
+  it("does not duplicate controls with native HTML inside its shadow", async () => {
+    const element = await mountWithChildren([], { title: "Iniciar sesión" });
+    const shadow = element.shadowRoot!;
+
+    // AuthCard is a pure composition surface: it must not implement its own
+    // inputs, buttons or any other STRATA control.
+    expect(shadow.querySelector("input")).toBeNull();
+    expect(shadow.querySelector("button")).toBeNull();
+    expect(shadow.querySelector("strata-text-field")).toBeNull();
+    expect(shadow.querySelector("strata-button")).toBeNull();
+    element.remove();
+  });
+
+  it("renders email and password text fields with their real types", async () => {
+    const email = document.createElement(
+      "strata-text-field",
+    ) as TextFieldElement;
+    email.label = "Correo electrónico";
+    email.type = "email";
+    email.name = "email";
+    email.setAttribute("slot", "content");
+
+    const password = document.createElement(
+      "strata-text-field",
+    ) as TextFieldElement;
+    password.label = "Contraseña";
+    password.type = "password";
+    password.name = "password";
+    password.setAttribute("slot", "content");
+
+    const element = await mountWithChildren([email, password], {
+      title: "Acceso",
+      description: "Introduce tus credenciales para continuar.",
+    });
+
+    const contentSlot = slotOf(element, "content")!;
+    const fields = contentSlot.assignedElements() as TextFieldElement[];
+    expect(fields).toHaveLength(2);
+    expect(fields[0].type).toBe("email");
+    expect(fields[1].type).toBe("password");
+    expect(fields[0].label).toBe("Correo electrónico");
+    expect(fields[1].label).toBe("Contraseña");
+    element.remove();
+  });
+
+  it("composes optional content, actions and aux regions together", async () => {
+    const field = document.createElement(
+      "strata-text-field",
+    ) as TextFieldElement;
+    field.label = "Correo electrónico";
+    field.type = "email";
+    field.name = "email";
+    field.setAttribute("slot", "content");
+
+    const button = document.createElement("strata-button") as ButtonElement;
+    button.label = "Enviar instrucciones";
+    button.variant = "filled";
+    button.setAttribute("slot", "actions");
+
+    const aux = document.createElement("div");
+    aux.setAttribute("slot", "aux");
+    aux.innerHTML = '<a href="#">Volver a iniciar sesión</a>';
+
+    const element = await mountWithChildren([field, button, aux], {
+      title: "Recuperar acceso",
+      description: "Te ayudamos a recuperar el acceso a tu cuenta.",
+    });
+
+    expect(slotOf(element, "content")?.assignedElements()).toHaveLength(1);
+    expect(slotOf(element, "actions")?.assignedElements()).toHaveLength(1);
+    expect(
+      slotOf(element, "aux")?.assignedElements()[0]?.textContent,
+    ).toContain("Volver a iniciar sesión");
+    element.remove();
+  });
+
+  it("renders under light and dark themes without console errors", async () => {
+    const errors: string[] = [];
+    const originalError = console.error;
+    console.error = (...args: unknown[]) => errors.push(String(args[0]));
+
+    for (const theme of ["light", "dark"]) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const element = await mountWithChildren([], {
+        title: "Iniciar sesión",
+        description: "Accede a tu espacio de trabajo.",
+      });
+      expect(element.shadowRoot).not.toBeNull();
+      element.remove();
+    }
+
+    document.documentElement.removeAttribute("data-theme");
+    console.error = originalError;
+    expect(errors).toEqual([]);
+  });
+
+  it("keeps the projected text-field input focusable for keyboard navigation", async () => {
+    const field = document.createElement(
+      "strata-text-field",
+    ) as TextFieldElement & {
+      shadowRoot: ShadowRoot | null;
+    };
+    field.label = "Correo electrónico";
+    field.type = "email";
+    field.name = "email";
+    field.setAttribute("slot", "content");
+
+    const element = await mountWithChildren([field], { title: "Acceso" });
+    await element.updateComplete;
+
+    const contentSlot = slotOf(element, "content")!;
+    const tf = contentSlot.assignedElements()[0] as TextFieldElement & {
+      shadowRoot: ShadowRoot | null;
+    };
+    const input = tf.shadowRoot?.querySelector("input");
+    expect(input).not.toBeNull();
+    expect(input?.disabled).toBe(false);
+    // The projected native input must be focusable (keyboard navigation).
+    expect(() => input?.focus()).not.toThrow();
+    element.remove();
+  });
+
+  it("catalog stories use real STRATA components instead of native substitutes", () => {
+    const manifest = fs.readFileSync(manifestPath, "utf8");
+
+    // Locate the auth-card entry block.
+    const authCardStart = manifest.indexOf('"auth-card": [');
+    expect(authCardStart).toBeGreaterThan(-1);
+    const nextEntry = manifest.indexOf("\n  ],\n  ", authCardStart);
+    const authCardBlock =
+      nextEntry > -1
+        ? manifest.slice(authCardStart, nextEntry)
+        : manifest.slice(authCardStart);
+
+    // No raw native inputs imitate TextField inside any auth-card story.
+    expect(authCardBlock).not.toMatch(/<input\b/);
+    // Real STRATA text fields are used where form fields appear.
+    expect(authCardBlock).toMatch(/strata-text-field/);
+    // Real STRATA buttons are used for every action.
+    expect(authCardBlock).toMatch(/strata-button/);
   });
 });
