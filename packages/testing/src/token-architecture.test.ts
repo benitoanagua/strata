@@ -141,7 +141,7 @@ describe("z-index layer tokens", () => {
       "utf8",
     );
     expect(source).toContain("<strata-popover");
-    expect(css).not.toMatch(/position:\\s*absolute/);
+    expect(css).not.toMatch(/position:\s*absolute/);
     expect(css).not.toMatch(/z-index:/);
   });
 
