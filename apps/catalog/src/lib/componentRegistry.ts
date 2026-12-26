@@ -1490,27 +1490,40 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Extras",
     tagName: "strata-slideshow",
     description:
-      "A single active slide with editorial navigation and optional transitions.",
+      "A single active editorial slide with navigation, optional transitions " +
+      "and autoplay. Carousel browses several items; Slideshow presents one " +
+      "visual story at a time.",
     maturity: "beta",
     controls: [
-      select("animation", "Animation", "fade", ["fade", "slide"]),
-      select("ratio", "Aspect ratio", "16 / 9", [
+      select("aspectRatio", "Aspect ratio", "16 / 9", [
         "16 / 9",
         "4 / 3",
         "3 / 2",
         "1 / 1",
       ]),
-      bool("autoPlay", "Auto play"),
+      select("fit", "Media fit", "cover", ["cover", "contain"]),
+      select("alignment", "Content alignment", "bottom-left", [
+        "bottom-left",
+        "center",
+      ]),
+      select("transition", "Transition", "fade", ["none", "fade", "slide"]),
+      num("duration", "Duration (ms)", 500),
+      select("navigation", "Navigation", "dots", [
+        "none",
+        "dots",
+        "arrows-dots",
+      ]),
+      bool("loop", "Loop", false),
+      bool("autoPlay", "Auto play", false),
       num("interval", "Interval (ms)", 5000),
-      bool("showArrows", "Show arrows", true),
-      select("navigation", "Navigation", "dots", ["dots", "counter", "none"]),
-      bool("loop", "Loop", true),
+      bool("pauseOnHover", "Pause on hover", true),
+      bool("pauseOnFocus", "Pause on focus", true),
       text("label", "Accessible label", "Featured stories"),
     ],
     slotHtml:
-      '<article style="box-sizing:border-box;display:grid;align-content:end;min-height:100%;padding:clamp(24px,5vw,64px);color:white;background:linear-gradient(transparent,rgba(0,0,0,.72)),url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400) center/cover"><small>01 / LANDSCAPE</small><h2 style="font-size:clamp(28px,5vw,56px)">A wider view</h2><p>One story takes the full stage.</p></article>' +
-      '<article style="box-sizing:border-box;display:grid;align-content:end;min-height:100%;padding:clamp(24px,5vw,64px);color:white;background:linear-gradient(transparent,rgba(0,0,0,.72)),url(https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1400) center/cover"><small>02 / FOREST</small><h2 style="font-size:clamp(28px,5vw,56px)">Into the green</h2><p>Move between complete visual compositions.</p></article>' +
-      '<article style="box-sizing:border-box;display:grid;align-content:end;min-height:100%;padding:clamp(24px,5vw,64px);color:white;background:linear-gradient(transparent,rgba(0,0,0,.72)),url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400) center/cover"><small>03 / HORIZON</small><h2 style="font-size:clamp(28px,5vw,56px)">Beyond the horizon</h2><p>Editorial imagery with clear navigation.</p></article>',
+      '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:linear-gradient(135deg,#e7d8cc 0%,#d9c4b0 100%)"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / LANDSCAPE</small><h2 class="slide-heading" style="margin:0 0 8px 0">A wider view</h2><p class="slide-description" style="margin:0">One story takes the full stage.</p></article>' +
+      '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:linear-gradient(135deg,#d8e2dc 0%,#b8c4b8 100%)"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / FOREST</small><h2 class="slide-heading" style="margin:0 0 8px 0">Into the green</h2><p class="slide-description" style="margin:0">Move between complete visual compositions.</p></article>' +
+      '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:linear-gradient(135deg,#e3d5ca 0%,#c9b7a6 100%)"><div class="slide-overlay"></div><small class="slide-eyebrow">03 / HORIZON</small><h2 class="slide-heading" style="margin:0 0 8px 0">Beyond the horizon</h2><p class="slide-description" style="margin:0">Editorial imagery with clear navigation.</p></article>',
     slots: [
       {
         name: "default",

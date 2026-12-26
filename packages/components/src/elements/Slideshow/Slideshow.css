@@ -4,6 +4,8 @@
 }
 
 .slideshow {
+  /* Container queries drive the internal composition; the component responds
+     to its actual container width, never the viewport. */
   container-name: strata-slideshow;
   container-type: inline-size;
   width: 100%;
@@ -11,15 +13,11 @@
   color: var(--strata-color-text-primary);
 }
 
-.frame {
-  position: relative;
-  width: 100%;
-  min-width: 0;
+.viewport {
   overflow: hidden;
-  isolation: isolate;
+  position: relative;
   aspect-ratio: var(--ratio, 16 / 9);
   background: var(--strata-color-surface-subtle);
-  touch-action: pan-y;
 }
 
 .track {
@@ -28,19 +26,36 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
-  transition: transform 550ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: transform var(--duration, 500ms) var(--strata-ease-standard);
 }
 
-.track ::slotted(*) {
-  display: block;
-  box-sizing: border-box;
+.slideshow--none .track {
+  transition: none;
+}
+
+/* Slide layer: every slide fills the viewport. Consumer markup may use an
+   inline display (e.g. grid), which wins over the component's flex column;
+   slides authored without an inline display use the component layout so the
+   alignment property takes effect. */
+.track ::slotted(article) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   flex: 0 0 100%;
   width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.track ::slotted(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: var(--fit, cover);
+  object-position: center;
+  display: block;
 }
 
 .slideshow--fade .track {
@@ -50,14 +65,14 @@
   transition: none;
 }
 
-.slideshow--fade .track ::slotted(*) {
+.slideshow--fade .track ::slotted(article) {
   grid-area: 1 / 1;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 450ms ease,
-    visibility 0s linear 450ms;
+    opacity var(--duration, 500ms) var(--strata-ease-standard),
+    visibility var(--duration, 500ms) linear;
 }
 
 .slideshow--fade .track ::slotted([data-active]) {
@@ -65,129 +80,136 @@
   visibility: visible;
   pointer-events: auto;
   transition:
-    opacity 450ms ease,
+    opacity var(--duration, 500ms) var(--strata-ease-standard),
     visibility 0s;
 }
 
-.arrow {
+/* ── Editorial content ─────────────────────────────────────────────── */
+.track ::slotted(.slide-overlay) {
   position: absolute;
-  top: 50%;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  transform: translateY(-50%);
-  border: 1px solid
-    color-mix(in srgb, var(--strata-color-overlay-foreground) 55%, transparent);
-  border-radius: var(--strata-radius-small);
-  background: color-mix(in srgb, var(--strata-color-overlay) 34%, transparent);
-  color: var(--strata-color-overlay-foreground);
-  font: inherit;
-  font-size: 1.25rem;
-  cursor: pointer;
-  backdrop-filter: blur(8px);
-  transition:
-    background-color 180ms ease,
-    opacity 180ms ease;
-}
-.arrow iconify-icon {
-  font-size: 1em;
-  width: 1em;
-  height: 1em;
-  display: inline-block;
+  inset: 0;
+  background: color-mix(
+    in srgb,
+    var(--strata-color-text-primary) 0.25,
+    transparent
+  );
+  pointer-events: none;
 }
 
-.arrow:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--strata-color-overlay) 65%, transparent);
+.track ::slotted(.slide-eyebrow) {
+  margin: 0;
+  font: var(--strata-type-label-medium) var(--strata-font-sans);
+  letter-spacing: var(--strata-type-label-medium-tracking);
+  text-transform: uppercase;
+  color: var(--strata-color-text-secondary);
 }
 
-.arrow:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+.track ::slotted(.slide-heading) {
+  margin: 0 0 var(--strata-space-2) 0;
+  font: var(--strata-type-title-large) var(--strata-font-serif);
+  color: var(--strata-color-text-primary);
 }
 
-.arrow:focus-visible,
-.dot:focus-visible,
-.autoplay-toggle:focus-visible,
-.slideshow:focus-visible {
-  outline: 2px solid var(--strata-color-focus-ring);
-  outline-offset: 3px;
+.track ::slotted(.slide-description) {
+  margin: 0;
+  font: var(--strata-type-body-medium) var(--strata-font-serif);
+  color: var(--strata-color-text-secondary);
+  max-width: var(--strata-editorial-measure, 560px);
 }
 
-.previous {
-  inset-inline-start: var(--strata-space-4);
+.slideshow--align-bottom-left .track ::slotted(article) {
+  justify-content: flex-end;
+  align-items: flex-start;
+  text-align: left;
+  padding: var(--strata-space-4);
 }
 
-.next {
-  inset-inline-end: var(--strata-space-4);
+.slideshow--align-center .track ::slotted(article) {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: var(--strata-space-6);
 }
 
-.footer {
+/* ── Navigation region ─────────────────────────────────────────────── */
+/* One row below the viewport: previous · centered indicators · next.
+   Controls that are not rendered are absent from the DOM, so no empty
+   space is reserved for them. No absolute positioning. */
+.navigation {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--strata-space-3);
-  min-height: 2.5rem;
-  padding-block-start: var(--strata-space-3);
-}
-
-.footer[data-with-controls] {
   justify-content: space-between;
+  gap: var(--strata-space-4);
+  margin-top: var(--strata-space-4);
+  min-height: var(--strata-control-height-medium);
 }
 
-.dots {
+/* With three children (previous, indicators, next) space-between places
+   the indicators exactly in the centre. With a single child (dots only)
+   the indicators flex box centres itself. */
+.indicators {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--strata-space-1);
+  gap: var(--strata-space-2);
 }
 
-.dot {
+.indicator {
+  /* 32 × 32 px accessible hit area with an 8 × 8 px circular mark centred
+     inside it. The visible indicator never doubles as the whole touch
+     target, so dots stay small and circular while remaining easy to hit. */
   display: grid;
-  flex: 0 0 2rem;
   place-items: center;
   width: 2rem;
   height: 2rem;
   padding: 0;
+  margin: 0;
   border: 0;
-  border-radius: var(--strata-radius-small);
+  border-radius: 50%;
   background: transparent;
   cursor: pointer;
 }
 
-.dot::before {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: var(--strata-radius-small);
+.indicator::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
   background: var(--strata-color-border-strong);
-  opacity: 0.7;
+  opacity: 0.55;
   content: "";
   transition:
-    width 160ms ease,
-    opacity 160ms ease,
-    background-color 160ms ease;
+    background-color var(--strata-motion-fast) var(--strata-ease-standard),
+    opacity var(--strata-motion-fast) var(--strata-ease-standard);
 }
 
-.dot[data-active]::before {
-  width: 1.2rem;
+.indicator[data-active]::before {
   background: var(--strata-color-text-primary);
   opacity: 1;
 }
 
-.counter {
-  color: var(--strata-color-text-secondary);
-  font: var(--strata-type-label-medium) var(--strata-font-mono);
-  font-variant-numeric: tabular-nums;
+.indicator:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
-.counter span {
-  padding-inline: var(--strata-space-2);
-  color: var(--strata-color-border-strong);
+.indicator:disabled::before {
+  opacity: 0.35;
 }
 
-.autoplay-toggle {
-  min-height: 2rem;
+.indicator:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 3px;
+}
+
+/* Arrow navigation reuses strata-icon-button; no component-specific arrow
+   styles are required beyond keeping it inline in the row. */
+.navigation__arrow {
+  display: inline-block;
+}
+
+.navigation__autoplay {
+  min-height: var(--strata-control-height-small);
   padding-inline: var(--strata-space-3);
   border: 1px solid var(--strata-color-border-subtle);
   border-radius: var(--strata-radius-small);
@@ -197,91 +219,70 @@
   cursor: pointer;
 }
 
-.autoplay-toggle:hover {
+.navigation__autoplay:hover:not(:disabled) {
   border-color: var(--strata-color-border-strong);
   color: var(--strata-color-text-primary);
 }
 
-/* Controls adapt to the slideshow's own width, including embedded layouts. */
-@container strata-slideshow (max-width: 40rem) {
-  .arrow {
-    width: 2.25rem;
-    height: 2.25rem;
-  }
-
-  .previous {
-    inset-inline-start: var(--strata-space-2);
-  }
-
-  .next {
-    inset-inline-end: var(--strata-space-2);
-  }
-
-  .footer {
-    min-height: 2.25rem;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .footer[data-with-controls] {
-    justify-content: space-between;
-  }
-
-  .dot {
-    flex-basis: 1.75rem;
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-
-  .autoplay-toggle {
-    min-height: 1.875rem;
-  }
+.navigation__autoplay:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 3px;
 }
 
-/* Slide composition adapts to the slideshow's own container width. */
+/* ── Container-query composition ───────────────────────────────────── */
+
+/* Compact: reduced scale, controlled text width, compact spacing, controls
+   stay accessible and never overflow the container. */
 @container strata-slideshow (max-width: 40rem) {
-  .slideshow ::slotted(.slide-eyebrow) {
-    font: var(--strata-type-label-small) var(--strata-font-sans);
+  .slideshow--align-bottom-left .track ::slotted(article) {
+    padding: var(--strata-space-3);
   }
-  .slideshow ::slotted(.slide-heading) {
+  .slideshow--align-center .track ::slotted(article) {
+    padding: var(--strata-space-4);
+  }
+  .track ::slotted(.slide-heading) {
     font: var(--strata-type-title-medium) var(--strata-font-serif);
+    margin-bottom: var(--strata-space-1);
   }
-  .slideshow ::slotted(.slide-description) {
-    font: var(--strata-type-reading-small) var(--strata-font-serif);
+  .track ::slotted(.slide-description) {
+    font: var(--strata-type-body-small) var(--strata-font-serif);
     max-width: 42ch;
   }
+  .navigation {
+    margin-top: var(--strata-space-3);
+    gap: var(--strata-space-2);
+  }
+  .indicators {
+    gap: var(--strata-space-1);
+  }
 }
 
+/* Standard: balanced editorial image and text composition. */
 @container strata-slideshow (min-width: 40rem) and (max-width: 70rem) {
-  .slideshow ::slotted(.slide-eyebrow) {
-    font: var(--strata-type-label-medium) var(--strata-font-sans);
-  }
-  .slideshow ::slotted(.slide-heading) {
+  .track ::slotted(.slide-heading) {
     font: var(--strata-type-title-large) var(--strata-font-serif);
   }
-  .slideshow ::slotted(.slide-description) {
-    font: var(--strata-type-reading-medium) var(--strata-font-serif);
+  .track ::slotted(.slide-description) {
+    font: var(--strata-type-body-medium) var(--strata-font-serif);
     max-width: 56ch;
   }
 }
 
+/* Expanded: more expressive typography and greater breathing room. */
 @container strata-slideshow (min-width: 70rem) {
-  .slideshow ::slotted(.slide-eyebrow) {
-    font: var(--strata-type-label-medium) var(--strata-font-sans);
-  }
-  .slideshow ::slotted(.slide-heading) {
+  .track ::slotted(.slide-heading) {
     font: var(--strata-type-headline-small) var(--strata-font-serif);
   }
-  .slideshow ::slotted(.slide-description) {
-    font: var(--strata-type-reading-medium) var(--strata-font-serif);
+  .track ::slotted(.slide-description) {
+    font: var(--strata-type-body-large) var(--strata-font-serif);
     max-width: 65ch;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .track,
-  .slideshow--fade .track ::slotted(*),
-  .dot::before {
+  .slideshow--fade .track ::slotted(article),
+  .indicator::before {
     transition: none;
   }
 }

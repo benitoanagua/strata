@@ -180,7 +180,12 @@ test.describe("STRATA responsive layout", () => {
     await page.goto("/#/carousel");
     const story = page
       .locator(".quick-view-card")
-      .filter({ hasText: "Navigation · dots" });
+      .filter({
+        has: page
+          .locator(".quick-view-card-select")
+          .filter({ hasText: /^Navigation · Dots$/ }),
+      })
+      .first();
     await expect(story).toHaveClass(/wide/);
     await story.locator(".quick-view-card-select").click();
 
@@ -223,10 +228,11 @@ test.describe("STRATA responsive layout", () => {
       const slideshow = document.createElement(
         "strata-slideshow",
       ) as HTMLElement & {
-        navigation: "dots" | "counter" | "none";
+        navigation: "none" | "dots" | "arrows-dots";
         updateComplete: Promise<unknown>;
       };
       slideshow.style.width = "720px";
+      slideshow.setAttribute("navigation", "arrows-dots");
       slideshow.innerHTML =
         "<article>First slide</article>" +
         "<article>Second slide</article>" +
@@ -240,16 +246,16 @@ test.describe("STRATA responsive layout", () => {
       await new Promise((resolve) =>
         requestAnimationFrame(() => resolve(null)),
       );
-      const frame = slideshow.shadowRoot?.querySelector(
-        ".frame",
+      const viewport = slideshow.shadowRoot?.querySelector(
+        ".viewport",
       ) as HTMLElement;
       const arrow = slideshow.shadowRoot?.querySelector(
-        ".arrow.next",
+        "strata-icon-button.navigation__arrow--next",
       ) as HTMLElement;
       const slide = slideshow.querySelector("article") as HTMLElement;
       const desktop = {
-        width: frame.getBoundingClientRect().width,
-        height: frame.getBoundingClientRect().height,
+        width: viewport.getBoundingClientRect().width,
+        height: viewport.getBoundingClientRect().height,
         arrowWidth: getComputedStyle(arrow).width,
         slideOverflow: getComputedStyle(slide).overflow,
       };
@@ -260,15 +266,16 @@ test.describe("STRATA responsive layout", () => {
       const mobileArrowWidth = getComputedStyle(arrow).width;
       slideshow.navigation = "none";
       await slideshow.updateComplete;
-      const navigationHidden = !slideshow.shadowRoot?.querySelector(".footer");
+      const navigationHidden =
+        !slideshow.shadowRoot?.querySelector(".navigation");
       slideshow.remove();
       return { desktop, mobileArrowWidth, navigationHidden };
     });
 
     expect(metrics.desktop.width).toBe(720);
     expect(metrics.desktop.height).toBeCloseTo(405, 0);
-    expect(metrics.desktop.arrowWidth).toBe("44px");
-    expect(metrics.desktop.slideOverflow).toBe("auto");
+    expect(metrics.desktop.arrowWidth).toBe("36px");
+    expect(metrics.desktop.slideOverflow).toBe("hidden");
     expect(metrics.mobileArrowWidth).toBe("36px");
     expect(metrics.navigationHidden).toBe(true);
   });

@@ -8,6 +8,8 @@ export type StoryGroup =
   | "Composition"
   | "Responsive"
   | "Navigation"
+  | "Transitions"
+  | "Behavior"
   | "Formats"
   | "Interaction"
   | "Integration";
@@ -45,6 +47,7 @@ export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
   // Navigation variants are authored as curated stories with a shared,
   // comparable fixture instead of a per-option matrix.
   carousel: ["navigation"],
+  slideshow: ["navigation"],
   // Popover quick-view cards mount the real closed trigger; an "Open · On"
   // thumbnail would float an open panel over the gallery.
   popover: ["open"],
@@ -123,6 +126,33 @@ const navigationStory = (
     `<strata-carousel navigation="${navigation}" gap="medium">` +
     navigationArticles() +
     `</strata-carousel>`,
+});
+
+/**
+ * Editorial slideshow fixture: three slides sharing one realistic editorial
+ * composition (image + eyebrow + headline + description) so the difference
+ * between the navigation variants is the controls themselves, never the
+ * content. Different image proportions exercise cover/contain fitting.
+ */
+const slideshowSlides = () =>
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:linear-gradient(135deg,#e7d8cc 0%,#d9c4b0 100%)"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Landscape</small><h2 class="slide-heading" style="margin:0 0 8px 0">A wider view</h2><p class="slide-description" style="margin:0">One story takes the full stage.</p></article>' +
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:linear-gradient(135deg,#d8e2dc 0%,#b8c4b8 100%)"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Panoramic</small><h2 class="slide-heading" style="margin:0 0 8px 0">Beyond the horizon</h2><p class="slide-description" style="margin:0">Move between complete visual compositions.</p></article>' +
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:linear-gradient(135deg,#e3d5ca 0%,#c9b7a6 100%)"><div class="slide-overlay"></div><small class="slide-eyebrow">03 / Square</small><h2 class="slide-heading" style="margin:0 0 8px 0">A tighter frame</h2><p class="slide-description" style="margin:0">Editorial imagery with clear navigation.</p></article>';
+
+const slideshowStory = (
+  id: string,
+  title: string,
+  navigation: "none" | "dots" | "arrows-dots",
+): CatalogStory => ({
+  id,
+  title,
+  group: "Navigation" as StoryGroup,
+  args: { navigation },
+  wide: true,
+  previewHtml:
+    `<strata-slideshow navigation="${navigation}" transition="fade" aspect-ratio="16 / 9">` +
+    slideshowSlides() +
+    `</strata-slideshow>`,
 });
 
 /**
@@ -1477,6 +1507,103 @@ const curated: Record<string, CatalogStory[]> = {
         `</strata-carousel></div>`,
     },
   ],
+  slideshow: [
+    // Slideshow · Navigation · none — no navigation elements, no reserved space.
+    slideshowStory("slideshow-navigation-none", "Navigation · None", "none"),
+    // Slideshow · Navigation · dots — centered indicators only, no arrows.
+    slideshowStory("slideshow-navigation-dots", "Navigation · Dots", "dots"),
+    // Slideshow · Navigation · arrows-dots — previous arrow, centered indicators, next arrow.
+    slideshowStory(
+      "slideshow-navigation-arrows-dots",
+      "Navigation · Arrows + Dots",
+      "arrows-dots",
+    ),
+    // Slideshow · Transitions · None — no animation between slides.
+    {
+      id: "slideshow-transition-none",
+      title: "Slideshow · Transition · None",
+      group: "Transitions" as StoryGroup,
+      args: { transition: "none", navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow transition="none" navigation="arrows-dots" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Slideshow · Transitions · Fade — cross-fade between slides.
+    {
+      id: "slideshow-transition-fade",
+      title: "Slideshow · Transition · Fade",
+      group: "Transitions" as StoryGroup,
+      args: { transition: "fade", navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow transition="fade" navigation="arrows-dots" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Slideshow · Transitions · Slide — horizontal track translation.
+    {
+      id: "slideshow-transition-slide",
+      title: "Slideshow · Transition · Slide",
+      group: "Transitions" as StoryGroup,
+      args: { transition: "slide", navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow transition="slide" navigation="arrows-dots" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Slideshow · Responsive · Compact container (340px).
+    {
+      id: "slideshow-compact-container",
+      title: "Slideshow · Compact · 340px",
+      group: "Responsive" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="width:340px;max-width:100%;border:1px dashed var(--strata-color-border-subtle);padding:6px"><strata-slideshow navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Slideshow · Responsive · Standard container (640px).
+    {
+      id: "slideshow-standard-container",
+      title: "Slideshow · Standard · 640px",
+      group: "Responsive" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Slideshow · Responsive · Expanded container (1200px).
+    {
+      id: "slideshow-expanded-container",
+      title: "Slideshow · Expanded · 1200px",
+      group: "Responsive" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:1200px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Slideshow · Responsive · Nested narrow container inside a wide viewport.
+    {
+      id: "slideshow-nested-container",
+      title: "Slideshow · Nested · 340px",
+      group: "Responsive" as StoryGroup,
+      args: { navigation: "arrows-dots" },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:1200px;padding:24px"><div style="width:340px;border:1px dashed var(--strata-color-border-subtle);border-radius:var(--strata-radius-medium);padding:8px"><strata-slideshow navigation="arrows-dots" transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div></div>`,
+    },
+  ],
+
   tile: [],
   avatar: [
     // Automatic resolution with a valid image source.
@@ -1661,12 +1788,15 @@ export function createStoryManifest(entry: CatalogEntry): CatalogStory[] {
       Object.entries(item.args).sort(([a], [b]) => a.localeCompare(b)),
     );
     // Composition stories may intentionally share empty args (e.g. a size
-    // matrix) while rendering custom markup; key them by id.
+    // matrix) while rendering custom markup; key them by id. Stories with the
+    // same args but different markup (e.g. responsive widths) are keyed by
+    // their markup length too, so they are not collapsed into one another.
     const signature =
       (item.slotHtml || item.previewHtml) &&
       Object.keys(normalized).length === 0
         ? `composition:${item.id}`
-        : JSON.stringify(normalized);
+        : JSON.stringify(normalized) +
+          (item.previewHtml ? `|${item.previewHtml.length}` : "");
     if (seen.has(signature)) return false;
     seen.add(signature);
     return true;
