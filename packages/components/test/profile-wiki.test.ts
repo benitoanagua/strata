@@ -12,7 +12,9 @@ describe("strata wiki profile entry point", () => {
 
   it("exports exactly the wiki-profile catalog tags", () => {
     expect([...STRATA_WIKI_TAGS].sort()).toEqual(
-      strataComponentsForProfile("wiki").map((name) => `strata-${name}`).sort(),
+      strataComponentsForProfile("wiki")
+        .map((name) => `strata-${name}`)
+        .sort(),
     );
   });
 
