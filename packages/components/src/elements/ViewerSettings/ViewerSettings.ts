@@ -3,7 +3,6 @@ import { customElement, property } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./ViewerSettings.css?inline";
 import { strataTranslate } from "../../i18n.js";
-import { floatingLayerOwnsEvent } from "../../utils/floating-layer.js";
 import type {
   ViewerMotionPreference,
   ViewerSettingsValue,
@@ -11,17 +10,17 @@ import type {
   ViewerThemePreference,
   ViewerViewportPreference,
 } from "../../types/viewer-settings.js";
+import "../Popover/Popover.js";
+import "../Select/Select.js";
 
 type SettingKey = keyof ViewerSettingsValue;
 
 /**
- * Generic viewer/canvas settings control. Renders a disclosure button and a
- * panel with one `strata-select` per setting: theme (system/light/dark),
- * surface (auto/light/dark/grid), viewport (desktop/tablet/mobile) and
- * motion (system/reduced).
+ * Generic viewer/canvas settings control. Composes the shared Popover and
+ * Select components for theme, surface, viewport and motion preferences.
  *
  * The component is controlled: set the properties and listen for
- * `strata-change` (`detail.value` is the full `ViewerSettingsValue`).
+ * strata-change (detail.value is the full ViewerSettingsValue).
  * It knows nothing about routing, persistence or any specific app.
  */
 @customElement("strata-viewer-settings")
@@ -36,15 +35,10 @@ export class StrataViewerSettings extends LitElement {
   viewport: ViewerViewportPreference = "desktop";
   @property({ type: String, reflect: true })
   motion: ViewerMotionPreference = "system";
-  /** Accessible name of the toggle button and the settings group. */
+  /** Accessible name of the toggle button and settings panel. */
   @property({ type: String }) label = "";
   /** Whether the settings panel is open. */
   @property({ type: Boolean, reflect: true }) open = false;
-
-  private readonly panelId = `strata-vs-${Math.random()
-    .toString(36)
-    .slice(2, 9)}`;
-  private outsideListener: ((e: Event) => void) | null = null;
 
   settings(): ViewerSettingsValue {
     return {
@@ -55,13 +49,20 @@ export class StrataViewerSettings extends LitElement {
     };
   }
 
-  private toggle() {
-    this.open = !this.open;
+  private get accessibleLabel() {
+    return this.label || strataTranslate(this, "control.viewerSettings");
   }
 
+  private onPopoverOpen = () => {
+    this.open = true;
+  };
+
+  private onPopoverClose = () => {
+    this.open = false;
+  };
+
   private onSetting(key: SettingKey, event: Event) {
-    // Keep the inner control's event from leaking: consumers only see the
-    // normalized strata-change emitted by this component.
+    // Consumers receive one normalized event with the complete settings value.
     event.stopPropagation();
     const value = (event as CustomEvent<{ value: string }>).detail?.value;
     if (typeof value !== "string") return;
@@ -75,93 +76,53 @@ export class StrataViewerSettings extends LitElement {
     );
   }
 
-  private onToggleKeydown(event: KeyboardEvent) {
-    if (event.key === "Escape" && this.open) {
-      event.stopPropagation();
-      this.open = false;
-      this.renderRoot.querySelector<HTMLElement>(".vs-toggle")?.focus();
-    }
-  }
-
-  private onDocumentPointerDown = (event: Event) => {
-    if (!this.open) return;
-    const path = event.composedPath();
-    // Select popups render in a body-level floating layer; a click on one of
-    // this panel's options must count as inside or the panel closes mid-click.
-    if (!path.includes(this) && !floatingLayerOwnsEvent(event, this))
-      this.open = false;
-  };
-
-  protected updated(changed: Map<string, unknown>) {
-    if (changed.has("open")) {
-      if (this.open && !this.outsideListener) {
-        this.outsideListener = this.onDocumentPointerDown;
-        document.addEventListener("pointerdown", this.outsideListener, true);
-      } else if (!this.open && this.outsideListener) {
-        document.removeEventListener("pointerdown", this.outsideListener, true);
-        this.outsideListener = null;
-      }
-    }
-  }
-
-  disconnectedCallback() {
-    if (this.outsideListener) {
-      document.removeEventListener("pointerdown", this.outsideListener, true);
-      this.outsideListener = null;
-    }
-    super.disconnectedCallback();
-  }
-
   private setting(key: SettingKey, label: string, options: readonly string[]) {
-    return html`
+    return html\`
       <strata-select
-        label=${label}
-        .value=${this[key]}
-        .options=${[...options]}
-        @strata-change=${(e: Event) => this.onSetting(key, e)}
+        label=\${label}
+        .value=\${this[key]}
+        .options=\${[...options]}
+        @strata-change=\${(event: Event) => this.onSetting(key, event)}
       ></strata-select>
-    `;
+    \`;
   }
 
   render() {
-    return html`
-      <div class="viewer-settings" @keydown=${this.onToggleKeydown}>
+    return html\`
+      <strata-popover
+        .open=\${this.open}
+        label=\${this.accessibleLabel}
+        @popover-open=\${this.onPopoverOpen}
+        @popover-close=\${this.onPopoverClose}
+      >
         <button
+          slot="trigger"
           type="button"
           class="vs-toggle"
-          aria-expanded=${this.open}
-          aria-controls=${this.panelId}
-          @click=${this.toggle}
+          aria-haspopup="dialog"
+          aria-expanded=\${this.open}
         >
           <iconify-icon
             icon="carbon:settings"
             aria-hidden="true"
           ></iconify-icon>
-          <span
-            >${this.label || strataTranslate(this, "control.viewerSettings")}</span
-          >
+          <span>\${this.accessibleLabel}</span>
         </button>
-        <div
-          class="vs-panel"
-          id=${this.panelId}
-          role="group"
-          aria-label=${this.label || strataTranslate(this, "control.viewerSettings")}
-          ?hidden=${!this.open}
-        >
-          ${this.setting("theme", strataTranslate(this, "control.settingTheme"), ["system", "light", "dark"])}
-          ${this.setting(
+        <div class="vs-panel" role="group" aria-label=\${this.accessibleLabel}>
+          \${this.setting("theme", strataTranslate(this, "control.settingTheme"), ["system", "light", "dark"])}
+          \${this.setting(
             "surface",
             strataTranslate(this, "control.settingSurface"),
             ["auto", "light", "dark", "grid"],
           )}
-          ${this.setting(
+          \${this.setting(
             "viewport",
             strataTranslate(this, "control.settingViewport"),
             ["desktop", "tablet", "mobile"],
           )}
-          ${this.setting("motion", strataTranslate(this, "control.settingMotion"), ["system", "reduced"])}
+          \${this.setting("motion", strataTranslate(this, "control.settingMotion"), ["system", "reduced"])}
         </div>
-      </div>
-    `;
+      </strata-popover>
+    \`;
   }
 }
