@@ -12,7 +12,9 @@ describe("strata media profile entry point", () => {
 
   it("exports exactly the media-profile catalog tags", () => {
     expect([...STRATA_MEDIA_TAGS].sort()).toEqual(
-      strataComponentsForProfile("media").map((name) => `strata-${name}`).sort(),
+      strataComponentsForProfile("media")
+        .map((name) => `strata-${name}`)
+        .sort(),
     );
   });
 
