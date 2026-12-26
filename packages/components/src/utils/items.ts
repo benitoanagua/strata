@@ -9,8 +9,16 @@ export function safeHref(value: unknown): string {
   if (typeof value !== "string") return "";
   const href = value.trim();
   if (!href) return "";
-  if (/^(?:https?:|mailto:|tel:|#|\/|\.\/|\.\.\/)/i.test(href)) return href;
-  return /^[a-z][a-z0-9+.-]*:/i.test(href) ? "" : href;
+  // Browsers strip ASCII whitespace/control characters while parsing URL
+  // schemes. Check a compact copy first so obfuscated javascript: URLs cannot
+  // bypass the scheme allow-list (for example, "java\\nscript:...").
+  if (/[\\u0000-\\u001f\\u007f]/.test(href)) return "";
+  const compact = href.replace(/[\\u0000-\\u0020\\u007f]/g, "");
+  const scheme = compact.match(/^([a-z][a-z0-9+.-]*):/i)?.[1]?.toLowerCase();
+  if (scheme) {
+    return ["http", "https", "mailto", "tel"].includes(scheme) ? href : "";
+  }
+  return href;
 }
 
 function normalize(entry: unknown): ListItem | null {
