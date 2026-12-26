@@ -28,13 +28,17 @@ describe("strata-viewer-settings", () => {
     const btn = toggle(el);
     expect(btn).toBeTruthy();
     expect(btn.getAttribute("aria-expanded")).toBe("false");
-    const popover = el.shadowRoot?.querySelector("strata-popover") as HTMLElement & {
+    const popover = el.shadowRoot?.querySelector(
+      "strata-popover",
+    ) as HTMLElement & {
       open: boolean;
       updateComplete: Promise<unknown>;
     };
     await popover.updateComplete;
     expect(
-      popover.shadowRoot?.querySelector(".strata-popover")?.hasAttribute("hidden"),
+      popover.shadowRoot
+        ?.querySelector(".strata-popover")
+        ?.hasAttribute("hidden"),
     ).toBe(true);
     el.remove();
   });
@@ -83,7 +87,12 @@ describe("strata-viewer-settings", () => {
     await el.updateComplete;
     expect(el.getAttribute("theme")).toBe("dark");
     expect(events).toEqual([
-      { theme: "dark", surface: "auto", viewport: "desktop", motion: "system" },
+      {
+        theme: "dark",
+        surface: "auto",
+        viewport: "desktop",
+        motion: "system",
+      },
     ]);
     el.remove();
   });
@@ -95,7 +104,9 @@ describe("strata-viewer-settings", () => {
     document.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
-    const popover = el.shadowRoot?.querySelector("strata-popover") as HTMLElement & {
+    const popover = el.shadowRoot?.querySelector(
+      "strata-popover",
+    ) as HTMLElement & {
       updateComplete: Promise<unknown>;
     };
     await popover.updateComplete;
@@ -122,7 +133,9 @@ describe("strata-viewer-settings", () => {
     document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
   });
 
-  it("keeps the panel open when pointerdown lands in a select's floating layer", async () => {
+  it(
+    "keeps the panel open when pointerdown lands in a select's floating layer",
+    async () => {
     const el = await mount();
     toggle(el).click();
     await el.updateComplete;
@@ -144,6 +157,7 @@ describe("strata-viewer-settings", () => {
     );
     await el.updateComplete;
     expect(toggle(el).getAttribute("aria-expanded")).toBe("true");
-    el.remove();
-  });
+      el.remove();
+    },
+  );
 });
