@@ -25,17 +25,20 @@ describe("STRATA component profiles (ADR-0002)", () => {
     expect(wiki.filter((n) => media.includes(n) || extra.includes(n))).toHaveLength(0);
     expect(media.filter((n) => extra.includes(n))).toHaveLength(0);
     // Media profile contains the shared carousel, grid, slideshow and quote primitives.
-    expect(media.sort()).toEqual([
-      "carousel",
-      "grille",
-      "quote",
-      "slideshow",
-    ]);
+    expect(media.sort()).toEqual(["quote"]);
     expect(extra.sort()).toEqual([
+      "card",
+      "carousel",
       "gallery",
+      "grille",
+      "logo",
       "ranked-list",
+      "slideshow",
       "sticky",
+      "theme-toggle",
       "ticker",
+      "tile",
+      "viewer-settings",
     ]);
   });
 });
