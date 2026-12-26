@@ -15,7 +15,7 @@ describe("STRATA component profiles (ADR-0002)", () => {
     );
   });
 
-  it("splits the catalog into disjoint wiki and media sets", () => {
+  it("splits the catalog into disjoint wiki, media and extra sets", () => {
     const wiki = strataComponentsForProfile("wiki");
     const media = strataComponentsForProfile("media");
     const extra = strataComponentsForProfile("extra");
@@ -24,6 +24,8 @@ describe("STRATA component profiles (ADR-0002)", () => {
     );
     expect(wiki.filter((n) => media.includes(n) || extra.includes(n))).toHaveLength(0);
     expect(media.filter((n) => extra.includes(n))).toHaveLength(0);
+    // ContextSwitcher remains available from the full legacy bundle, but is not a canonical profile component.
+    expect(STRATA_COMPONENT_CATALOG).not.toContain("context-switcher");
     // Quote remains in Media; the 12 optional catalog components are Extras.
     expect(media.sort()).toEqual(["quote"]);
     expect(extra.sort()).toEqual([
