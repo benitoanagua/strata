@@ -18,18 +18,18 @@ describe("STRATA component profiles (ADR-0002)", () => {
   it("splits the catalog into disjoint wiki and media sets", () => {
     const wiki = strataComponentsForProfile("wiki");
     const media = strataComponentsForProfile("media");
-    expect(wiki.length + media.length).toBe(STRATA_COMPONENT_CATALOG.length);
-    expect(wiki.filter((n) => media.includes(n))).toHaveLength(0);
+    const extra = strataComponentsForProfile("extra");
+    expect(wiki.length + media.length + extra.length).toBe(STRATA_COMPONENT_CATALOG.length);
+    expect(wiki.filter((n) => media.includes(n) || extra.includes(n))).toHaveLength(0);
+    expect(media.filter((n) => extra.includes(n))).toHaveLength(0);
     // Media profile is the focused collection: galleries, carousels,
     // slideshows, grids and editorial promotion — nothing else.
     expect(media.sort()).toEqual([
       "carousel",
-      "gallery",
       "grille",
       "quote",
-      "ranked-list",
       "slideshow",
-      "ticker",
     ]);
+    expect(extra.sort()).toEqual(["gallery", "ranked-list", "sticky", "ticker"]);
   });
 });
