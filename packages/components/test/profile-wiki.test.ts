@@ -18,6 +18,7 @@ describe("strata wiki profile entry point", () => {
       "strata-ticker",
       "strata-quote",
       "strata-ranked-list",
+      "strata-sticky",
     ]) {
       expect(customElements.get(tag), tag).toBeUndefined();
     }
