@@ -82,7 +82,7 @@ export class StrataFacetPanel extends StrataElement {
                 name=${f.name}
                 value=${o.value}
                 ?checked=${checked}
-                @strata-change=${() => this.toggleOption(f.name, o.value)}
+                @strata-change=${(event: Event) => this.toggleOption(f.name, o.value, event)}
               >
                 ${o.label}
                 ${
@@ -104,7 +104,10 @@ export class StrataFacetPanel extends StrataElement {
     </form>`;
   }
 
-  private toggleOption(facetName: string, value: string) {
+  private toggleOption(facetName: string, value: string, event: Event) {
+    // Checkbox emits a bubbling change event; the panel normalizes it into
+    // one aggregate event so consumers never receive both child and parent.
+    event.stopPropagation();
     const selected = new Set(this.selected[facetName] || []);
     if (selected.has(value)) selected.delete(value);
     else selected.add(value);
