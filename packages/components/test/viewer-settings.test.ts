@@ -12,6 +12,14 @@ type ViewerSettingsElement = HTMLElement & {
   viewport: string;
   motion: string;
   open: boolean;
+  showTheme: boolean;
+  showSurface: boolean;
+  showViewport: boolean;
+  showMotion: boolean;
+  themeLabel: string;
+  surfaceLabel: string;
+  viewportLabel: string;
+  motionLabel: string;
   updateComplete: Promise<unknown>;
 };
 
@@ -20,10 +28,13 @@ type PopoverElement = HTMLElement & {
   updateComplete: Promise<unknown>;
 };
 
-async function mount(): Promise<ViewerSettingsElement> {
+async function mount(
+  props: Partial<ViewerSettingsElement> = {},
+): Promise<ViewerSettingsElement> {
   const element = document.createElement(
     "strata-viewer-settings",
   ) as ViewerSettingsElement;
+  Object.assign(element, props);
   document.body.appendChild(element);
   await element.updateComplete;
   await popoverOf(element).updateComplete;
@@ -36,6 +47,19 @@ function toggle(element: HTMLElement): HTMLElement {
 
 function popoverOf(element: HTMLElement): PopoverElement {
   return element.shadowRoot?.querySelector("strata-popover") as PopoverElement;
+}
+
+/** Returns the rendered `strata-select` for the given preference index
+ *  (0 = theme, 1 = surface, 2 = viewport, 3 = motion). Robust to label
+ *  changes since labels are customizable per instance. */
+function settingSelect(
+  element: HTMLElement,
+  index: 0 | 1 | 2 | 3,
+): HTMLElement & { value: string; updateComplete: Promise<unknown> } {
+  const selects = [
+    ...(element.shadowRoot?.querySelectorAll("strata-select") ?? []),
+  ] as Array<HTMLElement & { value: string; updateComplete: Promise<unknown> }>;
+  return selects[index];
 }
 
 describe("strata-viewer-settings", () => {
@@ -86,9 +110,7 @@ describe("strata-viewer-settings", () => {
     element.addEventListener("strata-change", (event) => {
       events.push((event as CustomEvent).detail.value);
     });
-    const select = element.shadowRoot?.querySelector(
-      'strata-select[label="Theme"]',
-    ) as HTMLElement;
+    const select = settingSelect(element, 0);
     select.dispatchEvent(
       new CustomEvent("strata-change", {
         bubbles: true,
@@ -116,9 +138,7 @@ describe("strata-viewer-settings", () => {
     element.addEventListener("strata-change", (event) => {
       events.push((event as CustomEvent).detail.value);
     });
-    const select = element.shadowRoot?.querySelector(
-      'strata-select[label="Theme"]',
-    ) as HTMLElement;
+    const select = settingSelect(element, 0);
     select.dispatchEvent(
       new CustomEvent("strata-change", {
         bubbles: true,
@@ -131,6 +151,26 @@ describe("strata-viewer-settings", () => {
     // predeterminado "system", reflejado como atributo).
     expect(element.getAttribute("theme")).toBe("system");
     expect(events).toHaveLength(0);
+    element.remove();
+  });
+
+  it("shows only the configured preferences", async () => {
+    const element = await mount({ showSurface: false, showMotion: false });
+    const selects = element.shadowRoot?.querySelectorAll("strata-select");
+    expect(selects).toHaveLength(2);
+    expect(selects?.[0]?.getAttribute("label")).toContain("Tema");
+    expect(selects?.[1]?.getAttribute("label")).toContain("Viewport");
+    element.remove();
+  });
+
+  it("uses custom labels when provided", async () => {
+    const element = await mount({
+      themeLabel: "Apariencia",
+      surfaceLabel: "Fondo",
+    });
+    const selects = element.shadowRoot?.querySelectorAll("strata-select");
+    expect(selects?.[0]?.getAttribute("label")).toBe("Apariencia");
+    expect(selects?.[1]?.getAttribute("label")).toBe("Fondo");
     element.remove();
   });
 
@@ -170,9 +210,7 @@ describe("strata-viewer-settings", () => {
     const popover = popoverOf(element);
     toggle(element).click();
     await popover.updateComplete;
-    const select = element.shadowRoot?.querySelector(
-      'strata-select[label="Theme"]',
-    ) as HTMLElement & { updateComplete: Promise<unknown> };
+    const select = settingSelect(element, 0);
 
     select.shadowRoot
       ?.querySelector<HTMLButtonElement>(".strata-select__trigger")

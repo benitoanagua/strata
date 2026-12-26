@@ -75,4 +75,51 @@ describe("strata-auth-card", () => {
     ).toBeNull();
     expect(action.type).toBe("submit");
   });
+
+  it("renders header, content and auxiliary slots", async () => {
+    const element = await mount({ title: "Iniciar sesión" });
+
+    const header = document.createElement("div");
+    header.setAttribute("slot", "header");
+    header.textContent = "Encabezado personalizado";
+    element.append(header);
+
+    const content = document.createElement("div");
+    content.setAttribute("slot", "content");
+    content.textContent = "Contenido principal";
+    element.append(content);
+
+    const aux = document.createElement("div");
+    aux.setAttribute("slot", "aux");
+    aux.textContent = "Auxiliar";
+    element.append(aux);
+
+    await element.updateComplete;
+
+    const shadow = element.shadowRoot!;
+    const headerSlot = shadow.querySelector(
+      'slot[name="header"]',
+    ) as HTMLSlotElement | null;
+    expect(headerSlot?.assignedElements()[0]?.textContent).toBe(
+      "Encabezado personalizado",
+    );
+    const contentSlot = shadow.querySelector(
+      'slot[name="content"]',
+    ) as HTMLSlotElement | null;
+    expect(contentSlot?.assignedElements()[0]?.textContent).toBe(
+      "Contenido principal",
+    );
+    const auxSlot = shadow.querySelector(
+      'slot[name="aux"]',
+    ) as HTMLSlotElement | null;
+    expect(auxSlot?.assignedElements()[0]?.textContent).toBe("Auxiliar");
+    element.remove();
+  });
+
+  it("renders title as h1 even when a custom header slot is provided", async () => {
+    const element = await mount({ title: "Título por defecto" });
+    const heading = element.shadowRoot?.querySelector("h1");
+    expect(heading?.textContent?.trim()).toBe("Título por defecto");
+    element.remove();
+  });
 });

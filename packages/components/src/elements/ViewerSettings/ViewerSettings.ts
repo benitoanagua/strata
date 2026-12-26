@@ -29,13 +29,28 @@ const SETTING_DEFAULTS: ViewerSettingsValue = {
   motion: "system",
 };
 
+/** Every preference the component can render, in display order. */
+const ALL_SETTINGS: SettingKey[] = ["theme", "surface", "viewport", "motion"];
+
+/** Human-readable default labels for each preference. */
+const DEFAULT_LABELS: Record<SettingKey, string> = {
+  theme: "Tema",
+  surface: "Superficie",
+  viewport: "Viewport",
+  motion: "Movimiento",
+};
+
 /**
  * Generic viewer/canvas settings control. Composes the shared Popover and
  * Select components for theme, surface, viewport and motion preferences.
  *
  * The component is controlled: set the properties and listen for
- * strata-change (detail.value is the full ViewerSettingsValue).
+ * `strata-change` (detail.value is the full ViewerSettingsValue).
  * It knows nothing about routing, persistence or any specific app.
+ *
+ * Which preferences render and their labels can be customized per instance
+ * through the `show*` and `*Label` properties, so consumers never duplicate
+ * the option/default/validation logic.
  */
 @customElement("strata-viewer-settings")
 export class StrataViewerSettings extends LitElement {
@@ -53,6 +68,16 @@ export class StrataViewerSettings extends LitElement {
   @property({ type: String }) label = "";
   /** Whether the settings panel is open. */
   @property({ type: Boolean, reflect: true }) open = false;
+  /** Whether each preference is shown. All shown by default. */
+  @property({ type: Boolean, reflect: true }) showTheme = true;
+  @property({ type: Boolean, reflect: true }) showSurface = true;
+  @property({ type: Boolean, reflect: true }) showViewport = true;
+  @property({ type: Boolean, reflect: true }) showMotion = true;
+  /** Custom label for each preference; falls back to the default label. */
+  @property({ type: String }) themeLabel = "";
+  @property({ type: String }) surfaceLabel = "";
+  @property({ type: String }) viewportLabel = "";
+  @property({ type: String }) motionLabel = "";
 
   settings(): ViewerSettingsValue {
     // Properties can be assigned from JavaScript as well as attributes.
@@ -76,6 +101,30 @@ export class StrataViewerSettings extends LitElement {
 
   private get accessibleLabel() {
     return this.label || strataTranslate(this, "control.viewerSettings");
+  }
+
+  private readonly showProp: Record<SettingKey, string> = {
+    theme: "showTheme",
+    surface: "showSurface",
+    viewport: "showViewport",
+    motion: "showMotion",
+  };
+  private readonly labelProp: Record<SettingKey, string> = {
+    theme: "themeLabel",
+    surface: "surfaceLabel",
+    viewport: "viewportLabel",
+    motion: "motionLabel",
+  };
+
+  private isShown(key: SettingKey): boolean {
+    return (this as unknown as Record<string, boolean>)[this.showProp[key]];
+  }
+
+  private labelFor(key: SettingKey): string {
+    const custom = (this as unknown as Record<string, string>)[
+      this.labelProp[key]
+    ];
+    return custom || DEFAULT_LABELS[key];
   }
 
   private onPopoverOpen = () => {
@@ -102,10 +151,10 @@ export class StrataViewerSettings extends LitElement {
     );
   }
 
-  private setting(key: SettingKey, label: string, options: readonly string[]) {
+  private setting(key: SettingKey, options: readonly string[]) {
     return html`
       <strata-select
-        label=${label}
+        label=${this.labelFor(key)}
         .value=${this.validValue(key, this[key])}
         .options=${[...options]}
         @strata-change=${(event: Event) => this.onSetting(key, event)}
@@ -135,28 +184,17 @@ export class StrataViewerSettings extends LitElement {
           <span>${this.accessibleLabel}</span>
         </button>
         <div class="vs-panel" role="group" aria-label=${this.accessibleLabel}>
-          ${this.setting(
-            "theme",
-            strataTranslate(this, "control.settingTheme"),
-            SETTING_OPTIONS.theme,
-          )}
-          ${this.setting(
-            "surface",
-            strataTranslate(this, "control.settingSurface"),
-            SETTING_OPTIONS.surface,
-          )}
-          ${this.setting(
-            "viewport",
-            strataTranslate(this, "control.settingViewport"),
-            SETTING_OPTIONS.viewport,
-          )}
-          ${this.setting(
-            "motion",
-            strataTranslate(this, "control.settingMotion"),
-            SETTING_OPTIONS.motion,
+          ${ALL_SETTINGS.filter((key) => this.isShown(key)).map((key) =>
+            this.setting(key, SETTING_OPTIONS[key]),
           )}
         </div>
       </strata-popover>
     `;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "strata-viewer-settings": StrataViewerSettings;
   }
 }
