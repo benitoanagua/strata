@@ -137,6 +137,21 @@ describe("strata-audit-event", () => {
     el.remove();
   });
 
+  it("localizes technical metadata labels from the host language", async () => {
+    const el = await mount({
+      actor: "A",
+      action: "B",
+      eventId: "evt-123",
+      correlationId: "corr-456",
+    });
+    el.setAttribute("lang", "es");
+    await el.updateComplete;
+    const labels = [...(el.shadowRoot?.querySelectorAll(".meta-label") ?? [])]
+      .map((node) => node.textContent?.trim());
+    expect(labels).toEqual(["ID del evento", "ID de correlación"]);
+    el.remove();
+  });
+
   it("renderiza identificadores técnicos en monoespaciado sobre superficie neutra", async () => {
     const el = await mount({
       actor: "A",
