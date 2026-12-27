@@ -148,8 +148,11 @@ export class StrataGrille extends LitElement implements GrilleProps {
       item.style.backgroundRepeat = "";
     });
 
-    // Each rule belongs to a single cell boundary. Separate spans deliberately
-    // stop at the grid gaps so horizontal and vertical rules never intersect.
+    // Each rule belongs to a single cell boundary and spans only the overlap
+    // of its two adjacent cells. A separator never crosses a gutter: vertical
+    // rules stay within the shared row extent and horizontal rules within the
+    // shared column extent, so gutters stay clean and intersections never
+    // accumulate thickness.
     this.dividersElement.replaceChildren();
     const containerRect = this.containerElement.getBoundingClientRect();
     const rects = items.map((item) => {
@@ -170,14 +173,9 @@ export class StrataGrille extends LitElement implements GrilleProps {
         const before = rects[firstIndex + column];
         const after = rects[firstIndex + column + 1];
         const x = (before.right + after.left) / 2;
-        this.createDivider(
-          "vertical",
-          x,
-          Math.min(before.top, after.top),
-          1,
-          Math.max(before.bottom, after.bottom) -
-            Math.min(before.top, after.top),
-        );
+        const top = Math.max(before.top, after.top);
+        const bottom = Math.min(before.bottom, after.bottom);
+        this.createDivider("vertical", x, top, 1, bottom - top);
       }
     }
 
@@ -189,13 +187,9 @@ export class StrataGrille extends LitElement implements GrilleProps {
         const before = rects[beforeIndex];
         const after = rects[afterIndex];
         const y = (before.bottom + after.top) / 2;
-        this.createDivider(
-          "horizontal",
-          before.left,
-          y,
-          before.right - before.left,
-          1,
-        );
+        const left = Math.max(before.left, after.left);
+        const right = Math.min(before.right, after.right);
+        this.createDivider("horizontal", left, y, right - left, 1);
       }
     }
   };

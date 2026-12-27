@@ -27,17 +27,21 @@ async function mountGrille(
     gap = "large",
     color = "soft",
     cells = 6,
+    cellHeights,
   }: {
     width: number;
     desktop?: number;
     mobile?: number;
     gap?: "small" | "medium" | "large";
     color?: "soft" | "muted" | "hard";
+    /** Number of cells (each 120px tall by default). */
     cells?: number;
+    /** Per-cell heights in px, overrides `cells` when provided. */
+    cellHeights?: number[];
   },
 ) {
   await page.evaluate(
-    ({ id, width, desktop, mobile, gap, color, cells }) => {
+    ({ id, width, desktop, mobile, gap, color, cells, cellHeights }) => {
       const previous = document.getElementById(id);
       if (previous) previous.remove();
       const wrapper = document.createElement("div");
@@ -48,16 +52,17 @@ async function mountGrille(
       grid.setAttribute("mobile", String(mobile));
       grid.setAttribute("gap", gap);
       grid.setAttribute("color", color);
-      for (let i = 0; i < cells; i += 1) {
+      const heights = cellHeights ?? Array.from({ length: cells }, () => 120);
+      heights.forEach((h, i) => {
         const cell = document.createElement("article");
-        cell.style.cssText = "min-height:120px;min-width:140px;";
+        cell.style.cssText = `min-height:${h}px;min-width:140px;`;
         cell.innerHTML = `<span style="font:var(--strata-type-label-small) var(--strata-font-mono)">C${i + 1}</span>`;
         grid.appendChild(cell);
-      }
+      });
       wrapper.appendChild(grid);
       document.body.appendChild(wrapper);
     },
-    { id, width, desktop, mobile, gap, color, cells },
+    { id, width, desktop, mobile, gap, color, cells, cellHeights },
   );
   const host = page.locator(`#${id} strata-grille`);
   await host.waitFor({ state: "visible" });
@@ -77,10 +82,27 @@ async function mountGrille(
   return host;
 }
 
-/** Reads computed divider metrics from a grille's shadow root. */
+/** Reads computed divider and cell metrics from a grille. */
 async function dividerMetrics(page: Page, id: string) {
   return page.locator(`#${id} strata-grille`).evaluate((host) => {
     const root = (host as HTMLElement).shadowRoot!;
+    const container = root.querySelector<HTMLElement>(
+      ".strata-grille__container",
+    )!;
+    const crect = container.getBoundingClientRect();
+    // Slotted articles live in light DOM (children of the host), not in the
+    // shadow root.
+    const cells = Array.from(host.querySelectorAll<HTMLElement>("article")).map(
+      (el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          left: r.left - crect.left,
+          right: r.right - crect.left,
+          top: r.top - crect.top,
+          bottom: r.bottom - crect.top,
+        };
+      },
+    );
     const dividers = Array.from(
       root.querySelectorAll<HTMLElement>(".strata-grille__divider"),
     );
@@ -97,21 +119,27 @@ async function dividerMetrics(page: Page, id: string) {
         const kind = d.classList.contains("strata-grille__divider--vertical")
           ? "vertical"
           : "horizontal";
+        const start =
+          kind === "vertical" ? parseFloat(s.top) : parseFloat(s.left);
+        const length =
+          kind === "vertical" ? parseFloat(s.height) : parseFloat(s.width);
         return {
           kind,
           // The thickness of a vertical rule is its width; of a horizontal
           // rule, its height.
           thickness: kind === "vertical" ? s.width : s.height,
           position: kind === "vertical" ? s.left : s.top,
+          // Full extent of the rule (numeric, for gutter-containment checks).
+          spanStart: start,
+          spanEnd: start + length,
           backgroundColor: s.backgroundColor,
         };
       }),
-      dividerColorVar: root
-        .querySelector(".strata-grille__container")
-        ?.style.getPropertyValue("--strata-grille-divider"),
-      gapVar: root
-        .querySelector(".strata-grille__container")
-        ?.style.getPropertyValue("--strata-grille-gap"),
+      cells,
+      dividerColorVar: container.style.getPropertyValue(
+        "--strata-grille-divider",
+      ),
+      gapVar: container.style.getPropertyValue("--strata-grille-gap"),
     };
   });
 }
@@ -248,6 +276,80 @@ test.describe("Grille divider weight normalization", () => {
         for (const d of m.dividers) {
           expect(d.thickness).toBe("1px");
           expect(isIntegerPx(d.position)).toBe(true);
+        }
+        await page.locator(`#${id}`).screenshot();
+      });
+
+      test("dividers never cross gutters (Gap Medium)", async ({ page }) => {
+        // Gap Medium is the variant previously affected by divider overflow.
+        const id = `grille-gutters-${theme}`;
+        await mountGrille(page, id, {
+          width: 800,
+          desktop: 3,
+          gap: "medium",
+          cells: 6,
+        });
+        const m = await dividerMetrics(page, id);
+        // 6 cells in 3 columns → 2 rows: 4 vertical + 3 horizontal.
+        expect(m.count).toBe(7);
+        expect(m.vertical).toBe(4);
+        expect(m.horizontal).toBe(3);
+        for (const d of m.dividers) {
+          expect(d.thickness).toBe("1px");
+          if (d.kind === "vertical") {
+            // Vertical rule must be contained within a single cell's vertical
+            // extent: it must never cross a row gutter.
+            expect(
+              m.cells.some(
+                (c) => d.spanStart >= c.top && d.spanEnd <= c.bottom,
+              ),
+            ).toBe(true);
+          } else {
+            // Horizontal rule must be contained within a single cell's
+            // horizontal extent: it must never cross a column gutter.
+            expect(
+              m.cells.some(
+                (c) => d.spanStart >= c.left && d.spanEnd <= c.right,
+              ),
+            ).toBe(true);
+          }
+        }
+        await page.locator(`#${id}`).screenshot();
+      });
+
+      test("non-uniform row heights do not make dividers cross gutters", async ({
+        page,
+      }) => {
+        // Cells in the same row with different heights used to make the
+        // vertical divider span the union (taller cell) and cross into the
+        // shorter cell's gutter region. Each divider must now span only the
+        // overlap of its two adjacent cells.
+        const id = `grille-nonuniform-${theme}`;
+        await mountGrille(page, id, {
+          width: 800,
+          desktop: 3,
+          gap: "medium",
+          cellHeights: [120, 180, 120, 120, 120, 120],
+        });
+        const m = await dividerMetrics(page, id);
+        // Row 0 has cells 120/180/120 (grid stretches the row to 180),
+        // row 1 has 120/120/120.
+        expect(m.count).toBe(7);
+        for (const d of m.dividers) {
+          expect(d.thickness).toBe("1px");
+          if (d.kind === "vertical") {
+            expect(
+              m.cells.some(
+                (c) => d.spanStart >= c.top && d.spanEnd <= c.bottom,
+              ),
+            ).toBe(true);
+          } else {
+            expect(
+              m.cells.some(
+                (c) => d.spanStart >= c.left && d.spanEnd <= c.right,
+              ),
+            ).toBe(true);
+          }
         }
         await page.locator(`#${id}`).screenshot();
       });
