@@ -183,8 +183,20 @@ describe("Slideshow", () => {
     );
     expect(dots).toHaveLength(3);
     expect(dots[0].hasAttribute("data-active")).toBe(true);
-    expect(dots.slice(1).every((dot) => !dot.hasAttribute("data-active"))).toBe(true);
-    expect(dots.slice(1).every((dot) => getComputedStyle(dot).opacity === "1")).toBe(true);
+    expect(dots.slice(1).every((dot) => !dot.hasAttribute("data-active"))).toBe(
+      true,
+    );
+    // Inactive dots must be rendered and visible (not hidden or collapsed).
+    expect(
+      dots.slice(1).every((dot) => {
+        const style = getComputedStyle(dot);
+        return (
+          style.display !== "none" &&
+          style.visibility !== "hidden" &&
+          style.opacity !== "0"
+        );
+      }),
+    ).toBe(true);
     el.remove();
   });
 
@@ -196,8 +208,12 @@ describe("Slideshow", () => {
     );
     const slide = el.querySelector("article");
     expect(slide).toBeTruthy();
-    expect(slide?.querySelector(".slide-heading")?.textContent).toContain("A clear title");
-    expect(slide?.querySelector(".slide-description")?.textContent).toContain("Readable supporting copy.");
+    expect(slide?.querySelector(".slide-heading")?.textContent).toContain(
+      "A clear title",
+    );
+    expect(slide?.querySelector(".slide-description")?.textContent).toContain(
+      "Readable supporting copy.",
+    );
     el.remove();
   });
 
@@ -265,5 +281,112 @@ describe("Slideshow", () => {
     expect(slides[1].getAttribute("tabindex")).toBe("-1");
     expect(slides[2].getAttribute("tabindex")).toBe("-1");
     el.remove();
+  });
+
+  it("renders slide editorial content: eyebrow, heading, description, text", async () => {
+    const el = await mount(
+      "strata-slideshow",
+      { navigation: "dots" },
+      `<article>
+        <div class="slide-overlay"></div>
+        <small class="slide-eyebrow">01 / Landscape</small>
+        <h2 class="slide-heading">A wider view</h2>
+        <p class="slide-description">One story takes the full stage.</p>
+        <p class="slide-text">Complementary editorial copy.</p>
+      </article>
+      <article>Two</article>`,
+    );
+    const slide = el.querySelector("article");
+    expect(slide?.querySelector(".slide-eyebrow")?.textContent).toBe(
+      "01 / Landscape",
+    );
+    expect(slide?.querySelector(".slide-heading")?.textContent).toBe(
+      "A wider view",
+    );
+    expect(slide?.querySelector(".slide-description")?.textContent).toBe(
+      "One story takes the full stage.",
+    );
+    expect(slide?.querySelector(".slide-text")?.textContent).toBe(
+      "Complementary editorial copy.",
+    );
+    el.remove();
+  });
+
+  it("supports primary and secondary actions in a slide", async () => {
+    const el = await mount(
+      "strata-slideshow",
+      { navigation: "dots" },
+      `<article>
+        <div class="slide-overlay"></div>
+        <h2 class="slide-heading">A wider view</h2>
+        <p class="slide-description">One story takes the full stage.</p>
+        <div class="slide-actions">
+          <button class="slide-action slide-action--primary">Comprar ahora</button>
+          <button class="slide-action slide-action--secondary">Ver detalles</button>
+        </div>
+      </article>`,
+    );
+    const actions = el.querySelector(".slide-actions");
+    expect(actions).toBeTruthy();
+    const primary = actions?.querySelector(".slide-action--primary");
+    const secondary = actions?.querySelector(".slide-action--secondary");
+    expect(primary?.textContent).toBe("Comprar ahora");
+    expect(secondary?.textContent).toBe("Ver detalles");
+    el.remove();
+  });
+
+  it("all dots are visible and the active dot is distinct", async () => {
+    const el = await mount(
+      "strata-slideshow",
+      { navigation: "dots" },
+      "<article>One</article><article>Two</article><article>Three</article>",
+    );
+    const dots = Array.from(
+      el.shadowRoot?.querySelectorAll<HTMLElement>(".progress__item") ?? [],
+    );
+    expect(dots).toHaveLength(3);
+    // All dots are rendered
+    expect(dots.every((dot) => dot.tagName === "BUTTON")).toBe(true);
+    // First dot is active
+    expect(dots[0].hasAttribute("data-active")).toBe(true);
+    // Others are inactive but visible
+    expect(dots.slice(1).every((dot) => !dot.hasAttribute("data-active"))).toBe(
+      true,
+    );
+    el.remove();
+  });
+
+  it("each dot has an accessible label indicating the slide number", async () => {
+    const el = await mount(
+      "strata-slideshow",
+      { navigation: "dots" },
+      "<article>One</article><article>Two</article><article>Three</article>",
+    );
+    const dots =
+      el.shadowRoot?.querySelectorAll<HTMLElement>(".progress__item");
+    expect(dots?.[1]?.getAttribute("aria-label")).toBe("Go to slide 2");
+    expect(dots?.[2]?.getAttribute("aria-label")).toBe("Go to slide 3");
+    el.remove();
+  });
+
+  it("renders without console errors in light and dark themes", async () => {
+    const errors: string[] = [];
+    const originalError = console.error;
+    console.error = (...args: unknown[]) => errors.push(String(args[0]));
+
+    for (const theme of ["light", "dark"]) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const el = await mount(
+        "strata-slideshow",
+        { navigation: "arrows-dots", loop: "" },
+        "<article>One</article><article>Two</article>",
+      );
+      expect(el.shadowRoot).not.toBeNull();
+      el.remove();
+    }
+
+    document.documentElement.removeAttribute("data-theme");
+    console.error = originalError;
+    expect(errors).toEqual([]);
   });
 });

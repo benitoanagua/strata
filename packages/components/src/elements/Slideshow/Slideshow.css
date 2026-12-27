@@ -105,16 +105,16 @@
 /* Overlay — strongest around the text region (bottom), fading naturally
    toward the top so the image keeps its visual character. Darkens the
    image enough for the editorial text to stay readable in both themes. */
-.track ::slotted(.slide-overlay) {
+.track ::slotted(article) .slide-overlay {
   position: absolute;
   inset: 0;
   z-index: 1;
   background: linear-gradient(
     180deg,
-    rgb(12 14 16 / 0.06) 0%,
-    rgb(12 14 16 / 0.16) 34%,
-    rgb(12 14 16 / 0.58) 72%,
-    rgb(12 14 16 / 0.82) 100%
+    color-mix(in srgb, var(--strata-color-overlay) 6%, transparent) 0%,
+    color-mix(in srgb, var(--strata-color-overlay) 16%, transparent) 34%,
+    color-mix(in srgb, var(--strata-color-overlay) 58%, transparent) 72%,
+    color-mix(in srgb, var(--strata-color-overlay) 82%, transparent) 100%
   );
   pointer-events: none;
 }
@@ -122,56 +122,54 @@
 /* Text sits on a reliable darkened image field in both STRATA themes.
    The photo treatment stays isolated to ::before; editorial text is never
    filtered and keeps high contrast even when the host theme is light. */
-.track ::slotted(.slide-eyebrow),
-.track ::slotted(.slide-heading),
-.track ::slotted(.slide-description) {
-  color: #fff;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
-}
-
-.track ::slotted(.slide-eyebrow) {
-  font-weight: 600;
-  opacity: 0.92;
-}
-
-.track ::slotted(.slide-heading) {
-  max-width: 18ch;
-  font-weight: 600;
-  line-height: 1.08;
-  text-wrap: balance;
-}
-
-.track ::slotted(.slide-description) {
-  max-width: min(58ch, 78%);
-  line-height: 1.5;
-  opacity: 0.96;
-}
-
-.track ::slotted(.slide-eyebrow) {
+.track ::slotted(article) .slide-eyebrow,
+.track ::slotted(article) .slide-heading,
+.track ::slotted(article) .slide-description,
+.track ::slotted(article) .slide-text {
   position: relative;
   z-index: 2;
+  color: var(--strata-color-overlay-foreground);
+}
+
+.track ::slotted(article) .slide-eyebrow {
   margin: 0;
   font: var(--strata-type-label-medium) var(--strata-font-sans);
   letter-spacing: var(--strata-type-label-medium-tracking);
   text-transform: uppercase;
-  color: var(--strata-color-text-secondary);
 }
 
-.track ::slotted(.slide-heading) {
-  position: relative;
-  z-index: 2;
+.track ::slotted(article) .slide-heading {
   margin: 0 0 var(--strata-space-2) 0;
   font: var(--strata-type-title-large) var(--strata-font-serif);
-  color: var(--strata-color-text-primary);
+  line-height: 1.08;
+  text-wrap: balance;
+  max-width: var(--strata-editorial-measure, 560px);
 }
 
-.track ::slotted(.slide-description) {
-  position: relative;
-  z-index: 2;
+.track ::slotted(article) .slide-description {
   margin: 0;
   font: var(--strata-type-body-medium) var(--strata-font-serif);
-  color: var(--strata-color-text-secondary);
+  line-height: 1.5;
   max-width: var(--strata-editorial-measure, 560px);
+}
+
+.track ::slotted(article) .slide-text {
+  margin: var(--strata-space-2) 0 0 0;
+  font: var(--strata-type-body-small) var(--strata-font-sans);
+  line-height: 1.5;
+  max-width: var(--strata-editorial-measure, 560px);
+  opacity: 0.9;
+}
+
+/* Actions within a slide. Consumers project strata-button elements here. */
+.track ::slotted(article) .slide-actions {
+  position: relative;
+  z-index: 2;
+  margin-top: var(--strata-space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--strata-space-2);
+  align-items: flex-start;
 }
 
 .slideshow--align-bottom-left .track ::slotted(article) {
@@ -188,6 +186,10 @@
   padding: var(--strata-space-6);
 }
 
+.slideshow--align-center .track ::slotted(article) .slide-actions {
+  justify-content: center;
+}
+
 /* ── All controls live inside the image viewport ─────────────────────── */
 /* There is no external navigation region and no reserved space for controls
    that are not rendered. Every control is absolutely positioned within the
@@ -199,7 +201,8 @@
   display: contents;
 }
 
-/* Progress indicators — small horizontal rectangles near the top. */
+/* Progress indicators — visible pills near the top. All dots are clearly
+   visible in both themes; the active one is emphasized. */
 .progress {
   position: absolute;
   top: var(--strata-space-3);
@@ -212,27 +215,29 @@
 }
 
 .progress__item {
-  /* Small horizontal progress marker, never oversized. */
-  width: 0.75rem;
-  height: 0.25rem;
+  width: 1.5rem;
+  height: 0.5rem;
   padding: 0;
   margin: 0;
   border: 0;
-  border-radius: calc(var(--strata-radius-small) / 2);
-  background: rgb(255 255 255 / 0.72);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.45);
-  opacity: 1;
+  border-radius: var(--strata-radius-small);
+  background: var(--strata-color-border-strong);
+  opacity: 0.7;
   cursor: pointer;
   transition:
     background-color var(--strata-motion-fast) var(--strata-ease-standard),
-    transform var(--strata-motion-fast) var(--strata-ease-standard);
+    opacity var(--strata-motion-fast) var(--strata-ease-standard),
+    width var(--strata-motion-fast) var(--strata-ease-standard);
 }
 
 .progress__item[data-active] {
-  background: var(--strata-color-accent-link);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.8), 0 1px 4px rgb(0 0 0 / 0.55);
+  background: var(--strata-color-text-primary);
   opacity: 1;
-  transform: scale(1, 1.5);
+  width: 2rem;
+}
+
+.progress__item:hover:not([data-active]) {
+  opacity: 0.85;
 }
 
 .progress__item:focus-visible {
@@ -256,7 +261,7 @@
   right: var(--strata-space-3);
 }
 
-/* Playback icon — right side of the content area, icon only, no container. */
+/* Playback icon — right side of the content area. */
 .playback {
   position: absolute;
   right: var(--strata-space-3);
@@ -270,9 +275,8 @@
   margin: 0;
   border: 0;
   border-radius: var(--strata-radius-small);
-  background: transparent;
-  color: #fff;
-  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.55));
+  background: var(--strata-color-surface-subtle);
+  color: var(--strata-color-text-primary);
   cursor: pointer;
   transition:
     background-color var(--strata-motion-fast) var(--strata-ease-standard),
@@ -280,11 +284,7 @@
 }
 
 .playback:hover {
-  background: color-mix(
-    in srgb,
-    var(--strata-color-text-primary) 0.1,
-    transparent
-  );
+  background: var(--strata-color-surface-hover);
 }
 
 .playback:focus-visible {
@@ -307,15 +307,19 @@
   .slideshow--align-center .track ::slotted(article) {
     padding: var(--strata-space-4);
   }
-  .track ::slotted(.slide-eyebrow) {
+  .track ::slotted(article) .slide-eyebrow {
     font: var(--strata-type-label-small) var(--strata-font-sans);
   }
-  .track ::slotted(.slide-heading) {
+  .track ::slotted(article) .slide-heading {
     font: var(--strata-type-title-medium) var(--strata-font-serif);
     margin-bottom: var(--strata-space-1);
   }
-  .track ::slotted(.slide-description) {
+  .track ::slotted(article) .slide-description {
     font: var(--strata-type-body-small) var(--strata-font-serif);
+    max-width: 42ch;
+  }
+  .track ::slotted(article) .slide-text {
+    font: var(--strata-type-body-small) var(--strata-font-sans);
     max-width: 42ch;
   }
   .progress {
@@ -323,8 +327,11 @@
     gap: var(--strata-space-1);
   }
   .progress__item {
-    width: 0.5rem;
-    height: 0.1875rem;
+    width: 1rem;
+    height: 0.375rem;
+  }
+  .progress__item[data-active] {
+    width: 1.5rem;
   }
   .nav-arrow--prev {
     left: var(--strata-space-2);
@@ -342,28 +349,36 @@
 
 /* Standard: balanced editorial image and text composition. */
 @container strata-slideshow (min-width: 40rem) and (max-width: 70rem) {
-  .track ::slotted(.slide-eyebrow) {
+  .track ::slotted(article) .slide-eyebrow {
     font: var(--strata-type-label-medium) var(--strata-font-sans);
   }
-  .track ::slotted(.slide-heading) {
+  .track ::slotted(article) .slide-heading {
     font: var(--strata-type-title-large) var(--strata-font-serif);
   }
-  .track ::slotted(.slide-description) {
+  .track ::slotted(article) .slide-description {
     font: var(--strata-type-body-medium) var(--strata-font-serif);
+    max-width: 56ch;
+  }
+  .track ::slotted(article) .slide-text {
+    font: var(--strata-type-body-small) var(--strata-font-sans);
     max-width: 56ch;
   }
 }
 
 /* Expanded: more expressive typography and greater breathing room. */
 @container strata-slideshow (min-width: 70rem) {
-  .track ::slotted(.slide-eyebrow) {
+  .track ::slotted(article) .slide-eyebrow {
     font: var(--strata-type-label-medium) var(--strata-font-sans);
   }
-  .track ::slotted(.slide-heading) {
+  .track ::slotted(article) .slide-heading {
     font: var(--strata-type-headline-small) var(--strata-font-serif);
   }
-  .track ::slotted(.slide-description) {
+  .track ::slotted(article) .slide-description {
     font: var(--strata-type-body-large) var(--strata-font-serif);
+    max-width: 65ch;
+  }
+  .track ::slotted(article) .slide-text {
+    font: var(--strata-type-body-medium) var(--strata-font-sans);
     max-width: 65ch;
   }
 }

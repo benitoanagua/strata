@@ -462,7 +462,7 @@ export class StrataSlideshow extends LitElement {
                       index: position + 1,
                     })}
                     aria-current=${position === this.index ? "true" : "false"}
-                    tabindex=${position === this.index ? 0 : -1}
+                    tabindex="0"
                     @click=${() => this.goTo(position, "dot")}
                   ></button>
                 `,

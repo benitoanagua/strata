@@ -140,14 +140,14 @@ const navigationStory = (
  * renders it full-cover with a semantic surface fallback when absent.
  */
 const slideshowSlides = () =>
-  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Landscape</small><h2 class="slide-heading" style="margin:0 0 8px 0">A wider view</h2><p class="slide-description" style="margin:0">One story takes the full stage.</p></article>' +
-  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Panoramic</small><h2 class="slide-heading" style="margin:0 0 8px 0">Beyond the horizon</h2><p class="slide-description" style="margin:0">Move between complete visual compositions.</p></article>' +
-  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">03 / Square</small><h2 class="slide-heading" style="margin:0 0 8px 0">A tighter frame</h2><p class="slide-description" style="margin:0">Editorial imagery with clear navigation.</p></article>';
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Landscape</small><h2 class="slide-heading" style="margin:0 0 8px 0">A wider view</h2><p class="slide-description" style="margin:0">One story takes the full stage.</p><p class="slide-text" style="margin:8px 0 0 0">Editorial photography with clear navigation and readable text.</p></article>' +
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Panoramic</small><h2 class="slide-heading" style="margin:0 0 8px 0">Beyond the horizon</h2><p class="slide-description" style="margin:0">Move between complete visual compositions.</p><p class="slide-text" style="margin:8px 0 0 0">Controls adapt to light and dark themes without manual adjustment.</p></article>' +
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">03 / Square</small><h2 class="slide-heading" style="margin:0 0 8px 0">A tighter frame</h2><p class="slide-description" style="margin:0">Editorial imagery with clear navigation.</p><p class="slide-text" style="margin:8px 0 0 0">Every dot is visible, active state is unmistakable.</p></article>';
 
 /** Slideshow fixture with no image — a solid semantic background fallback. */
 const slideshowSolidSlides = () =>
-  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:var(--strata-color-surface-subtle)"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Fallback</small><h2 class="slide-heading" style="margin:0 0 8px 0">Without an image</h2><p class="slide-description" style="margin:0">The semantic surface preserves the composition.</p></article>' +
-  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:var(--strata-color-surface-subtle)"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Solid</small><h2 class="slide-heading" style="margin:0 0 8px 0">Same structure</h2><p class="slide-description" style="margin:0">Controls behave identically with or without an image.</p></article>';
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:var(--strata-color-surface-subtle)"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Fallback</small><h2 class="slide-heading" style="margin:0 0 8px 0">Without an image</h2><p class="slide-description" style="margin:0">The semantic surface preserves the composition.</p><p class="slide-text" style="margin:8px 0 0 0">Content remains readable on solid backgrounds too.</p></article>' +
+  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:var(--strata-color-surface-subtle)"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Solid</small><h2 class="slide-heading" style="margin:0 0 8px 0">Same structure</h2><p class="slide-description" style="margin:0">Controls behave identically with or without an image.</p><p class="slide-text" style="margin:8px 0 0 0">Overlay adapts to both light and dark themes.</p></article>';
 
 const slideshowStory = (
   id: string,
@@ -1609,6 +1609,31 @@ const curated: Record<string, CatalogStory[]> = {
       wide: true,
       previewHtml:
         `<div style="width:340px;max-width:100%;border:1px dashed var(--strata-color-border-subtle);padding:6px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // Actions: slides with primary and secondary actions.
+    {
+      id: "slideshow-with-actions",
+      title: "With Actions",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "arrows-dots", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Landscape</small><h2 class="slide-heading" style="margin:0 0 8px 0">A wider view</h2><p class="slide-description" style="margin:0 0 var(--strata-space-3) 0">One story takes the full stage.</p><div class="slide-actions"><strata-button variant="filled" label="Comprar ahora"></strata-button><strata-button variant="outlined" label="Ver detalles"></strata-button></div></article>' +
+        '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Panoramic</small><h2 class="slide-heading" style="margin:0 0 8px 0">Beyond the horizon</h2><p class="slide-description" style="margin:0 0 var(--strata-space-3) 0">Move between complete visual compositions.</p><div class="slide-actions"><strata-button variant="filled" label="Explorar"></strata-button></div></article>' +
+        `</strata-slideshow></div>`,
+    },
+    // Dark theme: same editorial composition rendered under data-theme="dark".
+    {
+      id: "slideshow-dark-theme",
+      title: "Dark Theme",
+      group: "Appearance" as StoryGroup,
+      args: { navigation: "arrows-dots", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px" data-theme="dark"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
         slideshowSlides() +
         `</strata-slideshow></div>`,
     },
