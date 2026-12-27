@@ -172,7 +172,9 @@ export class StrataGallery extends StrataElement {
       // center center so it fills its cell without deformation.
       media.style.display = "block";
       media.style.width = "100%";
-      media.style.height = "100%";
+      // Uniform and grid keep height: auto so the image respects its natural
+      // aspect ratio; masonry/mosaic fill the cell with height: 100%.
+      media.style.height = this.layout === "uniform" ? "auto" : "100%";
       media.style.objectFit = "cover";
       media.style.objectPosition =
         media.getAttribute("data-object-position") ?? "center center";

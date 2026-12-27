@@ -60,30 +60,26 @@
   --_aspect-ratio: 4 / 3;
 }
 .grid--uniform ::slotted(figure) {
-  aspect-ratio: var(--_aspect-ratio);
-  position: relative;
-  flex: none;
+  display: flex;
+  flex-direction: column;
+  /* No aspect-ratio constraint on the figure; height grows with caption. */
 }
 .grid--uniform ::slotted(figure) > img,
 .grid--uniform ::slotted(figure) > video {
-  position: absolute;
-  inset: 0;
+  position: static;
   width: 100%;
-  height: 100%;
-  flex: none;
+  height: auto;
+  aspect-ratio: var(--_aspect-ratio);
+  flex: 0 0 auto;
 }
 .grid--uniform ::slotted(figcaption) {
-  margin: 0;
-  position: absolute;
-  inset: 0 auto auto 0;
-  padding: var(--strata-space-3);
-  color: var(--strata-color-overlay-foreground);
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--strata-color-overlay) 75%, transparent),
-    transparent
-  );
+  margin: var(--strata-space-1) 0 0 0;
+  position: static;
+  max-height: none;
+  overflow: visible;
+  color: var(--strata-color-text-secondary);
   font: var(--strata-type-reading-small) var(--strata-font-serif);
+  line-height: 1.5;
 }
 
 /* ── Masonry: Pinterest-style columns, independent heights ───────── */
@@ -99,23 +95,25 @@
 /* ── Mosaic: dense flow with variable item sizes ─────────────────── */
 .grid--mosaic {
   grid-auto-flow: dense;
-  grid-auto-rows: 1px;
+  grid-auto-rows: 60px;
   gap: var(--strata-space-2);
 }
 .grid--mosaic ::slotted(figure) {
   display: block;
   width: 100%;
+  min-width: 0;
+  min-height: 120px;
   flex: none;
 }
 .grid--mosaic ::slotted([data-size="small"]) {
-  grid-row-end: span 10;
+  grid-row-end: span 2;
 }
 .grid--mosaic ::slotted([data-size="medium"]) {
-  grid-row-end: span 20;
+  grid-row-end: span 3;
 }
 .grid--mosaic ::slotted([data-size="large"]) {
   grid-column: span 2;
-  grid-row-end: span 30;
+  grid-row-end: span 4;
 }
 
 /* ── Grid: simple uniform grid without forced aspect ratio ───────── */

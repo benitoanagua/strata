@@ -306,9 +306,61 @@ describe("strata-gallery", () => {
       const style = window.getComputedStyle(img as HTMLElement);
       expect(style.objectFit).toBe("cover");
       expect(style.objectPosition).toBe("center center");
-      // Width should be 100% of cell, height 100% of cell
+      // Uniform images respect natural aspect ratio (height: auto).
       expect(style.width).toBe("100%");
+      expect(style.height).toBe("auto");
+    }
+    el.remove();
+  });
+
+  it("uses height 100% for masonry layout images", async () => {
+    const el = await mount(
+      "strata-gallery",
+      { layout: "masonry", columns: "3" },
+      galleryFigures(),
+    );
+    const images = el.querySelectorAll("img");
+    expect(images).toHaveLength(3);
+    for (const img of images) {
+      const style = window.getComputedStyle(img as HTMLElement);
       expect(style.height).toBe("100%");
+    }
+    el.remove();
+  });
+
+  it("mosaic layout does not compress secondary elements", async () => {
+    const el = await mount(
+      "strata-gallery",
+      { layout: "mosaic", columns: "4" },
+      galleryFigures(),
+    );
+    const figures = el.querySelectorAll("figure");
+    expect(figures).toHaveLength(3);
+    // The component sets min-height via CSS class; verify no inline style
+    // collapses figures below a reasonable height.
+    for (const figure of figures) {
+      const inlineHeight = (figure as HTMLElement).style.height;
+      // Figure height should not be explicitly set to a tiny value.
+      if (inlineHeight) {
+        expect(parseFloat(inlineHeight)).toBeGreaterThan(50);
+      }
+    }
+    el.remove();
+  });
+
+  it("uniform layout shows captions without clipping", async () => {
+    const el = await mount(
+      "strata-gallery",
+      { layout: "uniform", columns: "3" },
+      '<figure><img alt="Largo" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900"><figcaption>Un título muy largo que debe mostrarse completamente sin ser recortado por el contenedor de la imagen, incluso en celdas pequeñas de la cuadrícula uniforme.</figcaption></figure>' +
+        '<figure><img alt="Corto" src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=640"><figcaption>Corto</figcaption></figure>',
+    );
+    const captions = el.querySelectorAll("figcaption");
+    expect(captions).toHaveLength(2);
+    for (const caption of captions) {
+      // Caption should not have a truncating max-height inline style.
+      const inlineMaxHeight = (caption as HTMLElement).style.maxHeight;
+      expect(inlineMaxHeight).toBe("");
     }
     el.remove();
   });

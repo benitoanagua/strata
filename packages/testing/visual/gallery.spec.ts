@@ -47,6 +47,21 @@ async function mountGallery(
   );
   const host = page.locator(`#${id} strata-gallery`);
   await host.waitFor({ state: "visible" });
+  // Wait for all images to finish loading so natural dimensions are known.
+  await page.evaluate((id) => {
+    const host = document.getElementById(id);
+    if (!host) return;
+    const imgs = host.querySelectorAll("img");
+    return Promise.all(
+      Array.from(imgs).map((img) => {
+        if (img.complete) return Promise.resolve();
+        return new Promise((resolve) => {
+          img.addEventListener("load", resolve, { once: true });
+          img.addEventListener("error", resolve, { once: true });
+        });
+      }),
+    );
+  }, id);
   await page.waitForTimeout(300);
   return host;
 }
@@ -238,6 +253,100 @@ test.describe("Gallery visual validation", () => {
         for (const img of m.images) {
           expect(img.naturalWidth).toBeGreaterThan(0);
           expect(img.naturalHeight).toBeGreaterThan(0);
+        }
+        await page.locator(`#${id}`).screenshot();
+      });
+
+      test("mosaic layout does not compress secondary elements", async ({
+        page,
+      }) => {
+        const id = `gallery-mosaic-compression-${theme}`;
+        await page.evaluate(
+          ({ id }) => {
+            const previous = document.getElementById(id);
+            if (previous) previous.remove();
+            const wrapper = document.createElement("div");
+            wrapper.id = id;
+            wrapper.style.cssText = `width:800px;max-width:100%;`;
+            const grid = document.createElement("strata-gallery");
+            grid.setAttribute("layout", "mosaic");
+            grid.setAttribute("columns", "4");
+            grid.innerHTML =
+              '<figure data-size="large"><img alt="Montañas al amanecer" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900"><figcaption>Montañas al amanecer</figcaption></figure>' +
+              '<figure data-size="small"><img alt="Costa rocosa" src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=640"><figcaption>Costa rocosa</figcaption></figure>' +
+              '<figure data-size="medium"><img alt="Bosque nebuloso" src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=640"><figcaption>Bosque nebuloso</figcaption></figure>' +
+              '<figure data-size="small"><img alt="Desierto al atardecer" src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=900"><figcaption>Desierto al atardecer</figcaption></figure>';
+            wrapper.appendChild(grid);
+            document.body.appendChild(wrapper);
+          },
+          { id },
+        );
+        const host = page.locator(`#${id} strata-gallery`);
+        await host.waitFor({ state: "visible" });
+        await page.evaluate((id) => {
+          const host = document.getElementById(id);
+          if (!host) return;
+          const imgs = host.querySelectorAll("img");
+          return Promise.all(
+            Array.from(imgs).map((img) => {
+              if (img.complete) return Promise.resolve();
+              return new Promise((resolve) => {
+                img.addEventListener("load", resolve, { once: true });
+                img.addEventListener("error", resolve, { once: true });
+              });
+            }),
+          );
+        }, id);
+        await page.waitForTimeout(300);
+        // Verify no figure collapses to near-zero height.
+        const minHeights = await page
+          .locator(`#${id} figure`)
+          .evaluateAll((els) =>
+            els.map((el) => {
+              const s = getComputedStyle(el);
+              return parseFloat(s.minHeight) || 0;
+            }),
+          );
+        for (const mh of minHeights) {
+          expect(mh).toBeGreaterThanOrEqual(120);
+        }
+        await page.locator(`#${id}`).screenshot();
+      });
+
+      test("uniform layout shows captions without clipping", async ({
+        page,
+      }) => {
+        const id = `gallery-uniform-caption-${theme}`;
+        await page.evaluate(
+          ({ id }) => {
+            const previous = document.getElementById(id);
+            if (previous) previous.remove();
+            const wrapper = document.createElement("div");
+            wrapper.id = id;
+            wrapper.style.cssText = `width:800px;max-width:100%;`;
+            const grid = document.createElement("strata-gallery");
+            grid.setAttribute("layout", "uniform");
+            grid.setAttribute("columns", "3");
+            grid.innerHTML =
+              '<figure><img alt="Largo" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900"><figcaption>Un título muy largo que debe mostrarse completamente sin ser recortado por el contenedor de la imagen, incluso en celdas pequeñas de la cuadrícula uniforme.</figcaption></figure>' +
+              '<figure><img alt="Corto" src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=640"><figcaption>Corto</figcaption></figure>';
+            wrapper.appendChild(grid);
+            document.body.appendChild(wrapper);
+          },
+          { id },
+        );
+        const host = page.locator(`#${id} strata-gallery`);
+        await host.waitFor({ state: "visible" });
+        await page.waitForTimeout(300);
+        const captions = page.locator(`#${id} figcaption`);
+        await expect(captions).toHaveCount(2);
+        for (const cap of await captions.all()) {
+          // Caption should not be truncated by max-height.
+          const maxHeight = await cap.evaluate((el) => {
+            const s = getComputedStyle(el);
+            return s.maxHeight;
+          });
+          expect(maxHeight).toBe("none");
         }
         await page.locator(`#${id}`).screenshot();
       });
