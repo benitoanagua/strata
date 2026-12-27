@@ -168,14 +168,27 @@ export class StrataGallery extends StrataElement {
 
       // Apply consistent image styles directly so slotted media is always
       // styled correctly regardless of CSS selector support for slotted
-      // descendants.
+      // descendants. Every image uses object-fit: cover and object-position:
+      // center center so it fills its cell without deformation.
       media.style.display = "block";
       media.style.width = "100%";
-      media.style.maxWidth = "100%";
-      media.style.height =
-        this.layout === "uniform" || this.layout === "grid" ? "100%" : "auto";
+      media.style.height = "100%";
       media.style.objectFit = "cover";
-      media.style.objectPosition = "center";
+      media.style.objectPosition =
+        media.getAttribute("data-object-position") ?? "center center";
+
+      // Expose the caption as a title attribute so screen readers and native
+      // tooltips can access the full text without relying on hover alone.
+      const captionText =
+        item.getAttribute("data-caption") ??
+        item.querySelector("figcaption")?.textContent?.trim() ??
+        "";
+      const titleTarget = item.matches("figure")
+        ? item
+        : (item.querySelector("figure") ?? item);
+      if (captionText) {
+        titleTarget.setAttribute("title", captionText);
+      }
 
       const rect = item.getBoundingClientRect();
       const width = Math.max(0, rect.width);

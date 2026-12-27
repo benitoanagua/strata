@@ -22,25 +22,38 @@
   flex-direction: column;
 }
 
-/* Image: fills its cell, keeps intrinsic proportions via object-fit */
+/* Base image: all variants use cover + center center, fill their cell */
 ::slotted(figure) > img,
 ::slotted(figure) > video {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   flex: 0 0 auto;
   object-fit: cover;
-  object-position: center;
+  object-position: center center;
   cursor: zoom-in;
 }
 
-/* Caption below the image */
+/* Caption below the image — truncated to 2 lines by default, expands on
+   hover or focus so long titles remain readable without shrinking the font. */
 ::slotted(figcaption) {
   margin: var(--strata-space-1) 0 0 0;
   color: var(--strata-color-text-secondary);
   font: var(--strata-type-reading-small) var(--strata-font-serif);
   line-height: 1.5;
+  max-height: 4.2em;
+  overflow: hidden;
+  transition: max-height var(--strata-motion-normal) var(--strata-ease-standard);
 }
+
+/* Hover / Focus: reveal the full caption without changing the font size. */
+::slotted(figure):hover figcaption,
+::slotted(figure):focus-within figcaption {
+  max-height: 12em;
+}
+
+/* Optional per-image focal override via data-object-position attribute
+   (applied through JavaScript in syncMediaStyles). */
 
 /* ── Uniform: every cell shares one aspect ratio ─────────────────── */
 .grid--uniform {

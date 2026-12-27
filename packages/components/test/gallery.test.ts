@@ -197,4 +197,119 @@ describe("strata-gallery", () => {
     expect(el.shadowRoot?.querySelector("dialog")?.open).toBe(true);
     el.remove();
   });
+
+  it("applies object-fit cover and object-position center center to all images", async () => {
+    const el = await mount(
+      "strata-gallery",
+      { layout: "masonry", columns: "3" },
+      galleryFigures(),
+    );
+    const images = el.querySelectorAll("img");
+    expect(images).toHaveLength(3);
+    for (const img of images) {
+      const style = window.getComputedStyle(img as HTMLElement);
+      expect(style.objectFit).toBe("cover");
+      expect(style.objectPosition).toBe("center center");
+    }
+    el.remove();
+  });
+
+  it("applies object-fit cover and object-position center center in uniform layout", async () => {
+    const el = await mount(
+      "strata-gallery",
+      { layout: "uniform", columns: "4" },
+      galleryFigures(),
+    );
+    const images = el.querySelectorAll("img");
+    for (const img of images) {
+      const style = window.getComputedStyle(img as HTMLElement);
+      expect(style.objectFit).toBe("cover");
+      expect(style.objectPosition).toBe("center center");
+    }
+    el.remove();
+  });
+
+  it("applies object-fit cover and object-position center center in grid layout", async () => {
+    const el = await mount(
+      "strata-gallery",
+      { layout: "grid", columns: "2" },
+      galleryFigures(),
+    );
+    const images = el.querySelectorAll("img");
+    for (const img of images) {
+      const style = window.getComputedStyle(img as HTMLElement);
+      expect(style.objectFit).toBe("cover");
+      expect(style.objectPosition).toBe("center center");
+    }
+    el.remove();
+  });
+
+  it("applies object-fit cover and object-position center center in mosaic layout", async () => {
+    const el = await mount(
+      "strata-gallery",
+      { layout: "mosaic", columns: "4" },
+      galleryFigures(),
+    );
+    const images = el.querySelectorAll("img");
+    for (const img of images) {
+      const style = window.getComputedStyle(img as HTMLElement);
+      expect(style.objectFit).toBe("cover");
+      expect(style.objectPosition).toBe("center center");
+    }
+    el.remove();
+  });
+
+  it("sets title attribute on figures from caption text", async () => {
+    const el = await mount(
+      "strata-gallery",
+      {},
+      '<figure><img alt="X" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900"><figcaption>Un título muy largo que se trunca</figcaption></figure>',
+    );
+    const figure = el.querySelector("figure");
+    expect(figure?.getAttribute("title")).toBe(
+      "Un título muy largo que se trunca",
+    );
+    el.remove();
+  });
+
+  it("sets title attribute on bare images from data-caption", async () => {
+    const el = await mount(
+      "strata-gallery",
+      {},
+      '<img alt="X" data-caption="Caption for bare image" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900">',
+    );
+    const img = el.querySelector("img");
+    expect(img?.getAttribute("title")).toBe("Caption for bare image");
+    el.remove();
+  });
+
+  it("respects data-object-position override on images", async () => {
+    const el = await mount(
+      "strata-gallery",
+      { layout: "masonry" },
+      '<figure><img alt="X" data-object-position="top" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900"><figcaption>Top focus</figcaption></figure>',
+    );
+    const img = el.querySelector("img");
+    expect(img?.style.objectPosition).toBe("top");
+    el.remove();
+  });
+
+  it("renders without deformation in compact 2-column layout", async () => {
+    const el = await mount(
+      "strata-gallery",
+      { layout: "uniform", columns: "2" },
+      galleryFigures(),
+    );
+    const images = el.querySelectorAll("img");
+    expect(images).toHaveLength(3);
+    for (const img of images) {
+      const style = window.getComputedStyle(img as HTMLElement);
+      expect(style.objectFit).toBe("cover");
+      expect(style.objectPosition).toBe("center center");
+      // Width should be 100% of cell, height 100% of cell
+      expect(style.width).toBe("100%");
+      expect(style.height).toBe("100%");
+    }
+    el.remove();
+  });
 });
