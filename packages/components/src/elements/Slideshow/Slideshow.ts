@@ -1,4 +1,4 @@
-import { LitElement, html, unsafeCSS } from "lit";
+import { LitElement, html, nothing, unsafeCSS } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Slideshow.css?inline";
@@ -53,6 +53,11 @@ const SLIDE_ATTRIBUTES = [
 type SlideAttribute = (typeof SLIDE_ATTRIBUTES)[number];
 type AttributeSnapshot = Map<SlideAttribute, string | null>;
 
+interface SlideAction {
+  label: string;
+  variant: "filled" | "outlined" | "text";
+}
+
 @customElement("strata-slideshow")
 export class StrataSlideshow extends LitElement {
   static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
@@ -91,12 +96,12 @@ export class StrataSlideshow extends LitElement {
   @state() private autoplayPaused = false;
   @query(".viewport") private viewport?: HTMLElement;
   @query(".track") private track?: HTMLElement;
-  @query("slot") private slotElement?: HTMLSlotElement;
 
   private timer?: number;
   private pointerStart: { id: number; x: number; y: number } | null = null;
   private slideAttributeSnapshots = new Map<HTMLElement, AttributeSnapshot>();
   private motionQuery?: MediaQueryList;
+  private observer?: MutationObserver;
 
   connectedCallback() {
     super.connectedCallback();
@@ -107,6 +112,8 @@ export class StrataSlideshow extends LitElement {
       "change",
       this.onMotionPreferenceChange,
     );
+    this.observer = new MutationObserver(() => this.refresh());
+    this.observer.observe(this, { childList: true });
   }
 
   disconnectedCallback() {
@@ -121,6 +128,8 @@ export class StrataSlideshow extends LitElement {
       this.onMotionPreferenceChange,
     );
     this.motionQuery = undefined;
+    this.observer?.disconnect();
+    this.observer = undefined;
   }
 
   protected firstUpdated() {
@@ -156,13 +165,21 @@ export class StrataSlideshow extends LitElement {
     ) {
       this.updateSlides();
     }
+    if (changed.has("imageTreatment")) {
+      this.syncImageFilter();
+    }
     if (changed.has("pauseOnHover") || changed.has("pauseOnFocus")) {
       this.syncAutoplay();
     }
   }
 
+  /** Slide elements provided as light-DOM children. Each child is one slide;
+   * its editorial content is read from typed attributes and named slots and
+   *  rendered internally by the slideshow (shadow DOM). Descendants of
+   *  projected elements can never be styled from shadow CSS, so the slideshow
+   *  owns the editorial markup instead of styling slotted content. */
   private get items(): HTMLElement[] {
-    return (this.slotElement?.assignedElements() ?? []).filter(
+    return Array.from(this.children).filter(
       (element): element is HTMLElement => element instanceof HTMLElement,
     );
   }
@@ -237,13 +254,17 @@ export class StrataSlideshow extends LitElement {
       // Only the active slide is keyboard reachable; hidden slides must not
       // create confusing focus behavior.
       slide.setAttribute("tabindex", active ? "0" : "-1");
-      // The monochrome filter applies to the image layer only (the
-      // ::before pseudo-element), never to the editorial content or controls.
-      slide.style.setProperty(
-        "--strata-slideshow-image-filter",
-        this.imageTreatment === "monochrome" ? "grayscale(0.7)" : "none",
-      );
     });
+
+    // Reflect the active state onto the internally rendered slides so the
+    // shadow CSS can style the active slide (fade opacity, etc.).
+    const shadowSlides =
+      this.renderRoot?.querySelectorAll<HTMLElement>(".slide");
+    shadowSlides?.forEach((slide, position) => {
+      slide.toggleAttribute("data-active", position === this.index);
+    });
+
+    this.syncImageFilter();
 
     if (this.track) {
       if (this.transition === "slide" || this.transition === "none") {
@@ -252,6 +273,14 @@ export class StrataSlideshow extends LitElement {
         this.track.style.removeProperty("transform");
       }
     }
+  }
+
+  private syncImageFilter() {
+    const filter =
+      this.imageTreatment === "monochrome" ? "grayscale(0.7)" : "none";
+    this.renderRoot
+      ?.querySelectorAll<HTMLElement>(".slide__media")
+      .forEach((element) => element.style.setProperty("filter", filter));
   }
 
   private goTo(index: number, source: SlideshowChangeSource) {
@@ -301,8 +330,8 @@ export class StrataSlideshow extends LitElement {
   // keyboard navigation. Only consumer/slotted controls should veto them.
   private pathHitsInteractiveControl(event: Event) {
     const chrome = this.renderRoot?.firstElementChild ?? null;
-    // Managed slide wrappers carry tabindex for scroll access but are not
-    // consumer controls; only elements inside them should veto gestures.
+    // Managed slides carry tabindex for scroll access but are not consumer
+    // controls; only elements inside them should veto gestures.
     const slides = new Set(this.items);
     return event.composedPath().some((node) => {
       if (!(node instanceof HTMLElement) || node === chrome) return false;
@@ -434,6 +463,112 @@ export class StrataSlideshow extends LitElement {
     this.syncAutoplay();
   };
 
+  /** Editorial content of a single slide, read from typed attributes and the
+   *  `actions` JSON attribute, rendered inside the shadow root. Actions are
+   *  real STRATA buttons (no slotted descendants to style), so their variant,
+   *  label and focus ring come from `strata-button` itself. */
+  private renderSlide(slide: HTMLElement, position: number) {
+    const eyebrow = slide.getAttribute("eyebrow") ?? "";
+    const heading = slide.getAttribute("heading") ?? "";
+    const description = slide.getAttribute("description") ?? "";
+    const text = slide.getAttribute("text") ?? "";
+    const image = slide.getAttribute("image") ?? "";
+    const hasImage = image.length > 0;
+    const actions = this.parseActions(slide);
+
+    return html`<div class="slide" part="slide">
+      <div
+        class="slide__media"
+        part="slide-media"
+        style=${hasImage ? `background-image: url("${image}")` : nothing}
+      ></div>
+      <div class="slide__overlay" part="slide-overlay"></div>
+      <div class="slide__content" part="slide-content">
+        ${
+          eyebrow
+            ? html`<span class="slide__eyebrow" part="slide-eyebrow"
+                >${eyebrow}</span
+              >`
+            : nothing
+        }
+        ${
+          heading
+            ? html`<h2 class="slide__heading" part="slide-heading">
+                ${heading}
+              </h2>`
+            : nothing
+        }
+        ${
+          description
+            ? html`<p class="slide__description" part="slide-description">
+                ${description}
+              </p>`
+            : nothing
+        }
+        ${
+          text
+            ? html`<p class="slide__text" part="slide-text">${text}</p>`
+            : nothing
+        }
+        ${
+          actions.length
+            ? html`<div class="slide__actions" part="slide-actions">
+                ${actions.map(
+                  (action, actionIndex) =>
+                    html`<button
+                      type="button"
+                      class="slide__action slide__action--${action.variant}"
+                      part="slide-action"
+                      data-variant=${action.variant}
+                      @click=${() =>
+                        this.onActionClick(position, actionIndex, action)}
+                    >
+                      ${action.label}
+                    </button>`,
+                )}
+              </div>`
+            : nothing
+        }
+      </div>
+    </div>`;
+  }
+
+  private parseActions(slide: HTMLElement): SlideAction[] {
+    try {
+      const raw = slide.getAttribute("actions");
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(
+        (action): action is SlideAction =>
+          action !== null &&
+          typeof action === "object" &&
+          typeof (action as SlideAction).label === "string",
+      );
+    } catch {
+      return [];
+    }
+  }
+
+  private onActionClick(
+    slideIndex: number,
+    actionIndex: number,
+    action: SlideAction,
+  ) {
+    this.dispatchEvent(
+      new CustomEvent("strata-slideshow-action", {
+        detail: {
+          slide: slideIndex,
+          action: actionIndex,
+          label: action.label,
+          variant: action.variant,
+        },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
   /** All navigation lives inside the image viewport — there is no external
    *  control area and no reserved space for controls that are not rendered. */
   private renderNavigation() {
@@ -534,7 +669,11 @@ export class StrataSlideshow extends LitElement {
         @pointercancel=${this.onPointerCancel}
         @lostpointercapture=${this.onPointerCancel}
       >
-        <div class="track"><slot @slotchange=${this.refresh}></slot></div>
+        <div class="track">
+          ${this.items.map((slide, position) =>
+            this.renderSlide(slide, position),
+          )}
+        </div>
         ${this.renderNavigation()}
       </div>
     </section>`;

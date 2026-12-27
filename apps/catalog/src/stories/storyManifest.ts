@@ -139,15 +139,21 @@ const navigationStory = (
  * fitting. The background image is supplied inline per slide; the component
  * renders it full-cover with a semantic surface fallback when absent.
  */
+/** Editorial slideshow fixture: three slides sharing one realistic editorial
+ * composition (category, title, description, complementary text) over a
+ * full-bleed background image. Content is provided through the typed content
+ * API (`eyebrow`, `heading`, `description`, `text`, `image` attributes) and
+ * rendered internally by the slideshow. The first slide carries primary and
+ * secondary actions through the `actions` slot. */
 const slideshowSlides = () =>
-  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Landscape</small><h2 class="slide-heading" style="margin:0 0 8px 0">A wider view</h2><p class="slide-description" style="margin:0">One story takes the full stage.</p><p class="slide-text" style="margin:8px 0 0 0">Editorial photography with clear navigation and readable text.</p></article>' +
-  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Panoramic</small><h2 class="slide-heading" style="margin:0 0 8px 0">Beyond the horizon</h2><p class="slide-description" style="margin:0">Move between complete visual compositions.</p><p class="slide-text" style="margin:8px 0 0 0">Controls adapt to light and dark themes without manual adjustment.</p></article>' +
-  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">03 / Square</small><h2 class="slide-heading" style="margin:0 0 8px 0">A tighter frame</h2><p class="slide-description" style="margin:0">Editorial imagery with clear navigation.</p><p class="slide-text" style="margin:8px 0 0 0">Every dot is visible, active state is unmistakable.</p></article>';
+  '<article eyebrow="01 / Paisaje" heading="Una vista más amplia" description="Una historia ocupa el escenario completo." text="Fotografía editorial con navegación clara y texto legible sobre la imagen." image="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400" actions=\'[{"label":"Comprar ahora","variant":"filled"},{"label":"Ver detalles","variant":"outlined"}]\'></article>' +
+  '<article eyebrow="02 / Panorámico" heading="Más allá del horizonte" description="Muevete entre composiciones visuales completas." text="Los controles se adaptan a los temas claro y oscuro sin ajuste manual." image="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400"></article>' +
+  '<article eyebrow="03 / Cuadrado" heading="Un marco más ajustado" description="Imágenes editoriales con navegación clara." text="Cada punto es visible y el estado activo es inequívoco." image="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900"></article>';
 
 /** Slideshow fixture with no image — a solid semantic background fallback. */
 const slideshowSolidSlides = () =>
-  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:var(--strata-color-surface-subtle)"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Fallback</small><h2 class="slide-heading" style="margin:0 0 8px 0">Without an image</h2><p class="slide-description" style="margin:0">The semantic surface preserves the composition.</p><p class="slide-text" style="margin:8px 0 0 0">Content remains readable on solid backgrounds too.</p></article>' +
-  '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background:var(--strata-color-surface-subtle)"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Solid</small><h2 class="slide-heading" style="margin:0 0 8px 0">Same structure</h2><p class="slide-description" style="margin:0">Controls behave identically with or without an image.</p><p class="slide-text" style="margin:8px 0 0 0">Overlay adapts to both light and dark themes.</p></article>';
+  '<article eyebrow="01 / Sin imagen" heading="Sin imagen" description="La superficie semántica preserva la composición editorial." text="El contenido sigue siendo legible sobre fondos sólidos."></article>' +
+  '<article eyebrow="02 / Sólido" heading="Misma estructura" description="Los controles se comportan igual con o sin imagen." text="El overlay se adapta a ambos temas, claro y oscuro."></article>';
 
 const slideshowStory = (
   id: string,
@@ -1518,11 +1524,11 @@ const curated: Record<string, CatalogStory[]> = {
     },
   ],
   slideshow: [
-    // Default — Editorial Slideshow: monochrome imagery, full-bleed images,
-    // top progress indicators, centered side arrows, playback icon, looped.
+    // 1 · Editorial Hero — panoramic image, category, title and description;
+    // the main, production-representative demonstration.
     {
-      id: "slideshow-default",
-      title: "Default — Editorial Slideshow",
+      id: "slideshow-editorial-hero",
+      title: "Editorial Hero",
       group: "Composition" as StoryGroup,
       args: { navigation: "arrows-dots", loop: true },
       wide: true,
@@ -1531,26 +1537,37 @@ const curated: Record<string, CatalogStory[]> = {
         slideshowSlides() +
         `</strata-slideshow></div>`,
     },
-    // Color — Original imagery: image treatment disabled, original colors.
+    // 2 · Editorial with Actions — primary (filled) and secondary (outlined)
+    // STRATA buttons inside the slide.
     {
-      id: "slideshow-color",
-      title: "Color — Original imagery",
+      id: "slideshow-with-actions",
+      title: "Editorial with Actions",
       group: "Composition" as StoryGroup,
-      args: {
-        navigation: "arrows-dots",
-        imageTreatment: "original",
-        loop: true,
-      },
+      args: { navigation: "arrows-dots", loop: true },
       wide: true,
       previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="original" loop transition="fade" aspect-ratio="16 / 9">` +
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
         slideshowSlides() +
         `</strata-slideshow></div>`,
     },
-    // Fallback — No image: semantic STRATA background, same editorial structure.
+    // 3 · Image Variants — light and dark photographs so the overlay and the
+    // indicators can be evaluated over different luminosities.
     {
-      id: "slideshow-fallback",
-      title: "Fallback — No image",
+      id: "slideshow-image-variants",
+      title: "Image Variants",
+      group: "Composition" as StoryGroup,
+      args: { navigation: "dots", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="dots" image-treatment="original" loop transition="fade" aspect-ratio="16 / 9">` +
+        '<article eyebrow="04 / Clara" heading="Luz de la mañana" description="Fotografía de alta luminosidad; el overlay oscila de forma progresiva para que el texto siga siendo legible." image="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400"></article>' +
+        '<article eyebrow="05 / Oscura" heading="Luz del crepúsculo" description="Fotografía de baja luminosidad; el mismo overlay y los mismos puntos conservan contraste sin filtros sobre el texto." image="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400"></article>' +
+        `</strata-slideshow></div>`,
+    },
+    // 4 · Without Image — editorial composition on a semantic surface.
+    {
+      id: "slideshow-without-image",
+      title: "Without Image",
       group: "Composition" as StoryGroup,
       args: { navigation: "arrows-dots", loop: true },
       wide: true,
@@ -1559,10 +1576,47 @@ const curated: Record<string, CatalogStory[]> = {
         slideshowSolidSlides() +
         `</strata-slideshow></div>`,
     },
-    // Navigation — Minimal: progress indicators only, no arrows.
+    // 5 · Light Theme — same composition under the document's light theme.
     {
-      id: "slideshow-navigation-minimal",
-      title: "Navigation — Minimal",
+      id: "slideshow-light-theme",
+      title: "Light Theme",
+      group: "Appearance" as StoryGroup,
+      args: { navigation: "arrows-dots", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // 6 · Dark Theme — same composition under data-theme="dark".
+    {
+      id: "slideshow-dark-theme",
+      title: "Dark Theme",
+      group: "Appearance" as StoryGroup,
+      args: { navigation: "arrows-dots", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px" data-theme="dark"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // 7 · Compact / Responsive — narrow container drives compact typography
+    // and control spacing through container queries.
+    {
+      id: "slideshow-compact",
+      title: "Compact · Responsive",
+      group: "Responsive" as StoryGroup,
+      args: { navigation: "arrows-dots", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="width:340px;max-width:100%;border:1px dashed var(--strata-color-border-subtle);padding:6px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    // 8 · Navigation Variants — dots only, arrows plus dots, and none.
+    {
+      id: "slideshow-navigation-dots",
+      title: "Navigation · Dots",
       group: "Navigation" as StoryGroup,
       args: { navigation: "dots", loop: true },
       wide: true,
@@ -1571,10 +1625,32 @@ const curated: Record<string, CatalogStory[]> = {
         slideshowSlides() +
         `</strata-slideshow></div>`,
     },
+    {
+      id: "slideshow-navigation-arrows-dots",
+      title: "Navigation · Arrows + Dots",
+      group: "Navigation" as StoryGroup,
+      args: { navigation: "arrows-dots", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
+    {
+      id: "slideshow-navigation-none",
+      title: "Navigation · None",
+      group: "Navigation" as StoryGroup,
+      args: { navigation: "none", loop: true },
+      wide: true,
+      previewHtml:
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="none" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        slideshowSlides() +
+        `</strata-slideshow></div>`,
+    },
     // Playback — Autoplay: advances automatically with play/pause icon.
     {
       id: "slideshow-playback",
-      title: "Playback — Autoplay",
+      title: "Playback · Autoplay",
       group: "Behavior" as StoryGroup,
       args: {
         navigation: "arrows-dots",
@@ -1591,7 +1667,7 @@ const curated: Record<string, CatalogStory[]> = {
     // Transitions — Fade: cross-fade between slides (default transition).
     {
       id: "slideshow-transition",
-      title: "Transitions — Fade",
+      title: "Transitions · Fade",
       group: "Transitions" as StoryGroup,
       args: { navigation: "arrows-dots", transition: "fade", loop: true },
       wide: true,
@@ -1600,40 +1676,19 @@ const curated: Record<string, CatalogStory[]> = {
         slideshowSlides() +
         `</strata-slideshow></div>`,
     },
-    // Compact container: reduced typography and control spacing.
+    // Color — Original imagery: image treatment disabled, original colors.
     {
-      id: "slideshow-compact-container",
-      title: "Compact container",
-      group: "Responsive" as StoryGroup,
-      args: { navigation: "arrows-dots", loop: true },
-      wide: true,
-      previewHtml:
-        `<div style="width:340px;max-width:100%;border:1px dashed var(--strata-color-border-subtle);padding:6px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
-        slideshowSlides() +
-        `</strata-slideshow></div>`,
-    },
-    // Actions: slides with primary and secondary actions.
-    {
-      id: "slideshow-with-actions",
-      title: "With Actions",
-      group: "Composition" as StoryGroup,
-      args: { navigation: "arrows-dots", loop: true },
-      wide: true,
-      previewHtml:
-        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
-        '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">01 / Landscape</small><h2 class="slide-heading" style="margin:0 0 8px 0">A wider view</h2><p class="slide-description" style="margin:0 0 var(--strata-space-3) 0">One story takes the full stage.</p><div class="slide-actions"><strata-button variant="filled" label="Comprar ahora"></strata-button><strata-button variant="outlined" label="Ver detalles"></strata-button></div></article>' +
-        '<article style="box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:var(--strata-space-4);width:100%;height:100%;position:relative;background-image:url(https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400);background-size:cover;background-position:center"><div class="slide-overlay"></div><small class="slide-eyebrow">02 / Panoramic</small><h2 class="slide-heading" style="margin:0 0 8px 0">Beyond the horizon</h2><p class="slide-description" style="margin:0 0 var(--strata-space-3) 0">Move between complete visual compositions.</p><div class="slide-actions"><strata-button variant="filled" label="Explorar"></strata-button></div></article>' +
-        `</strata-slideshow></div>`,
-    },
-    // Dark theme: same editorial composition rendered under data-theme="dark".
-    {
-      id: "slideshow-dark-theme",
-      title: "Dark Theme",
+      id: "slideshow-color",
+      title: "Color · Original imagery",
       group: "Appearance" as StoryGroup,
-      args: { navigation: "arrows-dots", loop: true },
+      args: {
+        navigation: "arrows-dots",
+        imageTreatment: "original",
+        loop: true,
+      },
       wide: true,
       previewHtml:
-        `<div style="max-width:640px;padding:6px 2px" data-theme="dark"><strata-slideshow navigation="arrows-dots" image-treatment="monochrome" loop transition="fade" aspect-ratio="16 / 9">` +
+        `<div style="max-width:640px;padding:6px 2px"><strata-slideshow navigation="arrows-dots" image-treatment="original" loop transition="fade" aspect-ratio="16 / 9">` +
         slideshowSlides() +
         `</strata-slideshow></div>`,
     },

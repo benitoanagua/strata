@@ -389,4 +389,168 @@ describe("Slideshow", () => {
     console.error = originalError;
     expect(errors).toEqual([]);
   });
+
+  const editorialSlides = `
+    <article eyebrow="Cultura" heading="El archivo vivo" description="Una historia ocupa el escenario completo." text="Texto complementario que acompaña la fotografía." image="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1400" actions='[{"label":"Comprar ahora","variant":"filled"},{"label":"Ver detalles","variant":"outlined"}]'></article>
+    <article eyebrow="Naturaleza" heading="Más allá del horizonte" description="Muevete entre composiciones visuales completas." image="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1400"></article>
+  `;
+
+  it("renders the editorial structure internally (shadow DOM) instead of styling slotted descendants", async () => {
+    const el = await mount("strata-slideshow", {}, editorialSlides);
+    const root = el.shadowRoot!;
+    expect(root.querySelector(".slide__eyebrow")?.textContent?.trim()).toBe(
+      "Cultura",
+    );
+    expect(root.querySelector(".slide__heading")?.textContent?.trim()).toBe(
+      "El archivo vivo",
+    );
+    expect(root.querySelector(".slide__description")?.textContent).toContain(
+      "escenario completo",
+    );
+    expect(root.querySelector(".slide__text")?.textContent).toContain(
+      "acompaña la fotografía",
+    );
+    expect(root.querySelector(".slide__overlay")).not.toBeNull();
+    expect(root.querySelector(".slide__media")).not.toBeNull();
+    expect(root.querySelector(".slide__actions")).not.toBeNull();
+    // No broken ::slotted() descendant styling: every editorial element is
+    // rendered inside the shadow root and is styleable from shadow CSS.
+    expect(root.querySelectorAll(".slide__heading")).toHaveLength(2);
+    el.remove();
+  });
+
+  it("renders primary and secondary actions as styled buttons inside the slide", async () => {
+    const el = await mount("strata-slideshow", {}, editorialSlides);
+    const actions = el.shadowRoot?.querySelector(".slide__actions");
+    expect(actions).toBeTruthy();
+    const buttons =
+      actions?.querySelectorAll<HTMLButtonElement>(".slide__action");
+    expect(buttons).toHaveLength(2);
+    expect(buttons?.[0]?.dataset.variant).toBe("filled");
+    expect(buttons?.[1]?.dataset.variant).toBe("outlined");
+    expect(buttons?.[0]?.textContent?.trim()).toBe("Comprar ahora");
+    expect(buttons?.[1]?.textContent?.trim()).toBe("Ver detalles");
+    el.remove();
+  });
+
+  it("dispatches a strata-slideshow-action event when an action is pressed", async () => {
+    const el = await mount("strata-slideshow", {}, editorialSlides);
+    const events: Array<{ label: string; variant: string }> = [];
+    el.addEventListener("strata-slideshow-action", (event) => {
+      const detail = (event as CustomEvent).detail;
+      events.push({ label: detail.label, variant: detail.variant });
+    });
+    const primary = el.shadowRoot?.querySelector<HTMLButtonElement>(
+      ".slide__action--filled",
+    );
+    primary?.click();
+    expect(events).toEqual([{ label: "Comprar ahora", variant: "filled" }]);
+    el.remove();
+  });
+
+  it("applies the slide image as the media layer background only", async () => {
+    const el = await mount("strata-slideshow", {}, editorialSlides);
+    const media = el.shadowRoot?.querySelector<HTMLElement>(".slide__media");
+    expect(media?.style.getPropertyValue("background-image")).toContain(
+      "photo-1470770841072",
+    );
+    el.remove();
+  });
+
+  it("applies the monochrome image treatment to the media layer and not to the text", async () => {
+    const el = await mount("strata-slideshow", {}, editorialSlides);
+    const media = el.shadowRoot?.querySelector<HTMLElement>(".slide__media");
+    expect(media?.style.filter).toBe("grayscale(0.7)");
+    const heading =
+      el.shadowRoot?.querySelector<HTMLElement>(".slide__heading");
+    // Editorial text is never filtered.
+    expect(heading?.style.filter).toBe("");
+    el.remove();
+  });
+
+  it("renders a slide without an image on the semantic surface instead of an empty box", async () => {
+    const el = await mount(
+      "strata-slideshow",
+      {},
+      "<article eyebrow='Sin imagen' heading='Fallback'></article>",
+    );
+    const media = el.shadowRoot?.querySelector<HTMLElement>(".slide__media");
+    expect(media).not.toBeNull();
+    // No image attribute means no inline background-image; the semantic
+    // surface background is applied through shadow CSS.
+    expect(media!.style.backgroundImage).toBe("");
+    el.remove();
+  });
+
+  it("all progress dots are visible and the active dot is distinct", async () => {
+    const el = await mount(
+      "strata-slideshow",
+      { navigation: "dots" },
+      "<article>One</article><article>Two</article><article>Three</article>",
+    );
+    const dots = Array.from(
+      el.shadowRoot?.querySelectorAll<HTMLElement>(".progress__item") ?? [],
+    );
+    expect(dots).toHaveLength(3);
+    // Permanently visible, never collapsed or fully transparent.
+    expect(
+      dots.every((dot) => {
+        const style = getComputedStyle(dot);
+        return style.display !== "none" && style.visibility !== "hidden";
+      }),
+    ).toBe(true);
+    expect(dots.filter((dot) => dot.hasAttribute("data-active"))).toHaveLength(
+      1,
+    );
+    el.remove();
+  });
+
+  it("activates a slide via a progress indicator and reflects it on the rendered slide", async () => {
+    const el = await mount(
+      "strata-slideshow",
+      { navigation: "dots" },
+      "<article>One</article><article>Two</article><article>Three</article>",
+    );
+    await clickDot(el, 2);
+    const shadowSlides = el.shadowRoot?.querySelectorAll<HTMLElement>(".slide");
+    const active = Array.from(shadowSlides ?? []).filter((s) =>
+      s.hasAttribute("data-active"),
+    );
+    expect(active).toHaveLength(1);
+    expect(active[0]).toBe(shadowSlides?.[2]);
+    el.remove();
+  });
+
+  it("navigates between slides and only the rendered active slide is active", async () => {
+    const el = await mount(
+      "strata-slideshow",
+      { transition: "fade", navigation: "arrows-dots" },
+      "<article>One</article><article>Two</article>",
+    );
+    await clickArrow(el, "next");
+    const shadowSlides = el.shadowRoot?.querySelectorAll<HTMLElement>(".slide");
+    expect(shadowSlides?.[0].hasAttribute("data-active")).toBe(false);
+    expect(shadowSlides?.[1].hasAttribute("data-active")).toBe(true);
+    await clickArrow(el, "previous");
+    expect(shadowSlides?.[0].hasAttribute("data-active")).toBe(true);
+    expect(shadowSlides?.[1].hasAttribute("data-active")).toBe(false);
+    el.remove();
+  });
+
+  it("keeps rendered action buttons stable across active-slide changes", async () => {
+    const el = await mount(
+      "strata-slideshow",
+      { navigation: "dots" },
+      editorialSlides,
+    );
+    const buttons = el.shadowRoot?.querySelectorAll(".slide__action");
+    expect(buttons?.length).toBe(2);
+    // Moving to another slide and back must not re-render (and therefore
+    // must not lose) the projected action buttons.
+    await clickDot(el, 1);
+    expect(el.shadowRoot?.querySelectorAll(".slide__action")?.length).toBe(2);
+    await clickDot(el, 0);
+    expect(el.shadowRoot?.querySelectorAll(".slide__action")?.length).toBe(2);
+    el.remove();
+  });
 });
