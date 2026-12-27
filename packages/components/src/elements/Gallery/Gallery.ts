@@ -1,419 +1,126 @@
-import { css, html, nothing } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
-import { StrataElement, strataComponentStyles } from "../StrataBase.js";
+import { html, nothing, unsafeCSS } from "lit";
+import { customElement, property, state, query } from "lit/decorators.js";
+import { StrataElement } from "../StrataBase.js";
+import baseCSS from "../../component-base.css?inline";
+import componentCSS from "./Gallery.css?inline";
+import { strataTranslate } from "../../i18n.js";
+import type {
+  GalleryChangeDetail,
+  GalleryLayout,
+  LightboxAnimation,
+  GalleryNavigation,
+} from "../../types/gallery.js";
 
 type GalleryMedia = HTMLImageElement | HTMLVideoElement;
-type GalleryLayout = "masonry" | "mosaic" | "uniform";
-type LightboxAnimation = "slide" | "fade" | "scale";
-type GalleryNavigation = "none" | "dots" | "thumbnails";
 
-/** Responsive image/video gallery with mosaic layouts and an accessible lightbox. */
+/**
+ * Responsive image/video gallery with masonry, mosaic, uniform and grid
+ * layouts plus an accessible lightbox.
+ *
+ * Images keep their intrinsic proportions: they are never stretched or
+ * squeezed to fit a cell. Each figure cell sizes itself around the image,
+ * and captions sit below (or overlaid on uniform cells) with consistent
+ * spacing and typography.
+ *
+ * Layout and lightbox are separate concerns:
+ *
+ * - **Layout** (CSS + measured aspect ratios): the grid responds to the
+ *   container width, not the viewport. Each item's row span in masonry is
+ *   computed from its measured aspect ratio so rows never collapse or leave
+ *   accidental gaps.
+ * - **Lightbox** (JS + `<dialog>`): focus management, keyboard navigation,
+ *   touch swiping, optional dot/thumbnail navigation and autoplay live in
+ *   the overlay, never in the grid.
+ */
 @customElement("strata-gallery")
 export class StrataGallery extends StrataElement {
-  static styles = [
-    strataComponentStyles,
-    css`
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(var(--_cols, 3), minmax(0, 1fr));
-        gap: var(--strata-space-4);
-      }
-      .grid--masonry {
-        display: grid;
-        grid-template-columns: repeat(var(--_cols, 3), minmax(0, 1fr));
-        grid-auto-rows: 1px;
-        gap: var(--strata-space-4);
-        align-items: start;
-      }
-      .grid--mosaic {
-        grid-auto-flow: dense;
-        grid-auto-rows: 4px;
-        row-gap: var(--strata-space-1);
-      }
-      .grid--uniform {
-        align-items: stretch;
-      }
-      ::slotted(figure) {
-        min-width: 0;
-        margin: 0;
-        overflow: hidden;
-        border-radius: var(--strata-radius-small);
-        cursor: zoom-in;
-      }
-      .grid--masonry ::slotted(figure) {
-        display: block;
-        width: auto;
-        min-width: 0;
-        margin: 0;
-        break-inside: avoid;
-      }
-      .grid--mosaic ::slotted(figure) {
-        grid-row: span 18;
-      }
-      .grid--mosaic ::slotted([data-size="wide"]) {
-        grid-column: span 2;
-      }
-      .grid--mosaic ::slotted([data-size="tall"]) {
-        grid-row: span 28;
-      }
-      .grid--mosaic ::slotted([data-size="large"]) {
-        grid-column: span 2;
-        grid-row: span 28;
-      }
-      .grid--uniform ::slotted(figure) {
-        aspect-ratio: 4 / 3;
-      }
-      ::slotted(img),
-      ::slotted(video) {
-        display: block;
-        width: 100%;
-        max-width: 100%;
-        height: auto;
-        cursor: zoom-in;
-      }
-      dialog:not([open]) {
-        display: none;
-      }
-      dialog[open] {
-        position: fixed;
-        inset: 0;
-        margin: 0;
-        width: 100vw;
-        max-width: none;
-        height: 100vh;
-        height: 100dvh;
-        max-height: none;
-        padding: var(--strata-space-4)
-          clamp(var(--strata-space-3), 3vw, var(--strata-space-8));
-        border: 0;
-        border-radius: 0;
-        overflow: hidden;
-        background: var(--strata-color-surface-page);
-        color: var(--strata-color-text-primary);
-        display: flex;
-        flex-direction: column;
-        gap: var(--strata-space-3);
-      }
-      dialog::backdrop {
-        background: var(--strata-color-overlay);
-        opacity: 0.88;
-      }
-      .bar {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-        align-items: center;
-        flex: 0 0 auto;
-        min-height: 2.5rem;
-      }
-      .bar .counter {
-        grid-column: 1;
-        justify-self: start;
-      }
-      .bar .close {
-        grid-column: 3;
-        justify-self: end;
-      }
-      .counter {
-        color: var(--strata-color-text-secondary);
-        font: var(--strata-type-label-small) var(--strata-font-mono);
-        letter-spacing: 0.08em;
-      }
-      .stage {
-        flex: 1 1 auto;
-        min-height: 0;
-        min-width: 0;
-        display: grid;
-        grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
-        align-items: center;
-        justify-items: center;
-        gap: var(--strata-space-3);
-        touch-action: pan-y;
-      }
-      .stage > img,
-      .stage > video {
-        display: block;
-        width: auto;
-        height: auto;
-        max-width: 100%;
-        max-height: calc(100dvh - 9rem);
-        object-fit: contain;
-        margin: auto;
-        transition:
-          opacity var(--strata-motion-slow) var(--strata-ease-standard),
-          transform var(--strata-motion-slow) var(--strata-ease-standard);
-      }
-      .stage > img {
-        flex: 0 1 auto;
-        min-width: 0;
-        min-height: 0;
-      }
-      .stage > button {
-        width: 2.5rem;
-        height: 2.5rem;
-        min-width: 2.5rem;
-        min-height: 2.5rem;
-        border: 1px solid var(--strata-color-border-subtle);
-        color: var(--strata-color-text-secondary);
-        background: var(--strata-color-surface-page);
-      }
-      .stage > button:hover {
-        color: var(--strata-color-text-primary);
-        background: var(--strata-color-surface-hover);
-      }
-      .caption {
-        flex: 0 0 auto;
-        margin: 0;
-        text-align: center;
-        color: var(--strata-color-text-secondary);
-        font: var(--strata-type-reading-small) var(--strata-font-serif);
-      }
-      .navigation {
-        display: flex;
-        flex: 0 0 auto;
-        justify-content: center;
-        align-items: center;
-        gap: var(--strata-space-2);
-        flex-wrap: wrap;
-      }
-      .navigation button {
-        overflow: hidden;
-        border: 1px solid var(--strata-color-border-subtle);
-        color: var(--strata-color-text-secondary);
-      }
-      .navigation button[aria-current="true"] {
-        border-color: var(--strata-color-border-strong);
-        outline: 1px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
-      }
-      .navigation.dots button {
-        width: 0.5rem;
-        height: 0.5rem;
-        min-width: 0.5rem;
-        min-height: 0.5rem;
-        padding: 0;
-        border: 0;
-        border-radius: var(--strata-radius-small);
-        background: var(--strata-color-border-strong);
-      }
-      .navigation.dots button[aria-current="true"] {
-        background: var(--strata-color-text-primary);
-        outline: 1px solid var(--strata-color-focus-ring);
-      }
-      .navigation.thumbnails button {
-        width: 3.25rem;
-        height: 2.25rem;
-        min-width: 3.25rem;
-        min-height: 2.25rem;
-        padding: 0;
-      }
-      .navigation img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-      .stage[data-animation="slide"] > img,
-      .stage[data-animation="slide"] > video {
-        animation: strata-gallery-slide 0.24s ease both;
-      }
-      .stage[data-animation="fade"] > img,
-      .stage[data-animation="fade"] > video {
-        animation: strata-gallery-fade 0.24s ease both;
-      }
-      .stage[data-animation="scale"] > img,
-      .stage[data-animation="scale"] > video {
-        animation: strata-gallery-scale 0.24s ease both;
-      }
-      @keyframes strata-gallery-slide {
-        from {
-          opacity: 0.35;
-          transform: translateX(1.25rem);
-        }
-        to {
-          opacity: 1;
-          transform: translateX(0);
-        }
-      }
-      @keyframes strata-gallery-fade {
-        from {
-          opacity: 0.25;
-        }
-        to {
-          opacity: 1;
-        }
-      }
-      @keyframes strata-gallery-scale {
-        from {
-          opacity: 0.35;
-          transform: scale(0.96);
-        }
-        to {
-          opacity: 1;
-          transform: scale(1);
-        }
-      }
-      button {
-        display: inline-grid;
-        place-items: center;
-        min-width: 2.25rem;
-        min-height: 2.25rem;
-        border: 0;
-        border-radius: var(--strata-radius-small);
-        background: transparent;
-        color: inherit;
-        cursor: pointer;
-      }
-      button:hover {
-        background: var(--strata-color-surface-hover);
-      }
-      button:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 2px;
-      }
-      .counter {
-        font: var(--strata-type-numeric-small) var(--strata-font-mono);
-      }
-      @media (max-width: 480px) {
-        .grid {
-          grid-template-columns: repeat(
-            min(var(--_cols, 3), 2),
-            minmax(0, 1fr)
-          );
-        }
-        .grid--masonry {
-          grid-template-columns: repeat(
-            min(var(--_cols, 3), 2),
-            minmax(0, 1fr)
-          );
-        }
-        .grid--mosaic ::slotted([data-size="wide"]),
-        .grid--mosaic ::slotted([data-size="large"]) {
-          grid-column: span 2;
-        }
-        dialog {
-          padding: var(--strata-space-2);
-          gap: var(--strata-space-2);
-        }
-        .stage {
-          grid-template-columns: 2rem minmax(0, 1fr) 2rem;
-          gap: var(--strata-space-1);
-        }
-        .stage > button {
-          width: 2rem;
-          height: 2rem;
-          min-width: 2rem;
-          min-height: 2rem;
-        }
-        .stage > img,
-        .stage > video {
-          max-height: calc(100dvh - 7.5rem);
-        }
-        .navigation.thumbnails button {
-          width: 2.75rem;
-          height: 1.9rem;
-          min-width: 2.75rem;
-          min-height: 1.9rem;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        * {
-          scroll-behavior: auto !important;
-        }
-      }
-    `,
-  ];
+  static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
 
+  /** Number of grid columns (clamped to 1-4). */
   @property({ type: Number }) columns = 3;
+  /** Layout: masonry / mosaic / uniform / grid. */
   @property({ type: String }) layout: GalleryLayout = "masonry";
+  /** Enable the lightbox overlay on item click. */
   @property({ type: Boolean }) lightbox = true;
-  @property({ type: String }) label = "";
+  /** Show the current/total counter in the lightbox header. */
   @property({ type: Boolean, attribute: "show-counter" }) showCounter = true;
+  /** Accessible label for the grid and lightbox regions. */
+  @property({ type: String }) label = "";
+  /** Lightbox transition: slide / fade / scale. */
   @property({ type: String }) animation: LightboxAnimation = "slide";
+  /** Lightbox navigation: none / dots / thumbnails. */
   @property({ type: String }) navigation: GalleryNavigation = "none";
+  /** Auto-advance the lightbox. */
   @property({ type: Boolean }) autoplay = false;
+  /** Autoplay interval in milliseconds (minimum 1000). */
   @property({ type: Number, attribute: "autoplay-interval" }) autoplayInterval =
     7000;
+  /** Pause autoplay when the pointer hovers the lightbox. */
   @property({ type: Boolean, attribute: "pause-on-hover" }) pauseOnHover =
     false;
+
   @state() private index = -1;
   private previouslyFocused: HTMLElement | null = null;
   private autoplayTimer?: number;
   private swipeStart: { x: number; y: number } | null = null;
   private layoutObserver?: ResizeObserver;
+  private slotObserver?: MutationObserver;
+  /** Last measured dimensions per item, used for masonry row spans. */
+  private readonly measured = new WeakMap<
+    HTMLElement,
+    { width: number; height: number }
+  >();
 
-  private syncMediaStyles() {
-    this.items().forEach((item) => {
-      const media = item.matches("img, video")
-        ? item
-        : item.querySelector("img, video");
-      if (!(media instanceof HTMLElement)) return;
-      media.style.display = "block";
-      media.style.width = "100%";
-      media.style.maxWidth = "100%";
-      media.style.height = this.layout === "masonry" ? "auto" : "100%";
-      media.style.objectFit = "cover";
-      if (media instanceof HTMLImageElement) {
-        media.removeEventListener("load", this.syncMasonrySpans);
-        media.addEventListener("load", this.syncMasonrySpans);
-      } else if (media instanceof HTMLVideoElement) {
-        media.removeEventListener("loadedmetadata", this.syncMasonrySpans);
-        media.addEventListener("loadedmetadata", this.syncMasonrySpans);
-      }
-    });
-    this.syncMasonrySpans();
+  @query(".grid") private gridElement?: HTMLElement;
+  @query("slot") private slotElement?: HTMLSlotElement;
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.addEventListener("click", this.onGridClick);
+    this.addEventListener("keydown", this.onGridKeydown);
   }
 
-  private syncMasonrySpans = () => {
-    if (this.layout !== "masonry") {
-      this.items().forEach((item) => {
-        item.style.gridRowEnd = "";
-      });
-      return;
-    }
-    const rowUnit = 1;
-    const rowGap = 16;
-    this.items().forEach((item) => {
-      const media = this.media(item);
-      if (!media) return;
-      const width = item.getBoundingClientRect().width;
-      if (!width) return;
-      const naturalWidth =
-        media instanceof HTMLImageElement
-          ? media.naturalWidth
-          : media.videoWidth;
-      const naturalHeight =
-        media instanceof HTMLImageElement
-          ? media.naturalHeight
-          : media.videoHeight;
-      if (!naturalWidth || !naturalHeight) return;
-      const caption = item.querySelector("figcaption");
-      const captionHeight = caption?.getBoundingClientRect().height ?? 0;
-      const contentHeight =
-        (width * naturalHeight) / naturalWidth + captionHeight;
-      const span = Math.max(
-        1,
-        Math.ceil((contentHeight + rowGap) / (rowUnit + rowGap)),
-      );
-      item.style.gridRowEnd = `span ${span}`;
-    });
-  };
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.stopAutoplay();
+    this.layoutObserver?.disconnect();
+    this.layoutObserver = undefined;
+    this.slotObserver?.disconnect();
+    this.slotObserver = undefined;
+    this.removeEventListener("click", this.onGridClick);
+    this.removeEventListener("keydown", this.onGridKeydown);
+  }
 
-  private onSlotChange = () => {
-    this.items().forEach((item) => {
-      if (item.matches("figure, img, video") && !item.hasAttribute("tabindex"))
-        item.tabIndex = 0;
-      if (item.matches("figure, img, video") && !item.hasAttribute("role"))
-        item.setAttribute("role", "button");
-    });
+  protected firstUpdated() {
+    this.observeLayout();
+    this.observeSlot();
+    this.setColumnCount();
     this.syncMediaStyles();
-    this.requestUpdate();
-  };
-
-  private items(): HTMLElement[] {
-    const slot = this.renderRoot.querySelector("slot");
-    return (slot?.assignedElements({ flatten: true }) ?? []) as HTMLElement[];
   }
 
+  protected updated(changed: Map<string, unknown>) {
+    // Re-measure items whenever the DOM or configuration changes so masonry
+    // row spans stay correct after items are added, removed or resized.
+    this.syncMediaStyles();
+    this.setColumnCount();
+    if (
+      changed.has("index") ||
+      changed.has("autoplay") ||
+      changed.has("autoplayInterval") ||
+      changed.has("pauseOnHover")
+    ) {
+      this.syncAutoplay();
+    }
+  }
+
+  /** Grid items: direct slotted figures, or bare images/videos. */
+  private get items(): HTMLElement[] {
+    const slot = this.slotElement;
+    if (!slot) return [];
+    return (slot.assignedElements({ flatten: true }) ?? []) as HTMLElement[];
+  }
+
+  /** Image or video inside a grid item. */
   private media(item?: HTMLElement): GalleryMedia | undefined {
     if (!item) return undefined;
     if (item.matches("img, video")) return item as GalleryMedia;
@@ -422,24 +129,172 @@ export class StrataGallery extends StrataElement {
     );
   }
 
-  private onItemKeydown = (event: KeyboardEvent) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    if (!this.items().some((item) => event.composedPath().includes(item)))
-      return;
-    event.preventDefault();
-    this.open(event);
+  /** Observe container size so masonry spans are recomputed on resize. */
+  private observeLayout() {
+    if (this.layoutObserver || typeof ResizeObserver !== "function") return;
+    this.layoutObserver = new ResizeObserver(() => this.scheduleSync());
+    const target = this.gridElement ?? this;
+    this.layoutObserver.observe(target);
+  }
+
+  /** Observe slot changes so added/removed items are measured. */
+  private observeSlot() {
+    const slot = this.slotElement;
+    if (!slot || this.slotObserver) return;
+    this.slotObserver = new MutationObserver(() => this.scheduleSync());
+    this.slotObserver.observe(slot, { childList: true, subtree: true });
+  }
+
+  /** Debounce layout sync to the next update cycle. */
+  private scheduleSync = () => {
+    this.requestUpdate();
   };
 
-  private open(event: Event) {
+  /** Reflect the clamped column count as a CSS custom property. */
+  private setColumnCount() {
+    const grid = this.gridElement;
+    if (!grid) return;
+    const cols = Math.min(4, Math.max(1, Number(this.columns) || 1));
+    grid.style.setProperty("--_cols", String(cols));
+  }
+
+  /** Measure each item's rendered dimensions and apply masonry row spans. */
+  private syncMediaStyles() {
+    const gap = this.layout === "mosaic" ? 8 : 16;
+
+    for (const item of this.items) {
+      const media = this.media(item);
+      if (!media) continue;
+
+      // Apply consistent image styles directly so slotted media is always
+      // styled correctly regardless of CSS selector support for slotted
+      // descendants.
+      media.style.display = "block";
+      media.style.width = "100%";
+      media.style.maxWidth = "100%";
+      media.style.height =
+        this.layout === "uniform" || this.layout === "grid" ? "100%" : "auto";
+      media.style.objectFit = "cover";
+      media.style.objectPosition = "center";
+
+      const rect = item.getBoundingClientRect();
+      const width = Math.max(0, rect.width);
+      if (!width) continue;
+      const explicit = item.getAttribute("data-aspect-ratio");
+      let ratio: number;
+      if (explicit) {
+        const [w, h] = explicit.split("/").map(Number);
+        ratio = w && h ? w / h : this.mediaRatio(media);
+      } else {
+        ratio = this.mediaRatio(media);
+      }
+
+      const idealHeight = width / ratio;
+      const caption = item.querySelector("figcaption");
+      const captionHeight = caption
+        ? caption.getBoundingClientRect().height
+        : 0;
+      const contentHeight = idealHeight + captionHeight;
+
+      if (this.layout === "masonry") {
+        const span = Math.max(1, Math.ceil((contentHeight + gap) / (1 + gap)));
+        item.style.gridRowEnd = `span ${span}`;
+      } else {
+        item.style.gridRowEnd = "";
+      }
+
+      this.measured.set(item, { width, height: contentHeight });
+
+      // Re-measure once the image has loaded (natural dimensions known).
+      if (media instanceof HTMLImageElement) {
+        if (media.complete && media.naturalWidth) {
+          this.measureItem(item, media);
+        } else {
+          media.removeEventListener("load", this.onMediaLoad);
+          media.addEventListener("load", this.onMediaLoad);
+        }
+      } else if (media instanceof HTMLVideoElement) {
+        if (media.videoWidth) {
+          this.measureItem(item, media);
+        } else {
+          media.removeEventListener("loadedmetadata", this.onMediaLoad);
+          media.addEventListener("loadedmetadata", this.onMediaLoad);
+        }
+      }
+    }
+  }
+
+  private onMediaLoad = (event: Event) => {
+    const target = event.target as HTMLElement | null;
+    const item = target
+      ? (target.closest("figure") ?? target.parentElement ?? null)
+      : null;
+    if (item) this.measureItem(item, this.media(item) ?? undefined);
+  };
+
+  private measureItem(item: HTMLElement, media?: GalleryMedia) {
+    if (!media) return;
+    const rect = item.getBoundingClientRect();
+    const width = Math.max(0, rect.width);
+    if (!width) return;
+    const ratio = this.mediaRatio(media);
+    const idealHeight = width / ratio;
+    const caption = item.querySelector("figcaption");
+    const captionHeight = caption ? caption.getBoundingClientRect().height : 0;
+    const contentHeight = idealHeight + captionHeight;
+
+    this.measured.set(item, { width, height: contentHeight });
+
+    if (this.layout === "masonry") {
+      const gap = 16;
+      const span = Math.max(1, Math.ceil((contentHeight + gap) / (1 + gap)));
+      item.style.gridRowEnd = `span ${span}`;
+    }
+  }
+
+  private mediaRatio(media: GalleryMedia): number {
+    const naturalWidth =
+      media instanceof HTMLImageElement ? media.naturalWidth : media.videoWidth;
+    const naturalHeight =
+      media instanceof HTMLImageElement
+        ? media.naturalHeight
+        : media.videoHeight;
+    if (naturalWidth && naturalHeight) return naturalWidth / naturalHeight;
+    // Fallback: the rendered size.
+    const { width, height } = media.getBoundingClientRect();
+    return width && height ? width / height : 4 / 3;
+  }
+
+  private onGridClick = (event: Event) => {
     if (!this.lightbox) return;
     const path = event.composedPath();
-    const items = this.items();
+    const items = this.items;
     const hit = items.findIndex(
       (item) => path.includes(item) || item.contains(event.target as Node),
     );
-    if (hit < 0 || !this.media(items[hit])) return;
-    this.index = hit;
+    if (hit < 0) return;
+    const media = this.media(items[hit]);
+    if (!media) return;
+    this.open(hit);
+  };
+
+  private onGridKeydown = (event: KeyboardEvent) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    if (!this.items.some((item) => event.composedPath().includes(item))) return;
+    event.preventDefault();
+    const hit = this.items.findIndex((item) =>
+      event.composedPath().includes(item),
+    );
+    if (hit >= 0) this.open(hit);
+  };
+
+  private open(index: number) {
+    const items = this.items;
+    if (!this.lightbox || items.length === 0) return;
+    if (!this.media(items[index])) return;
+    this.index = index;
     this.previouslyFocused = document.activeElement as HTMLElement;
+    this.dispatchChange("open");
     this.updateComplete.then(() => {
       const dialog = this.renderRoot.querySelector("dialog");
       if (dialog && !dialog.open) {
@@ -449,59 +304,6 @@ export class StrataGallery extends StrataElement {
       this.renderRoot.querySelector<HTMLButtonElement>(".close")?.focus();
     });
   }
-
-  private stopAutoplay() {
-    if (this.autoplayTimer !== undefined)
-      window.clearInterval(this.autoplayTimer);
-    this.autoplayTimer = undefined;
-  }
-
-  private syncAutoplay() {
-    this.stopAutoplay();
-    if (!this.autoplay || this.index < 0 || this.items().length < 2) return;
-    const delay = Math.max(1000, Number(this.autoplayInterval) || 7000);
-    this.autoplayTimer = window.setInterval(() => this.step(1), delay);
-  }
-
-  protected updated(changed: Map<string, unknown>) {
-    if (!this.layoutObserver && typeof ResizeObserver === "function") {
-      this.layoutObserver = new ResizeObserver(() => this.syncMasonrySpans());
-      this.layoutObserver.observe(this);
-    }
-    this.renderRoot
-      .querySelector<HTMLElement>(".grid")
-      ?.style.setProperty(
-        "--_cols",
-        String(Math.min(4, Math.max(1, Number(this.columns) || 1))),
-      );
-    if (changed.has("layout") || changed.has("columns")) this.syncMediaStyles();
-    if (
-      changed.has("index") ||
-      changed.has("autoplay") ||
-      changed.has("autoplayInterval") ||
-      changed.has("pauseOnHover")
-    )
-      this.syncAutoplay();
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    this.stopAutoplay();
-    this.layoutObserver?.disconnect();
-    this.layoutObserver = undefined;
-  }
-
-  private onPointerDown = (event: PointerEvent) => {
-    this.swipeStart = { x: event.clientX, y: event.clientY };
-  };
-  private onPointerUp = (event: PointerEvent) => {
-    if (!this.swipeStart) return;
-    const dx = event.clientX - this.swipeStart.x;
-    const dy = event.clientY - this.swipeStart.y;
-    this.swipeStart = null;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2)
-      this.step(dx < 0 ? 1 : -1);
-  };
 
   private close = () => {
     const dialog = this.renderRoot.querySelector("dialog");
@@ -520,12 +322,35 @@ export class StrataGallery extends StrataElement {
     this.updateComplete.then(() => this.previouslyFocused?.focus());
   };
 
+  private stopAutoplay() {
+    if (this.autoplayTimer !== undefined) {
+      window.clearInterval(this.autoplayTimer);
+      this.autoplayTimer = undefined;
+    }
+  }
+
+  private syncAutoplay() {
+    this.stopAutoplay();
+    if (!this.autoplay || this.index < 0 || this.items.length < 2) return;
+    const delay = Math.max(1000, Number(this.autoplayInterval) || 7000);
+    this.autoplayTimer = window.setInterval(() => this.step(1), delay);
+  }
+
   private step = (direction: 1 | -1) => {
-    const count = this.items().length;
-    if (count) this.index = (this.index + direction + count) % count;
+    const count = this.items.length;
+    if (!count) return;
+    const next = (this.index + direction + count) % count;
+    if (next === this.index) return;
+    this.index = next;
+    this.dispatchChange("navigate");
   };
 
-  private onKey = (event: KeyboardEvent) => {
+  private onLightboxKeydown = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      this.close();
+      return;
+    }
     if (event.key === "ArrowRight") {
       event.preventDefault();
       this.step(1);
@@ -534,6 +359,30 @@ export class StrataGallery extends StrataElement {
       this.step(-1);
     }
   };
+
+  private onPointerDown = (event: PointerEvent) => {
+    this.swipeStart = { x: event.clientX, y: event.clientY };
+  };
+
+  private onPointerUp = (event: PointerEvent) => {
+    if (!this.swipeStart) return;
+    const dx = event.clientX - this.swipeStart.x;
+    const dy = event.clientY - this.swipeStart.y;
+    this.swipeStart = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      this.step(dx < 0 ? 1 : -1);
+    }
+  };
+
+  private dispatchChange(source: "open" | "navigate") {
+    this.dispatchEvent(
+      new CustomEvent<GalleryChangeDetail>("strata-gallery-change", {
+        detail: { index: this.index, total: this.items.length, source },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
 
   private renderMedia(media?: GalleryMedia) {
     if (!media) return nothing;
@@ -544,14 +393,24 @@ export class StrataGallery extends StrataElement {
         controls
         autoplay
         playsinline
-        aria-label=${media.getAttribute("aria-label") || this.t("media.galleryVideo")}
+        aria-label=${
+          media.getAttribute("aria-label") ||
+          strataTranslate(this, "media.galleryVideo")
+        }
+        loading="lazy"
+        decoding="async"
       ></video>`;
     }
-    return html`<img src=${media.currentSrc || media.src} alt=${media.alt} />`;
+    return html`<img
+      src=${media.currentSrc || media.src}
+      alt=${media.alt}
+      loading="lazy"
+      decoding="async"
+    />`;
   }
 
   render() {
-    const items = this.items();
+    const items = this.items;
     const current = items[this.index];
     const media = this.media(current);
     const caption =
@@ -561,32 +420,40 @@ export class StrataGallery extends StrataElement {
     const animation = ["slide", "fade", "scale"].includes(this.animation)
       ? this.animation
       : "slide";
-    const layout = ["masonry", "mosaic", "uniform"].includes(this.layout)
+    const layout = ["masonry", "mosaic", "uniform", "grid"].includes(
+      this.layout,
+    )
       ? this.layout
       : "masonry";
+
     return html`
       <div
         class="grid grid--${layout}"
         role="group"
-        aria-label=${this.label || this.t("control.gallery")}
-        @click=${this.open}
-        @keydown=${this.onItemKeydown}
+        aria-label=${this.label || strataTranslate(this, "control.gallery")}
+        @slotchange=${this.scheduleSync}
       >
-        <slot @slotchange=${this.onSlotChange}></slot>
+        <slot></slot>
       </div>
       ${
         this.lightbox
-          ? html` <dialog
-              aria-label=${this.label || this.t("control.gallery")}
+          ? html`<dialog
+              aria-label=${this.label || strataTranslate(this, "control.gallery")}
               @close=${this.resetLightboxState}
-              @keydown=${this.onKey}
+              @keydown=${this.onLightboxKeydown}
             >
               <div class="bar">
-                ${this.showCounter ? html`<span class="counter">${this.index + 1} / ${items.length}</span>` : nothing}
+                ${
+                  this.showCounter
+                    ? html`<span class="counter"
+                        >${this.index + 1} / ${items.length}</span
+                      >`
+                    : nothing
+                }
                 <button
                   class="close"
                   type="button"
-                  aria-label=${this.t("overlay.closeGallery")}
+                  aria-label=${strataTranslate(this, "overlay.closeGallery")}
                   @click=${this.close}
                 >
                   <iconify-icon icon="carbon:close"></iconify-icon>
@@ -607,7 +474,7 @@ export class StrataGallery extends StrataElement {
               >
                 <button
                   type="button"
-                  aria-label=${this.t("media.previousMedia")}
+                  aria-label=${strataTranslate(this, "media.previousMedia")}
                   @click=${() => this.step(-1)}
                 >
                   <iconify-icon icon="carbon:chevron-left"></iconify-icon>
@@ -615,7 +482,7 @@ export class StrataGallery extends StrataElement {
                 ${this.renderMedia(media)}
                 <button
                   type="button"
-                  aria-label=${this.t("media.nextMedia")}
+                  aria-label=${strataTranslate(this, "media.nextMedia")}
                   @click=${() => this.step(1)}
                 >
                   <iconify-icon icon="carbon:chevron-right"></iconify-icon>
@@ -624,9 +491,9 @@ export class StrataGallery extends StrataElement {
               ${caption ? html`<p class="caption">${caption}</p>` : nothing}
               ${
                 this.navigation !== "none"
-                  ? html` <nav
+                  ? html`<nav
                       class="navigation ${this.navigation}"
-                      aria-label=${this.t("media.galleryNavigation")}
+                      aria-label=${strataTranslate(this, "media.galleryNavigation")}
                     >
                       ${items.map((item, itemIndex) => {
                         const itemMedia = this.media(item);
@@ -651,6 +518,8 @@ export class StrataGallery extends StrataElement {
                               ? html`<img
                                   src=${itemMedia.currentSrc || itemMedia.src}
                                   alt=""
+                                  loading="lazy"
+                                  decoding="async"
                                 />`
                               : nothing
                           }

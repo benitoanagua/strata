@@ -48,6 +48,7 @@ export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
   // comparable fixture instead of a per-option matrix.
   carousel: ["navigation"],
   slideshow: ["navigation"],
+  gallery: ["navigation"],
   // Popover quick-view cards mount the real closed trigger; an "Open · On"
   // thumbnail would float an open panel over the gallery.
   popover: ["open"],
@@ -154,6 +155,16 @@ const slideshowSlides = () =>
 const slideshowSolidSlides = () =>
   '<article eyebrow="01 / Sin imagen" heading="Sin imagen" description="La superficie semántica preserva la composición editorial." text="El contenido sigue siendo legible sobre fondos sólidos."></article>' +
   '<article eyebrow="02 / Sólido" heading="Misma estructura" description="Los controles se comportan igual con o sin imagen." text="El overlay se adapta a ambos temas, claro y oscuro."></article>';
+
+/** Gallery fixture: six editorial photographs with captions, provided as
+ *  figures so the gallery can render captions and aspect ratios natively. */
+const galleryFigures = () =>
+  '<figure><img alt="Montañas al amanecer" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900"><figcaption>Montañas al amanecer</figcaption></figure>' +
+  '<figure><img alt="Costa rocosa" src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=640"><figcaption>Costa rocosa</figcaption></figure>' +
+  '<figure><img alt="Bosque nebuloso" src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=640"><figcaption>Bosque nebuloso</figcaption></figure>' +
+  '<figure><img alt="Desierto al atardecer" src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=900"><figcaption>Desierto al atardecer</figcaption></figure>' +
+  '<figure><img alt="Lago de montaña" src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=640"><figcaption>Lago de montaña</figcaption></figure>' +
+  '<figure><img alt="Valle escondido" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900"><figcaption>Valle escondido</figcaption></figure>';
 
 const slideshowStory = (
   id: string,
@@ -1735,7 +1746,92 @@ const curated: Record<string, CatalogStory[]> = {
         `</strata-slideshow></div>`,
     },
   ],
-
+  gallery: [
+    // Default — Masonry gallery with six editorial photographs and captions.
+    {
+      id: "gallery-default",
+      title: "Default · Masonry",
+      group: "Composition" as StoryGroup,
+      args: { layout: "masonry", columns: 3 },
+      wide: true,
+      slotHtml: galleryFigures(),
+    },
+    // Editorial Grid — Uniform cells with 4:3 aspect ratio and overlaid
+    // captions for a clean editorial look.
+    {
+      id: "gallery-uniform",
+      title: "Editorial Grid",
+      group: "Composition" as StoryGroup,
+      args: { layout: "uniform", columns: 4 },
+      wide: true,
+      slotHtml: galleryFigures(),
+    },
+    // Masonry — Pinterest-style columns that respect each image's aspect ratio.
+    {
+      id: "gallery-masonry",
+      title: "Masonry",
+      group: "Composition" as StoryGroup,
+      args: { layout: "masonry", columns: 3 },
+      wide: true,
+      slotHtml: galleryFigures(),
+    },
+    // Mosaic — Dense flow with variable item sizes via data-size.
+    {
+      id: "gallery-mosaic",
+      title: "Mosaic",
+      group: "Composition" as StoryGroup,
+      args: { layout: "mosaic", columns: 4 },
+      wide: true,
+      slotHtml:
+        '<figure data-size="large"><img alt="Montañas al amanecer" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900"><figcaption>Montañas al amanecer</figcaption></figure>' +
+        '<figure data-size="small"><img alt="Costa rocosa" src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=640"><figcaption>Costa rocosa</figcaption></figure>' +
+        '<figure data-size="medium"><img alt="Bosque nebuloso" src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=640"><figcaption>Bosque nebuloso</figcaption></figure>' +
+        '<figure data-size="small"><img alt="Desierto al atardecer" src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=900"><figcaption>Desierto al atardecer</figcaption></figure>' +
+        '<figure data-size="medium"><img alt="Lago de montaña" src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=640"><figcaption>Lago de montaña</figcaption></figure>' +
+        '<figure data-size="small"><img alt="Valle escondido" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900"><figcaption>Valle escondido</figcaption></figure>',
+    },
+    // Compact — Fewer columns for dense presentations.
+    {
+      id: "gallery-compact",
+      title: "Compact",
+      group: "Responsive" as StoryGroup,
+      args: { layout: "uniform", columns: 2 },
+      wide: true,
+      slotHtml: galleryFigures(),
+    },
+    // Interactive — Lightbox with dot navigation for browsing.
+    {
+      id: "gallery-interactive",
+      title: "Interactive",
+      group: "Behavior" as StoryGroup,
+      args: {
+        layout: "masonry",
+        columns: 3,
+        navigation: "dots",
+        lightbox: true,
+      },
+      wide: true,
+      slotHtml: galleryFigures(),
+    },
+    // Light Theme — Same composition under the document's light theme.
+    {
+      id: "gallery-light",
+      title: "Light Theme",
+      group: "Appearance" as StoryGroup,
+      args: { layout: "masonry", columns: 3 },
+      wide: true,
+      slotHtml: galleryFigures(),
+    },
+    // Dark Theme — Same composition under data-theme="dark".
+    {
+      id: "gallery-dark",
+      title: "Dark Theme",
+      group: "Appearance" as StoryGroup,
+      args: { layout: "masonry", columns: 3 },
+      wide: true,
+      slotHtml: galleryFigures(),
+    },
+  ],
   tile: [],
   avatar: [
     // Automatic resolution with a valid image source.
