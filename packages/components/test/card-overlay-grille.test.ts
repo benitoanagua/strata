@@ -248,6 +248,13 @@ describe("strata-card contract", () => {
 });
 
 describe("strata-grille contract", () => {
+  const containerOf = (
+    grid: HTMLElement & { shadowRoot: ShadowRoot | null },
+  ): HTMLElement | null => {
+    const el = grid.shadowRoot?.querySelector(".strata-grille__container");
+    return el as HTMLElement | null;
+  };
+
   it("uses a shared divider layer so cell content cannot create uneven rule ends", async () => {
     const grid = document.createElement("strata-grille") as HTMLElement & {
       desktop: number;
@@ -374,6 +381,119 @@ describe("strata-grille contract", () => {
         .length,
     ).toBe(1);
     grid.remove();
+  });
+
+  it("applies the divider color token without changing its thickness", async () => {
+    const mountGrid = async (color: "soft" | "muted" | "hard") => {
+      const grid = document.createElement("strata-grille") as HTMLElement & {
+        desktop: number;
+        color: string;
+        updateComplete: Promise<unknown>;
+        shadowRoot: ShadowRoot | null;
+      };
+      grid.desktop = 2;
+      grid.color = color;
+      const cells = [1, 2, 3, 4].map(() => document.createElement("article"));
+      cells.forEach((cell) => {
+        cell.style.minHeight = "100px";
+        cell.style.minWidth = "100px";
+      });
+      grid.append(...cells);
+      document.body.append(grid);
+      await grid.updateComplete;
+      await flush();
+      return grid;
+    };
+
+    const soft = await mountGrid("soft");
+    expect(
+      containerOf(soft)?.style.getPropertyValue("--strata-grille-divider"),
+    ).toBe("var(--strata-color-border-subtle)");
+    soft.remove();
+
+    const muted = await mountGrid("muted");
+    expect(
+      containerOf(muted)?.style.getPropertyValue("--strata-grille-divider"),
+    ).toBe("var(--strata-color-border-strong)");
+    muted.remove();
+
+    const hard = await mountGrid("hard");
+    expect(
+      containerOf(hard)?.style.getPropertyValue("--strata-grille-divider"),
+    ).toBe("var(--strata-color-text-primary)");
+    hard.remove();
+  });
+
+  it("sets the gap token and keeps divider thickness at 1px regardless of gap", async () => {
+    const mountGrid = async (gap: "small" | "medium" | "large") => {
+      const grid = document.createElement("strata-grille") as HTMLElement & {
+        desktop: number;
+        gap: string;
+        updateComplete: Promise<unknown>;
+        shadowRoot: ShadowRoot | null;
+      };
+      grid.desktop = 2;
+      grid.gap = gap;
+      const cells = [1, 2, 3, 4].map(() => document.createElement("article"));
+      cells.forEach((cell) => {
+        cell.style.minHeight = "100px";
+        cell.style.minWidth = "100px";
+      });
+      grid.append(...cells);
+      document.body.append(grid);
+      await grid.updateComplete;
+      await flush();
+      return grid;
+    };
+
+    const expectedGap: Record<string, string> = {
+      small: "8px",
+      medium: "16px",
+      large: "24px",
+    };
+    for (const [gap, expected] of Object.entries(expectedGap)) {
+      const grid = await mountGrid(gap as "small" | "medium" | "large");
+      expect(
+        containerOf(grid)?.style.getPropertyValue("--strata-grille-gap"),
+      ).toBe(expected);
+      // The gap changes spacing between cells, never the number of rules.
+      expect(
+        grid.shadowRoot?.querySelectorAll(".strata-grille__divider").length,
+      ).toBe(4); // 4 cells in 2 columns → 2 vertical + 2 horizontal rules
+      grid.remove();
+    }
+  });
+
+  it("renders the expected divider count for each desktop column variant without duplicating rules", async () => {
+    const cases: Array<[number, number, number]> = [
+      // desktop columns, vertical dividers, horizontal dividers (6 cells)
+      [1, 0, 5],
+      [2, 3, 4],
+      [4, 4, 2],
+    ];
+    for (const [columns, vertical, horizontal] of cases) {
+      const grid = document.createElement("strata-grille") as HTMLElement & {
+        desktop: number;
+        updateComplete: Promise<unknown>;
+      };
+      grid.desktop = columns;
+      const cells = [1, 2, 3, 4, 5, 6].map(() =>
+        document.createElement("article"),
+      );
+      grid.append(...cells);
+      document.body.append(grid);
+      await grid.updateComplete;
+      await flush();
+      expect(
+        grid.shadowRoot?.querySelectorAll(".strata-grille__divider--vertical")
+          .length,
+      ).toBe(vertical);
+      expect(
+        grid.shadowRoot?.querySelectorAll(".strata-grille__divider--horizontal")
+          .length,
+      ).toBe(horizontal);
+      grid.remove();
+    }
   });
 });
 

@@ -68,10 +68,16 @@ export class StrataGrille extends LitElement implements GrilleProps {
   ) {
     const line = document.createElement("span");
     line.className = `strata-grille__divider strata-grille__divider--${kind}`;
-    line.style.left = `${left}px`;
-    line.style.top = `${top}px`;
-    line.style.width = `${width}px`;
-    line.style.height = `${height}px`;
+    // Snap every separator to whole pixels. Fractional (subpixel) positions
+    // make a 1px line anti-alias across two pixel columns, so some rules render
+    // visibly thicker or fuzzier than others — especially at column/row
+    // intersections where a vertical and a horizontal rule meet. One rounded
+    // integer position per line keeps every separator crisp at exactly 1px and
+    // prevents thickness from accumulating at intersections.
+    line.style.left = `${Math.round(left)}px`;
+    line.style.top = `${Math.round(top)}px`;
+    line.style.width = `${Math.round(width)}px`;
+    line.style.height = `${Math.round(height)}px`;
     this.dividersElement.append(line);
   }
 

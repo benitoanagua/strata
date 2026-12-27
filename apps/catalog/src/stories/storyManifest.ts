@@ -633,6 +633,48 @@ const curated: Record<string, CatalogStory[]> = {
     story("mobile-one-column", "Mobile · 1 column", "Responsive", {
       mobile: 1,
     }),
+    {
+      id: "grille-desktop-one-column",
+      title: "Desktop Columns · 1",
+      group: "Responsive" as StoryGroup,
+      args: { desktop: 1 },
+    },
+    {
+      id: "grille-mobile-two-columns",
+      title: "Mobile Columns · 2",
+      group: "Responsive" as StoryGroup,
+      args: { mobile: 2 },
+    },
+    {
+      id: "grille-mobile-four-columns",
+      title: "Mobile Columns · 4",
+      group: "Responsive" as StoryGroup,
+      args: { mobile: 4 },
+    },
+    {
+      id: "grille-gap-small",
+      title: "Gap Small",
+      group: "Appearance" as StoryGroup,
+      args: { gap: "small" },
+    },
+    {
+      id: "grille-gap-medium",
+      title: "Gap Medium",
+      group: "Appearance" as StoryGroup,
+      args: { gap: "medium" },
+    },
+    {
+      id: "grille-color-muted",
+      title: "Divider Color Muted",
+      group: "Appearance" as StoryGroup,
+      args: { color: "muted" },
+    },
+    {
+      id: "grille-color-hard",
+      title: "Divider Color Hard",
+      group: "Appearance" as StoryGroup,
+      args: { color: "hard" },
+    },
   ],
   "data-table": [
     story("column-options", "Column options", "Appearance", {
