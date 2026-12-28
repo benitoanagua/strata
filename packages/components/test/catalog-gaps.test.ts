@@ -409,9 +409,7 @@ describe("semantic tone scale", () => {
     el.label = "Info";
     await el.updateComplete;
     // No decorative bullet or icon: the label and role carry the state.
-    expect(
-      el.shadowRoot?.querySelector(".strata-status-indicator"),
-    ).toBeNull();
+    expect(el.shadowRoot?.querySelector(".strata-status-indicator")).toBeNull();
     expect(el.shadowRoot?.querySelector("iconify-icon")).toBeNull();
     expect(el.shadowRoot?.querySelector("[role='status']")).toBeTruthy();
     el.remove();
@@ -1179,12 +1177,14 @@ describe("source parity: Card, Overlay and Grille", () => {
     expect(section?.classList.contains("strata-card--size-comfortable")).toBe(
       true,
     );
-    expect(section?.classList.contains("strata-card--orientation-horizontal")).toBe(
-      true,
-    );
+    expect(
+      section?.classList.contains("strata-card--orientation-horizontal"),
+    ).toBe(true);
     // The media region is separated from the content grid.
     expect(card.querySelector('[slot="media"]')).toBeTruthy();
-    expect(card.shadowRoot?.querySelector(".strata-card__content")).toBeTruthy();
+    expect(
+      card.shadowRoot?.querySelector(".strata-card__content"),
+    ).toBeTruthy();
 
     card.remove();
   });

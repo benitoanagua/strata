@@ -20,12 +20,9 @@ function control(id: string, name: string) {
 }
 
 describe("rich preview fixture policy", () => {
-  it.each(["tile", "grille"])(
-    "%s receives a rich preview fixture",
-    (id) => {
-      expect(usesRichPreviewFixture(id)).toBe(true);
-    },
-  );
+  it.each(["tile", "grille"])("%s receives a rich preview fixture", (id) => {
+    expect(usesRichPreviewFixture(id)).toBe(true);
+  });
 
   it.each(["card", "button", "dialog", "accordion"])(
     "%s uses standard source defaults",
@@ -44,7 +41,12 @@ describe("rich preview fixture policy", () => {
   });
 
   it("leaves Card to standard source defaults (slotted regions)", () => {
-    const defaults = { variant: "outlined", size: "regular", orientation: "vertical", url: "" };
+    const defaults = {
+      variant: "outlined",
+      size: "regular",
+      orientation: "vertical",
+      url: "",
+    };
     expect(initialPlaygroundValues("card", defaults)).toEqual(defaults);
     expect(defaults).toEqual({
       variant: "outlined",

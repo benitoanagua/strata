@@ -156,7 +156,9 @@ describe("strata-badge refinement", () => {
     expect(
       hue.shadowRoot!.querySelector(".strata-status-indicator"),
     ).toBeNull();
-    expect(hue.shadowRoot!.querySelector(".strata-badge")!.textContent?.trim()).toBe("Categoría");
+    expect(
+      hue.shadowRoot!.querySelector(".strata-badge")!.textContent?.trim(),
+    ).toBe("Categoría");
     hue.remove();
   });
 

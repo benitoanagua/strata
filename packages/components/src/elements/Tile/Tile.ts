@@ -2,7 +2,11 @@ import { LitElement, html, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Tile.css?inline";
-import type { TileAlign, TilePosition, CardAspectRatio } from "../../types/tile.js";
+import type {
+  TileAlign,
+  TilePosition,
+  CardAspectRatio,
+} from "../../types/tile.js";
 import type { CardHeading } from "../../types/card.js";
 import { TitleRendererMixin } from "../../mixins/TitleRenderer.js";
 import { safeHref } from "../../utils/items.js";

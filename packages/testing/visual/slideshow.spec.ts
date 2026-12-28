@@ -255,20 +255,14 @@ test.describe("Slideshow visual validation", () => {
         const id = `slideshow-nav-${theme}`;
         await mountSlideshow(page, id, editorialSlides(3));
         // Click the second dot; the rendered active slide must change.
-        await page
-          .locator(`#${id} strata-slideshow`)
-          .evaluate((host) => {
-            const dot = (host as HTMLElement).shadowRoot?.querySelectorAll(
-              ".progress__item",
-            )?.[1];
-            dot?.click();
-          });
+        await page.locator(`#${id} strata-slideshow`).evaluate((host) => {
+          const dot = (host as HTMLElement).shadowRoot?.querySelectorAll(
+            ".progress__item",
+          )?.[1];
+          dot?.click();
+        });
         await page.waitForTimeout(300);
-        const activeSlide = await shadowCount(
-          page,
-          id,
-          ".slide[data-active]",
-        );
+        const activeSlide = await shadowCount(page, id, ".slide[data-active]");
         expect(activeSlide).toBe(1);
         const activeHeadingColor = await shadowStyle(
           page,

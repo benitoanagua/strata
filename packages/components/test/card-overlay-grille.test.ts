@@ -21,7 +21,9 @@ describe("strata-card contract", () => {
   it("renders an empty surface without content", async () => {
     const card = await mount("strata-card");
     expect(card.shadowRoot?.querySelector(".strata-card")).toBeTruthy();
-    expect(card.shadowRoot?.querySelector(".strata-card__content")).toBeTruthy();
+    expect(
+      card.shadowRoot?.querySelector(".strata-card__content"),
+    ).toBeTruthy();
     card.remove();
   });
 
@@ -68,9 +70,9 @@ describe("strata-card contract", () => {
     expect(section?.classList.contains("strata-card--size-comfortable")).toBe(
       true,
     );
-    expect(section?.classList.contains("strata-card--orientation-horizontal")).toBe(
-      true,
-    );
+    expect(
+      section?.classList.contains("strata-card--orientation-horizontal"),
+    ).toBe(true);
 
     card.remove();
   });

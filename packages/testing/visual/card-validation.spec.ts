@@ -3,7 +3,10 @@ import { test, expect } from "@playwright/test";
 test.describe("Card catalog page — no empty previews", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("http://localhost:5174/#/card");
-    await page.waitForSelector(".preview-stage", { state: "visible", timeout: 30000 });
+    await page.waitForSelector(".preview-stage", {
+      state: "visible",
+      timeout: 30000,
+    });
     await page.waitForTimeout(500);
   });
 
