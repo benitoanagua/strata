@@ -108,33 +108,26 @@ describe("strata-badge refinement", () => {
     el.remove();
   });
 
-  it("leads semantic tones with the shared StatusIndicator, never a glyph", () => {
-    // Icons fail at chip size; the indicator inherits the on-solid ink via
-    // currentColor, so it always contrasts the solid tone fill in both
-    // themes, and its geometry comes from the single shared primitive.
-    expect(allCss).toContain("strata-status-indicator");
-    const indBlock = allCss.match(
-      /\.strata-status-indicator\s*\{([^}]*)\}/,
-    )?.[1];
-    expect(indBlock).toBeTruthy();
-    expect(indBlock).toContain("background: currentColor");
-    expect(indBlock).toContain("--strata-status-indicator-size");
-    // One primitive, four geometries — no per-tone CSS duplication.
-    for (const status of ["warning", "error", "success", "info"]) {
-      expect(allCss).toContain(`data-status="${status}"`);
-    }
-    // No Carbon glyph may represent a semantic state inside the chip.
+  it("never renders a status indicator or icon inside a semantic badge", () => {
+    // Badges are text-only chips: no icons, bullets, triangles, squares,
+    // circles, diamonds or pseudo-element indicators. The label carries the
+    // state; tone and hue provide the color. No Carbon glyph may represent a
+    // semantic state inside the chip.
+    expect(allCss).not.toContain("strata-status-indicator");
+    expect(allCss).not.toContain("data-status");
     expect(badgeCss).not.toContain("iconify-icon");
     expect(badgeCss).not.toContain("carbon:");
+    expect(badgeCss).not.toMatch(/::before/);
+    expect(badgeCss).not.toMatch(/::after/);
   });
 
-  it("renders the status indicator only for semantic tones", async () => {
-    for (const [tone, expected] of [
-      ["error", "error"],
-      ["warning", "warning"],
-      ["success", "success"],
-      ["info", "info"],
-      ["neutral", null],
+  it("renders no status indicator for any tone", async () => {
+    for (const tone of [
+      "error",
+      "warning",
+      "success",
+      "info",
+      "neutral",
     ] as const) {
       const el = document.createElement("strata-badge") as HTMLElement & {
         updateComplete: Promise<unknown>;
@@ -143,17 +136,16 @@ describe("strata-badge refinement", () => {
       el.setAttribute("label", "Estado");
       document.body.appendChild(el);
       await el.updateComplete;
-      const ind = el.shadowRoot!.querySelector(".strata-status-indicator");
-      expect(!!ind, tone).toBe(expected !== null);
-      if (expected) {
-        // Geometry follows the tone through the shared data-status API.
-        expect(ind!.getAttribute("data-status")).toBe(expected);
-        // The indicator is decorative: the label carries the state.
-        expect(ind!.getAttribute("aria-hidden")).toBe("true");
-      }
+      // No decorative indicator is added to any badge tone.
+      expect(
+        el.shadowRoot!.querySelector(".strata-status-indicator"),
+      ).toBeNull();
+      // The label is the only visible content inside the chip.
+      const chip = el.shadowRoot!.querySelector(".strata-badge")!;
+      expect(chip.textContent?.trim()).toBe("Estado");
       el.remove();
     }
-    // Hue (taxonomy) badges keep the indicator-free tinted treatment.
+    // Hue (taxonomy) badges also remain indicator-free.
     const hue = document.createElement("strata-badge") as HTMLElement & {
       updateComplete: Promise<unknown>;
     };
@@ -164,6 +156,7 @@ describe("strata-badge refinement", () => {
     expect(
       hue.shadowRoot!.querySelector(".strata-status-indicator"),
     ).toBeNull();
+    expect(hue.shadowRoot!.querySelector(".strata-badge")!.textContent?.trim()).toBe("Categoría");
     hue.remove();
   });
 

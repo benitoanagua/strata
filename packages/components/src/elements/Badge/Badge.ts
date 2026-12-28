@@ -4,7 +4,6 @@ import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { resolveHue, tagHueStyles, type TagHueInput } from "../../utils/hue.js";
 import { feedbackToneStyles } from "../../utils/feedback-styles.js";
 import { safeHref } from "../../utils/items.js";
-import { statusIndicatorStyles } from "../../utils/status-indicator-styles.js";
 
 export type StrataBadgeTone =
   "neutral" | "error" | "warning" | "success" | "info";
@@ -19,7 +18,6 @@ export class StrataBadge extends StrataElement {
     strataComponentStyles,
     tagHueStyles,
     feedbackToneStyles,
-    statusIndicatorStyles,
     css`
       :host {
         /* inline-flex (not inline-block): the host shrink-wraps the chip
@@ -50,7 +48,7 @@ export class StrataBadge extends StrataElement {
         );
       }
       /* Semantic tones are solid status chips: the tone's solid fill carries
-         the capsule and the paired on-solid ink carries text and icons, so a
+         the capsule and the paired on-solid ink carries the text label, so a
          status reads at a glance next to the tinted taxonomy hues. The edge
          is a whisper of the on-solid ink — definition without a second hue. */
       .strata-badge:is(
@@ -82,12 +80,10 @@ export class StrataBadge extends StrataElement {
         outline: 2px solid var(--strata-color-focus-ring);
         outline-offset: 1px;
       }
-      /* Semantic tones lead with the shared StatusIndicator geometry
-         (warning=triangle, error=square, success=circle, info=diamond) —
-         never a glyph: icons lose legibility at chip size. The indicator
-         inherits the chip's on-solid ink via currentColor, so it always
-         contrasts the solid tone fill; it is decorative (aria-hidden) —
-         the text label carries the state. */
+      /* Semantic tones render as solid status chips without decorative
+         indicators: the fill and the on-solid ink carry the meaning, and the
+         text label communicates the state. No icons, bullets or geometry
+         prefixes are added to the chip. */
       .strata-badge--interactive {
         cursor: pointer;
         text-transform: uppercase;
@@ -164,16 +160,7 @@ export class StrataBadge extends StrataElement {
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   private content() {
-    return html`${
-      this.tone === "neutral"
-        ? ""
-        : html`<span
-            class="strata-status-indicator"
-            data-status=${this.tone}
-            aria-hidden="true"
-          ></span>`
-    }
-    ${this.label || html`<slot></slot>`}
+    return html`${this.label || html`<slot></slot>`}
     ${
       this.removable
         ? html`<button

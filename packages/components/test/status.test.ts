@@ -34,19 +34,18 @@ describe("status semantics never depend on color alone", () => {
   );
 
   it.each(["error", "warning", "success", "info"] as const)(
-    "strata-badge tone=%s renders a bullet, text and status role",
+    "strata-badge tone=%s renders text and status role",
     async (tone) => {
       const el = await mount("strata-badge", { tone });
       el.textContent = "Draft";
       await (el as unknown as { updateComplete: Promise<unknown> })
         .updateComplete;
-      // Non-chromatic cues: the bullet shape plus the text label (slotted
-      // light DOM) and the status role — never color alone.
+      // Non-chromatic cues: the text label (slotted light DOM) and the
+      // status role — never color alone. No decorative bullet or icon is
+      // added to the chip.
       expect(
-        el.shadowRoot?.querySelector(
-          ".strata-status-indicator[aria-hidden='true']",
-        ),
-      ).toBeTruthy();
+        el.shadowRoot?.querySelector(".strata-status-indicator"),
+      ).toBeNull();
       expect(el.textContent).toContain("Draft");
       expect(el.shadowRoot?.querySelector("[role='status']")).toBeTruthy();
       el.remove();

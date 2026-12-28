@@ -400,19 +400,21 @@ describe("semantic tone scale", () => {
     el.remove();
   });
 
-  it("badge renders a bullet for the info tone", async () => {
+  it("badge renders text-only chip for the info tone", async () => {
     const el = (await mount("strata-badge")) as HTMLElement & {
       tone: string;
+      label: string;
       updateComplete: Promise<unknown>;
     };
     el.tone = "info";
+    el.label = "Info";
     await el.updateComplete;
+    // No decorative bullet or icon: the label and role carry the state.
     expect(
-      el.shadowRoot?.querySelector(
-        ".strata-status-indicator[aria-hidden='true']",
-      ),
-    ).toBeTruthy();
+      el.shadowRoot?.querySelector(".strata-status-indicator"),
+    ).toBeNull();
     expect(el.shadowRoot?.querySelector("iconify-icon")).toBeNull();
+    expect(el.shadowRoot?.querySelector("[role='status']")).toBeTruthy();
     el.remove();
   });
 });
