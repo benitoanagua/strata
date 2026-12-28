@@ -807,12 +807,19 @@
               <h3>Información general</h3>
               <p class="settings-description">Nombre y descripción del espacio de trabajo.</p>
               <div class="settings-field">
-                <span class="settings-label">Nombre del espacio</span>
-                <input type="text" class="settings-input" value="MamayaWiki · Knowledge Workspace" readonly />
+                <strata-text-field
+                  label="Nombre del espacio"
+                  value="MamayaWiki · Knowledge Workspace"
+                  readonly
+                ></strata-text-field>
               </div>
               <div class="settings-field">
-                <span class="settings-label">Descripción</span>
-                <textarea class="settings-input" readonly>Espacio editorial para la gestión de conocimiento, documentación y fuentes de referencia.</textarea>
+                <strata-textarea
+                  label="Descripción"
+                  value="Espacio editorial para la gestión de conocimiento, documentación y fuentes de referencia."
+                  readonly
+                  rows="3"
+                ></strata-textarea>
               </div>
             </section>
 
@@ -820,16 +827,22 @@
               <h3>Preferencias editoriales</h3>
               <p class="settings-description">Configura el flujo de revisión y publicación.</p>
               <div class="settings-field">
-                <span class="settings-label">Estado predeterminado de nuevos artículos</span>
-                <strata-select options={["Borrador", "En revisión"]}></strata-select>
+                <strata-select
+                  label="Estado predeterminado de nuevos artículos"
+                  options={["Borrador", "En revisión"]}
+                ></strata-select>
               </div>
               <div class="settings-field">
-                <span class="settings-label">Requerir revisión antes de publicar</span>
-                <strata-checkbox checked label="Habilitar revisión obligatoria"></strata-checkbox>
+                <strata-checkbox
+                  checked
+                  label="Habilitar revisión obligatoria"
+                ></strata-checkbox>
               </div>
               <div class="settings-field">
-                <span class="settings-label">Umbral de comentarios para revisión</span>
-                <strata-select options={["3", "5", "10"]}></strata-select>
+                <strata-select
+                  label="Umbral de comentarios para revisión"
+                  options={["3", "5", "10"]}
+                ></strata-select>
               </div>
             </section>
 
@@ -837,16 +850,16 @@
               <h3>Preferencias de visualización</h3>
               <p class="settings-description">Ajusta cómo se presenta la información en el espacio.</p>
               <div class="settings-field">
-                <span class="settings-label">Tema</span>
-                <strata-select options={["Claro", "Oscuro", "Sistema"]}></strata-select>
+                <strata-select label="Tema" options={["Claro", "Oscuro", "Sistema"]}></strata-select>
               </div>
               <div class="settings-field">
-                <span class="settings-label">Densidad de contenido</span>
-                <strata-select options={["Cómoda", "Compacta"]}></strata-select>
+                <strata-select label="Densidad de contenido" options={["Cómoda", "Compacta"]}></strata-select>
               </div>
               <div class="settings-field">
-                <span class="settings-label">Mostrar fechas relativas</span>
-                <strata-checkbox checked label="Activar fechas relativas"></strata-checkbox>
+                <strata-checkbox
+                  checked
+                  label="Activar fechas relativas"
+                ></strata-checkbox>
               </div>
             </section>
 
@@ -869,7 +882,7 @@
           </div>
 
           <div class="settings-actions">
-            <strata-button variant="outlined" size="small" label="Restablecer valores predeterminados"></strata-button>
+            <strata-button variant="outlined" size="medium" label="Restablecer valores predeterminados"></strata-button>
             <strata-button variant="filled" size="medium" label="Guardar cambios"></strata-button>
           </div>
         </section>
@@ -1512,32 +1525,6 @@
 
   .settings-field {
     margin-bottom: 0.85rem;
-  }
-
-  .settings-label {
-    display: block;
-    margin-bottom: 0.35rem;
-    color: var(--strata-color-text-secondary);
-    font-family: var(--strata-font-mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.075em;
-  }
-
-  .settings-input {
-    width: 100%;
-    min-width: 0;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--strata-color-border-subtle);
-    border-radius: var(--strata-radius-small);
-    background: var(--strata-color-surface-page);
-    color: var(--strata-color-text-primary);
-    font: var(--strata-type-body-medium) var(--strata-font-sans);
-    resize: vertical;
-  }
-
-  .settings-input:read-only {
-    background: var(--strata-color-surface-subtle);
-    color: var(--strata-color-text-secondary);
   }
 
   .settings-member-list {
