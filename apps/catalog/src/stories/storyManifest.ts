@@ -407,11 +407,42 @@ const hatnoteItems = (pairs: [string, string][]) =>
   JSON.stringify(pairs.map(([label, href]) => ({ label, href })));
 
 /**
- * Deterministic demo photography for `strata-card` media. Picsum seeds give
- * stable, license-free images; the catalog never commits binary assets.
+ * Demo photography for `strata-card` media. Sources are license-clean,
+ * keyword-matched images (Wikimedia Commons, Openverse/Rawpixel CC0,
+ * StockSnap CC0) so each story shows a resource coherent with its topic;
+ * the catalog never commits binary assets.
  */
-const cardMedia = (seed: string, alt: string, w = 1200, h = 800) =>
-  `<img slot="media" src="https://picsum.photos/seed/${seed}/${w}/${h}" alt="${alt}" loading="lazy" />`;
+const cardMedia = (src: string, alt: string) =>
+  `<img slot="media" src="${src}" alt="${alt}" loading="lazy" decoding="async" />`;
+
+// Curated media per story — kept beside the stories that use them.
+const MEDIA = {
+  /** Facturas y documentos contables (Rawpixel, CC0). */
+  accounting:
+    "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHgxMDYxNDMyLWltYWdlLWt3eXJjbnBnLmpwZw.jpg",
+  /** Cordillera andina, panorámica (Rawpixel, CC0). */
+  cordillera:
+    "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHg4OTM2MzEtaW1hZ2Uta3d5bzUzdnkuanBn.jpg",
+  /** Estanterías de archivo con cajas y expedientes (Rawpixel, CC0). */
+  archiveShelves:
+    "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA0L3Vwd2s2MjA3MDM2NS13aWtpbWVkaWEtaW1hZ2Uta293bzA4MjguanBn.jpg",
+  /** Código fuente en pantalla (Rawpixel/Markus Spiske, CC0). */
+  sourceCode:
+    "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvLWEwMTAtbWFya3Vzcy0wNDc1LmpwZw.jpg",
+  /** Factura y documento tributario (Wikimedia Commons, CC BY 2.0). */
+  invoice: "https://upload.wikimedia.org/wikipedia/commons/e/eb/Invoice.jpg",
+  /** Sala de servidores y centro de datos (Rawpixel, CC0). */
+  server:
+    "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHg2Mjg0NTctaW1hZ2Uta3d5cDFnYzEuanBn.jpg",
+  /** Tranvía urbano (Flickr, CC BY). */
+  tram: "https://live.staticflickr.com/134/331980177_3ae84c46a9_b.jpg",
+  /** Lámpara de escritorio (StockSnap, CC0). */
+  deskLamp: "https://cdn.stocksnap.io/img-thumbs/960w/8ZYCJ5MGJI.jpg",
+  /** Sala de lectura con mesas (Wikimedia Commons, CC BY-SA 4.0,
+      vía proxy de imágenes con caché). */
+  readingRoom:
+    "https://images.weserv.nl/?url=upload.wikimedia.org%2Fwikipedia%2Fcommons%2Fa%2Fa9%2FRound_reading_room_from_centre_round_table.jpg",
+} as const;
 
 const curated: Record<string, CatalogStory[]> = {
   accordion: [
@@ -702,8 +733,8 @@ const curated: Record<string, CatalogStory[]> = {
       previewHtml:
         '<strata-card variant="elevated" size="regular" orientation="vertical">' +
         cardMedia(
-          "strata-card-complete",
-          "Estantería de un archivo con expedientes ordenados",
+          MEDIA.accounting,
+          "Facturas y documentos contables sobre un escritorio",
         ) +
         '<div slot="header">' +
         '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Regularización de transacciones sin movimiento asociado</h3>' +
@@ -773,10 +804,8 @@ const curated: Record<string, CatalogStory[]> = {
       previewHtml:
         '<strata-card variant="outlined" size="regular" media-ratio="16/9">' +
         cardMedia(
-          "strata-card-ratio",
-          "Panorámica de una cordillera al amanecer",
-          1600,
-          900,
+          MEDIA.cordillera,
+          "Cordillera andina al amanecer, panorámica del archivo",
         ) +
         '<div slot="header">' +
         '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Marcos panorámicos del archivo andino</h3>' +
@@ -811,10 +840,8 @@ const curated: Record<string, CatalogStory[]> = {
       previewHtml:
         '<strata-card variant="outlined" size="regular" orientation="vertical">' +
         cardMedia(
-          "strata-card-vertical",
-          "Detalle de una máquina de archivo mecánica",
-          1200,
-          800,
+          MEDIA.archiveShelves,
+          "Estanterías de archivo con cajas y expedientes ordenados",
         ) +
         '<div slot="header">' +
         '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Conciliación de movimientos de inventario</h3>' +
@@ -838,10 +865,8 @@ const curated: Record<string, CatalogStory[]> = {
         "Estrategia de control de versiones para procedimientos almacenados PL/SQL en entornos de producción y desarrollo." +
         "</div>" +
         cardMedia(
-          "strata-card-bottom",
-          "Diagrama de flujo de un procedimiento almacenado",
-          1200,
-          700,
+          MEDIA.sourceCode,
+          "Código fuente de un procedimiento almacenado en pantalla",
         ) +
         "</strata-card>",
     },
@@ -854,10 +879,8 @@ const curated: Record<string, CatalogStory[]> = {
       previewHtml:
         '<strata-card variant="outlined" size="regular" orientation="horizontal">' +
         cardMedia(
-          "strata-card-horizontal",
-          "Estanterías de un archivo documental",
-          900,
-          1200,
+          MEDIA.invoice,
+          "Factura y documento tributario sobre un escritorio",
         ) +
         '<div slot="header">' +
         '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Trazabilidad de facturas y documentos electrónicos</h3>' +
@@ -897,10 +920,8 @@ const curated: Record<string, CatalogStory[]> = {
         '<strata-button variant="outlined" size="small" label="Descargar plan"></strata-button>' +
         "</div>" +
         cardMedia(
-          "strata-card-reverse",
-          "Panel de control de procesos concurrentes",
-          900,
-          1200,
+          MEDIA.server,
+          "Servidor empresarial con infraestructura de datos",
         ) +
         "</strata-card>",
     },
@@ -1030,16 +1051,17 @@ const curated: Record<string, CatalogStory[]> = {
       previewHtml:
         '<strata-card variant="outlined" size="regular" url="/article/el-archivo-del-tranvia">' +
         cardMedia(
-          "strata-card-link",
-          "Tranvía histórico circulando por una avenida",
-          1200,
-          800,
+          MEDIA.tram,
+          "Tranvía histórico circulando por una avenida de la ciudad",
         ) +
         '<div slot="header">' +
         '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">El archivo del tranvía número 7</h3>' +
         "</div>" +
         '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
-        "Historia del último tranvía que cruzó la ciudad. Toda la tarjeta es un enlace." +
+        "Historia del último tranvía que cruzó la ciudad. Toda la tarjeta es un enlace; las acciones viven fuera del enlace." +
+        "</div>" +
+        '<div slot="actions">' +
+        '<strata-button variant="outlined" size="small" label="Guardar"></strata-button>' +
         "</div>" +
         "</strata-card>",
     },
@@ -1052,10 +1074,8 @@ const curated: Record<string, CatalogStory[]> = {
       previewHtml:
         '<strata-card variant="outlined" size="regular" orientation="vertical">' +
         cardMedia(
-          "strata-card-article",
-          "Vista de un tranvía histórico en una avenida de la ciudad",
-          1200,
-          800,
+          MEDIA.tram,
+          "Tranvía histórico circulando por una avenida de la ciudad",
         ) +
         '<div slot="header" style="display:flex;align-items:center;gap:var(--strata-space-2)">' +
         '<strata-badge tone="success">Publicado</strata-badge>' +
@@ -1083,10 +1103,8 @@ const curated: Record<string, CatalogStory[]> = {
       previewHtml:
         '<strata-card variant="outlined" size="regular" orientation="vertical" media-ratio="4/3">' +
         cardMedia(
-          "strata-card-product",
-          "Lámpara de escritorio de estilo industrial sobre una mesa de trabajo",
-          1200,
-          900,
+          MEDIA.deskLamp,
+          "Lámpara de escritorio industrial sobre una mesa de trabajo",
         ) +
         '<div slot="header">' +
         '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Lámpara de escritorio industrial</h3>' +
@@ -1160,10 +1178,8 @@ const curated: Record<string, CatalogStory[]> = {
       previewHtml:
         '<strata-card variant="accent" size="regular" orientation="vertical">' +
         cardMedia(
-          "strata-card-action",
-          "Sala de lectura del archivo con mesas y estanterías",
-          1200,
-          800,
+          MEDIA.readingRoom,
+          "Sala de lectura del archivo con mesas de trabajo",
         ) +
         '<div slot="header">' +
         '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Visita la sala de lectura</h3>' +

@@ -1016,7 +1016,7 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("url", "Url (enlace de toda la tarjeta)", ""),
     ],
     slotHtml:
-      '<img slot="media" src="https://picsum.photos/seed/strata-card-hero/1200/800" alt="Vista panorámica de una ciudad al atardecer" loading="lazy" />' +
+      '<img slot="media" src="https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHgxMDYxNDMyLWltYWdlLWt3eXJjbnBnLmpwZw.jpg" alt="Facturas y documentos contables sobre un escritorio" loading="lazy" decoding="async" />' +
       '<div slot="header">' +
       '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Regularización de transacciones sin movimiento asociado</h3>' +
       '<p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Contabilidad · 14 Nov 2026</p>' +

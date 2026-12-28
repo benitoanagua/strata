@@ -219,6 +219,83 @@ describe("strata-card media ratio", () => {
   });
 });
 
+describe("strata-card full-card link", () => {
+  function linkOf(card: HTMLElement): HTMLAnchorElement | null {
+    return (
+      (card.shadowRoot?.querySelector(
+        "a.strata-card__link",
+      ) as HTMLAnchorElement | null) ?? null
+    );
+  }
+
+  it("keeps the surface a section and nests a real anchor around the grid", async () => {
+    const card = await mount("strata-card");
+    card.setAttribute("url", "/articulo/1");
+    const body = document.createElement("p");
+    body.textContent = "Contenido";
+    card.append(body);
+    await card.updateComplete;
+
+    const surface = card.shadowRoot?.querySelector(".strata-card");
+    expect(surface?.tagName).toBe("SECTION");
+    expect(surface?.classList.contains("strata-card--linked")).toBe(true);
+
+    const link = linkOf(card);
+    expect(link).toBeTruthy();
+    expect(link?.getAttribute("href")).toBe("/articulo/1");
+    // Native anchor: keyboard-focusable without extra attributes.
+    expect(link?.tabIndex).toBe(0);
+    card.remove();
+  });
+
+  it("renders actions outside the anchor so interactive content never nests", async () => {
+    const card = await mount("strata-card");
+    card.setAttribute("url", "/articulo/1");
+    const actions = document.createElement("div");
+    actions.setAttribute("slot", "actions");
+    const button = document.createElement("button");
+    button.textContent = "Guardar";
+    actions.append(button);
+    card.append(actions);
+    await settle(card);
+
+    const link = linkOf(card);
+    // The actions slot must not be reachable from inside the anchor.
+    expect(link?.querySelector('slot[name="actions"]')).toBeNull();
+    const region = card.shadowRoot?.querySelector(".strata-card__actions");
+    expect(region).toBeTruthy();
+    expect(region?.closest("a")).toBeNull();
+    expect(region?.querySelector('slot[name="actions"]')).toBeTruthy();
+    card.remove();
+  });
+
+  it("keeps actions inside the content column when the card is not a link", async () => {
+    const card = await mount("strata-card");
+    const actions = document.createElement("div");
+    actions.setAttribute("slot", "actions");
+    actions.textContent = "Acciones";
+    card.append(actions);
+    await settle(card);
+
+    expect(linkOf(card)).toBeNull();
+    const region = card.shadowRoot?.querySelector(".strata-card__actions");
+    expect(region?.closest(".strata-card__content")).toBeTruthy();
+    card.remove();
+  });
+
+  it("does not render an actions region when nothing is assigned", async () => {
+    const card = await mount("strata-card");
+    card.setAttribute("url", "/articulo/1");
+    const body = document.createElement("p");
+    body.textContent = "Sin acciones";
+    card.append(body);
+    await card.updateComplete;
+
+    expect(card.shadowRoot?.querySelector(".strata-card__actions")).toBeNull();
+    card.remove();
+  });
+});
+
 describe("strata-card orientations", () => {
   it("reflects each orientation as a distinct layout class", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {

@@ -238,58 +238,78 @@ export class StrataCard extends LitElement {
       `strata-card--variant-${this.variant}`,
       `strata-card--size-${this.size}`,
       `strata-card--orientation-${this.orientation}`,
-    ].join(" ");
+      link ? "strata-card--linked" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
     const ratio = this.mediaRatioValue;
+    const hasActions = this._assignedNodes("actions").length > 0;
 
-    const grid = html`
-      <div class="strata-card__grid">
-        ${
-          this.mediaSlotAssigned
-            ? html`<div
-                class="strata-card__media"
-                data-status=${this.mediaStatus}
-                ?data-ratio=${ratio !== ""}
-                style=${ratio !== "" ? `--strata-card-media-ratio:${ratio}` : nothing}
-              >
-                <!-- The slot always stays mounted: an unassigned media node
-                     stops receiving load/error events, which would make a
-                     recovered image impossible to detect. The fallback is an
-                     overlay, not a replacement. -->
-                <slot name="media"></slot>
-                ${
-                  this.mediaFailed
-                    ? html`<div
-                        class="strata-card__media-fallback"
-                        aria-hidden="true"
-                      >
-                        <iconify-icon
-                          icon="carbon:image"
-                          aria-hidden="true"
-                        ></iconify-icon>
-                        <span
-                          >${strataTranslate(
-                            this,
-                            "card.mediaUnavailable",
-                          )}</span
-                        >
-                      </div>`
-                    : nothing
-                }
-              </div>`
-            : nothing
-        }
-        <div class="strata-card__content">
-          <slot name="header"></slot>
-          <slot></slot>
-          <slot name="footer"></slot>
+    // Actions live outside the link on linked cards: interactive content
+    // must never nest inside an anchor. On plain cards they stay inside
+    // the content column as the last region.
+    const actionsRegion = hasActions
+      ? html`<div class="strata-card__actions">
           <slot name="actions"></slot>
-        </div>
+        </div>`
+      : nothing;
+
+    const content = html`
+      <div class="strata-card__content">
+        <slot name="header"></slot>
+        <slot></slot>
+        <slot name="footer"></slot>
+        ${link ? nothing : actionsRegion}
       </div>
     `;
 
+    const media = this.mediaSlotAssigned
+      ? html`<div
+          class="strata-card__media"
+          data-status=${this.mediaStatus}
+          ?data-ratio=${ratio !== ""}
+          style=${ratio !== "" ? `--strata-card-media-ratio:${ratio}` : nothing}
+        >
+          <!-- The slot always stays mounted: an unassigned media node
+               stops receiving load/error events, which would make a
+               recovered image impossible to detect. The fallback is an
+               overlay, not a replacement. -->
+          <slot name="media"></slot>
+          ${
+            this.mediaFailed
+              ? html`<div
+                  class="strata-card__media-fallback"
+                  aria-hidden="true"
+                >
+                  <iconify-icon
+                    icon="carbon:image"
+                    aria-hidden="true"
+                  ></iconify-icon>
+                  <span>${strataTranslate(this, "card.mediaUnavailable")}</span>
+                </div>`
+              : nothing
+          }
+        </div>`
+      : nothing;
+
     if (link) {
-      return html`<a class="${classes}" href=${url}>${grid}</a>`;
+      // The surface stays a <section>; the anchor wraps the grid and
+      // stretches over the card padding via negative margins, so the
+      // whole card — including its padding — navigates. Its accessible
+      // name comes from the slotted title/body text.
+      return html`
+        <section class="${classes}">
+          <a class="strata-card__grid strata-card__link" href=${url}>
+            ${media} ${content}
+          </a>
+          ${actionsRegion}
+        </section>
+      `;
     }
-    return html`<section class="${classes}">${grid}</section>`;
+    return html`
+      <section class="${classes}">
+        <div class="strata-card__grid">${media} ${content}</div>
+      </section>
+    `;
   }
 }

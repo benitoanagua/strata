@@ -29,6 +29,7 @@
 .strata-card {
   container-type: inline-size;
   container-name: strata-card;
+  display: block;
   box-sizing: border-box;
   min-width: 0;
   background: var(--strata-color-surface-page);
@@ -39,23 +40,75 @@
   font-family: var(--strata-font-sans);
 }
 
-/* Root is a link when `url` is set: the whole card navigates, but slotted
-   buttons keep their own semantics and never fire navigation twice. */
-a.strata-card {
-  text-decoration: none;
+/* Full-card link: the surface is always a <section>; the anchor wraps the
+   grid and stretches over the card padding with negative margins, so the
+   whole card — padding included — navigates. Actions render outside the
+   anchor so interactive content is never nested inside a link. The link
+   takes its accessible name from the slotted title/body text. */
+a.strata-card__link {
   color: inherit;
+  text-decoration: none;
+  /* `width: 100%` must resolve against the content box (not the border
+     box) so padding + negative margins land exactly on the card's
+     padding box. */
+  box-sizing: content-box;
+}
+.strata-card--linked {
   cursor: pointer;
 }
-a.strata-card:hover {
+.strata-card--linked:hover {
   border-color: var(--strata-color-border-strong);
 }
-a.strata-card:focus-visible {
-  outline: 2px solid var(--strata-color-focus-ring);
-  outline-offset: 2px;
+/* Focus is shown on the section via :focus-within; suppress the anchor's
+   own ring so only one indicator appears. */
+.strata-card__link:focus,
+.strata-card__link:focus-visible {
+  outline: none;
 }
 .strata-card:focus-within {
   outline: 2px solid var(--strata-color-focus-ring);
   outline-offset: 2px;
+}
+
+/* The anchor re-applies the size padding inside its stretched box so its
+   content aligns exactly where it would sit without the link. */
+.strata-card--size-compact .strata-card__link {
+  margin: calc(-1 * var(--strata-space-2));
+  padding: var(--strata-space-2);
+}
+.strata-card--size-regular .strata-card__link {
+  margin: calc(-1 * var(--strata-space-4));
+  padding: var(--strata-space-4);
+}
+.strata-card--size-comfortable .strata-card__link {
+  margin: calc(-1 * var(--strata-space-6));
+  padding: var(--strata-space-6);
+}
+.strata-card--variant-plain .strata-card__link {
+  margin: 0;
+  padding: 0;
+}
+
+/* Actions are a single flex row everywhere: inside the content column on
+   plain cards, or as a sibling below the link on linked cards. */
+.strata-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--strata-space-2);
+  min-width: 0;
+}
+.strata-card--linked > .strata-card__actions {
+  margin-top: var(--strata-space-2);
+}
+.strata-card--size-compact.strata-card--linked > .strata-card__actions {
+  margin-top: var(--strata-space-1);
+}
+.strata-card--size-comfortable.strata-card--linked > .strata-card__actions {
+  margin-top: var(--strata-space-3);
+}
+.strata-card--variant-plain.strata-card--linked > .strata-card__actions {
+  margin-top: 0;
 }
 
 /* ── Grid: media + content --------------------------------------------- */
@@ -249,20 +302,25 @@ a.strata-card:focus-visible {
   flex: 1;
 }
 
-.strata-card--orientation-horizontal .strata-card__grid {
+/* Horizontal and horizontal-reverse share one distribution system: a
+   34% media column and a flexible content column, stretched to equal
+   height. The only difference is which side the media sits on (order). */
+.strata-card--orientation-horizontal .strata-card__grid,
+.strata-card--orientation-horizontal-reverse .strata-card__grid {
   flex-direction: row;
   align-items: stretch;
 }
-.strata-card--orientation-horizontal .strata-card__media {
+.strata-card--orientation-horizontal .strata-card__media,
+.strata-card--orientation-horizontal-reverse .strata-card__media {
   flex: 0 0 34%;
   width: 34%;
   min-width: 0;
   /* Height is content-driven; keep a usable band so short content does
      not collapse the media column into a sliver. */
   min-height: calc(var(--strata-icon-hero) * 6);
-  order: 1;
 }
-.strata-card--orientation-horizontal .strata-card__media[data-ratio] {
+.strata-card--orientation-horizontal .strata-card__media[data-ratio],
+.strata-card--orientation-horizontal-reverse .strata-card__media[data-ratio] {
   aspect-ratio: auto;
 }
 /* Horizontal media fills the stretched column: absolutely positioned media
@@ -281,25 +339,16 @@ a.strata-card:focus-visible {
   height: 100%;
   object-fit: cover;
 }
+.strata-card--orientation-horizontal .strata-card__media {
+  order: 1;
+}
 .strata-card--orientation-horizontal .strata-card__content {
   flex: 1 1 0;
   min-width: 0;
   order: 2;
 }
-
-.strata-card--orientation-horizontal-reverse .strata-card__grid {
-  flex-direction: row;
-  align-items: stretch;
-}
 .strata-card--orientation-horizontal-reverse .strata-card__media {
-  flex: 0 0 34%;
-  width: 34%;
-  min-width: 0;
-  min-height: calc(var(--strata-icon-hero) * 6);
   order: 2;
-}
-.strata-card--orientation-horizontal-reverse .strata-card__media[data-ratio] {
-  aspect-ratio: auto;
 }
 .strata-card--orientation-horizontal-reverse .strata-card__content {
   flex: 1 1 0;
