@@ -532,31 +532,36 @@
           </div>
           <div class="article-list">
             {#each articles.slice(0, 4) as article}
-              <article class="article-row">
-                <div class="article-index">
+              <article class="list-row article-row">
+                <div class="list-index article-index">
                   {String(articles.indexOf(article) + 1).padStart(2, "0")}
                 </div>
-                <div class="article-main">
+                <div class="list-main article-main">
                   <h3>{article.title}</h3>
                   <p>
                     {article.category} <span>·</span>
                     {article.wordCount.toLocaleString("es-ES")} palabras
                   </p>
                 </div>
-                <strata-badge tone={statusTone(article.status)}>
-                  {article.status}
-                </strata-badge>
-                <span class="article-date">{article.updatedAt}</span>
-                <!-- svelte-ignore a11y_click_events_have_key_events -->
-                <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <strata-button
-                  variant="text"
-                  size="small"
-                  label={`Ver detalle de ${article.title}`}
-                  onclick={() => openArticleDetail(article)}
-                >
-                  Ver detalle
-                </strata-button>
+                <div class="list-badge">
+                  <strata-badge tone={statusTone(article.status)}>
+                    {article.status}
+                  </strata-badge>
+                </div>
+                <span class="list-date article-date">{article.updatedAt}</span>
+                <div class="list-action">
+                  <!-- svelte-ignore a11y_click_events_have_key_events -->
+                  <!-- svelte-ignore a11y_no_static_element_interactions -->
+                  <strata-button
+                    variant="text"
+                    size="small"
+                    label="Ver detalle"
+                    aria-label={`Ver detalle de ${article.title}`}
+                    onclick={() => openArticleDetail(article)}
+                  >
+                    Ver detalle
+                  </strata-button>
+                </div>
               </article>
             {/each}
           </div>
@@ -732,31 +737,36 @@
             </strata-empty-state>
           {:else}
             {#each filteredArticles as article}
-              <article class="article-row">
-                <div class="article-index">
+              <article class="list-row article-row">
+                <div class="list-index article-index">
                   {String(articles.indexOf(article) + 1).padStart(2, "0")}
                 </div>
-                <div class="article-main">
+                <div class="list-main article-main">
                   <h3>{article.title}</h3>
                   <p>
                     {article.category} <span>·</span>
                     {article.wordCount.toLocaleString("es-ES")} palabras
                   </p>
                 </div>
-                <strata-badge tone={statusTone(article.status)}>
-                  {article.status}
-                </strata-badge>
-                <span class="article-date">{article.updatedAt}</span>
-                <!-- svelte-ignore a11y_click_events_have_key_events -->
-                <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <strata-button
-                  variant="text"
-                  size="small"
-                  label={`Ver detalle de ${article.title}`}
-                  onclick={() => openArticleDetail(article)}
-                >
-                  Ver detalle
-                </strata-button>
+                <div class="list-badge">
+                  <strata-badge tone={statusTone(article.status)}>
+                    {article.status}
+                  </strata-badge>
+                </div>
+                <span class="list-date article-date">{article.updatedAt}</span>
+                <div class="list-action">
+                  <!-- svelte-ignore a11y_click_events_have_key_events -->
+                  <!-- svelte-ignore a11y_no_static_element_interactions -->
+                  <strata-button
+                    variant="text"
+                    size="small"
+                    label="Ver detalle"
+                    aria-label={`Ver detalle de ${article.title}`}
+                    onclick={() => openArticleDetail(article)}
+                  >
+                    Ver detalle
+                  </strata-button>
+                </div>
               </article>
             {/each}
           {/if}
@@ -814,30 +824,35 @@
             </strata-empty-state>
           {:else}
             {#each filteredProposals as proposal}
-              <article class="article-row">
-                <div class="article-index">
+              <article class="list-row article-row">
+                <div class="list-index article-index">
                   {String(allProposals.indexOf(proposal) + 1).padStart(2, "0")}
                 </div>
-                <div class="article-main">
+                <div class="list-main article-main">
                   <h3>{proposal.title}</h3>
                   <p>
                     {proposal.category} <span>·</span> {proposal.comments} comentarios
                   </p>
                 </div>
-                <strata-badge tone={proposalStateTone(proposal.state)}>
-                  {proposal.state}
-                </strata-badge>
-                <span class="article-date">{proposal.updatedAt}</span>
-                <!-- svelte-ignore a11y_click_events_have_key_events -->
-                <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <strata-button
-                  variant="text"
-                  size="small"
-                  label={`Ver detalle de ${proposal.title}`}
-                  onclick={() => openProposalDetail(proposal)}
-                >
-                  Ver detalle
-                </strata-button>
+                <div class="list-badge">
+                  <strata-badge tone={proposalStateTone(proposal.state)}>
+                    {proposal.state}
+                  </strata-badge>
+                </div>
+                <span class="list-date article-date">{proposal.updatedAt}</span>
+                <div class="list-action">
+                  <!-- svelte-ignore a11y_click_events_have_key_events -->
+                  <!-- svelte-ignore a11y_no_static_element_interactions -->
+                  <strata-button
+                    variant="text"
+                    size="small"
+                    label="Ver detalle"
+                    aria-label={`Ver detalle de ${proposal.title}`}
+                    onclick={() => openProposalDetail(proposal)}
+                  >
+                    Ver detalle
+                  </strata-button>
+                </div>
               </article>
             {/each}
           {/if}
@@ -895,26 +910,31 @@
             </strata-empty-state>
           {:else}
             {#each filteredAssets as asset}
-              <article class="article-row">
-                <div class="article-index">
+              <article class="list-row article-row">
+                <div class="list-index article-index">
                   {String(assets.indexOf(asset) + 1).padStart(2, "0")}
                 </div>
-                <div class="article-main">
+                <div class="list-main article-main">
                   <h3>{asset.name}</h3>
                   <p>{asset.type} <span>·</span> {asset.size}</p>
                 </div>
-                <span class="resource-mark">▤</span>
-                <span class="article-date">{asset.updatedAt}</span>
-                <!-- svelte-ignore a11y_click_events_have_key_events -->
-                <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <strata-button
-                  variant="text"
-                  size="small"
-                  label={`Ver detalle de ${asset.name}`}
-                  onclick={() => openAssetDetail(asset)}
-                >
-                  Ver detalle
-                </strata-button>
+                <div class="list-badge">
+                  <span class="resource-mark">▤</span>
+                </div>
+                <span class="list-date article-date">{asset.updatedAt}</span>
+                <div class="list-action">
+                  <!-- svelte-ignore a11y_click_events_have_key_events -->
+                  <!-- svelte-ignore a11y_no_static_element_interactions -->
+                  <strata-button
+                    variant="text"
+                    size="small"
+                    label="Ver detalle"
+                    aria-label={`Ver detalle de ${asset.name}`}
+                    onclick={() => openAssetDetail(asset)}
+                  >
+                    Ver detalle
+                  </strata-button>
+                </div>
               </article>
             {/each}
           {/if}
@@ -972,28 +992,33 @@
             </strata-empty-state>
           {:else}
             {#each filteredSources as source}
-              <article class="article-row">
-                <div class="article-index">
+              <article class="list-row article-row">
+                <div class="list-index article-index">
                   {String(sources.indexOf(source) + 1).padStart(2, "0")}
                 </div>
-                <div class="article-main">
+                <div class="list-main article-main">
                   <h3>{source.title}</h3>
                   <p>{source.kind} <span>·</span> {source.reference}</p>
                 </div>
-                <strata-badge tone={statusTone(source.status)}>
-                  {source.status}
-                </strata-badge>
-                <span class="article-date">{source.reference}</span>
-                <!-- svelte-ignore a11y_click_events_have_key_events -->
-                <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <strata-button
-                  variant="text"
-                  size="small"
-                  label={`Ver detalle de ${source.title}`}
-                  onclick={() => openSourceDetail(source)}
-                >
-                  Ver detalle
-                </strata-button>
+                <div class="list-badge">
+                  <strata-badge tone={statusTone(source.status)}>
+                    {source.status}
+                  </strata-badge>
+                </div>
+                <span class="list-date article-date">{source.reference}</span>
+                <div class="list-action">
+                  <!-- svelte-ignore a11y_click_events_have_key_events -->
+                  <!-- svelte-ignore a11y_no_static_element_interactions -->
+                  <strata-button
+                    variant="text"
+                    size="small"
+                    label="Ver detalle"
+                    aria-label={`Ver detalle de ${source.title}`}
+                    onclick={() => openSourceDetail(source)}
+                  >
+                    Ver detalle
+                  </strata-button>
+                </div>
               </article>
             {/each}
           {/if}
@@ -1767,52 +1792,92 @@
     flex-direction: column;
   }
 
+  /* Patrón compartido de filas de lista. Se aplica a artículos, propuestas,
+     activos y fuentes. Cada registro distingue: identificador, título,
+     metadatos, estado (badge), fecha y acción principal.
+     Se usa flexbox (no grid) para que el título (flex: 1 + min-width: 0)
+     reciba el espacio flexible y las columnas de ancho intrínseco
+     (badge, fecha, acción) nunca se compriman ni se expandan desproporcionadamente. */
+  .list-row,
   .article-row {
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr) auto minmax(5.5rem, auto) auto;
+    display: flex;
     align-items: center;
-    gap: 0.8rem;
-    padding: 0.8rem 0;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
     border-bottom: 1px solid var(--strata-color-border-subtle);
     transition: background var(--strata-motion-fast) var(--strata-ease-standard);
   }
 
+  .list-row:last-child,
   .article-row:last-child {
     border-bottom: 0;
   }
 
-  .article-index {
-    color: var(--strata-color-text-secondary);
-    font: 0.68rem var(--strata-font-mono);
+  .list-row:hover,
+  .article-row:hover {
+    background: var(--strata-color-surface-hover);
   }
 
+  .list-index,
+  .article-index {
+    flex-shrink: 0;
+    color: var(--strata-color-text-secondary);
+    font: 0.68rem var(--strata-font-mono);
+    white-space: nowrap;
+  }
+
+  .list-main,
   .article-main {
+    flex: 1;
     min-width: 0;
   }
 
+  .list-main h3,
   .article-main h3 {
     margin: 0;
     font-size: 0.82rem;
     font-weight: 600;
     line-height: 1.4;
+    /* Los títulos envuelven por palabras, nunca se fragmentan letra a letra. */
+    overflow-wrap: break-word;
   }
 
+  .list-main p,
   .article-main p {
     margin: 0.2rem 0 0;
     color: var(--strata-color-text-secondary);
     font-size: 0.7rem;
+    overflow-wrap: break-word;
   }
 
+  .list-main p span,
   .article-main p span,
   .compact-row p span {
     padding: 0 0.2rem;
   }
 
+  .list-date,
   .article-date,
   .asset-date {
+    flex-shrink: 0;
     color: var(--strata-color-text-secondary);
     font: 0.65rem var(--strata-font-mono);
     white-space: nowrap;
+  }
+
+  /* El badge/estado conserva su ancho intrínseco y nunca se comprime sobre
+     el título. */
+  .list-badge {
+    flex-shrink: 0;
+  }
+
+  /* La acción principal conserva su ancho y no se encoge. */
+  .list-action {
+    flex-shrink: 0;
+  }
+
+  .list-action strata-button {
+    width: auto;
   }
 
   /* ── Secondary grid ── */
@@ -2151,14 +2216,20 @@
       display: block;
     }
 
+    /* En tablet, las filas de lista reducen columnas: el índice se estrecha,
+       el badge y la fecha conservan su ancho intrínseco y el título cede
+       espacio de forma controlada. */
+    .list-row,
     .article-row {
-      grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
+      gap: 0.6rem;
+      padding: 0.6rem 0;
     }
 
     .article-date {
       display: none;
     }
 
+    .list-index,
     .article-index {
       font-size: 0.62rem;
     }
@@ -2209,12 +2280,61 @@
   }
 
   @media (max-width: 420px) {
+    /* En móvil, cada fila se transforma en una composición vertical:
+       1. Título, 2. Descripción, 3. Estado, 4. Metadatos, 5. Acción.
+       No se comprime la fila de escritorio para hacerla caber en móvil. */
+    .list-row,
     .article-row {
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.75rem 0;
+    }
+
+    .list-index,
+    .article-index {
+      order: 1;
+      align-self: flex-start;
+      font-size: 0.62rem;
+    }
+
+    .list-main,
+    .article-main {
+      order: 2;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .list-main h3,
+    .article-main h3 {
+      font-size: 0.9rem;
+    }
+
+    .list-badge {
+      order: 3;
+      align-self: flex-start;
+    }
+
+    .list-date,
+    .article-date,
+    .asset-date {
+      order: 4;
+      align-self: flex-start;
+      white-space: normal;
+    }
+
+    .list-action {
+      order: 5;
+      width: 100%;
+    }
+
+    .list-action strata-button {
+      width: 100%;
     }
 
     .article-index {
-      display: none;
+      display: block;
     }
 
     .workspace-brand small {
