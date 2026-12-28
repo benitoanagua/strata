@@ -1878,3 +1878,32 @@ h1 {
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Scenario live preview: reduce container padding ──
+   The Live scenario / SCENARIO DESKTOP frame should use the available
+   space efficiently, with minimal exterior padding so the scenario
+   content is the focus. These overrides apply only to scenario routes
+   (scenario-viewport / scenario-page) and never to component previews. */
+.scenario-page {
+  padding: 24px 24px 16px;
+}
+
+.scenario-page .page-heading {
+  margin-bottom: 20px;
+}
+
+.scenario-viewport .canvas {
+  padding: 16px 16px 20px;
+}
+
+.scenario-viewport .preview-viewport {
+  padding: 8px;
+}
+
+.scenario-viewport .preview-stage {
+  padding: 8px 4px;
+}
+
+.scenario-viewport .scenario-stage {
+  padding: 4px;
+}

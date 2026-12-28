@@ -328,14 +328,6 @@
 <div class="workspace-demo">
   <strata-app-shell collapsible="auto" label="Navegación principal">
     <div slot="header" class="workspace-topbar">
-      <button
-        class="workspace-menu-toggle"
-        aria-label="Menú principal"
-        aria-expanded={sidebarOpen}
-        onclick={() => (sidebarOpen = !sidebarOpen)}
-      >
-        <span></span><span></span><span></span>
-      </button>
       <a class="workspace-brand" href="#workspace-overview" onclick={(e: MouseEvent) => { e.preventDefault(); setView("overview"); }} aria-label="MamayaWiki, inicio">
         <span class="brand-mark">M</span>
         <span class="brand-copy"><strong>MamayaWiki</strong><small>Base de conocimiento</small></span>
@@ -427,22 +419,30 @@
 
           <section class="workspace-metrics" aria-label="Indicadores del espacio">
             <article class="metric-card">
-              <span class="metric-label">ARTÍCULOS PUBLICADOS</span>
+              <div class="metric-head">
+                <span class="metric-label">ARTÍCULOS PUBLICADOS</span>
+              </div>
               <div class="metric-value">{publishedCount}</div>
               <div class="metric-foot"><strata-badge tone="success">+8</strata-badge><span>este mes</span></div>
             </article>
             <article class="metric-card">
-              <span class="metric-label">EN REVISIÓN</span>
+              <div class="metric-head">
+                <span class="metric-label">EN REVISIÓN</span>
+              </div>
               <div class="metric-value">{pending}</div>
               <div class="metric-foot"><strata-badge tone="warning">Atención</strata-badge><span>requieren validación editorial</span></div>
             </article>
             <article class="metric-card">
-              <span class="metric-label">FUENTES VERIFICADAS</span>
+              <div class="metric-head">
+                <span class="metric-label">FUENTES VERIFICADAS</span>
+              </div>
               <div class="metric-value">{verifiedSources}</div>
               <div class="metric-foot"><strata-badge tone="success">Trazables</strata-badge><span>procedencia documentada</span></div>
             </article>
             <article class="metric-card">
-              <span class="metric-label">PROPUESTAS</span>
+              <div class="metric-head">
+                <span class="metric-label">PROPUESTAS</span>
+              </div>
               <div class="metric-value">{totalProposals}</div>
               <div class="metric-foot"><strata-badge tone="success">{approvedProposals}</strata-badge><span>aprobadas</span></div>
             </article>
@@ -915,23 +915,6 @@
     border-bottom: 1px solid var(--strata-color-border-subtle);
   }
 
-  .workspace-menu-toggle {
-    display: none;
-    flex-direction: column;
-    gap: 5px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-  }
-  .workspace-menu-toggle span {
-    display: block;
-    width: 20px;
-    height: 2px;
-    background: var(--strata-color-text-primary);
-    border-radius: 2px;
-  }
-
   .workspace-brand,
   .workspace-profile {
     display: flex;
@@ -984,7 +967,6 @@
     flex-direction: column;
     min-height: calc(100vh - 5rem);
     padding: 1.25rem 0.85rem;
-    border-right: 1px solid var(--strata-color-border-subtle);
   }
 
   .workspace-nav strata-menu {
@@ -1117,19 +1099,28 @@
     padding: 1rem 1.1rem;
     display: flex;
     flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .metric-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
   }
 
   .metric-label {
-    display: block;
     color: var(--strata-color-text-secondary);
     font-family: var(--strata-font-mono);
     font-size: 0.64rem;
     letter-spacing: 0.075em;
     line-height: 1.45;
+    white-space: normal;
   }
 
   .metric-value {
-    margin: 0.35rem 0 0.55rem;
+    margin: 0;
     font: 500 2.15rem / 1 var(--strata-font-serif);
     letter-spacing: -0.035em;
   }
@@ -1141,6 +1132,7 @@
     color: var(--strata-color-text-secondary);
     font-size: 0.74rem;
     margin-top: auto;
+    flex-wrap: wrap;
   }
 
   /* ── Primary grid ── */
@@ -1444,18 +1436,21 @@
   /* ── Library toolbar ── */
   .library-toolbar {
     display: flex;
-    gap: 0.8rem;
-    margin-bottom: 1rem;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
     flex-wrap: wrap;
+    align-items: flex-start;
   }
 
   .library-toolbar strata-search-field {
     flex: 1;
     min-width: 14rem;
+    display: block;
   }
 
   .library-toolbar strata-select {
     width: 14rem;
+    display: block;
   }
 
   /* ── Audit table ── */
@@ -1742,6 +1737,81 @@
       align-items: flex-start;
       gap: 0.75rem;
     }
+
+    .workspace-topbar {
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .workspace-top-actions {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .workspace-top-actions strata-search-field {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .workspace-content {
+      padding: 1rem;
+    }
+
+    .workspace-metrics {
+      grid-template-columns: 1fr;
+    }
+
+    .library-toolbar {
+      flex-direction: column;
+    }
+
+    .library-toolbar strata-search-field,
+    .library-toolbar strata-select {
+      width: 100%;
+    }
+
+    .article-row {
+      grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    }
+
+    .article-date {
+      display: none;
+    }
+
+    .article-index {
+      font-size: 0.62rem;
+    }
+
+    .heading-actions,
+    .library-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .heading-actions strata-button,
+    .library-actions strata-button {
+      width: 100%;
+    }
+
+    .workspace-footer {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .settings-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .audit-table {
+      font-size: 0.7rem;
+    }
+
+    .audit-table th,
+    .audit-table td {
+      padding: 0.5rem 0.35rem;
+    }
   }
 
   @media (max-width: 420px) {
@@ -1757,8 +1827,28 @@
       display: none;
     }
 
-    .metrics-grid,
     .settings-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .audit-list {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .audit-table {
+      min-width: 600px;
+    }
+
+    .workspace-metrics {
+      grid-template-columns: 1fr;
+    }
+
+    .workspace-primary-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .workspace-secondary-grid {
       grid-template-columns: 1fr;
     }
   }

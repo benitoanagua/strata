@@ -1300,7 +1300,7 @@
           <span class="mono">{scenario.id}</span>
         </div>
       </header>
-      <div class="page-content">
+      <div class="page-content" class:scenario-page={selectedScenario}>
         <section class="page-heading">
           <div>
             <p class="eyebrow">SCENARIO</p>
