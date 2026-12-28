@@ -26,7 +26,7 @@
 <div class="workspace-demo">
   <strata-app-shell collapsible="auto" label="Navegación principal">
     <div slot="header" class="workspace-topbar">
-      <a class="workspace-brand" href="#/scenario/workspace" aria-label="MamayaWiki, inicio">
+      <a class="workspace-brand" href="#workspace-library" aria-label="MamayaWiki, inicio">
         <span class="brand-mark">M</span>
         <span class="brand-copy"><strong>MamayaWiki</strong><small>Base de conocimiento</small></span>
       </a>
@@ -70,7 +70,7 @@
       <section class="workspace-metrics" aria-label="Indicadores del espacio">
         <article class="metric-card">
           <span class="metric-label">ARTÍCULOS PUBLICADOS</span>
-          <div class="metric-value">{128 + publishedCount - 3}</div>
+          <div class="metric-value">{publishedCount}</div>
           <div class="metric-foot"><strata-badge tone="success">+8</strata-badge><span>este mes</span></div>
         </article>
         <article class="metric-card">
@@ -80,7 +80,7 @@
         </article>
         <article class="metric-card">
           <span class="metric-label">FUENTES VERIFICADAS</span>
-          <div class="metric-value">{46 + verifiedSources - 2}</div>
+          <div class="metric-value">{verifiedSources}</div>
           <div class="metric-foot"><strata-badge tone="success">Trazables</strata-badge><span>procedencia documentada</span></div>
         </article>
       </section>
