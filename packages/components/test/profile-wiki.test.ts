@@ -20,7 +20,6 @@ describe("strata wiki profile entry point", () => {
 
   it("does not register media or extra-profile elements", () => {
     for (const tag of [
-      "strata-card",
       "strata-carousel",
       "strata-gallery",
       "strata-grille",

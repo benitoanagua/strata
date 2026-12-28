@@ -20,38 +20,37 @@ function control(id: string, name: string) {
 }
 
 describe("rich preview fixture policy", () => {
-  it.each(["card", "tile", "grille"])(
+  it.each(["tile", "grille"])(
     "%s receives a rich preview fixture",
     (id) => {
       expect(usesRichPreviewFixture(id)).toBe(true);
     },
   );
 
-  it.each(["button", "dialog", "accordion"])(
+  it.each(["card", "button", "dialog", "accordion"])(
     "%s uses standard source defaults",
     (id) => {
       expect(usesRichPreviewFixture(id)).toBe(false);
     },
   );
 
-  it("seeds a rich Card fixture without mutating source defaults", () => {
-    const defaults = {
-      is_media: false,
-      show_excerpt: false,
-      show_meta: false,
-      show_category: false,
-    };
-    expect(initialPlaygroundValues("card", defaults)).toEqual({
-      is_media: true,
-      show_excerpt: true,
+  it("seeds Tile metadata and category in its rich preview", () => {
+    const defaults = { show_meta: false, show_category: false };
+    expect(initialPlaygroundValues("tile", defaults)).toEqual({
       show_meta: true,
       show_category: true,
     });
+    expect(defaults).toEqual({ show_meta: false, show_category: false });
+  });
+
+  it("leaves Card to standard source defaults (slotted regions)", () => {
+    const defaults = { variant: "outlined", size: "regular", orientation: "vertical", url: "" };
+    expect(initialPlaygroundValues("card", defaults)).toEqual(defaults);
     expect(defaults).toEqual({
-      is_media: false,
-      show_excerpt: false,
-      show_meta: false,
-      show_category: false,
+      variant: "outlined",
+      size: "regular",
+      orientation: "vertical",
+      url: "",
     });
   });
 
@@ -69,7 +68,6 @@ describe("rich preview fixture policy", () => {
     expect(normalizePlaygroundValue("grille", "mobile", 7)).toBe(6);
     expect(normalizePlaygroundValue("grille", "desktop", 2.6)).toBe(3);
     expect(normalizePlaygroundValue("grille", "desktop", "invalid")).toBe(1);
-    expect(normalizePlaygroundValue("card", "heading", 7)).toBe(7);
   });
 
   it("does not add demo-only values to Grille source defaults", () => {
@@ -85,9 +83,11 @@ describe("rich preview fixture policy", () => {
 
 describe("catalog control filtering", () => {
   it("filters properties outside the curated allowlist", () => {
-    expect(allowsCatalogControl(entry("card"), "media_align")).toBe(true);
-    expect(allowsCatalogControl(entry("card"), "density")).toBe(false);
-    expect(allowsCatalogControl(entry("card"), "bordered")).toBe(false);
+    expect(allowsCatalogControl(entry("card"), "variant")).toBe(true);
+    expect(allowsCatalogControl(entry("card"), "size")).toBe(true);
+    expect(allowsCatalogControl(entry("card"), "orientation")).toBe(true);
+    expect(allowsCatalogControl(entry("card"), "url")).toBe(true);
+    expect(allowsCatalogControl(entry("card"), "media_align")).toBe(false);
     expect(allowsCatalogControl(entry("grille"), "gap")).toBe(true);
     expect(allowsCatalogControl(entry("grille"), "debug")).toBe(false);
   });
@@ -96,57 +96,45 @@ describe("catalog control filtering", () => {
 describe("catalog registry: Card", () => {
   it("restricts controls to the mirrored card props", () => {
     expect(entry("card").controlAllowlist).toEqual(
-      expect.arrayContaining([
-        "title",
-        "url",
-        "feature_image",
-        "tag_name",
-        "author_name",
-        "published_at",
-        "reading_time",
-        "excerpt",
-        "media_align",
-        "media_width",
-        "aspect_ratio",
-        "inline_mobile",
-        "monochrome",
-      ]),
+      expect.arrayContaining(["variant", "size", "orientation", "url"]),
     );
     expect(entry("card").controlAllowlist).not.toEqual(
       expect.arrayContaining([
+        "title",
+        "feature_image",
+        "media_align",
+        "media_width",
+        "aspect_ratio",
         "density",
         "bordered",
         "elevation",
         "font_group",
       ]),
     );
-    expect(control("card", "monochrome").defaultValue).toBe(true);
   });
 
   it("preserves enum choices and defaults", () => {
-    expect(control("card", "media_align").options).toEqual([
-      "left",
-      "right",
-      "bottom",
+    expect(control("card", "variant").options).toEqual([
+      "outlined",
+      "subtle",
+      "elevated",
+      "plain",
+      "accent",
     ]);
-    expect(control("card", "media_width").options).toEqual([
-      "is-full",
-      "is-half",
-      "is-two-fifths",
-      "is-one-third",
-      "is-one-quarter",
-      "is-one-fifth",
+    expect(control("card", "size").options).toEqual([
+      "compact",
+      "regular",
+      "comfortable",
     ]);
-    expect(control("card", "aspect_ratio").options).toEqual([
-      "monitor",
-      "square",
-      "video",
+    expect(control("card", "orientation").options).toEqual([
+      "vertical",
+      "horizontal",
+      "horizontal-reverse",
+      "media-bottom",
     ]);
-    expect(control("card", "heading").defaultValue).toBe(3);
-    expect(control("card", "media_width").defaultValue).toBe("is-half");
-    expect(control("card", "aspect_ratio").defaultValue).toBe("monitor");
-    expect(control("card", "media_align").defaultValue).toBe("left");
-    expect(control("card", "inline_mobile").defaultValue).toBe(false);
+    expect(control("card", "variant").defaultValue).toBe("outlined");
+    expect(control("card", "size").defaultValue).toBe("regular");
+    expect(control("card", "orientation").defaultValue).toBe("vertical");
   });
 });
 

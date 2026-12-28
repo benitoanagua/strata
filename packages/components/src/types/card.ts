@@ -1,35 +1,22 @@
+export type CardVariant = "outlined" | "subtle" | "elevated" | "plain" | "accent";
+export type CardSize = "compact" | "regular" | "comfortable";
+export type CardOrientation =
+  | "vertical"
+  | "horizontal"
+  | "horizontal-reverse"
+  | "media-bottom";
 export type CardHeading = 1 | 2 | 3 | 4 | 5 | 6;
-export type CardDensity = "normal" | "compact" | "minimal";
-export type CardMediaAlign = "left" | "right" | "bottom";
-export type CardMediaWidth =
-  | "is-full"
-  | "is-half"
-  | "is-two-fifths"
-  | "is-one-third"
-  | "is-one-quarter"
-  | "is-one-fifth";
-export type CardAspectRatio = "monitor" | "square" | "video";
 
+/**
+ * Recommended heading level for a title rendered inside the `header` slot.
+ * The component does not render a title itself — the consumer owns the
+ * markup inside each region — but this value documents the heading level
+ * that pairs best with the chosen `size`.
+ */
 export interface CardProps {
-  title: string;
-  url: string;
-  excerpt: string;
-  inline_mobile?: boolean;
-  elevation?: boolean;
-  font_group?: "default" | "supplement" | "sans" | "serif";
-  /** Apply grayscale to the feature image; defaults to true. */
-  monochrome?: boolean;
-  feature_image: string;
-  tag_name: string;
-  tag_url: string;
-  author_name: string;
-  author_url: string;
-  author_profile_image: string;
-  reading_time: string;
-  published_at: string;
+  variant: CardVariant;
+  size: CardSize;
+  orientation: CardOrientation;
   heading: CardHeading;
-  density: CardDensity;
-  media_align: CardMediaAlign;
-  media_width: CardMediaWidth;
-  aspect_ratio: CardAspectRatio;
+  url: string;
 }

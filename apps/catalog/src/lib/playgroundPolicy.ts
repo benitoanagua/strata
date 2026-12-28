@@ -1,5 +1,5 @@
 /** Components with editorial fixtures that seed a richer initial preview. */
-export const RICH_PREVIEW_FIXTURE_IDS = ["card", "tile", "grille"] as const;
+export const RICH_PREVIEW_FIXTURE_IDS = ["tile", "grille"] as const;
 
 export type RichPreviewFixtureId = (typeof RICH_PREVIEW_FIXTURE_IDS)[number];
 
@@ -12,14 +12,7 @@ export function initialPlaygroundValues<
   T extends Record<string, string | number | boolean>,
 >(id: string, defaults: T): T {
   const values = { ...defaults };
-  if (id === "card") {
-    Object.assign(values, {
-      is_media: true,
-      show_excerpt: true,
-      show_meta: true,
-      show_category: true,
-    });
-  } else if (id === "tile") {
+  if (id === "tile") {
     Object.assign(values, { show_meta: true, show_category: true });
   }
   return values;

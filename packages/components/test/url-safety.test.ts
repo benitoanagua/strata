@@ -1,7 +1,6 @@
 import { describe, it, expect, afterEach } from "vitest";
 import "../src/elements/index.ts";
 import "../src/extras/tile.js";
-import "../src/extras/card.js";
 
 async function mount<T extends HTMLElement>(tag: string): Promise<T> {
   const el = document.createElement(tag) as T;
@@ -15,88 +14,37 @@ afterEach(() => {
 });
 
 describe("URL safety contract", () => {
-  it("strata-card strips javascript: URLs from title, media, author and tag links", async () => {
+  it("strata-card does not render a link for unsafe URLs", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
-      title: string;
       url: string;
-      feature_image: string;
-      author_name: string;
-      author_url: string;
-      tag_name: string;
-      tag_url: string;
       updateComplete: Promise<unknown>;
     };
-    card.title = "Unsafe";
     card.url = "javascript:alert(1)";
-    card.feature_image = "https://example.test/a.jpg";
-    card.author_name = "Author";
-    card.author_url = "/author/author";
-    card.tag_name = "Tag";
-    card.tag_url = "/tag/tag";
     await card.updateComplete;
 
-    const hrefs = [...card.querySelectorAll("a")].map((a) =>
-      a.getAttribute("href"),
-    );
-    expect(hrefs.length).toBeGreaterThanOrEqual(1);
-    for (const href of hrefs) {
-      expect(href ?? "").not.toMatch(/^\s*javascript:/i);
-    }
-    // Unsafe destinations are not rendered as empty or dangerous links.
-    expect(card.querySelector("a.strata-card__title-link")).toBeNull();
-    expect(card.querySelector("figure a")).toBeNull();
+    // An unsafe scheme is dropped by safeHref, so the root stays a section,
+    // never an anchor carrying a javascript: URL.
+    expect(card.shadowRoot?.querySelector("section")).toBeTruthy();
+    expect(card.shadowRoot?.querySelector("a[href^='javascript']")).toBeNull();
     card.remove();
   });
 
-  it("strata-card omits unsafe image sources and renders an unlinked image safely", async () => {
+  it("strata-card renders the sanitized URL as a link", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
-      title: string;
-      feature_image: string;
-      image_alt: string;
-      author_profile_image: string;
-      author_name: string;
-      updateComplete: Promise<unknown>;
-    };
-    card.title = "Unsafe media";
-    card.feature_image = "javascript:alert(1)";
-    card.author_name = "Author";
-    card.author_profile_image = "data:image/svg+xml,<svg/>";
-    await card.updateComplete;
-    expect(card.querySelector(".strata-card__figure")).toBeNull();
-    const avatar = card.querySelector("strata-avatar");
-    expect(avatar).toBeTruthy();
-    expect(avatar?.getAttribute("src") ?? "").not.toMatch(/^data:/i);
-
-    card.feature_image = "https://example.test/safe.jpg";
-    card.image_alt = "Landscape photograph";
-    await card.updateComplete;
-    expect(card.querySelector("img")?.getAttribute("src")).toBe(
-      "https://example.test/safe.jpg",
-    );
-    expect(card.querySelector("img")?.getAttribute("alt")).toBe(
-      "Landscape photograph",
-    );
-    expect(card.querySelector(".strata-card__figure a")).toBeNull();
-    card.remove();
-  });
-
-  it("strata-card keeps safe and relative URLs", async () => {
-    const card = (await mount("strata-card")) as HTMLElement & {
-      title: string;
       url: string;
       updateComplete: Promise<unknown>;
     };
-    card.title = "Safe";
     card.url = "/docs/guide";
     await card.updateComplete;
-    expect(
-      card.querySelector("a.strata-card__title-link")?.getAttribute("href"),
-    ).toBe("/docs/guide");
+    const link = card.shadowRoot?.querySelector("a");
+    expect(link).toBeTruthy();
+    expect(link!.getAttribute("href")).toBe("/docs/guide");
+
     card.url = "https://example.test/x";
     await card.updateComplete;
-    expect(
-      card.querySelector("a.strata-card__title-link")?.getAttribute("href"),
-    ).toBe("https://example.test/x");
+    expect(card.shadowRoot?.querySelector("a")!.getAttribute("href")).toBe(
+      "https://example.test/x",
+    );
     card.remove();
   });
 

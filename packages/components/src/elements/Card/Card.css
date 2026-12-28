@@ -1,359 +1,250 @@
+/**
+ * strata-card — composable surface for heterogeneous content.
+ *
+ * Regions (all optional, projected through native slots):
+ * - `media`    — image, video or custom visual content.
+ * - `header`   — title, byline, badges, author identity, metadata.
+ * - body       — default slot; free-form editorial content.
+ * - `footer`   — complementary information, dates, authorship.
+ * - `actions`  — primary and secondary actions (strata-button).
+ *
+ * The root element is a `<section>` by default, or an `<a>` when `url` is
+ * set. Regions keep their own semantics: the card never forces interactivity.
+ */
+
 .strata-card {
   display: block;
-  background: transparent;
+  container-type: inline-size;
+  container-name: strata-card;
+  box-sizing: border-box;
+  min-width: 0;
+  background: var(--strata-color-surface-page);
   color: var(--strata-color-text-primary);
-  border: 0 solid transparent;
-  border-radius: 0;
+  border: var(--strata-border-small) solid var(--strata-color-border-subtle);
+  border-radius: var(--strata-radius-medium);
   overflow: hidden;
   font-family: var(--strata-font-sans);
 }
-.strata-card--size-small {
-  border-width: 0;
-  border-radius: var(--strata-radius-small);
-}
-.strata-card--size-large {
-  border-width: 0;
-  border-radius: var(--strata-radius-large);
-}
-.strata-card--size-hero {
-  border-width: 0;
-  border-radius: var(--strata-radius-hero);
-}
-.strata-card__container {
-  display: flex;
-  gap: var(--strata-space-4);
-}
-.strata-card__content {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--strata-space-3);
-  padding: 0;
-}
-.strata-card__title-link {
-  display: block;
-  color: var(--strata-color-text-primary);
+
+/* Root is a link when `url` is set: the whole card navigates, but slotted
+   buttons keep their own semantics and never fire navigation twice. */
+a.strata-card {
   text-decoration: none;
-  font: var(--strata-type-headline-medium) var(--strata-font-serif);
+  color: inherit;
+  cursor: pointer;
 }
-.strata-card__title-link > :is(h1, h2, h3, h4, h5, h6) {
-  margin: 0;
-  font: inherit;
+a.strata-card:hover {
+  border-color: var(--strata-color-border-strong);
 }
-.strata-card--size-large .strata-card__title-link,
-.strata-card--size-hero .strata-card__title-link {
-  font: var(--strata-type-headline-large) var(--strata-font-serif);
-}
-.strata-card__byline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--strata-space-2) var(--strata-space-3);
-  min-width: 0;
-}
-.strata-card__excerpt {
-  margin: 0;
-  max-inline-size: var(--strata-editorial-measure);
-  color: var(--strata-color-text-secondary);
-  font: var(--strata-type-reading-body) var(--strata-font-serif);
-}
-.strata-card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--strata-space-1) var(--strata-space-2);
-  margin: 0;
-  font: var(--strata-type-label-medium) var(--strata-font-mono);
-  color: var(--strata-color-text-secondary);
-}
-.strata-card__meta-item + .strata-card__meta-item::before {
-  content: "·";
-  margin-right: var(--strata-space-2);
-}
-.strata-card__tag {
-  color: var(--strata-color-text-primary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.strata-card__author {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--strata-space-2);
-  margin: 0;
-  min-width: 0;
-  font: var(--strata-type-label-medium) var(--strata-font-sans);
-}
-.strata-card__author strata-avatar {
-  flex: none;
-}
-.strata-card__author-link {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--strata-color-text-secondary);
-  text-decoration: none;
-}
-a.strata-card__author-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.strata-card__figure {
-  margin: 0;
-}
-.strata-card__figure img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: cover;
+a.strata-card:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 2px;
 }
 .strata-card:focus-within {
   outline: 2px solid var(--strata-color-focus-ring);
   outline-offset: 2px;
 }
-@media (max-width: 768px) {
-  .strata-card__container {
-    flex-direction: column;
-  }
+
+/* ── Grid: media + content --------------------------------------------- */
+
+.strata-card__grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--strata-space-3);
+  width: 100%;
 }
 
-.strata-card--bordered {
-  border-style: solid;
-  border-color: var(--strata-color-border-subtle);
-}
-.strata-card--bordered.strata-card--size-small {
-  border-width: var(--strata-border-small);
-}
-.strata-card--bordered.strata-card--size-medium {
-  border-width: var(--strata-border-medium);
-}
-.strata-card--bordered.strata-card--size-large {
-  border-width: var(--strata-border-large);
-}
-.strata-card--bordered.strata-card--size-hero {
-  border-width: var(--strata-border-hero);
+.strata-card__media {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
 }
 
-.strata-card__container--row {
-  flex-direction: row;
+/* Media content never distorts or overflows the surface. */
+.strata-card__media > * {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: inherit;
+  overflow: hidden;
 }
-.strata-card__container--responsive-row {
-  flex-direction: column;
-}
-.strata-card__container--row-reverse {
-  flex-direction: row-reverse;
-}
-.strata-card__container--responsive-row-reverse {
-  flex-direction: column-reverse;
-}
-.strata-card__container--column {
-  flex-direction: column;
-}
-.strata-card__container--column .strata-card__content,
-.strata-card__container--column-reverse .strata-card__content {
-  flex: none;
-}
-.strata-card__container--column-reverse {
-  flex-direction: column-reverse;
-}
-.strata-card__figure--flexible {
-  flex: 1;
-}
-.strata-card__figure--one-fifth {
-  width: 20%;
-}
-.strata-card__figure--one-quarter {
-  width: 25%;
-}
-.strata-card__figure--one-third {
-  width: 33.333333%;
-}
-.strata-card__figure--two-fifths {
-  width: 40%;
-}
-.strata-card__figure--one-half {
-  width: 50%;
-}
-.strata-card__image {
+.strata-card__media img,
+.strata-card__media video {
+  display: block;
   width: 100%;
   height: auto;
   object-fit: cover;
 }
-.strata-card__image--compact {
-  border-radius: var(--strata-radius-small);
-}
-.strata-card__image--standard {
-  border-radius: var(--strata-radius-medium);
-}
-.strata-card__image--large {
-  border-radius: var(--strata-radius-large);
-}
-.strata-card__image--square {
-  aspect-ratio: 1;
-}
-.strata-card__image--monitor {
-  aspect-ratio: 4 / 3;
-}
-.strata-card__image--video {
-  aspect-ratio: 16/9;
-}
-.strata-card__image--four-three {
-  aspect-ratio: 4/3;
-}
-@media (max-width: 768px) {
-  .strata-card__container--responsive-row,
-  .strata-card__container--responsive-row-reverse {
-    flex-direction: column;
-  }
-  .strata-card__figure--one-fifth,
-  .strata-card__figure--one-quarter,
-  .strata-card__figure--one-third,
-  .strata-card__figure--two-fifths,
-  .strata-card__figure--one-half {
-    width: 100%;
-  }
+
+.strata-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--strata-space-2);
+  min-width: 0;
 }
 
-/* Source Card media controls */
-.strata-card--elevated {
-  background: transparent;
-  border-radius: 0;
-}
-.strata-card--elevated .strata-card__container {
-  padding: 0;
-}
-.strata-card--font-default .strata-card__title-link,
-.strata-card--font-serif .strata-card__title-link {
-  font-family: var(--strata-font-serif);
-}
-.strata-card--font-supplement .strata-card__title-link,
-.strata-card--font-sans .strata-card__title-link {
-  font-family: var(--strata-font-sans);
-}
-.strata-card--font-default .strata-card__excerpt,
-.strata-card--font-sans .strata-card__excerpt {
-  font-family: var(--strata-font-sans);
-}
-.strata-card--font-supplement .strata-card__excerpt,
-.strata-card--font-serif .strata-card__excerpt {
-  font-family: var(--strata-font-serif);
-}
-.strata-card__figure {
-  position: relative;
-  overflow: hidden;
-}
-/* In horizontal cards, keep the media frame at the image's intrinsic ratio.
-   Flex items stretch by default, which can make the frame fill the text column. */
-.strata-card__container--row .strata-card__figure,
-.strata-card__container--row-reverse .strata-card__figure,
-.strata-card__container--responsive-row .strata-card__figure,
-.strata-card__container--responsive-row-reverse .strata-card__figure {
-  align-self: flex-start;
-  flex-shrink: 0;
-  height: fit-content;
-}
-.strata-card__figure > a {
-  display: block;
-}
-@media (max-width: 768px) {
-  .strata-card--inline-mobile .strata-card__container--responsive-row {
-    flex-direction: row;
-  }
-  .strata-card--inline-mobile .strata-card__container--responsive-row-reverse {
-    flex-direction: row-reverse;
-  }
-  .strata-card--inline-mobile .strata-card__container--column-reverse {
-    flex-direction: row-reverse;
-  }
-  .strata-card--inline-mobile .strata-card__figure--one-fifth {
-    width: 20%;
-  }
-  .strata-card--inline-mobile .strata-card__figure--one-quarter {
-    width: 25%;
-  }
-  .strata-card--inline-mobile .strata-card__figure--one-third {
-    width: 33.333333%;
-  }
-  .strata-card--inline-mobile .strata-card__figure--two-fifths {
-    width: 40%;
-  }
-  .strata-card--inline-mobile .strata-card__figure--one-half {
-    width: 50%;
-  }
-  .strata-card--inline-mobile
-    .strata-card__container--responsive-row
-    .strata-card__content,
-  .strata-card--inline-mobile
-    .strata-card__container--responsive-row-reverse
-    .strata-card__content {
-    flex: 1 1 0;
-  }
+/* Regions stack with a modest gap; empty slots render nothing. */
+.strata-card__content > * {
+  margin: 0;
 }
 
-/* Source parity: responsive media placement and media-width options. */
-.strata-card__container--responsive-row {
-  flex-direction: row;
+/* ── Sizes (padding scale) --------------------------------------------- */
+
+.strata-card--size-compact {
+  padding: var(--strata-space-2);
 }
-.strata-card__container--responsive-row-reverse {
-  flex-direction: row-reverse;
-}
-.strata-card__figure--full {
-  flex: 0 0 auto;
-  width: 100%;
-}
-.strata-card--size-small .strata-card__content,
-.strata-card--density-compact .strata-card__content,
-.strata-card--density-minimal .strata-card__content {
+.strata-card--size-compact .strata-card__grid {
   gap: var(--strata-space-2);
 }
-@media (max-width: 768px) {
-  .strata-card__container--responsive-row,
-  .strata-card__container--responsive-row-reverse {
-    flex-direction: column;
-  }
-  .strata-card__figure--full {
-    flex-basis: auto;
-  }
+.strata-card--size-compact .strata-card__content {
+  gap: var(--strata-space-1);
 }
 
-/* Source elevation: media bleeds to the corresponding outer edge. */
-.strata-card--elevated {
-  box-sizing: border-box;
-  padding-inline: 0;
+.strata-card--size-regular {
+  padding: var(--strata-space-4);
 }
-.strata-card--elevated .strata-card__container {
+.strata-card--size-regular .strata-card__grid {
+  gap: var(--strata-space-3);
+}
+.strata-card--size-regular .strata-card__content {
+  gap: var(--strata-space-2);
+}
+
+.strata-card--size-comfortable {
+  padding: var(--strata-space-6);
+}
+.strata-card--size-comfortable .strata-card__grid {
+  gap: var(--strata-space-4);
+}
+.strata-card--size-comfortable .strata-card__content {
+  gap: var(--strata-space-3);
+}
+
+/* ── Variants ---------------------------------------------------------- */
+
+.strata-card--variant-outlined {
+  background: var(--strata-color-surface-page);
+  border-style: solid;
+  border-color: var(--strata-color-border-subtle);
+}
+
+.strata-card--variant-subtle {
+  background: var(--strata-color-surface-subtle);
+  border: 0;
+  border-radius: var(--strata-radius-medium);
+}
+
+.strata-card--variant-elevated {
+  background: var(--strata-color-surface-page);
+  border: var(--strata-border-small) solid var(--strata-color-border-subtle);
+  box-shadow: var(--strata-shadow-card);
+}
+
+.strata-card--variant-plain {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   padding: 0;
 }
-.strata-card--elevated-media-left .strata-card__figure {
-  margin: 0;
-  margin: 0;
-  margin: 0;
+.strata-card--variant-plain .strata-card__grid {
+  gap: 0;
+  padding: 0;
 }
-.strata-card--elevated-media-right .strata-card__figure {
-  margin: 0;
-  margin: 0;
-  margin-bottom: 0;
+.strata-card--variant-plain .strata-card__content {
+  gap: 0;
 }
-.strata-card--elevated-media-top .strata-card__figure {
-  margin: 0;
-  margin: 0;
+
+/* Accent uses the brand ink on the border only — never a solid fill — so
+   the accent stays reserved for links, focus and selection. */
+.strata-card--variant-accent {
+  background: var(--strata-color-surface-page);
+  border: var(--strata-border-small) solid var(--strata-color-action-primary);
 }
-.strata-card--elevated-media-bottom .strata-card__figure {
-  margin: 0;
-  margin: 0;
+
+/* ── Orientations ------------------------------------------------------ */
+
+.strata-card--orientation-vertical .strata-card__grid {
+  flex-direction: column;
 }
-@media (min-width: 769px) {
-  .strata-card--elevated {
-    padding-inline: 0;
+.strata-card--orientation-vertical .strata-card__media {
+  order: 1;
+}
+.strata-card--orientation-vertical .strata-card__content {
+  order: 2;
+  flex: 1;
+}
+
+.strata-card--orientation-horizontal .strata-card__grid {
+  flex-direction: row;
+  align-items: stretch;
+}
+.strata-card--orientation-horizontal .strata-card__media {
+  flex: 0 0 auto;
+  width: 34%;
+  min-width: 0;
+  order: 1;
+}
+.strata-card--orientation-horizontal .strata-card__content {
+  flex: 1 1 0;
+  min-width: 0;
+  order: 2;
+}
+
+.strata-card--orientation-horizontal-reverse .strata-card__grid {
+  flex-direction: row-reverse;
+  align-items: stretch;
+}
+.strata-card--orientation-horizontal-reverse .strata-card__media {
+  order: 2;
+}
+.strata-card--orientation-horizontal-reverse .strata-card__content {
+  flex: 1 1 0;
+  min-width: 0;
+  order: 1;
+}
+
+.strata-card--orientation-media-bottom .strata-card__grid {
+  flex-direction: column-reverse;
+}
+.strata-card--orientation-media-bottom .strata-card__media {
+  order: 2;
+  width: 100%;
+}
+.strata-card--orientation-media-bottom .strata-card__content {
+  order: 1;
+  flex: 1;
+}
+
+/* Horizontal: media keeps its intrinsic ratio, content takes the rest. */
+.strata-card__media img {
+  height: 100%;
+}
+
+/* ── Container queries: horizontal collapses to vertical on narrow boxes -- */
+
+@container strata-card (width < 48rem) {
+  .strata-card--orientation-horizontal .strata-card__grid,
+  .strata-card--orientation-horizontal-reverse .strata-card__grid,
+  .strata-card--orientation-media-bottom .strata-card__grid {
+    flex-direction: column;
   }
-  .strata-card--elevated-media-left .strata-card__figure,
-  .strata-card--elevated-media-right .strata-card__figure {
-    margin-bottom: 0;
+  .strata-card--orientation-horizontal .strata-card__media,
+  .strata-card--orientation-horizontal-reverse .strata-card__media,
+  .strata-card--orientation-media-bottom .strata-card__media {
+    width: 100%;
+    order: 1;
+  }
+  .strata-card--orientation-horizontal-reverse .strata-card__content {
+    order: 2;
+  }
+  .strata-card--orientation-media-bottom .strata-card__content {
+    order: 1;
   }
 }
 
-/* Editorial image treatment: monochrome by default, opt-out with monochrome=false. */
-.strata-card__image--monochrome {
-  filter: grayscale(1);
+/* ── Plain variant removes inner spacing ------------------------------- */
+
+.strata-card--variant-plain .strata-card__media {
+  width: 100%;
 }

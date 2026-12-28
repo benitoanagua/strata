@@ -34,7 +34,6 @@ describe("STRATA component profiles (ADR-0002)", () => {
     // Quote remains in Media; the 12 optional catalog components are Extras.
     expect(media.sort()).toEqual(["quote"]);
     expect(extra.sort()).toEqual([
-      "card",
       "carousel",
       "gallery",
       "grille",

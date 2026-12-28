@@ -12,7 +12,8 @@ export type StoryGroup =
   | "Behavior"
   | "Formats"
   | "Interaction"
-  | "Integration";
+  | "Integration"
+  | "Real-world examples";
 
 export interface CatalogStory {
   id: string;
@@ -629,14 +630,275 @@ const curated: Record<string, CatalogStory[]> = {
     },
   ],
   card: [
-    story("media-left", "Media · left", "Composition", {
-      is_media: true,
-      media_align: "left",
-    }),
-    story("media-top", "Media · top", "Composition", {
-      is_media: true,
-      media_align: "top",
-    }),
+    // ── Base ──
+    {
+      id: "card-basic",
+      title: "Básica",
+      group: "Base" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular">' +
+        '<div style="font:var(--strata-type-body-medium) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Una tarjeta mínima con una sola región de cuerpo. Sin media, sin pie, sin acciones: solo superficie y contenido." +
+        "</div>" +
+        "</strata-card>",
+    },
+    {
+      id: "card-with-title",
+      title: "Con título",
+      group: "Base" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular">' +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">El archivo del tranvía número 7</h3>' +
+        '<p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Crónica urbana · 12 Nov 2026</p>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Historia del último tranvía que cruzó la ciudad, sus paradas y los pasajeros que nunca llegaron a bajar." +
+        "</div>" +
+        "</strata-card>",
+    },
+    {
+      id: "card-with-metadata",
+      title: "Con metadatos",
+      group: "Base" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular">' +
+        '<div slot="header" style="display:flex;align-items:center;justify-content:space-between;gap:var(--strata-space-2)">' +
+        '<h3 style="margin:0;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Mercados de barrio: un censo visual</h3>' +
+        '<strata-badge tone="neutral">Fotografía</strata-badge>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Registro fotográfico de los mercados de barrio, sus puestos y las personas que los habitan." +
+        "</div>" +
+        '<div slot="footer" style="display:flex;align-items:center;gap:var(--strata-space-1);color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">' +
+        '<span>Fotografía</span>' +
+        '<span style="margin:0 var(--strata-space-1)">·</span>' +
+        '<span>12 Nov 2026</span>' +
+        '<span style="margin:0 var(--strata-space-1)">·</span>' +
+        '<span>5 min read</span>' +
+        "</div>" +
+        "</strata-card>",
+    },
+    // ── Composition ──
+    {
+      id: "card-complete",
+      title: "Composición completa",
+      group: "Composition" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="elevated" size="regular" orientation="vertical">' +
+        '<div slot="media" style="height:200px;background:var(--strata-color-surface-subtle);border-bottom:var(--strata-border-small) solid var(--strata-color-border-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Imagen destacada</div>' +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Regularización de transacciones sin movimiento asociado</h3>' +
+        '<p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Contabilidad · 14 Nov 2026</p>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Procedimiento para identificar, documentar y regularizar transacciones contables que no presentan movimiento asociado en el libro mayor." +
+        "</div>" +
+        '<div slot="footer" style="display:flex;align-items:center;gap:var(--strata-space-1);color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">' +
+        '<span>Autor: Ana Ríos</span>' +
+        '<span style="margin:0 var(--strata-space-1)">·</span>' +
+        '<span>5 min read</span>' +
+        "</div>" +
+        '<div slot="actions" style="display:flex;gap:var(--strata-space-2)">' +
+        '<strata-button variant="outlined" size="small" label="Leer"></strata-button>' +
+        '<strata-button variant="filled" size="small" label="Guardar"></strata-button>' +
+        "</div>" +
+        "</strata-card>",
+    },
+    // ── Media ──
+    {
+      id: "card-media-top",
+      title: "Media arriba",
+      group: "Media" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular" orientation="vertical">' +
+        '<div slot="media" style="height:220px;background:var(--strata-color-surface-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Imagen destacada</div>' +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Conciliación de movimientos de inventario</h3>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Proceso de conciliación entre movimientos de inventario y cuentas por cobrar, con conciliación automática de saldos." +
+        "</div>" +
+        "</strata-card>",
+    },
+    {
+      id: "card-media-bottom",
+      title: "Media abajo",
+      group: "Media" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular" orientation="media-bottom">' +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Control de versiones en procedimientos PL/SQL</h3>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Estrategia de control de versiones para procedimientos almacenados PL/SQL en entornos de producción y desarrollo." +
+        "</div>" +
+        '<div slot="media" style="height:160px;background:var(--strata-color-surface-subtle);border-top:var(--strata-border-small) solid var(--strata-color-border-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Documentación técnica</div>' +
+        "</strata-card>",
+    },
+    {
+      id: "card-media-left",
+      title: "Media a la izquierda",
+      group: "Media" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular" orientation="horizontal">' +
+        '<div slot="media" style="width:34%;height:180px;background:var(--strata-color-surface-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Fotografía</div>' +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Trazabilidad de facturas y documentos electrónicos</h3>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Sistema de trazabilidad para facturas y documentos tributarios electrónicos, con seguimiento de estado y envío automático." +
+        "</div>" +
+        "</strata-card>",
+    },
+    // ── Orientation ──
+    {
+      id: "card-horizontal-reverse",
+      title: "Horizontal invertida",
+      group: "Orientation" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="subtle" size="regular" orientation="horizontal-reverse">' +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Auditoría de procesos concurrentes en Oracle EBS</h3>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Plan de auditoría para procesos concurrentes en Oracle EBS, con identificación de cuellos de botella y optimización de recursos." +
+        "</div>" +
+        '<div slot="media" style="width:34%;height:180px;background:var(--strata-color-surface-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Auditoría</div>' +
+        "</strata-card>",
+    },
+    // ── Appearance ──
+    {
+      id: "card-subtle",
+      title: "Sutil",
+      group: "Appearance" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="subtle" size="compact">' +
+        '<div style="font:var(--strata-type-body-medium) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Superficie diferenciada suavemente del fondo, sin borde. Adecuada para listas de tarjetas donde la jerarquía debe permanecer discreta." +
+        "</div>" +
+        "</strata-card>",
+    },
+    {
+      id: "card-accent",
+      title: "Acento",
+      group: "Appearance" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="accent" size="regular">' +
+        '<div style="font:var(--strata-type-body-medium) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Borde en el color de acento (teal). El relleno permanece neutro: el acento se reserva para enlaces, foco y selección." +
+        "</div>" +
+        "</strata-card>",
+    },
+    // ── Sizes ──
+    {
+      id: "card-compact",
+      title: "Compacta",
+      group: "Sizes" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="compact">' +
+        '<div style="font:var(--strata-type-body-medium) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Espaciado reducido. Útil cuando el espacio es limitado y se muestran muchas tarjetas juntas." +
+        "</div>" +
+        "</strata-card>",
+    },
+    // ── Interaction ──
+    {
+      id: "card-link",
+      title: "Enlace de tarjeta completa",
+      group: "Interaction" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular" url="/article/el-archivo-del-tranvia">' +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">El archivo del tranvía número 7</h3>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Historia del último tranvía que cruzó la ciudad. Toda la tarjeta es un enlace." +
+        "</div>" +
+        "</strata-card>",
+    },
+    // ── Real-world examples ──
+    {
+      id: "card-editorial-article",
+      title: "Tarjeta de artículo editorial",
+      group: "Real-world examples" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular" orientation="vertical">' +
+        '<div slot="media" style="height:240px;background:var(--strata-color-surface-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Reportaje fotográfico</div>' +
+        '<div slot="header" style="display:flex;align-items:center;gap:var(--strata-space-2)">' +
+        '<strata-badge tone="success">Publicado</strata-badge>' +
+        '<strata-badge tone="neutral">Cultura</strata-badge>' +
+        "</div>" +
+        '<h3 style="margin:8px 0 4px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">El archivo del tranvía número 7</h3>' +
+        '<p style="margin:0 0 8px;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-body) var(--strata-font-serif)">' +
+        "Crónica sobre el último tranvía urbano y las historias que acumuló en sus décadas de servicio." +
+        "</p>" +
+        '<div slot="footer" style="display:flex;align-items:center;gap:var(--strata-space-1);color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">' +
+        '<span>Ana Ríos</span>' +
+        '<span style="margin:0 var(--strata-space-1)">·</span>' +
+        '<span>8 min read</span>' +
+        "</div>" +
+        '<div slot="actions">' +
+        '<strata-button variant="outlined" size="small" label="Leer artículo"></strata-button>' +
+        "</div>" +
+        "</strata-card>",
+    },
+    {
+      id: "card-product",
+      title: "Tarjeta de producto",
+      group: "Real-world examples" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular" orientation="vertical">' +
+        '<div slot="media" style="height:260px;background:var(--strata-color-surface-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Imagen del producto</div>' +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Lámpara de escritorio industrial</h3>' +
+        '<p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Iluminación · $89.000</p>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Lámpara de escritorio de estilo industrial con pantalla ajustable y base de fundición. Acero cepillado y pantalla orientable." +
+        "</div>" +
+        '<div slot="actions">' +
+        '<strata-button variant="filled" size="small" label="Agregar al carrito"></strata-button>' +
+        "</div>" +
+        "</strata-card>",
+    },
+    {
+      id: "card-profile",
+      title: "Tarjeta de perfil",
+      group: "Real-world examples" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="subtle" size="regular" orientation="horizontal">' +
+        '<div slot="media" style="width:80px;height:80px;border-radius:var(--strata-radius-medium);background:var(--strata-color-border-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">AR</div>' +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Ana Ríos</h3>' +
+        '<p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Editora jefe · Archivo Histórico</p>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Responsable de la sección de archivo histórico. Especialista en fotografía documental y conservación de materiales gráficos." +
+        "</div>" +
+        '<div slot="footer" style="display:flex;align-items:center;gap:var(--strata-space-1);color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">' +
+        '<span>Miembro desde 2020</span>' +
+        '</div>' +
+        '<div slot="actions">' +
+        '<strata-button variant="outlined" size="small" label="Contactar"></strata-button>' +
+        "</div>" +
+        "</strata-card>",
+    },
   ],
   grille: [
     story("two-columns", "2 columns", "Responsive", { desktop: 2 }),

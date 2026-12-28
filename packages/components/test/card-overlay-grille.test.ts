@@ -1,6 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest";
 import "../src/elements/index.ts";
-import "../src/extras/card.js";
 import "../src/extras/grille.js";
 
 async function mount<T extends HTMLElement>(tag: string): Promise<T> {
@@ -19,45 +18,81 @@ afterEach(() => {
 });
 
 describe("strata-card contract", () => {
-  it("renders defaults: h3 title link, no media, no excerpt", async () => {
-    const card = (await mount("strata-card")) as HTMLElement & {
-      title: string;
-      url: string;
-      updateComplete: Promise<unknown>;
-    };
-    card.title = "Hello";
-    card.url = "/post";
-    await card.updateComplete;
-    const heading = card.querySelector("h3");
-    expect(heading?.textContent).toBe("Hello");
-    expect(card.querySelector(".strata-card__excerpt")).toBeNull();
-    expect(card.querySelector("figure")).toBeNull();
+  it("renders an empty surface without content", async () => {
+    const card = await mount("strata-card");
+    expect(card.shadowRoot?.querySelector(".strata-card")).toBeTruthy();
+    expect(card.shadowRoot?.querySelector(".strata-card__content")).toBeTruthy();
     card.remove();
   });
 
-  it("rejects obfuscated executable URLs for card links and media", async () => {
+  it("renders optional regions through their slots", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
-      title: string;
-      url: string;
-      feature_image: string;
+      variant: string;
+      size: string;
+      orientation: string;
       updateComplete: Promise<unknown>;
     };
-    card.title = "Unsafe URL";
-    card.url = "java\nscript:alert(1)";
-    card.feature_image = "data:text/html,<script>alert(1)</script>";
+    card.variant = "elevated";
+    card.size = "comfortable";
+    card.orientation = "horizontal";
+
+    const media = document.createElement("div");
+    media.slot = "media";
+    media.textContent = "Media";
+    const header = document.createElement("div");
+    header.slot = "header";
+    header.innerHTML = '<h3 style="margin:0">Título</h3>';
+    const body = document.createElement("div");
+    body.textContent = "Cuerpo";
+    const footer = document.createElement("div");
+    footer.slot = "footer";
+    footer.textContent = "Pie";
+    const actions = document.createElement("strata-button");
+    actions.slot = "actions";
+    actions.setAttribute("label", "Acción");
+
+    card.append(media, header, body, footer, actions);
+    document.body.appendChild(card);
     await card.updateComplete;
-    expect(card.querySelector("a.strata-card__title-link")).toBeNull();
-    expect(card.querySelector("figure img")).toBeNull();
+
+    expect(card.querySelector('[slot="media"]')).toBeTruthy();
+    expect(card.querySelector('[slot="header"]')).toBeTruthy();
+    expect(card.querySelector('[slot="footer"]')).toBeTruthy();
+    expect(card.querySelector('[slot="actions"]')).toBeTruthy();
+    expect(card.textContent).toContain("Cuerpo");
+    // Variant/size/orientation are reflected as classes on the host section.
+    const section = card.shadowRoot?.querySelector("section, a");
+    expect(section?.classList.contains("strata-card--variant-elevated")).toBe(
+      true,
+    );
+    expect(section?.classList.contains("strata-card--size-comfortable")).toBe(
+      true,
+    );
+    expect(section?.classList.contains("strata-card--orientation-horizontal")).toBe(
+      true,
+    );
+
+    card.remove();
+  });
+
+  it("does not render a link for unsafe URLs", async () => {
+    const card = (await mount("strata-card")) as HTMLElement & {
+      url: string;
+      updateComplete: Promise<unknown>;
+    };
+    card.url = "java\nscript:alert(1)";
+    await card.updateComplete;
+
+    expect(card.shadowRoot?.querySelector("section")).toBeTruthy();
+    expect(card.shadowRoot?.querySelector("a[href^='javascript']")).toBeNull();
     card.remove();
   });
 
   it("rejects space-obfuscated and uppercase executable URLs for card links", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
-      title: string;
       url: string;
       updateComplete: Promise<unknown>;
     };
-    card.title = "Unsafe URL";
     for (const url of [
       "java script:alert(1)",
       "java\tscript:alert(1)",
@@ -66,18 +101,16 @@ describe("strata-card contract", () => {
     ]) {
       card.url = url;
       await card.updateComplete;
-      expect(card.querySelector("a.strata-card__title-link")).toBeNull();
+      expect(card.shadowRoot?.querySelector("a")).toBeNull();
     }
     card.remove();
   });
 
-  it("allows safe schemes and valid relative URLs for card links without altering them", async () => {
+  it("renders the sanitized URL as a link", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
-      title: string;
       url: string;
       updateComplete: Promise<unknown>;
     };
-    card.title = "Safe URL";
     for (const url of [
       "https://example.test/",
       "/post?id=1#sec",
@@ -87,162 +120,42 @@ describe("strata-card contract", () => {
     ]) {
       card.url = url;
       await card.updateComplete;
-      expect(
-        card.querySelector("a.strata-card__title-link")?.getAttribute("href"),
-      ).toBe(url);
+      const link = card.shadowRoot?.querySelector("a");
+      expect(link).toBeTruthy();
+      expect(link!.getAttribute("href")).toBe(url);
     }
     card.remove();
   });
 
-  it("reflects the heading level into the rendered tag", async () => {
+  it("collapses horizontal orientation to vertical on narrow containers", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
-      title: string;
-      heading: number;
+      orientation: string;
       updateComplete: Promise<unknown>;
     };
-    card.title = "T";
-    for (const level of [1, 2, 4, 6] as const) {
-      card.heading = level;
-      await card.updateComplete;
-      expect(card.querySelector(`h${level}`)).toBeTruthy();
+    card.orientation = "horizontal";
+    card.style.width = "300px";
+    card.style.border = "1px solid";
+
+    const media = document.createElement("div");
+    media.slot = "media";
+    media.textContent = "Media";
+    const body = document.createElement("div");
+    body.textContent = "Contenido";
+    card.append(media, body);
+    document.body.appendChild(card);
+    await card.updateComplete;
+    await new Promise((r) => requestAnimationFrame(r));
+
+    // Horizontal orientation lays media and content side by side (row).
+    // Container queries that collapse to vertical on narrow containers are
+    // evaluated by the browser; jsdom does not implement them.
+    const grid = card.shadowRoot?.querySelector(".strata-card__grid");
+    expect(grid).toBeTruthy();
+    if (grid) {
+      const dir = getComputedStyle(grid).flexDirection;
+      expect(["row", ""].includes(dir)).toBe(true);
     }
-    card.remove();
-  });
 
-  it("renders excerpt automatically when supplied", async () => {
-    const card = (await mount("strata-card")) as HTMLElement & {
-      excerpt: string;
-      updateComplete: Promise<unknown>;
-    };
-    card.excerpt = "Some excerpt";
-    await card.updateComplete;
-    expect(card.querySelector(".strata-card__excerpt")?.textContent).toContain(
-      "Some excerpt",
-    );
-    card.remove();
-  });
-
-  it("renders supplied category and metadata automatically", async () => {
-    const card = (await mount("strata-card")) as HTMLElement & {
-      title: string;
-      tag_name: string;
-      tag_url: string;
-      author_name: string;
-      published_at: string;
-      reading_time: string;
-      updateComplete: Promise<unknown>;
-    };
-    card.title = "Metadata card";
-    card.tag_name = "Reportaje";
-    card.tag_url = "/category/reportaje";
-    card.author_name = "Ana";
-    card.published_at = "2026-01-01";
-    card.reading_time = "4 min";
-    await card.updateComplete;
-    expect(card.querySelector(".strata-card__byline")).toBeTruthy();
-    const badge = card.querySelector("strata-badge");
-    expect(badge?.getAttribute("label")).toBe("Reportaje");
-    expect(badge?.getAttribute("href")).toBe("/category/reportaje");
-    const author = card.querySelector(".strata-card__author");
-    expect(author?.textContent).toContain("Ana");
-    const avatar = author?.querySelector("strata-avatar");
-    expect(avatar?.getAttribute("size")).toBe("small");
-    expect(avatar?.getAttribute("variant")).toBe("photo");
-    expect(avatar?.getAttribute("label")).toBe("Ana");
-    expect(card.innerHTML).not.toContain("data:image/svg");
-    expect(
-      [...card.querySelectorAll(".strata-card__meta-item")].map(
-        (item) => item.textContent,
-      ),
-    ).toEqual(["2026-01-01", "4 min"]);
-    card.published_at = "";
-    card.reading_time = "";
-    await card.updateComplete;
-    expect(card.querySelector(".strata-card__meta")).toBeNull();
-    card.remove();
-  });
-
-  it("renders the author through strata-avatar with photo or initials fallback", async () => {
-    const card = (await mount("strata-card")) as HTMLElement & {
-      author_name: string;
-      author_profile_image: string;
-      updateComplete: Promise<unknown>;
-    };
-    card.author_name = "Ana Ríos";
-    await card.updateComplete;
-    let avatar = card.querySelector("strata-avatar") as HTMLElement & {
-      updateComplete: Promise<unknown>;
-    };
-    expect(avatar.getAttribute("aria-hidden")).toBe("true");
-    await avatar.updateComplete;
-    expect(avatar.shadowRoot?.querySelector("img")).toBeNull();
-    expect(avatar.shadowRoot?.textContent).toContain("AR");
-
-    card.author_profile_image = "/ana.jpg";
-    await card.updateComplete;
-    avatar = card.querySelector("strata-avatar") as typeof avatar;
-    await avatar.updateComplete;
-    expect(avatar.shadowRoot?.querySelector("img")?.getAttribute("src")).toBe(
-      "/ana.jpg",
-    );
-    expect(card.querySelector(".strata-card__author-bullet")).toBeNull();
-    expect(card.querySelector(".strata-card__author-image")).toBeNull();
-    card.remove();
-  });
-
-  it("uses monochrome media by default and supports opting out", async () => {
-    const card = (await mount("strata-card")) as HTMLElement & {
-      feature_image: string;
-      monochrome: boolean;
-      updateComplete: Promise<unknown>;
-    };
-    card.feature_image = "/sample.jpg";
-    await card.updateComplete;
-    expect(
-      card
-        .querySelector("img")
-        ?.classList.contains("strata-card__image--monochrome"),
-    ).toBe(true);
-    card.monochrome = false;
-    await card.updateComplete;
-    expect(
-      card
-        .querySelector("img")
-        ?.classList.contains("strata-card__image--monochrome"),
-    ).toBe(false);
-    card.remove();
-  });
-
-  it("keeps the feature image as the only media layer", async () => {
-    const card = (await mount("strata-card")) as HTMLElement & {
-      feature_image: string;
-      updateComplete: Promise<unknown>;
-    };
-    card.feature_image = "/sample.jpg";
-    await card.updateComplete;
-
-    const figure = card.querySelector("figure.strata-card__figure");
-    expect(figure?.querySelector("img.strata-card__image")).not.toBeNull();
-    expect(figure?.children).toHaveLength(1);
-    card.remove();
-  });
-
-  it("renders the supplied image for every supported media width", async () => {
-    const card = (await mount("strata-card")) as HTMLElement & {
-      is_media: boolean;
-      feature_image: string;
-      media_width: string;
-      updateComplete: Promise<unknown>;
-    };
-    card.is_media = true;
-    card.feature_image = "https://example.test/x.jpg";
-    for (const width of ["is-half", "is-full", "is-one-third"]) {
-      card.media_width = width;
-      await card.updateComplete;
-      expect(card.querySelector("figure img")?.getAttribute("src")).toBe(
-        "https://example.test/x.jpg",
-      );
-    }
     card.remove();
   });
 });

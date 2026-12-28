@@ -7,7 +7,6 @@ import "../src/extras/logo.js";
 import "../src/extras/grille.js";
 import "../src/extras/carousel.js";
 import "../src/extras/slideshow.js";
-import "../src/extras/card.js";
 import "../src/extras/sticky.js";
 import "../src/extras/ticker.js";
 import "../src/extras/ranked-list.js";

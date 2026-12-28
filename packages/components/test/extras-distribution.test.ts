@@ -92,12 +92,6 @@ describe("extras distribution", () => {
     expect(customElements.get("strata-carousel")).toBeDefined();
   });
 
-  it("the card entrypoint registers only strata-card", async () => {
-    await import("../src/extras/card.js");
-    expect(customElements.get("strata-card")).toBeDefined();
-    expect(customElements.get("strata-auth-card")).toBeDefined();
-  });
-
   it("the sticky entrypoint registers only strata-sticky", async () => {
     await import("../src/extras/sticky.js");
     expect(customElements.get("strata-sticky")).toBeDefined();

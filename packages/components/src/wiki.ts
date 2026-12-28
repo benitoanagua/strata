@@ -18,6 +18,7 @@ export { StrataModal } from "./elements/Modal/Modal.js";
 export { StrataTab } from "./elements/Tab/Tab.js";
 export { StrataTabs } from "./elements/Tab/Tabs.js";
 export { StrataSurface } from "./elements/Surface/Surface.js";
+export { StrataCard } from "./elements/Card/Card.js";
 export { StrataDivider } from "./elements/Divider/Divider.js";
 export { StrataBadge } from "./elements/Badge/Badge.js";
 export { StrataEmptyState } from "./elements/EmptyState/EmptyState.js";
@@ -113,6 +114,7 @@ export const STRATA_WIKI_TAGS = [
   "strata-tab",
   "strata-tabs",
   "strata-surface",
+  "strata-card",
   "strata-divider",
   "strata-badge",
   "strata-empty-state",

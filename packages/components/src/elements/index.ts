@@ -49,7 +49,7 @@ export { StrataAccordion } from "./Accordion/Accordion.js";
 export { StrataAccordionItem } from "./Accordion/AccordionItem.js";
 export { StrataButton } from "./Button/Button.js";
 export { StrataCloseButton } from "./CloseButton/CloseButton.js";
-export type { StrataCard } from "./Card/Card.js";
+export { StrataCard } from "./Card/Card.js";
 export type { StrataCarousel } from "./Carousel/Carousel.js";
 export type { StrataSlideshow } from "./Slideshow/Slideshow.js";
 export type { StrataGrille } from "./Grille/Grille.js";

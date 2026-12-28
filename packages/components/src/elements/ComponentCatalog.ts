@@ -120,7 +120,7 @@ export const STRATA_COMPONENT_PROFILES: Record<
 > = {
   accordion: "wiki",
   button: "wiki",
-  card: "extra",
+  card: "wiki",
   carousel: "extra",
   "close-button": "wiki",
   grille: "extra",

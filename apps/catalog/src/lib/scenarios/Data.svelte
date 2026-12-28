@@ -74,7 +74,12 @@
       <strata-grille desktop="2" mobile="1" gap="small">
         {#each rows.slice(0, 4) as name (name)}
           <strata-grille-item>
-            <strata-card title={name} excerpt={articles.find((article) => article.title === name)?.summary ?? ""} heading="4"></strata-card>
+            <strata-card size="compact">
+            <h3 style="margin:0 0 2px;font:var(--strata-type-headline-small) var(--strata-font-serif);color:var(--strata-color-text-primary)">{name}</h3>
+            <p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">
+              {articles.find((article) => article.title === name)?.summary ?? ""}
+            </p>
+          </strata-card>
           </strata-grille-item>
         {/each}
       </strata-grille>
