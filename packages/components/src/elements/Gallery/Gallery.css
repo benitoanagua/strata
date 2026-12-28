@@ -10,6 +10,8 @@
   gap: var(--strata-space-4);
   width: 100%;
   min-width: 0;
+  container-type: inline-size;
+  container-name: gallery;
 }
 
 /* ── Base figure (grid cell) ─────────────────────────────────────── */
@@ -20,6 +22,16 @@
   border-radius: var(--strata-radius-medium);
   display: flex;
   flex-direction: column;
+  gap: var(--strata-space-1);
+  overflow-wrap: break-word;
+  /* Editorial caption treatment, inherited by the nested figcaption.
+     ::slotted() must be the last selector, so the font/color are set here
+     and inherited into figcaption, unifying captions across every layout. */
+  color: var(--strata-color-text-secondary);
+  font-family: var(--strata-font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
 }
 
 /* Base image: all variants use cover + center center, fill their cell */
@@ -32,24 +44,6 @@
   object-fit: cover;
   object-position: center center;
   cursor: zoom-in;
-}
-
-/* Caption below the image — truncated to 2 lines by default, expands on
-   hover or focus so long titles remain readable without shrinking the font. */
-::slotted(figcaption) {
-  margin: var(--strata-space-1) 0 0 0;
-  color: var(--strata-color-text-secondary);
-  font: var(--strata-type-reading-small) var(--strata-font-serif);
-  line-height: 1.5;
-  max-height: 4.2em;
-  overflow: hidden;
-  transition: max-height var(--strata-motion-normal) var(--strata-ease-standard);
-}
-
-/* Hover / Focus: reveal the full caption without changing the font size. */
-::slotted(figure):hover figcaption,
-::slotted(figure):focus-within figcaption {
-  max-height: 12em;
 }
 
 /* Optional per-image focal override via data-object-position attribute
@@ -72,15 +66,7 @@
   aspect-ratio: var(--_aspect-ratio);
   flex: 0 0 auto;
 }
-.grid--uniform ::slotted(figcaption) {
-  margin: var(--strata-space-1) 0 0 0;
-  position: static;
-  max-height: none;
-  overflow: visible;
-  color: var(--strata-color-text-secondary);
-  font: var(--strata-type-reading-small) var(--strata-font-serif);
-  line-height: 1.5;
-}
+/* Caption uses the shared editorial treatment above. */
 
 /* ── Masonry: Pinterest-style columns, independent heights ───────── */
 .grid--masonry {
@@ -92,18 +78,34 @@
   flex: none;
 }
 
-/* ── Mosaic: dense flow with variable item sizes ─────────────────── */
+/* ── Mosaic: featured image + secondary images, dense packing ──────
+   Columns adapt to the container width (auto-fit) and never shrink below
+   240px, so secondary images always have sufficient width. One featured
+   image (data-size="large") spans two columns for visual weight. Row
+   spans are measured from each photo's aspect ratio (+ caption) so images
+   are never compressed and captions sit permanently below each image.
+   When the container is too narrow, a container query steps the featured
+   image back to a single column (coherent reorganization). */
 .grid--mosaic {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-auto-rows: 1px;
   grid-auto-flow: dense;
-  grid-auto-rows: 60px;
-  gap: var(--strata-space-2);
+  gap: var(--strata-space-3);
 }
 .grid--mosaic ::slotted(figure) {
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   min-width: 0;
   min-height: 120px;
   flex: none;
+}
+.grid--mosaic ::slotted(figure) > img,
+.grid--mosaic ::slotted(figure) > video {
+  /* height: auto lets each photo keep its intrinsic aspect ratio (no
+     distortion) inside its measured cell; width: 100% fills the column. */
+  height: auto;
+  flex: 0 0 auto;
 }
 .grid--mosaic ::slotted([data-size="small"]) {
   grid-row-end: span 2;
@@ -116,6 +118,14 @@
   grid-row-end: span 4;
 }
 
+/* Narrow container: featured image gives up its second column so the
+   composition reorganizes into a balanced single-column stack. */
+@container gallery (max-width: 560px) {
+  .grid--mosaic ::slotted([data-size="large"]) {
+    grid-column: span 1;
+  }
+}
+
 /* ── Grid: simple uniform grid without forced aspect ratio ───────── */
 .grid--grid ::slotted(figure) {
   aspect-ratio: var(--_aspect-ratio, 4 / 3);
@@ -125,12 +135,8 @@
 @media (max-width: 480px) {
   .grid,
   .grid--masonry,
-  .grid--mosaic,
   .grid--grid {
     grid-template-columns: repeat(min(var(--_cols, 3), 2), minmax(0, 1fr));
-  }
-  .grid--mosaic ::slotted([data-size="large"]) {
-    grid-column: span 2;
   }
 }
 
@@ -245,8 +251,10 @@ dialog::backdrop {
   margin: 0;
   text-align: center;
   color: var(--strata-color-text-secondary);
-  font: var(--strata-type-reading-small) var(--strata-font-serif);
-  line-height: 1.5;
+  font-family: var(--strata-font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
 }
 
 /* Lightbox navigation */

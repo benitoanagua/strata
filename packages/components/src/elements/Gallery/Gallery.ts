@@ -160,7 +160,7 @@ export class StrataGallery extends StrataElement {
 
   /** Measure each item's rendered dimensions and apply masonry row spans. */
   private syncMediaStyles() {
-    const gap = this.layout === "mosaic" ? 8 : 16;
+    const gap = this.layout === "mosaic" ? 12 : 16;
 
     for (const item of this.items) {
       const media = this.media(item);
@@ -172,9 +172,11 @@ export class StrataGallery extends StrataElement {
       // center center so it fills its cell without deformation.
       media.style.display = "block";
       media.style.width = "100%";
-      // Uniform and grid keep height: auto so the image respects its natural
-      // aspect ratio; masonry/mosaic fill the cell with height: 100%.
-      media.style.height = this.layout === "uniform" ? "auto" : "100%";
+      // Uniform and mosaic keep height: auto so the image respects its
+      // intrinsic aspect ratio (captions sit below without distortion);
+      // masonry fills the cell with height: 100%.
+      media.style.height =
+        this.layout === "uniform" || this.layout === "mosaic" ? "auto" : "100%";
       media.style.objectFit = "cover";
       media.style.objectPosition =
         media.getAttribute("data-object-position") ?? "center center";
@@ -209,9 +211,12 @@ export class StrataGallery extends StrataElement {
       const captionHeight = caption
         ? caption.getBoundingClientRect().height
         : 0;
-      const contentHeight = idealHeight + captionHeight;
+      // Separation between image and caption (flex gap on the figure). Masonry
+      // uses a block figure, so it has no inter-item gap there.
+      const captionGap = this.layout === "masonry" ? 0 : 4;
+      const contentHeight = idealHeight + captionHeight + captionGap;
 
-      if (this.layout === "masonry") {
+      if (this.layout === "masonry" || this.layout === "mosaic") {
         const span = Math.max(1, Math.ceil((contentHeight + gap) / (1 + gap)));
         item.style.gridRowEnd = `span ${span}`;
       } else {
@@ -256,12 +261,13 @@ export class StrataGallery extends StrataElement {
     const idealHeight = width / ratio;
     const caption = item.querySelector("figcaption");
     const captionHeight = caption ? caption.getBoundingClientRect().height : 0;
-    const contentHeight = idealHeight + captionHeight;
+    const captionGap = this.layout === "masonry" ? 0 : 4;
+    const contentHeight = idealHeight + captionHeight + captionGap;
 
     this.measured.set(item, { width, height: contentHeight });
 
-    if (this.layout === "masonry") {
-      const gap = 16;
+    if (this.layout === "masonry" || this.layout === "mosaic") {
+      const gap = this.layout === "mosaic" ? 12 : 16;
       const span = Math.max(1, Math.ceil((contentHeight + gap) / (1 + gap)));
       item.style.gridRowEnd = `span ${span}`;
     }
