@@ -1,9 +1,6 @@
 <script lang="ts">
   import { workspace } from "../demo-data";
-  import {
-    createProposals,
-    createAuditEvents,
-  } from "../demo-data";
+  import { createProposals, createAuditEvents } from "../demo-data";
 
   const {
     authors,
@@ -50,24 +47,24 @@
           ? "warning"
           : "neutral";
 
-  // ── Navigation state ──
-  let currentView: string = "overview";
-  let sidebarOpen = false;
+  const authorOf = (article: (typeof articles)[number]) =>
+    authors.find((author) => author.id === article.authorId);
 
+  // ── Navigation state ──
+  // El sidebar es propiedad de `strata-app-shell` (ruta persistente en
+  // escritorio, cajón accesible en móvil). Workspace solo controla la vista activa.
+  let currentView: string = "overview";
   const isView = (view: string) => currentView === view;
   const setView = (view: string) => {
     currentView = view;
-    if (sidebarOpen) sidebarOpen = false;
   };
 
   // ── Library filters ──
   let librarySearch = "";
   let libraryStatusFilter = "todos";
   let libraryCategoryFilter = "todos";
-
-  const libraryCategories = [
-    ...new Set(articles.map((a) => a.category)),
-  ].sort();
+  const libraryCategories = [...new Set(articles.map((a) => a.category))].sort();
+  const articleStatusOptions = ["todos", "Publicado", "En revisión", "Borrador"];
 
   const filteredArticles = articles.filter((article) => {
     const matchSearch =
@@ -83,13 +80,26 @@
     return matchSearch && matchStatus && matchCategory;
   });
 
-  const articleStatusOptions = ["todos", "Publicado", "En revisión", "Borrador"];
+  const onLibrarySearchChange = (event: CustomEvent<{ value: string }>) => {
+    librarySearch = event.detail.value;
+  };
+  const onLibraryStatusChange = (event: CustomEvent<{ value: string }>) => {
+    libraryStatusFilter = event.detail.value;
+  };
+  const onLibraryCategoryChange = (event: CustomEvent<{ value: string }>) => {
+    libraryCategoryFilter = event.detail.value;
+  };
+  const clearLibraryFilters = () => {
+    librarySearch = "";
+    libraryStatusFilter = "todos";
+    libraryCategoryFilter = "todos";
+  };
 
   // ── Assets filters ──
   let assetsSearch = "";
   let assetsTypeFilter = "todos";
-
   const assetTypes = [...new Set(assets.map((a) => a.type))].sort();
+  const assetTypeOptions = ["todos", ...assetTypes];
 
   const filteredAssets = assets.filter((asset) => {
     const matchSearch =
@@ -101,12 +111,20 @@
     return matchSearch && matchType;
   });
 
-  const assetTypeOptions = ["todos", ...assetTypes];
+  const onAssetsSearchChange = (event: CustomEvent<{ value: string }>) => {
+    assetsSearch = event.detail.value;
+  };
+  const onAssetsTypeChange = (event: CustomEvent<{ value: string }>) => {
+    assetsTypeFilter = event.detail.value;
+  };
+  const clearAssetsFilters = () => {
+    assetsSearch = "";
+    assetsTypeFilter = "todos";
+  };
 
   // ── Proposals filters ──
   let proposalsSearch = "";
   let proposalsStateFilter = "todos";
-
   const proposalStateOptions = [
     "todos",
     "Borrador",
@@ -122,15 +140,24 @@
       proposal.title.toLowerCase().includes(proposalsSearch.toLowerCase()) ||
       proposal.category.toLowerCase().includes(proposalsSearch.toLowerCase());
     const matchState =
-      proposalsStateFilter === "todos" ||
-      proposal.state === proposalsStateFilter;
+      proposalsStateFilter === "todos" || proposal.state === proposalsStateFilter;
     return matchSearch && matchState;
   });
+
+  const onProposalsSearchChange = (event: CustomEvent<{ value: string }>) => {
+    proposalsSearch = event.detail.value;
+  };
+  const onProposalsStateChange = (event: CustomEvent<{ value: string }>) => {
+    proposalsStateFilter = event.detail.value;
+  };
+  const clearProposalsFilters = () => {
+    proposalsSearch = "";
+    proposalsStateFilter = "todos";
+  };
 
   // ── Sources filters ──
   let sourcesSearch = "";
   let sourcesStatusFilter = "todos";
-
   const sourceStatusOptions = ["todos", "Confirmada", "Provisional", "Pendiente"];
 
   const filteredSources = sources.filter((source) => {
@@ -143,11 +170,21 @@
     return matchSearch && matchStatus;
   });
 
+  const onSourcesSearchChange = (event: CustomEvent<{ value: string }>) => {
+    sourcesSearch = event.detail.value;
+  };
+  const onSourcesStatusChange = (event: CustomEvent<{ value: string }>) => {
+    sourcesStatusFilter = event.detail.value;
+  };
+  const clearSourcesFilters = () => {
+    sourcesSearch = "";
+    sourcesStatusFilter = "todos";
+  };
+
   // ── Audit filters ──
   let auditSearch = "";
   let auditUserFilter = "todos";
   let auditActionFilter = "todos";
-
   const auditUsers = [...new Set(allAudit.map((a) => a.user))].sort();
   const auditActions = [...new Set(allAudit.map((a) => a.action))].sort();
 
@@ -164,759 +201,1196 @@
     return matchSearch && matchUser && matchAction;
   });
 
-  // ── Detail modals ──
+  const onAuditSearchChange = (event: CustomEvent<{ value: string }>) => {
+    auditSearch = event.detail.value;
+  };
+  const onAuditUserChange = (event: CustomEvent<{ value: string }>) => {
+    auditUserFilter = event.detail.value;
+  };
+  const onAuditActionChange = (event: CustomEvent<{ value: string }>) => {
+    auditActionFilter = event.detail.value;
+  };
+  const clearAuditFilters = () => {
+    auditSearch = "";
+    auditUserFilter = "todos";
+    auditActionFilter = "todos";
+  };
+
+  // ── Detail modal ──
+  // El contenido se.renderiza con marcado real (sin {@html}) para que los
+  // selectores CSS de detalle se usen efectivamente y no queden reglas muertas.
   let modalOpen = false;
   let modalTitle = "";
-  let modalContent = "";
+  let modalKind: "article" | "proposal" | "asset" | "source" | null = null;
+  let modalItem: any = null;
 
   function openArticleDetail(article: (typeof articles)[number]) {
     modalTitle = article.title;
-    modalContent = `
-      <div class="detail-panel">
-        <div class="detail-meta">
-          <span class="detail-label">Categoría</span>
-          <span class="detail-value">${article.category}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Autor</span>
-          <span class="detail-value">${featuredAuthor?.name ?? "—"}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Estado</span>
-          <strata-badge tone="${statusTone(article.status)}">${article.status}</strata-badge>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Lectura</span>
-          <span class="detail-value">${article.readingMinutes} min</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Palabras</span>
-          <span class="detail-value">${article.wordCount.toLocaleString("es-ES")}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Actualizado</span>
-          <span class="detail-value">${article.updatedAt}</span>
-        </div>
-        <div class="detail-summary">
-          <span class="detail-label">Resumen</span>
-          <p>${article.summary}</p>
-        </div>
-        ${article.sections.map((s) => `
-          <div class="detail-section">
-            <h4>${s.heading}</h4>
-            ${s.paragraphs.map((p) => `<p>${p}</p>`).join("")}
-          </div>
-        `).join("")}
-      </div>
-    `;
+    modalKind = "article";
+    modalItem = article;
     modalOpen = true;
   }
 
   function openProposalDetail(proposal: (typeof allProposals)[number]) {
     modalTitle = proposal.title;
-    modalContent = `
-      <div class="detail-panel">
-        <div class="detail-meta">
-          <span class="detail-label">Categoría</span>
-          <span class="detail-value">${proposal.category}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Autor</span>
-          <span class="detail-value">${proposal.author.name}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Estado</span>
-          <strata-badge tone="${proposalStateTone(proposal.state)}">${proposal.state}</strata-badge>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Prioridad</span>
-          <span class="detail-value">${proposal.priority}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Comentarios</span>
-          <span class="detail-value">${proposal.comments}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Enviado</span>
-          <span class="detail-value">${proposal.submittedAt}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Actualizado</span>
-          <span class="detail-value">${proposal.updatedAt}</span>
-        </div>
-        <div class="detail-summary">
-          <span class="detail-label">Resumen</span>
-          <p>${proposal.summary}</p>
-        </div>
-      </div>
-    `;
+    modalKind = "proposal";
+    modalItem = proposal;
     modalOpen = true;
   }
 
   function openAssetDetail(asset: (typeof assets)[number]) {
     const source = sources.find((s) => s.reference === asset.reference);
     modalTitle = asset.name;
-    modalContent = `
-      <div class="detail-panel">
-        <div class="detail-meta">
-          <span class="detail-label">Tipo</span>
-          <span class="detail-value">${asset.type}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Tamaño</span>
-          <span class="detail-value">${asset.size}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Referencia</span>
-          <span class="detail-value">${asset.reference}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Fuente</span>
-          <span class="detail-value">${source?.title ?? "—"}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Estado fuente</span>
-          ${source ? `<strata-badge tone="${statusTone(source.status)}">${source.status}</strata-badge>` : "<span>—</span>"}
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Actualizado</span>
-          <span class="detail-value">${asset.updatedAt}</span>
-        </div>
-      </div>
-    `;
+    modalKind = "asset";
+    modalItem = { asset, source };
     modalOpen = true;
   }
 
   function openSourceDetail(source: (typeof sources)[number]) {
     const relatedAssets = assets.filter((a) => a.reference === source.reference);
-    const relatedArticles = articles.filter((a) => {
-      // Articles don't have a direct source reference in the demo data model,
-      // so we show sources that are conceptually related by kind
-      return true;
-    }).slice(0, 2);
     modalTitle = source.title;
-    modalContent = `
-      <div class="detail-panel">
-        <div class="detail-meta">
-          <span class="detail-label">Tipo</span>
-          <span class="detail-value">${source.kind}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Referencia</span>
-          <span class="detail-value">${source.reference}</span>
-        </div>
-        <div class="detail-meta">
-          <span class="detail-label">Estado</span>
-          <strata-badge tone="${statusTone(source.status)}">${source.status}</strata-badge>
-        </div>
-        <div class="detail-summary">
-          <span class="detail-label">Extracto</span>
-          <p>${source.excerpt}</p>
-        </div>
-        <div class="detail-section">
-          <span class="detail-label">Activos relacionados</span>
-          ${relatedAssets.length > 0
-            ? relatedAssets.map((a) => `<div class='related-item'>▤ ${a.name} (${a.type}, ${a.size})</div>`).join("")
-            : "<span class='related-none'>Ningún activo adjunto</span>"}
-        </div>
-      </div>
-    `;
+    modalKind = "source";
+    modalItem = { source, relatedAssets };
     modalOpen = true;
+  }
+
+  function closeModal() {
+    modalOpen = false;
+    modalKind = null;
+    modalItem = null;
   }
 </script>
 
-<div class="workspace-demo">
-  <strata-app-shell collapsible="auto" label="Navegación principal">
-    <div slot="header" class="workspace-topbar">
-      <a class="workspace-brand" href="#workspace-overview" onclick={(e: MouseEvent) => { e.preventDefault(); setView("overview"); }} aria-label="MamayaWiki, inicio">
-        <span class="brand-mark">M</span>
-        <span class="brand-copy"><strong>MamayaWiki</strong><small>Base de conocimiento</small></span>
-      </a>
-      <div class="workspace-top-actions">
-        <strata-search-field placeholder="Buscar artículos, fuentes y activos" label="Búsqueda global"></strata-search-field>
-        <strata-button variant="text" size="small" label="Ayuda"></strata-button>
-      </div>
-    </div>
-
-    <div
-      slot="sidebar"
-      class={`workspace-nav ${sidebarOpen ? "open" : ""}`}
+<strata-app-shell collapsible="auto" label="Navegación principal">
+  <div slot="header" class="workspace-topbar">
+    <a
+      class="workspace-brand"
+      href="#workspace-overview"
+      onclick={(e: MouseEvent) => {
+        e.preventDefault();
+        setView("overview");
+      }}
+      aria-label="MamayaWiki, inicio"
     >
-      <strata-menu variant="plain" label="Secciones del espacio de trabajo">
-        <span class="nav-caption">ESPACIO DE TRABAJO</span>
-        <strata-menu-item
-          href="#workspace-overview"
-          selected={isView("overview")}
-          onclick={(e: MouseEvent) => { e.preventDefault(); setView("overview"); }}
-        >
-          Resumen
-        </strata-menu-item>
-        <strata-menu-item
-          href="#workspace-library"
-          selected={isView("library")}
-          onclick={(e: MouseEvent) => { e.preventDefault(); setView("library"); }}
-        >
-          Base de conocimiento
-        </strata-menu-item>
-        <strata-menu-item
-          href="#workspace-review"
-          selected={isView("proposals")}
-          onclick={(e: MouseEvent) => { e.preventDefault(); setView("proposals"); }}
-        >
-          Propuestas
-          <span class="nav-count">{totalProposals}</span>
-        </strata-menu-item>
-        <strata-menu-item
-          href="#workspace-assets"
-          selected={isView("assets")}
-          onclick={(e: MouseEvent) => { e.preventDefault(); setView("assets"); }}
-        >
-          Biblioteca de activos
-        </strata-menu-item>
-        <strata-menu-item
-          href="#workspace-sources"
-          selected={isView("sources")}
-          onclick={(e: MouseEvent) => { e.preventDefault(); setView("sources"); }}
-        >
-          Fuentes y procedencia
-        </strata-menu-item>
-        <span class="nav-caption nav-spaced">ADMINISTRACIÓN</span>
-        <strata-menu-item
-          href="#workspace-activity"
-          selected={isView("audit")}
-          onclick={(e: MouseEvent) => { e.preventDefault(); setView("audit"); }}
-        >
-          Auditoría
-        </strata-menu-item>
-        <strata-menu-item
-          href="#workspace-settings"
-          selected={isView("settings")}
-          onclick={(e: MouseEvent) => { e.preventDefault(); setView("settings"); }}
-        >
-          Configuración
-        </strata-menu-item>
-      </strata-menu>
-      <div class="workspace-profile">
-        <strata-avatar label={authors[0].name} initials={authors[0].initials} size="medium"></strata-avatar>
-        <span class="profile-copy"><strong>{authors[0].name}</strong><small>{authors[0].role}</small></span>
-      </div>
+      <span class="brand-mark">M</span>
+      <span class="brand-copy">
+        <strong>MamayaWiki</strong>
+        <small>Base de conocimiento</small>
+      </span>
+    </a>
+    <div class="workspace-top-actions">
+      <strata-search-field
+        label="Búsqueda global"
+        placeholder="Buscar artículos, fuentes y activos"
+      ></strata-search-field>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <strata-button
+        variant="text"
+        size="small"
+        label="Ayuda"
+        onclick={() => {
+          /* acción de ayuda del espacio */;
+        }}
+      ></strata-button>
     </div>
+  </div>
 
-    <main class="workspace-content">
-      {#if currentView === "overview"}
-        <section id="workspace-overview" class="workspace-panel overview-section" aria-labelledby="overview-heading">
-          <header class="workspace-heading" id="overview-heading">
-            <div>
-              <span class="eyebrow">ESPACIO DE TRABAJO / RESUMEN</span>
-              <h1>Centro de conocimiento</h1>
-              <p>Actividad editorial, documentación y fuentes de referencia en un solo espacio.</p>
-            </div>
-            <div class="heading-actions">
-              <strata-badge tone="success">Espacio activo</strata-badge>
-              <strata-button variant="filled" size="medium" label="Nuevo artículo" icon="carbon:add" onclick={() => setView("library")}></strata-button>
-            </div>
-          </header>
+  <div slot="sidebar" class="workspace-nav">
+    <strata-menu variant="plain" label="Secciones del espacio de trabajo">
+      <span class="nav-caption">ESPACIO DE TRABAJO</span>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <strata-menu-item
+        data-drawer-close
+        href="#workspace-overview"
+        selected={isView("overview")}
+        onclick={(e: MouseEvent) => { e.preventDefault(); setView("overview"); }}
+      >
+        Resumen
+      </strata-menu-item>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <strata-menu-item
+        data-drawer-close
+        href="#workspace-library"
+        selected={isView("library")}
+        onclick={(e: MouseEvent) => { e.preventDefault(); setView("library"); }}
+      >
+        Base de conocimiento
+      </strata-menu-item>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <strata-menu-item
+        data-drawer-close
+        href="#workspace-review"
+        selected={isView("proposals")}
+        onclick={(e: MouseEvent) => { e.preventDefault(); setView("proposals"); }}
+      >
+        Propuestas
+        <span class="nav-count">{totalProposals}</span>
+      </strata-menu-item>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <strata-menu-item
+        data-drawer-close
+        href="#workspace-assets"
+        selected={isView("assets")}
+        onclick={(e: MouseEvent) => { e.preventDefault(); setView("assets"); }}
+      >
+        Biblioteca de activos
+      </strata-menu-item>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <strata-menu-item
+        data-drawer-close
+        href="#workspace-sources"
+        selected={isView("sources")}
+        onclick={(e: MouseEvent) => { e.preventDefault(); setView("sources"); }}
+      >
+        Fuentes y procedencia
+      </strata-menu-item>
+      <span class="nav-caption nav-spaced">ADMINISTRACIÓN</span>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <strata-menu-item
+        data-drawer-close
+        href="#workspace-activity"
+        selected={isView("audit")}
+        onclick={(e: MouseEvent) => { e.preventDefault(); setView("audit"); }}
+      >
+        Auditoría
+      </strata-menu-item>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <strata-menu-item
+        data-drawer-close
+        href="#workspace-settings"
+        selected={isView("settings")}
+        onclick={(e: MouseEvent) => { e.preventDefault(); setView("settings"); }}
+      >
+        Configuración
+      </strata-menu-item>
+    </strata-menu>
+    <div class="workspace-profile">
+      <strata-avatar
+        label={authors[0].name}
+        initials={authors[0].initials}
+        size="medium"
+      ></strata-avatar>
+      <span class="profile-copy">
+        <strong>{authors[0].name}</strong>
+        <small>{authors[0].role}</small>
+      </span>
+    </div>
+  </div>
 
-          <section class="workspace-metrics" aria-label="Indicadores del espacio">
-            <article class="metric-card">
-              <div class="metric-head">
-                <span class="metric-label">ARTÍCULOS PUBLICADOS</span>
+  <main class="workspace-content">
+    {#if currentView === "overview"}
+      <section id="workspace-overview" class="workspace-panel overview-section" aria-labelledby="overview-heading">
+        <header class="workspace-heading" id="overview-heading">
+          <div>
+            <span class="eyebrow">ESPACIO DE TRABAJO / RESUMEN</span>
+            <h1>Centro de conocimiento</h1>
+            <p>
+              Actividad editorial, documentación y fuentes de referencia en un solo espacio.
+            </p>
+          </div>
+          <div class="heading-actions">
+            <strata-badge tone="success">Espacio activo</strata-badge>
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <strata-button
+              variant="filled"
+              size="medium"
+              label="Nuevo artículo"
+              icon="carbon:add"
+              onclick={(e: MouseEvent) => { e.preventDefault(); setView("library"); }}
+            ></strata-button>
+          </div>
+        </header>
+
+        <section class="workspace-metrics" aria-label="Indicadores del espacio">
+          <article class="metric-card" aria-label="Artículos publicados">
+            <span class="metric-label">ARTÍCULOS PUBLICADOS</span>
+            <span class="metric-value">{publishedCount}</span>
+            <div class="metric-foot">
+              <strata-badge tone="success">+8</strata-badge>
+              <span class="metric-description">este mes</span>
+            </div>
+          </article>
+          <article class="metric-card" aria-label="En revisión">
+            <span class="metric-label">EN REVISIÓN</span>
+            <span class="metric-value">{pending}</span>
+            <div class="metric-foot">
+              <strata-badge tone="warning">Atención</strata-badge>
+              <span class="metric-description">requieren validación editorial</span>
+            </div>
+          </article>
+          <article class="metric-card" aria-label="Fuentes verificadas">
+            <span class="metric-label">FUENTES VERIFICADAS</span>
+            <span class="metric-value">{verifiedSources}</span>
+            <div class="metric-foot">
+              <strata-badge tone="success">Trazables</strata-badge>
+              <span class="metric-description">procedencia documentada</span>
+            </div>
+          </article>
+          <article class="metric-card" aria-label="Propuestas">
+            <span class="metric-label">PROPUESTAS</span>
+            <span class="metric-value">{totalProposals}</span>
+            <div class="metric-foot">
+              <strata-badge tone="success">{approvedProposals}</strata-badge>
+              <span class="metric-description">aprobadas</span>
+            </div>
+          </article>
+        </section>
+
+        <div class="workspace-primary-grid">
+          <section class="workspace-panel featured-panel" aria-labelledby="featured-heading">
+            <div class="section-kicker">LECTURA RECOMENDADA</div>
+            <div class="featured-topline">
+              <strata-badge tone="success">Publicado</strata-badge>
+              <span class="mono-meta">{featured.category}</span>
+            </div>
+            <h2 id="featured-heading">{featured.title}</h2>
+            <p class="featured-summary">{featured.summary}</p>
+            <div class="featured-footer">
+              <div class="author-line">
+                <strata-avatar
+                  label={featuredAuthor?.name ?? "Autor"}
+                  initials={featuredAuthor?.initials ?? "AU"}
+                  size="small"
+                ></strata-avatar>
+                <span>{featuredAuthor?.name}</span>
+                <span class="meta-divider">·</span>
+                <span>{featured.readingMinutes} min de lectura</span>
               </div>
-              <div class="metric-value">{publishedCount}</div>
-              <div class="metric-foot"><strata-badge tone="success">+8</strata-badge><span>este mes</span></div>
-            </article>
-            <article class="metric-card">
-              <div class="metric-head">
-                <span class="metric-label">EN REVISIÓN</span>
-              </div>
-              <div class="metric-value">{pending}</div>
-              <div class="metric-foot"><strata-badge tone="warning">Atención</strata-badge><span>requieren validación editorial</span></div>
-            </article>
-            <article class="metric-card">
-              <div class="metric-head">
-                <span class="metric-label">FUENTES VERIFICADAS</span>
-              </div>
-              <div class="metric-value">{verifiedSources}</div>
-              <div class="metric-foot"><strata-badge tone="success">Trazables</strata-badge><span>procedencia documentada</span></div>
-            </article>
-            <article class="metric-card">
-              <div class="metric-head">
-                <span class="metric-label">PROPUESTAS</span>
-              </div>
-              <div class="metric-value">{totalProposals}</div>
-              <div class="metric-foot"><strata-badge tone="success">{approvedProposals}</strata-badge><span>aprobadas</span></div>
-            </article>
+              <!-- svelte-ignore a11y_click_events_have_key_events -->
+              <!-- svelte-ignore a11y_no_static_element_interactions -->
+              <strata-button
+                variant="outlined"
+                size="small"
+                label="Leer artículo"
+                onclick={() => openArticleDetail(featured)}
+              ></strata-button>
+            </div>
           </section>
 
-          <div class="workspace-primary-grid">
-            <section class="workspace-panel featured-panel" aria-labelledby="featured-heading">
-              <div class="section-kicker">LECTURA RECOMENDADA</div>
-              <div class="featured-topline">
-                <strata-badge tone="success">Publicado</strata-badge>
-                <span class="mono-meta">{featured.category}</span>
-              </div>
-              <h2 id="featured-heading">{featured.title}</h2>
-              <p class="featured-summary">{featured.summary}</p>
-              <div class="featured-footer">
-                <div class="author-line">
-                  <strata-avatar label={featuredAuthor?.name ?? "Autor"} initials={featuredAuthor?.initials ?? "AU"} size="small"></strata-avatar>
-                  <span>{featuredAuthor?.name}</span>
-                  <span class="meta-divider">·</span>
-                  <span>{featured.readingMinutes} min de lectura</span>
-                </div>
-                <strata-button variant="outlined" size="small" label="Leer artículo" onclick={() => openArticleDetail(featured)}></strata-button>
-              </div>
-            </section>
-
-            <section class="workspace-panel review-panel" aria-labelledby="review-heading">
-              <div class="panel-title-row">
-                <div><span class="section-kicker">PENDIENTE DE ATENCIÓN</span><h2 id="review-heading">Cola de revisión</h2></div>
-                <strata-badge tone="warning">{pending}</strata-badge>
-              </div>
-              {#each reviewQueue.slice(0, 3) as item}
-                <article class="review-item">
-                  <div class="review-item-top"><strata-badge tone={item.state === "Pendiente de revisión" ? "warning" : "info"}>{item.state}</strata-badge><span class="mono-meta">{item.comments} comentarios</span></div>
-                  <h3>{item.article.title}</h3>
-                  <p>{item.submittedBy.name} <span>·</span> {item.submittedAt}</p>
-                </article>
-              {/each}
-              <a class="text-link" href="#workspace-review" onclick={(e: MouseEvent) => { e.preventDefault(); setView("proposals"); }}>Ver cola completa <span aria-hidden="true">→</span></a>
-            </section>
-          </div>
-
-          <section class="workspace-panel content-panel" aria-labelledby="library-heading">
+          <section class="workspace-panel review-panel" aria-labelledby="review-heading">
             <div class="panel-title-row">
-              <div><span class="section-kicker">CONTENIDO EDITORIAL</span><h2 id="library-heading">Base de conocimiento</h2><p class="section-description">Artículos recientes y su estado de publicación.</p></div>
-              <strata-button variant="text" size="small" label="Explorar artículos" onclick={() => setView("library")}></strata-button>
-            </div>
-            <div class="article-list">
-              {#each articles.slice(0, 4) as article}
-                <article class="article-row">
-                  <div class="article-index">{String(articles.indexOf(article) + 1).padStart(2, "0")}</div>
-                  <div class="article-main"><h3>{article.title}</h3><p>{article.category} <span>·</span> {article.wordCount.toLocaleString("es-ES")} palabras</p></div>
-                  <strata-badge tone={statusTone(article.status)}>{article.status}</strata-badge>
-                  <span class="article-date">{article.updatedAt}</span>
-                </article>
-              {/each}
-            </div>
-          </section>
-
-          <div class="workspace-secondary-grid">
-            <section class="workspace-panel" aria-labelledby="sources-heading">
-              <div class="panel-title-row"><div><span class="section-kicker">DOCUMENTACIÓN</span><h2 id="sources-heading">Fuentes y procedencia</h2></div><span class="mono-meta">{sources.length} FUENTES</span></div>
-              <div class="compact-list">
-                {#each sources.slice(0, 3) as source}
-                  <article class="compact-row">
-                    <span class="resource-mark">↗</span>
-                    <div><h3>{source.title}</h3><p>{source.kind} <span>·</span> {source.reference}</p></div>
-                    <strata-badge tone={statusTone(source.status)}>{source.status}</strata-badge>
-                  </article>
-                {/each}
+              <div>
+                <span class="section-kicker">PENDIENTE DE ATENCIÓN</span>
+                <h2 id="review-heading">Cola de revisión</h2>
               </div>
-              <a class="text-link" href="#workspace-sources" onclick={(e: MouseEvent) => { e.preventDefault(); setView("sources"); }}>Ver todas las fuentes <span aria-hidden="true">→</span></a>
-            </section>
-
-            <section class="workspace-panel" aria-labelledby="assets-heading">
-              <div class="panel-title-row"><div><span class="section-kicker">RECURSOS DEL ESPACIO</span><h2 id="assets-heading">Biblioteca de activos</h2></div><span class="mono-meta">{assets.length} ACTIVOS</span></div>
-              <div class="compact-list">
-                {#each assets.slice(0, 3) as asset}
-                  <article class="compact-row">
-                    <span class="resource-mark">▤</span>
-                    <div><h3>{asset.name}</h3><p>{asset.type} <span>·</span> {asset.size}</p></div>
-                    <span class="asset-date">{asset.updatedAt}</span>
-                  </article>
-                {/each}
-              </div>
-              <a class="text-link" href="#workspace-assets" onclick={(e: MouseEvent) => { e.preventDefault(); setView("assets"); }}>Ver todos los activos <span aria-hidden="true">→</span></a>
-            </section>
-          </div>
-
-          <section class="workspace-panel activity-panel" aria-labelledby="activity-heading">
-            <div class="panel-title-row"><div><span class="section-kicker">TRAZABILIDAD</span><h2 id="activity-heading">Actividad reciente</h2><p class="section-description">Cambios y acciones registrados en el espacio de conocimiento.</p></div><strata-button variant="text" size="small" label="Ver auditoría" onclick={() => setView("audit")}></strata-button></div>
-            <ol class="activity-list">
-              {#each recentActivity as activity, index}
-                <li class="activity-item">
-                  <span class="activity-marker" aria-hidden="true"></span>
-                  <span class="activity-copy">{activity}</span>
-                  <time class="mono-meta">HACE {index + 1} H</time>
-                </li>
-              {/each}
-            </ol>
-          </section>
-
-          <footer class="workspace-footer">
-            <p class="synthetic-note">Demostración con datos sintéticos deterministas. No representa registros operativos reales.</p>
-            <span class="mono-meta">MAMAYAWIKI · KNOWLEDGE WORKSPACE</span>
-          </footer>
-        </section>
-      {:else if currentView === "library"}
-        <section id="workspace-library" class="workspace-panel library-section" aria-labelledby="library-heading">
-          <header class="library-header" id="library-heading">
-            <div>
-              <span class="eyebrow">ESPACIO DE TRABAJO / BASE DE CONOCIMIENTO</span>
-              <h1>Artículos</h1>
-              <p>Consulta y administra los artículos del espacio de conocimiento.</p>
+              <strata-badge tone="warning">{pending}</strata-badge>
             </div>
-            <div class="library-actions">
-              <strata-button variant="outlined" size="small" label="Volver al resumen" onclick={() => setView("overview")}></strata-button>
-              <strata-button variant="filled" size="medium" label="Nuevo artículo" icon="carbon:add"></strata-button>
-            </div>
-          </header>
-
-          <div class="library-toolbar">
-            <strata-search-field
-              label="Buscar artículos"
-              placeholder="Título, categoría…"
-            ></strata-search-field>
-            <strata-select
-              label="Estado"
-              options={articleStatusOptions}
-            ></strata-select>
-            <strata-select
-              label="Categoría"
-              options={["todos", ...libraryCategories]}
-            ></strata-select>
-          </div>
-
-          <div class="article-list">
-            {#if filteredArticles.length === 0}
-              <strata-empty-state variant="compact">
-                <h3 slot="title">No se encontraron artículos</h3>
-                <p>Prueba ajustar los filtros de búsqueda o estado.</p>
-                <strata-button slot="actions" variant="outlined" size="small" label="Limpiar filtros" onclick={() => { librarySearch = ""; libraryStatusFilter = "todos"; libraryCategoryFilter = "todos"; }}></strata-button>
-              </strata-empty-state>
-            {:else}
-              {#each filteredArticles as article}
-                <article class="article-row" onclick={() => openArticleDetail(article)}>
-                  <div class="article-index">{String(articles.indexOf(article) + 1).padStart(2, "0")}</div>
-                  <div class="article-main"><h3>{article.title}</h3><p>{article.category} <span>·</span> {article.wordCount.toLocaleString("es-ES")} palabras</p></div>
-                  <strata-badge tone={statusTone(article.status)}>{article.status}</strata-badge>
-                  <span class="article-date">{article.updatedAt}</span>
-                </article>
-              {/each}
-            {/if}
-          </div>
-        </section>
-      {:else if currentView === "proposals"}
-        <section id="workspace-review" class="workspace-panel proposals-section" aria-labelledby="proposals-heading">
-          <header class="library-header" id="proposals-heading">
-            <div>
-              <span class="eyebrow">ESPACIO DE TRABAJO / PROPUESTAS</span>
-              <h1>Cola de propuestas</h1>
-              <p>Gestiona las propuestas editoriales pendientes de atención.</p>
-            </div>
-            <div class="library-actions">
-              <strata-button variant="outlined" size="small" label="Volver al resumen" onclick={() => setView("overview")}></strata-button>
-            </div>
-          </header>
-
-          <div class="library-toolbar">
-            <strata-search-field
-              label="Buscar propuestas"
-              placeholder="Título, categoría…"
-            ></strata-search-field>
-            <strata-select
-              label="Estado"
-              options={proposalStateOptions}
-            ></strata-select>
-          </div>
-
-          <div class="article-list">
-            {#if filteredProposals.length === 0}
-              <strata-empty-state variant="compact">
-                <h3 slot="title">No hay propuestas</h3>
-                <p>No se encontraron propuestas con los filtros aplicados.</p>
-                <strata-button slot="actions" variant="outlined" size="small" label="Limpiar filtros" onclick={() => { proposalsSearch = ""; proposalsStateFilter = "todos"; }}></strata-button>
-              </strata-empty-state>
-            {:else}
-              {#each filteredProposals as proposal}
-                <article class="article-row" onclick={() => openProposalDetail(proposal)}>
-                  <div class="article-index">{String(allProposals.indexOf(proposal) + 1).padStart(2, "0")}</div>
-                  <div class="article-main"><h3>{proposal.title}</h3><p>{proposal.category} <span>·</span> {proposal.comments} comentarios</p></div>
-                  <strata-badge tone={proposalStateTone(proposal.state)}>{proposal.state}</strata-badge>
-                  <span class="article-date">{proposal.updatedAt}</span>
-                </article>
-              {/each}
-            {/if}
-          </div>
-        </section>
-      {:else if currentView === "assets"}
-        <section id="workspace-assets" class="workspace-panel assets-section" aria-labelledby="assets-heading">
-          <header class="library-header" id="assets-heading">
-            <div>
-              <span class="eyebrow">ESPACIO DE TRABAJO / BIBLIOTECA DE ACTIVOS</span>
-              <h1>Activos</h1>
-              <p>Consulta los recursos del espacio de conocimiento.</p>
-            </div>
-            <div class="library-actions">
-              <strata-button variant="outlined" size="small" label="Volver al resumen" onclick={() => setView("overview")}></strata-button>
-            </div>
-          </header>
-
-          <div class="library-toolbar">
-            <strata-search-field
-              label="Buscar activos"
-              placeholder="Nombre, tipo…"
-            ></strata-search-field>
-            <strata-select
-              label="Tipo"
-              options={assetTypeOptions}
-            ></strata-select>
-          </div>
-
-          <div class="article-list">
-            {#if filteredAssets.length === 0}
-              <strata-empty-state variant="compact">
-                <h3 slot="title">No se encontraron activos</h3>
-                <p>Prueba ajustar los filtros de búsqueda o tipo.</p>
-                <strata-button slot="actions" variant="outlined" size="small" label="Limpiar filtros" onclick={() => { assetsSearch = ""; assetsTypeFilter = "todos"; }}></strata-button>
-              </strata-empty-state>
-            {:else}
-              {#each filteredAssets as asset}
-                <article class="article-row" onclick={() => openAssetDetail(asset)}>
-                  <div class="article-index">{String(assets.indexOf(asset) + 1).padStart(2, "0")}</div>
-                  <div class="article-main"><h3>{asset.name}</h3><p>{asset.type} <span>·</span> {asset.size}</p></div>
-                  <span class="resource-mark">▤</span>
-                  <span class="article-date">{asset.updatedAt}</span>
-                </article>
-              {/each}
-            {/if}
-          </div>
-        </section>
-      {:else if currentView === "sources"}
-        <section id="workspace-sources" class="workspace-panel sources-section" aria-labelledby="sources-heading">
-          <header class="library-header" id="sources-heading">
-            <div>
-              <span class="eyebrow">ESPACIO DE TRABAJO / FUENTES Y PROCEDENCIA</span>
-              <h1>Fuentes documentales</h1>
-              <p>Administra las fuentes y su trazabilidad.</p>
-            </div>
-            <div class="library-actions">
-              <strata-button variant="outlined" size="small" label="Volver al resumen" onclick={() => setView("overview")}></strata-button>
-            </div>
-          </header>
-
-          <div class="library-toolbar">
-            <strata-search-field
-              label="Buscar fuentes"
-              placeholder="Título, tipo…"
-            ></strata-search-field>
-            <strata-select
-              label="Estado"
-              options={sourceStatusOptions}
-            ></strata-select>
-          </div>
-
-          <div class="article-list">
-            {#if filteredSources.length === 0}
-              <strata-empty-state variant="compact">
-                <h3 slot="title">No se encontraron fuentes</h3>
-                <p>Prueba ajustar los filtros de búsqueda o estado.</p>
-                <strata-button slot="actions" variant="outlined" size="small" label="Limpiar filtros" onclick={() => { sourcesSearch = ""; sourcesStatusFilter = "todos"; }}></strata-button>
-              </strata-empty-state>
-            {:else}
-              {#each filteredSources as source}
-                <article class="article-row" onclick={() => openSourceDetail(source)}>
-                  <div class="article-index">{String(sources.indexOf(source) + 1).padStart(2, "0")}</div>
-                  <div class="article-main"><h3>{source.title}</h3><p>{source.kind} <span>·</span> {source.reference}</p></div>
-                  <strata-badge tone={statusTone(source.status)}>{source.status}</strata-badge>
-                  <span class="article-date">{source.reference}</span>
-                </article>
-              {/each}
-            {/if}
-          </div>
-        </section>
-      {:else if currentView === "audit"}
-        <section id="workspace-activity" class="workspace-panel audit-section" aria-labelledby="audit-heading">
-          <header class="library-header" id="audit-heading">
-            <div>
-              <span class="eyebrow">ESPACIO DE TRABAJO / AUDITORÍA</span>
-              <h1>Registro de actividad</h1>
-              <p>Consulta los acontecimientos registrados en el espacio.</p>
-            </div>
-            <div class="library-actions">
-              <strata-button variant="outlined" size="small" label="Volver al resumen" onclick={() => setView("overview")}></strata-button>
-            </div>
-          </header>
-
-          <div class="library-toolbar">
-            <strata-search-field
-              label="Buscar actividad"
-              placeholder="Usuario, acción, elemento…"
-            ></strata-search-field>
-            <strata-select
-              label="Usuario"
-              options={["todos", ...auditUsers]}
-            ></strata-select>
-            <strata-select
-              label="Acción"
-              options={["todos", ...auditActions]}
-            ></strata-select>
-          </div>
-
-          <div class="audit-list">
-            {#if filteredAudit.length === 0}
-              <strata-empty-state variant="compact">
-                <h3 slot="title">Sin actividad registrada</h3>
-                <p>No se encontraron eventos con los filtros aplicados.</p>
-                <strata-button slot="actions" variant="outlined" size="small" label="Limpiar filtros" onclick={() => { auditSearch = ""; auditUserFilter = "todos"; auditActionFilter = "todos"; }}></strata-button>
-              </strata-empty-state>
-            {:else}
-              <table class="audit-table">
-                <thead>
-                  <tr>
-                    <th>Usuario</th>
-                    <th>Acción</th>
-                    <th>Elemento</th>
-                    <th>Tipo</th>
-                    <th>Fecha</th>
-                    <th>Hora</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {#each filteredAudit as event}
-                    <tr>
-                      <td>{event.user}</td>
-                      <td>{event.action}</td>
-                      <td>{event.element}</td>
-                      <td>{event.elementType}</td>
-                      <td>{event.date}</td>
-                      <td>{event.time}</td>
-                    </tr>
-                  {/each}
-                </tbody>
-              </table>
-            {/if}
-          </div>
-        </section>
-      {:else if currentView === "settings"}
-        <section id="workspace-settings" class="workspace-panel settings-section" aria-labelledby="settings-heading">
-          <header class="library-header" id="settings-heading">
-            <div>
-              <span class="eyebrow">ESPACIO DE TRABAJO / CONFIGURACIÓN</span>
-              <h1>Preferencias del espacio</h1>
-              <p>Administra la configuración general del espacio de conocimiento.</p>
-            </div>
-            <div class="library-actions">
-              <strata-button variant="outlined" size="small" label="Volver al resumen" onclick={() => setView("overview")}></strata-button>
-            </div>
-          </header>
-
-          <div class="settings-grid">
-            <section class="settings-card">
-              <h3>Información general</h3>
-              <p class="settings-description">Nombre y descripción del espacio de trabajo.</p>
-              <div class="settings-field">
-                <strata-text-field
-                  label="Nombre del espacio"
-                  value="MamayaWiki · Knowledge Workspace"
-                  readonly
-                ></strata-text-field>
-              </div>
-              <div class="settings-field">
-                <strata-textarea
-                  label="Descripción"
-                  value="Espacio editorial para la gestión de conocimiento, documentación y fuentes de referencia."
-                  readonly
-                  rows="3"
-                ></strata-textarea>
-              </div>
-            </section>
-
-            <section class="settings-card">
-              <h3>Preferencias editoriales</h3>
-              <p class="settings-description">Configura el flujo de revisión y publicación.</p>
-              <div class="settings-field">
-                <strata-select
-                  label="Estado predeterminado de nuevos artículos"
-                  options={["Borrador", "En revisión"]}
-                ></strata-select>
-              </div>
-              <div class="settings-field">
-                <strata-checkbox
-                  checked
-                  label="Habilitar revisión obligatoria"
-                ></strata-checkbox>
-              </div>
-              <div class="settings-field">
-                <strata-select
-                  label="Umbral de comentarios para revisión"
-                  options={["3", "5", "10"]}
-                ></strata-select>
-              </div>
-            </section>
-
-            <section class="settings-card">
-              <h3>Preferencias de visualización</h3>
-              <p class="settings-description">Ajusta cómo se presenta la información en el espacio.</p>
-              <div class="settings-field">
-                <strata-select label="Tema" options={["Claro", "Oscuro", "Sistema"]}></strata-select>
-              </div>
-              <div class="settings-field">
-                <strata-select label="Densidad de contenido" options={["Cómoda", "Compacta"]}></strata-select>
-              </div>
-              <div class="settings-field">
-                <strata-checkbox
-                  checked
-                  label="Activar fechas relativas"
-                ></strata-checkbox>
-              </div>
-            </section>
-
-            <section class="settings-card">
-              <h3>Miembros y permisos</h3>
-              <p class="settings-description">Gestiona el acceso al espacio de trabajo.</p>
-              <div class="settings-field">
-                <span class="settings-label">Miembros actuales</span>
-                <div class="settings-member-list">
-                  {#each authors as author}
-                    <div class="settings-member">
-                      <strata-avatar label={author.name} initials={author.initials} size="small"></strata-avatar>
-                      <span>{author.name}</span>
-                      <span class="settings-member-role">{author.role}</span>
-                    </div>
-                  {/each}
+            {#each reviewQueue.slice(0, 3) as item}
+              <article class="review-item">
+                <div class="review-item-top">
+                  <strata-badge
+                    tone={item.state === "Pendiente de revisión" ? "warning" : "info"}
+                  >
+                    {item.state}
+                  </strata-badge>
+                  <span class="mono-meta">{item.comments} comentarios</span>
                 </div>
-              </div>
-            </section>
-          </div>
+                <h3>{item.article.title}</h3>
+                <p>
+                  {item.submittedBy.name} <span>·</span> {item.submittedAt}
+                </p>
+              </article>
+            {/each}
+            <a
+              class="text-link"
+              href="#workspace-review"
+              onclick={(e: MouseEvent) => {
+                e.preventDefault();
+                setView("proposals");
+              }}
+              >Ver cola completa <span aria-hidden="true">→</span></a
+            >
+          </section>
+        </div>
 
-          <div class="settings-actions">
-            <strata-button variant="outlined" size="medium" label="Restablecer valores predeterminados"></strata-button>
-            <strata-button variant="filled" size="medium" label="Guardar cambios"></strata-button>
+        <section class="workspace-panel content-panel" aria-labelledby="library-heading">
+          <div class="panel-title-row">
+            <div>
+              <span class="section-kicker">CONTENIDO EDITORIAL</span>
+              <h2 id="library-heading">Base de conocimiento</h2>
+              <p class="section-description">
+                Artículos recientes y su estado de publicación.
+              </p>
+            </div>
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <strata-button
+              variant="text"
+              size="small"
+              label="Explorar artículos"
+              onclick={(e: MouseEvent) => { e.preventDefault(); setView("library"); }}
+            ></strata-button>
+          </div>
+          <div class="article-list">
+            {#each articles.slice(0, 4) as article}
+              <article class="article-row">
+                <div class="article-index">
+                  {String(articles.indexOf(article) + 1).padStart(2, "0")}
+                </div>
+                <div class="article-main">
+                  <h3>{article.title}</h3>
+                  <p>
+                    {article.category} <span>·</span>
+                    {article.wordCount.toLocaleString("es-ES")} palabras
+                  </p>
+                </div>
+                <strata-badge tone={statusTone(article.status)}>
+                  {article.status}
+                </strata-badge>
+                <span class="article-date">{article.updatedAt}</span>
+                <!-- svelte-ignore a11y_click_events_have_key_events -->
+                <!-- svelte-ignore a11y_no_static_element_interactions -->
+                <strata-button
+                  variant="text"
+                  size="small"
+                  label={`Ver detalle de ${article.title}`}
+                  onclick={() => openArticleDetail(article)}
+                >
+                  Ver detalle
+                </strata-button>
+              </article>
+            {/each}
           </div>
         </section>
-      {/if}
 
-      <footer class="workspace-footer">
-        <p class="synthetic-note">Demostración con datos sintéticos deterministas. No representa registros operativos reales.</p>
-        <span class="mono-meta">MAMAYAWIKI · KNOWLEDGE WORKSPACE</span>
-      </footer>
-    </main>
+        <div class="workspace-secondary-grid">
+          <section class="workspace-panel" aria-labelledby="sources-heading">
+            <div class="panel-title-row">
+              <div>
+                <span class="section-kicker">DOCUMENTACIÓN</span>
+                <h2 id="sources-heading">Fuentes y procedencia</h2>
+              </div>
+              <span class="mono-meta">{sources.length} FUENTES</span>
+            </div>
+            <div class="compact-list">
+              {#each sources.slice(0, 3) as source}
+                <article class="compact-row">
+                  <span class="resource-mark">↗</span>
+                  <div>
+                    <h3>{source.title}</h3>
+                    <p>
+                      {source.kind} <span>·</span> {source.reference}
+                    </p>
+                  </div>
+                  <strata-badge tone={statusTone(source.status)}>
+                    {source.status}
+                  </strata-badge>
+                </article>
+              {/each}
+            </div>
+            <a
+              class="text-link"
+              href="#workspace-sources"
+              onclick={(e: MouseEvent) => {
+                e.preventDefault();
+                setView("sources");
+              }}
+              >Ver todas las fuentes <span aria-hidden="true">→</span></a
+            >
+          </section>
 
-    <strata-modal
-      open={modalOpen}
-      title={modalTitle}
-      show-close
-      onmodal-before-close={() => { modalOpen = false; }}
-    >
-      <div class="modal-content">{@html modalContent}</div>
-      <div slot="actions">
-        <strata-button variant="outlined" size="small" label="Cerrar" role="button" onclick={() => { modalOpen = false; }} onkeydown={(e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { modalOpen = false; } }}></strata-button>
-      </div>
-    </strata-modal>
-  </strata-app-shell>
-</div>
+          <section class="workspace-panel" aria-labelledby="assets-heading">
+            <div class="panel-title-row">
+              <div>
+                <span class="section-kicker">RECURSOS DEL ESPACIO</span>
+                <h2 id="assets-heading">Biblioteca de activos</h2>
+              </div>
+              <span class="mono-meta">{assets.length} ACTIVOS</span>
+            </div>
+            <div class="compact-list">
+              {#each assets.slice(0, 3) as asset}
+                <article class="compact-row">
+                  <span class="resource-mark">▤</span>
+                  <div>
+                    <h3>{asset.name}</h3>
+                    <p>{asset.type} <span>·</span> {asset.size}</p>
+                  </div>
+                  <span class="asset-date">{asset.updatedAt}</span>
+                </article>
+              {/each}
+            </div>
+            <a
+              class="text-link"
+              href="#workspace-assets"
+              onclick={(e: MouseEvent) => {
+                e.preventDefault();
+                setView("assets");
+              }}
+              >Ver todos los activos <span aria-hidden="true">→</span></a
+            >
+          </section>
+        </div>
+
+        <section class="workspace-panel activity-panel" aria-labelledby="activity-heading">
+          <div class="panel-title-row">
+            <div>
+              <span class="section-kicker">TRAZABILIDAD</span>
+              <h2 id="activity-heading">Actividad reciente</h2>
+              <p class="section-description">
+                Cambios y acciones registrados en el espacio de conocimiento.
+              </p>
+            </div>
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <strata-button
+              variant="text"
+              size="small"
+              label="Ver auditoría"
+              onclick={(e: MouseEvent) => { e.preventDefault(); setView("audit"); }}
+            ></strata-button>
+          </div>
+          <ol class="activity-list">
+            {#each recentActivity as activity, index}
+              <li class="activity-item">
+                <span class="activity-marker" aria-hidden="true"></span>
+                <span class="activity-copy">{activity}</span>
+                <time class="mono-meta">HACE {index + 1} H</time>
+              </li>
+            {/each}
+          </ol>
+        </section>
+
+        <footer class="workspace-footer">
+          <p class="synthetic-note">
+            Demostración con datos sintéticos deterministas. No representa registros operativos reales.
+          </p>
+          <span class="mono-meta">MAMAYAWIKI · KNOWLEDGE WORKSPACE</span>
+        </footer>
+      </section>
+    {:else if currentView === "library"}
+      <section id="workspace-library" class="workspace-panel library-section" aria-labelledby="library-heading">
+        <header class="library-header" id="library-heading">
+          <div>
+            <span class="eyebrow">ESPACIO DE TRABAJO / BASE DE CONOCIMIENTO</span>
+            <h1>Artículos</h1>
+            <p>Consulta y administra los artículos del espacio de conocimiento.</p>
+          </div>
+          <div class="library-actions">
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <strata-button
+              variant="outlined"
+              size="medium"
+              label="Volver al resumen"
+              onclick={(e: MouseEvent) => { e.preventDefault(); setView("overview"); }}
+            ></strata-button>
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <strata-button
+              variant="filled"
+              size="medium"
+              label="Nuevo artículo"
+              icon="carbon:add"
+            ></strata-button>
+          </div>
+        </header>
+
+        <div class="library-toolbar">
+          <strata-search-field
+            label="Buscar artículos"
+            placeholder="Título, categoría…"
+            value={librarySearch}
+            onstrata-input={onLibrarySearchChange}
+          ></strata-search-field>
+          <strata-select
+            label="Estado"
+            value={libraryStatusFilter}
+            options={articleStatusOptions}
+            onstrata-change={onLibraryStatusChange}
+          ></strata-select>
+          <strata-select
+            label="Categoría"
+            value={libraryCategoryFilter}
+            options={["todos", ...libraryCategories]}
+            onstrata-change={onLibraryCategoryChange}
+          ></strata-select>
+        </div>
+
+        <div class="article-list">
+          {#if filteredArticles.length === 0}
+            <strata-empty-state variant="compact">
+              <h3 slot="title">No se encontraron artículos</h3>
+              <p>Prueba ajustar los filtros de búsqueda o estado.</p>
+              <!-- svelte-ignore a11y_click_events_have_key_events -->
+              <!-- svelte-ignore a11y_no_static_element_interactions -->
+              <strata-button
+                slot="actions"
+                variant="outlined"
+                size="small"
+                label="Limpiar filtros"
+                onclick={clearLibraryFilters}
+              ></strata-button>
+            </strata-empty-state>
+          {:else}
+            {#each filteredArticles as article}
+              <article class="article-row">
+                <div class="article-index">
+                  {String(articles.indexOf(article) + 1).padStart(2, "0")}
+                </div>
+                <div class="article-main">
+                  <h3>{article.title}</h3>
+                  <p>
+                    {article.category} <span>·</span>
+                    {article.wordCount.toLocaleString("es-ES")} palabras
+                  </p>
+                </div>
+                <strata-badge tone={statusTone(article.status)}>
+                  {article.status}
+                </strata-badge>
+                <span class="article-date">{article.updatedAt}</span>
+                <!-- svelte-ignore a11y_click_events_have_key_events -->
+                <!-- svelte-ignore a11y_no_static_element_interactions -->
+                <strata-button
+                  variant="text"
+                  size="small"
+                  label={`Ver detalle de ${article.title}`}
+                  onclick={() => openArticleDetail(article)}
+                >
+                  Ver detalle
+                </strata-button>
+              </article>
+            {/each}
+          {/if}
+        </div>
+      </section>
+    {:else if currentView === "proposals"}
+      <section id="workspace-review" class="workspace-panel proposals-section" aria-labelledby="proposals-heading">
+        <header class="library-header" id="proposals-heading">
+          <div>
+            <span class="eyebrow">ESPACIO DE TRABAJO / PROPUESTAS</span>
+            <h1>Cola de propuestas</h1>
+            <p>Gestiona las propuestas editoriales pendientes de atención.</p>
+          </div>
+          <div class="library-actions">
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <strata-button
+              variant="outlined"
+              size="medium"
+              label="Volver al resumen"
+              onclick={(e: MouseEvent) => { e.preventDefault(); setView("overview"); }}
+            ></strata-button>
+          </div>
+        </header>
+
+        <div class="library-toolbar">
+          <strata-search-field
+            label="Buscar propuestas"
+            placeholder="Título, categoría…"
+            value={proposalsSearch}
+            onstrata-input={onProposalsSearchChange}
+          ></strata-search-field>
+          <strata-select
+            label="Estado"
+            value={proposalsStateFilter}
+            options={proposalStateOptions}
+            onstrata-change={onProposalsStateChange}
+          ></strata-select>
+        </div>
+
+        <div class="article-list">
+          {#if filteredProposals.length === 0}
+            <strata-empty-state variant="compact">
+              <h3 slot="title">No hay propuestas</h3>
+              <p>No se encontraron propuestas con los filtros aplicados.</p>
+              <!-- svelte-ignore a11y_click_events_have_key_events -->
+              <!-- svelte-ignore a11y_no_static_element_interactions -->
+              <strata-button
+                slot="actions"
+                variant="outlined"
+                size="small"
+                label="Limpiar filtros"
+                onclick={clearProposalsFilters}
+              ></strata-button>
+            </strata-empty-state>
+          {:else}
+            {#each filteredProposals as proposal}
+              <article class="article-row">
+                <div class="article-index">
+                  {String(allProposals.indexOf(proposal) + 1).padStart(2, "0")}
+                </div>
+                <div class="article-main">
+                  <h3>{proposal.title}</h3>
+                  <p>
+                    {proposal.category} <span>·</span> {proposal.comments} comentarios
+                  </p>
+                </div>
+                <strata-badge tone={proposalStateTone(proposal.state)}>
+                  {proposal.state}
+                </strata-badge>
+                <span class="article-date">{proposal.updatedAt}</span>
+                <!-- svelte-ignore a11y_click_events_have_key_events -->
+                <!-- svelte-ignore a11y_no_static_element_interactions -->
+                <strata-button
+                  variant="text"
+                  size="small"
+                  label={`Ver detalle de ${proposal.title}`}
+                  onclick={() => openProposalDetail(proposal)}
+                >
+                  Ver detalle
+                </strata-button>
+              </article>
+            {/each}
+          {/if}
+        </div>
+      </section>
+    {:else if currentView === "assets"}
+      <section id="workspace-assets" class="workspace-panel assets-section" aria-labelledby="assets-heading">
+        <header class="library-header" id="assets-heading">
+          <div>
+            <span class="eyebrow">ESPACIO DE TRABAJO / BIBLIOTECA DE ACTIVOS</span>
+            <h1>Activos</h1>
+            <p>Consulta los recursos del espacio de conocimiento.</p>
+          </div>
+          <div class="library-actions">
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <strata-button
+              variant="outlined"
+              size="medium"
+              label="Volver al resumen"
+              onclick={(e: MouseEvent) => { e.preventDefault(); setView("overview"); }}
+            ></strata-button>
+          </div>
+        </header>
+
+        <div class="library-toolbar">
+          <strata-search-field
+            label="Buscar activos"
+            placeholder="Nombre, tipo…"
+            value={assetsSearch}
+            onstrata-input={onAssetsSearchChange}
+          ></strata-search-field>
+          <strata-select
+            label="Tipo"
+            value={assetsTypeFilter}
+            options={assetTypeOptions}
+            onstrata-change={onAssetsTypeChange}
+          ></strata-select>
+        </div>
+
+        <div class="article-list">
+          {#if filteredAssets.length === 0}
+            <strata-empty-state variant="compact">
+              <h3 slot="title">No se encontraron activos</h3>
+              <p>Prueba ajustar los filtros de búsqueda o tipo.</p>
+              <!-- svelte-ignore a11y_click_events_have_key_events -->
+              <!-- svelte-ignore a11y_no_static_element_interactions -->
+              <strata-button
+                slot="actions"
+                variant="outlined"
+                size="small"
+                label="Limpiar filtros"
+                onclick={clearAssetsFilters}
+              ></strata-button>
+            </strata-empty-state>
+          {:else}
+            {#each filteredAssets as asset}
+              <article class="article-row">
+                <div class="article-index">
+                  {String(assets.indexOf(asset) + 1).padStart(2, "0")}
+                </div>
+                <div class="article-main">
+                  <h3>{asset.name}</h3>
+                  <p>{asset.type} <span>·</span> {asset.size}</p>
+                </div>
+                <span class="resource-mark">▤</span>
+                <span class="article-date">{asset.updatedAt}</span>
+                <!-- svelte-ignore a11y_click_events_have_key_events -->
+                <!-- svelte-ignore a11y_no_static_element_interactions -->
+                <strata-button
+                  variant="text"
+                  size="small"
+                  label={`Ver detalle de ${asset.name}`}
+                  onclick={() => openAssetDetail(asset)}
+                >
+                  Ver detalle
+                </strata-button>
+              </article>
+            {/each}
+          {/if}
+        </div>
+      </section>
+    {:else if currentView === "sources"}
+      <section id="workspace-sources" class="workspace-panel sources-section" aria-labelledby="sources-heading">
+        <header class="library-header" id="sources-heading">
+          <div>
+            <span class="eyebrow">ESPACIO DE TRABAJO / FUENTES Y PROCEDENCIA</span>
+            <h1>Fuentes documentales</h1>
+            <p>Administra las fuentes y su trazabilidad.</p>
+          </div>
+          <div class="library-actions">
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <strata-button
+              variant="outlined"
+              size="medium"
+              label="Volver al resumen"
+              onclick={(e: MouseEvent) => { e.preventDefault(); setView("overview"); }}
+            ></strata-button>
+          </div>
+        </header>
+
+        <div class="library-toolbar">
+          <strata-search-field
+            label="Buscar fuentes"
+            placeholder="Título, tipo…"
+            value={sourcesSearch}
+            onstrata-input={onSourcesSearchChange}
+          ></strata-search-field>
+          <strata-select
+            label="Estado"
+            value={sourcesStatusFilter}
+            options={sourceStatusOptions}
+            onstrata-change={onSourcesStatusChange}
+          ></strata-select>
+        </div>
+
+        <div class="article-list">
+          {#if filteredSources.length === 0}
+            <strata-empty-state variant="compact">
+              <h3 slot="title">No se encontraron fuentes</h3>
+              <p>Prueba ajustar los filtros de búsqueda o estado.</p>
+              <!-- svelte-ignore a11y_click_events_have_key_events -->
+              <!-- svelte-ignore a11y_no_static_element_interactions -->
+              <strata-button
+                slot="actions"
+                variant="outlined"
+                size="small"
+                label="Limpiar filtros"
+                onclick={clearSourcesFilters}
+              ></strata-button>
+            </strata-empty-state>
+          {:else}
+            {#each filteredSources as source}
+              <article class="article-row">
+                <div class="article-index">
+                  {String(sources.indexOf(source) + 1).padStart(2, "0")}
+                </div>
+                <div class="article-main">
+                  <h3>{source.title}</h3>
+                  <p>{source.kind} <span>·</span> {source.reference}</p>
+                </div>
+                <strata-badge tone={statusTone(source.status)}>
+                  {source.status}
+                </strata-badge>
+                <span class="article-date">{source.reference}</span>
+                <!-- svelte-ignore a11y_click_events_have_key_events -->
+                <!-- svelte-ignore a11y_no_static_element_interactions -->
+                <strata-button
+                  variant="text"
+                  size="small"
+                  label={`Ver detalle de ${source.title}`}
+                  onclick={() => openSourceDetail(source)}
+                >
+                  Ver detalle
+                </strata-button>
+              </article>
+            {/each}
+          {/if}
+        </div>
+      </section>
+    {:else if currentView === "audit"}
+      <section id="workspace-activity" class="workspace-panel audit-section" aria-labelledby="audit-heading">
+        <header class="library-header" id="audit-heading">
+          <div>
+            <span class="eyebrow">ESPACIO DE TRABAJO / AUDITORÍA</span>
+            <h1>Registro de actividad</h1>
+            <p>Consulta los acontecimientos registrados en el espacio.</p>
+          </div>
+          <div class="library-actions">
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <strata-button
+              variant="outlined"
+              size="medium"
+              label="Volver al resumen"
+              onclick={(e: MouseEvent) => { e.preventDefault(); setView("overview"); }}
+            ></strata-button>
+          </div>
+        </header>
+
+        <div class="library-toolbar">
+          <strata-search-field
+            label="Buscar actividad"
+            placeholder="Usuario, acción, elemento…"
+            value={auditSearch}
+            onstrata-input={onAuditSearchChange}
+          ></strata-search-field>
+          <strata-select
+            label="Usuario"
+            value={auditUserFilter}
+            options={["todos", ...auditUsers]}
+            onstrata-change={onAuditUserChange}
+          ></strata-select>
+          <strata-select
+            label="Acción"
+            value={auditActionFilter}
+            options={["todos", ...auditActions]}
+            onstrata-change={onAuditActionChange}
+          ></strata-select>
+        </div>
+
+        <div class="audit-list">
+          {#if filteredAudit.length === 0}
+            <strata-empty-state variant="compact">
+              <h3 slot="title">Sin actividad registrada</h3>
+              <p>No se encontraron eventos con los filtros aplicados.</p>
+              <!-- svelte-ignore a11y_click_events_have_key_events -->
+              <!-- svelte-ignore a11y_no_static_element_interactions -->
+              <strata-button
+                slot="actions"
+                variant="outlined"
+                size="small"
+                label="Limpiar filtros"
+                onclick={clearAuditFilters}
+              ></strata-button>
+            </strata-empty-state>
+          {:else}
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Acción</th>
+                  <th>Elemento</th>
+                  <th>Tipo</th>
+                  <th>Fecha</th>
+                  <th>Hora</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each filteredAudit as event}
+                  <tr>
+                    <td>{event.user}</td>
+                    <td>{event.action}</td>
+                    <td>{event.element}</td>
+                    <td>{event.elementType}</td>
+                    <td>{event.date}</td>
+                    <td>{event.time}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          {/if}
+        </div>
+      </section>
+    {:else if currentView === "settings"}
+      <section id="workspace-settings" class="workspace-panel settings-section" aria-labelledby="settings-heading">
+        <header class="library-header" id="settings-heading">
+          <div>
+            <span class="eyebrow">ESPACIO DE TRABAJO / CONFIGURACIÓN</span>
+            <h1>Preferencias del espacio</h1>
+            <p>Administra la configuración general del espacio de conocimiento.</p>
+          </div>
+          <div class="library-actions">
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <strata-button
+              variant="outlined"
+              size="medium"
+              label="Volver al resumen"
+              onclick={(e: MouseEvent) => { e.preventDefault(); setView("overview"); }}
+            ></strata-button>
+          </div>
+        </header>
+
+        <div class="settings-grid">
+          <section class="settings-card">
+            <h3>Información general</h3>
+            <p class="settings-description">
+              Nombre y descripción del espacio de trabajo.
+            </p>
+            <div class="settings-field">
+              <strata-text-field
+                label="Nombre del espacio"
+                value="MamayaWiki · Knowledge Workspace"
+                readonly
+              ></strata-text-field>
+            </div>
+            <div class="settings-field">
+              <strata-textarea
+                label="Descripción"
+                value="Espacio editorial para la gestión de conocimiento, documentación y fuentes de referencia."
+                readonly
+                rows={3}
+              ></strata-textarea>
+            </div>
+          </section>
+
+          <section class="settings-card">
+            <h3>Preferencias editoriales</h3>
+            <p class="settings-description">
+              Configura el flujo de revisión y publicación.
+            </p>
+            <div class="settings-field">
+              <strata-select
+                label="Estado predeterminado de nuevos artículos"
+                options={["Borrador", "En revisión"]}
+              ></strata-select>
+            </div>
+            <div class="settings-field">
+              <strata-checkbox
+                checked
+                label="Habilitar revisión obligatoria"
+              ></strata-checkbox>
+            </div>
+            <div class="settings-field">
+              <strata-select
+                label="Umbral de comentarios para revisión"
+                options={["3", "5", "10"]}
+              ></strata-select>
+            </div>
+          </section>
+
+          <section class="settings-card">
+            <h3>Preferencias de visualización</h3>
+            <p class="settings-description">
+              Ajusta cómo se presenta la información en el espacio.
+            </p>
+            <div class="settings-field">
+              <strata-select
+                label="Tema"
+                options={["Claro", "Oscuro", "Sistema"]}
+              ></strata-select>
+            </div>
+            <div class="settings-field">
+              <strata-select
+                label="Densidad de contenido"
+                options={["Cómoda", "Compacta"]}
+              ></strata-select>
+            </div>
+            <div class="settings-field">
+              <strata-checkbox
+                checked
+                label="Activar fechas relativas"
+              ></strata-checkbox>
+            </div>
+          </section>
+
+          <section class="settings-card">
+            <h3>Miembros y permisos</h3>
+            <p class="settings-description">
+              Gestiona el acceso al espacio de trabajo.
+            </p>
+            <div class="settings-field">
+              <span class="settings-label">Miembros actuales</span>
+              <div class="settings-member-list">
+                {#each authors as author}
+                  <div class="settings-member">
+                    <strata-avatar
+                      label={author.name}
+                      initials={author.initials}
+                      size="small"
+                    ></strata-avatar>
+                    <span>{author.name}</span>
+                    <span class="settings-member-role">{author.role}</span>
+                  </div>
+                {/each}
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="settings-actions">
+          <!-- svelte-ignore a11y_click_events_have_key_events -->
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <strata-button
+            variant="outlined"
+            size="medium"
+            label="Restablecer valores predeterminados"
+          ></strata-button>
+          <!-- svelte-ignore a11y_click_events_have_key_events -->
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <strata-button
+            variant="filled"
+            size="medium"
+            label="Guardar cambios"
+          ></strata-button>
+        </div>
+      </section>
+    {/if}
+
+    <footer class="workspace-footer">
+      <p class="synthetic-note">
+        Demostración con datos sintéticos deterministas. No representa registros operativos reales.
+      </p>
+      <span class="mono-meta">MAMAYAWIKI · KNOWLEDGE WORKSPACE</span>
+    </footer>
+  </main>
+
+  <strata-modal
+    open={modalOpen}
+    title={modalTitle}
+    show-close
+    onmodal-before-close={closeModal}
+  >
+    {#if modalKind === "article"}
+      <article class="detail-panel" aria-labelledby="modal-detail-summary">
+        <div class="detail-meta">
+          <span class="detail-label">Categoría</span>
+          <span class="detail-value">{modalItem.category}</span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Autor</span>
+          <span class="detail-value">
+            {authorOf(modalItem)?.name ?? "—"}
+          </span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Estado</span>
+          <strata-badge tone={statusTone(modalItem.status)}>
+            {modalItem.status}
+          </strata-badge>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Lectura</span>
+          <span class="detail-value">{modalItem.readingMinutes} min</span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Palabras</span>
+          <span class="detail-value">
+            {modalItem.wordCount.toLocaleString("es-ES")}
+          </span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Actualizado</span>
+          <span class="detail-value">{modalItem.updatedAt}</span>
+        </div>
+        <div class="detail-summary" id="modal-detail-summary">
+          <span class="detail-label">Resumen</span>
+          <p>{modalItem.summary}</p>
+        </div>
+        {#each modalItem.sections as section}
+          <div class="detail-section">
+            <h4>{section.heading}</h4>
+            {#each section.paragraphs as paragraph}
+              <p>{paragraph}</p>
+            {/each}
+          </div>
+        {/each}
+      </article>
+    {:else if modalKind === "proposal"}
+      <article class="detail-panel" aria-labelledby="modal-detail-summary">
+        <div class="detail-meta">
+          <span class="detail-label">Categoría</span>
+          <span class="detail-value">{modalItem.category}</span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Autor</span>
+          <span class="detail-value">{modalItem.author.name}</span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Estado</span>
+          <strata-badge tone={proposalStateTone(modalItem.state)}>
+            {modalItem.state}
+          </strata-badge>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Prioridad</span>
+          <span class="detail-value">{modalItem.priority}</span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Comentarios</span>
+          <span class="detail-value">{modalItem.comments}</span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Enviado</span>
+          <span class="detail-value">{modalItem.submittedAt}</span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Actualizado</span>
+          <span class="detail-value">{modalItem.updatedAt}</span>
+        </div>
+        <div class="detail-summary" id="modal-detail-summary">
+          <span class="detail-label">Resumen</span>
+          <p>{modalItem.summary}</p>
+        </div>
+      </article>
+    {:else if modalKind === "asset"}
+      <article class="detail-panel" aria-labelledby="modal-detail-summary">
+        <div class="detail-meta">
+          <span class="detail-label">Tipo</span>
+          <span class="detail-value">{modalItem.asset.type}</span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Tamaño</span>
+          <span class="detail-value">{modalItem.asset.size}</span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Referencia</span>
+          <span class="detail-value">{modalItem.asset.reference}</span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Fuente</span>
+          <span class="detail-value">{modalItem.source?.title ?? "—"}</span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Estado fuente</span>
+          {#if modalItem.source}
+            <strata-badge tone={statusTone(modalItem.source.status)}>
+              {modalItem.source.status}
+            </strata-badge>
+          {:else}
+            <span>—</span>
+          {/if}
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Actualizado</span>
+          <span class="detail-value">{modalItem.asset.updatedAt}</span>
+        </div>
+      </article>
+    {:else if modalKind === "source"}
+      <article class="detail-panel" aria-labelledby="modal-detail-summary">
+        <div class="detail-meta">
+          <span class="detail-label">Tipo</span>
+          <span class="detail-value">{modalItem.source.kind}</span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Referencia</span>
+          <span class="detail-value">{modalItem.source.reference}</span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">Estado</span>
+          <strata-badge tone={statusTone(modalItem.source.status)}>
+            {modalItem.source.status}
+          </strata-badge>
+        </div>
+        <div class="detail-summary" id="modal-detail-summary">
+          <span class="detail-label">Extracto</span>
+          <p>{modalItem.source.excerpt}</p>
+        </div>
+        <div class="detail-section">
+          <span class="detail-label">Activos relacionados</span>
+          {#if modalItem.relatedAssets.length > 0}
+            {#each modalItem.relatedAssets as a}
+              <div class="related-item">▤ {a.name} ({a.type}, {a.size})</div>
+            {/each}
+          {:else}
+            <span class="related-none">Ningún activo adjunto</span>
+          {/if}
+        </div>
+      </article>
+    {/if}
+
+    <div slot="actions">
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <strata-button variant="outlined" size="small" label="Cerrar" onclick={closeModal}>
+      </strata-button>
+    </div>
+  </strata-modal>
+</strata-app-shell>
 
 <style>
-  .workspace-demo {
-    color: var(--strata-color-text-primary);
-    font-family: var(--strata-font-sans);
-    background: var(--strata-color-surface-page);
-    height: 100%;
-    min-height: 0;
-  }
-
   /* ── Topbar ── */
   .workspace-topbar {
     display: flex;
@@ -926,6 +1400,7 @@
     padding: 0.8rem clamp(1rem, 3vw, 2.5rem);
     background: var(--strata-color-surface-page);
     border-bottom: 1px solid var(--strata-color-border-subtle);
+    flex-wrap: wrap;
   }
 
   .workspace-brand,
@@ -978,8 +1453,8 @@
   .workspace-nav {
     display: flex;
     flex-direction: column;
-    min-height: calc(100vh - 5rem);
-    padding: 1.25rem 0.85rem;
+    min-height: 0;
+    padding: 0;
   }
 
   .workspace-nav strata-menu {
@@ -1037,10 +1512,8 @@
 
   /* ── Main content ── */
   .workspace-content {
-    container-type: inline-size;
-    max-width: 82rem;
-    margin: 0 auto;
-    padding: clamp(1.2rem, 3vw, 2.6rem);
+    min-width: 0;
+    padding: clamp(1rem, 2vw, 1.6rem);
     min-height: 0;
   }
 
@@ -1052,6 +1525,7 @@
     padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--strata-color-border-subtle);
     margin-bottom: 0;
+    flex-wrap: wrap;
   }
 
   .library-header {
@@ -1062,6 +1536,7 @@
     padding-bottom: 1rem;
     border-bottom: 1px solid var(--strata-color-border-subtle);
     margin-bottom: 1rem;
+    flex-wrap: wrap;
   }
 
   .eyebrow {
@@ -1074,6 +1549,7 @@
     margin: 0;
     font: 500 clamp(1.8rem, 3cqi, 2.65rem) / 1.08 var(--strata-font-serif);
     letter-spacing: -0.035em;
+    min-width: 0;
   }
 
   .workspace-heading p,
@@ -1090,6 +1566,7 @@
     align-items: center;
     gap: 0.75rem;
     flex-shrink: 0;
+    flex-wrap: wrap;
   }
 
   /* ── Metrics ── */
@@ -1115,14 +1592,6 @@
     gap: 0.5rem;
   }
 
-  .metric-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-  }
-
   .metric-label {
     color: var(--strata-color-text-secondary);
     font-family: var(--strata-font-mono);
@@ -1136,6 +1605,7 @@
     margin: 0;
     font: 500 2.15rem / 1 var(--strata-font-serif);
     letter-spacing: -0.035em;
+    overflow-wrap: break-word;
   }
 
   .metric-foot {
@@ -1146,6 +1616,11 @@
     font-size: 0.74rem;
     margin-top: auto;
     flex-wrap: wrap;
+  }
+
+  .metric-description {
+    white-space: normal;
+    overflow-wrap: break-word;
   }
 
   /* ── Primary grid ── */
@@ -1223,6 +1698,7 @@
     justify-content: space-between;
     gap: 1rem;
     margin-bottom: 0.8rem;
+    flex-wrap: wrap;
   }
 
   .panel-title-row h2 {
@@ -1293,17 +1769,12 @@
 
   .article-row {
     display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr) auto minmax(5.5rem, auto);
+    grid-template-columns: 2rem minmax(0, 1fr) auto minmax(5.5rem, auto) auto;
     align-items: center;
     gap: 0.8rem;
     padding: 0.8rem 0;
     border-bottom: 1px solid var(--strata-color-border-subtle);
-    cursor: pointer;
     transition: background var(--strata-motion-fast) var(--strata-ease-standard);
-  }
-
-  .article-row:hover {
-    background: var(--strata-color-surface-hover);
   }
 
   .article-row:last-child {
@@ -1363,11 +1834,6 @@
     min-width: 0;
     padding: 0.7rem 0;
     border-top: 1px solid var(--strata-color-border-subtle);
-    cursor: pointer;
-  }
-
-  .compact-row:hover {
-    background: var(--strata-color-surface-hover);
   }
 
   .resource-mark {
@@ -1438,6 +1904,7 @@
     margin-top: 1rem;
     padding-top: 0.8rem;
     border-top: 1px solid var(--strata-color-border-subtle);
+    flex-wrap: wrap;
   }
 
   .synthetic-note {
@@ -1451,18 +1918,23 @@
     display: flex;
     gap: 0.75rem;
     margin-bottom: 0.75rem;
-    flex-wrap: wrap;
-    align-items: flex-start;
+    flex-wrap: nowrap;
+    /* Los controles se alinean por su base: el campo de búsqueda (sin etiqueta
+       visible) termina en la misma línea horizontal que los selectores, que sí
+       tienen etiqueta arriba. nowrap garantiza que nunca se envuelven a otra
+       fila. */
+    align-items: end;
   }
 
   .library-toolbar strata-search-field {
     flex: 1;
-    min-width: 14rem;
+    min-width: 12rem;
     display: block;
   }
 
   .library-toolbar strata-select {
-    width: 14rem;
+    flex: 1;
+    min-width: 11rem;
     display: block;
   }
 
@@ -1552,13 +2024,10 @@
     display: flex;
     gap: 0.75rem;
     margin-top: 1.5rem;
+    flex-wrap: wrap;
   }
 
   /* ── Detail modal content ── */
-  .modal-content {
-    font-family: var(--strata-font-sans);
-  }
-
   .detail-panel {
     display: flex;
     flex-direction: column;
@@ -1652,33 +2121,6 @@
   }
 
   @media (max-width: 768px) {
-    .workspace-menu-toggle {
-      display: flex;
-    }
-
-    .workspace-nav {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      transform: translateX(100%);
-      transition: transform 0.24s ease;
-      width: 70vw;
-      max-width: 280px;
-      background: var(--strata-color-surface-page);
-      border-right: none;
-      border-bottom: none;
-      box-shadow: var(--strata-shadow-popover);
-    }
-
-    .workspace-nav.open {
-      transform: translateX(0);
-    }
-
-    .workspace-topbar {
-      padding-left: 1rem;
-      padding-right: 1rem;
-    }
-
     .workspace-content {
       padding: 1rem;
     }
@@ -1689,15 +2131,28 @@
 
     .library-toolbar {
       flex-direction: column;
-    }
-
-    .library-toolbar strata-search-field,
-    .library-toolbar strata-select {
+      align-items: stretch;
       width: 100%;
     }
 
+    .library-toolbar strata-search-field {
+      flex: 0 0 100%;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
+    }
+
+    .library-toolbar strata-select {
+      flex: 0 0 100%;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
+    }
+
     .article-row {
-      grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+      grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
     }
 
     .article-date {
@@ -1738,54 +2193,6 @@
     .workspace-top-actions strata-search-field {
       width: 100%;
     }
-  }
-
-  @media (max-width: 768px) {
-    .workspace-content {
-      padding: 1rem;
-    }
-
-    .workspace-metrics {
-      grid-template-columns: 1fr;
-    }
-
-    .library-toolbar {
-      flex-direction: column;
-    }
-
-    .library-toolbar strata-search-field,
-    .library-toolbar strata-select {
-      width: 100%;
-    }
-
-    .article-row {
-      grid-template-columns: 1.5rem minmax(0, 1fr) auto;
-    }
-
-    .article-date {
-      display: none;
-    }
-
-    .article-index {
-      font-size: 0.62rem;
-    }
-
-    .heading-actions,
-    .library-actions {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .heading-actions strata-button,
-    .library-actions strata-button {
-      width: 100%;
-    }
-
-    .workspace-footer {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.75rem;
-    }
 
     .settings-grid {
       grid-template-columns: 1fr;
@@ -1803,7 +2210,7 @@
 
   @media (max-width: 420px) {
     .article-row {
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto auto;
     }
 
     .article-index {
