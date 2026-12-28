@@ -386,7 +386,7 @@
   .compact-row p { margin: .18rem 0 0; color: var(--strata-color-text-secondary); font-size: .68rem; }
   .activity-list { list-style: none; margin: .8rem 0 0; padding: 0; }
   .activity-item { display: grid; grid-template-columns: .55rem minmax(0, 1fr) auto; align-items: baseline; gap: .75rem; padding: .75rem 0; border-top: 1px solid var(--strata-color-border-subtle); }
-  .activity-marker { width: .42rem; height: .42rem; margin-top: .25rem; border-radius: 50%; background: var(--strata-color-accent-solid, var(--strata-color-text-secondary)); }
+  .activity-marker { width: .42rem; height: .42rem; margin-top: .25rem; border-radius: 50%; background: var(--strata-color-text-secondary); }
   .activity-copy { font-size: .78rem; line-height: 1.5; }
   .workspace-footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--strata-color-border-subtle); }
   .synthetic-note { margin: 0; color: var(--strata-color-text-secondary); font-size: .68rem; }
