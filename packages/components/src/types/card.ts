@@ -1,10 +1,8 @@
-export type CardVariant = "outlined" | "subtle" | "elevated" | "plain" | "accent";
+export type CardVariant =
+  "outlined" | "subtle" | "elevated" | "plain" | "accent";
 export type CardSize = "compact" | "regular" | "comfortable";
 export type CardOrientation =
-  | "vertical"
-  | "horizontal"
-  | "horizontal-reverse"
-  | "media-bottom";
+  "vertical" | "horizontal" | "horizontal-reverse" | "media-bottom";
 export type CardHeading = 1 | 2 | 3 | 4 | 5 | 6;
 
 /**
@@ -19,4 +17,6 @@ export interface CardProps {
   orientation: CardOrientation;
   heading: CardHeading;
   url: string;
+  /** Fixed media aspect ratio (`"16/9"`, `"1/1"`, …); empty keeps intrinsic. */
+  mediaRatio: string;
 }

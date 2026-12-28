@@ -59,6 +59,10 @@ export const QUICK_VIEW_EXCLUDED_CONTROLS: Record<string, readonly string[]> = {
   // Avatar's behavior is explained through curated resolution stories; the
   // raw variant/size option matrix would duplicate them.
   avatar: ["variant", "size"],
+  // Card's appearance/size/orientation/ratio matrix is authored as curated
+  // stories with real media fixtures; the generated option cards would
+  // duplicate them with the shared default slot.
+  card: ["variant", "size", "orientation", "mediaRatio"],
   // Accordion: show the four authored states (default/multiple/bordered/separated)
   // as explicit stories so each variant/state is visibly distinct.
   accordion: ["multiple", "variant"],
@@ -402,6 +406,13 @@ const hatnoteContext = () =>
 const hatnoteItems = (pairs: [string, string][]) =>
   JSON.stringify(pairs.map(([label, href]) => ({ label, href })));
 
+/**
+ * Deterministic demo photography for `strata-card` media. Picsum seeds give
+ * stable, license-free images; the catalog never commits binary assets.
+ */
+const cardMedia = (seed: string, alt: string, w = 1200, h = 800) =>
+  `<img slot="media" src="https://picsum.photos/seed/${seed}/${w}/${h}" alt="${alt}" loading="lazy" />`;
+
 const curated: Record<string, CatalogStory[]> = {
   accordion: [
     {
@@ -674,11 +685,11 @@ const curated: Record<string, CatalogStory[]> = {
         "Registro fotográfico de los mercados de barrio, sus puestos y las personas que los habitan." +
         "</div>" +
         '<div slot="footer" style="display:flex;align-items:center;gap:var(--strata-space-1);color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">' +
-        '<span>Fotografía</span>' +
+        "<span>Fotografía</span>" +
         '<span style="margin:0 var(--strata-space-1)">·</span>' +
-        '<span>12 Nov 2026</span>' +
+        "<span>12 Nov 2026</span>" +
         '<span style="margin:0 var(--strata-space-1)">·</span>' +
-        '<span>5 min read</span>' +
+        "<span>5 min read</span>" +
         "</div>" +
         "</strata-card>",
     },
@@ -690,18 +701,22 @@ const curated: Record<string, CatalogStory[]> = {
       args: {},
       previewHtml:
         '<strata-card variant="elevated" size="regular" orientation="vertical">' +
-        '<div slot="media" style="height:200px;background:var(--strata-color-surface-subtle);border-bottom:var(--strata-border-small) solid var(--strata-color-border-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Imagen destacada</div>' +
+        cardMedia(
+          "strata-card-complete",
+          "Estantería de un archivo con expedientes ordenados",
+        ) +
         '<div slot="header">' +
         '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Regularización de transacciones sin movimiento asociado</h3>' +
         '<p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Contabilidad · 14 Nov 2026</p>' +
+        '<strata-badge tone="neutral">Finanzas</strata-badge>' +
         "</div>" +
         '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
         "Procedimiento para identificar, documentar y regularizar transacciones contables que no presentan movimiento asociado en el libro mayor." +
         "</div>" +
         '<div slot="footer" style="display:flex;align-items:center;gap:var(--strata-space-1);color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">' +
-        '<span>Autor: Ana Ríos</span>' +
+        "<span>Autor: Ana Ríos</span>" +
         '<span style="margin:0 var(--strata-space-1)">·</span>' +
-        '<span>5 min read</span>' +
+        "<span>5 min read</span>" +
         "</div>" +
         '<div slot="actions" style="display:flex;gap:var(--strata-space-2)">' +
         '<strata-button variant="outlined" size="small" label="Leer"></strata-button>' +
@@ -709,15 +724,98 @@ const curated: Record<string, CatalogStory[]> = {
         "</div>" +
         "</strata-card>",
     },
-    // ── Media ──
     {
-      id: "card-media-top",
-      title: "Media arriba",
+      id: "card-footer",
+      title: "Con pie",
+      group: "Composition" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular">' +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Mantenimiento del archivo de prensa</h3>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Calendario anual de revisión, restauración y digitalización de las colecciones de prensa histórica." +
+        "</div>" +
+        '<div slot="footer" style="display:flex;align-items:center;gap:var(--strata-space-1);color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">' +
+        "<span>Actualizado: 2 dic 2026</span>" +
+        '<span style="margin:0 var(--strata-space-1)">·</span>' +
+        "<span>Versión 4</span>" +
+        "</div>" +
+        "</strata-card>",
+    },
+    {
+      id: "card-actions",
+      title: "Con acciones",
+      group: "Composition" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular">' +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Encuesta de satisfacción trimestral</h3>' +
+        '<p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Investigación · cierra el 15 ene 2027</p>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Cuestionario breve sobre la experiencia de lectura del archivo digital. Participación anónima y resultados agregados." +
+        "</div>" +
+        '<div slot="actions" style="display:flex;gap:var(--strata-space-2)">' +
+        '<strata-button variant="filled" size="small" label="Responder"></strata-button>' +
+        '<strata-button variant="outlined" size="small" label="Recordarme"></strata-button>' +
+        "</div>" +
+        "</strata-card>",
+    },
+    // ── Media & ratio ──
+    {
+      id: "card-media-ratio",
+      title: "Relación de imagen 16:9",
       group: "Media" as StoryGroup,
       args: {},
       previewHtml:
+        '<strata-card variant="outlined" size="regular" media-ratio="16/9">' +
+        cardMedia(
+          "strata-card-ratio",
+          "Panorámica de una cordillera al amanecer",
+          1600,
+          900,
+        ) +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Marcos panorámicos del archivo andino</h3>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Serie de fotografías panorámicas realizadas durante las expediciones cartográficas de 1968 a 1974." +
+        "</div>" +
+        "</strata-card>",
+    },
+    {
+      id: "card-media-error",
+      title: "Imagen con error de carga",
+      group: "Media" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular">' +
+        '<img slot="media" src="/recursos-inexistentes/archivo-1968.jpg" alt="Fotografía histórica del archivo" />' +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Fotografía histórica no disponible</h3>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Cuando el recurso de media existe pero no puede cargarse, la tarjeta muestra un fallback controlado en lugar de un hueco vacío." +
+        "</div>" +
+        "</strata-card>",
+    },
+    // ── Orientation ──
+    {
+      id: "card-media-top",
+      title: "Vertical · media arriba",
+      group: "Orientation" as StoryGroup,
+      args: {},
+      previewHtml:
         '<strata-card variant="outlined" size="regular" orientation="vertical">' +
-        '<div slot="media" style="height:220px;background:var(--strata-color-surface-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Imagen destacada</div>' +
+        cardMedia(
+          "strata-card-vertical",
+          "Detalle de una máquina de archivo mecánica",
+          1200,
+          800,
+        ) +
         '<div slot="header">' +
         '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Conciliación de movimientos de inventario</h3>' +
         "</div>" +
@@ -729,7 +827,7 @@ const curated: Record<string, CatalogStory[]> = {
     {
       id: "card-media-bottom",
       title: "Media abajo",
-      group: "Media" as StoryGroup,
+      group: "Orientation" as StoryGroup,
       args: {},
       previewHtml:
         '<strata-card variant="outlined" size="regular" orientation="media-bottom">' +
@@ -739,31 +837,50 @@ const curated: Record<string, CatalogStory[]> = {
         '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
         "Estrategia de control de versiones para procedimientos almacenados PL/SQL en entornos de producción y desarrollo." +
         "</div>" +
-        '<div slot="media" style="height:160px;background:var(--strata-color-surface-subtle);border-top:var(--strata-border-small) solid var(--strata-color-border-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Documentación técnica</div>' +
+        cardMedia(
+          "strata-card-bottom",
+          "Diagrama de flujo de un procedimiento almacenado",
+          1200,
+          700,
+        ) +
         "</strata-card>",
     },
     {
       id: "card-media-left",
-      title: "Media a la izquierda",
-      group: "Media" as StoryGroup,
+      title: "Horizontal · media izquierda",
+      group: "Orientation" as StoryGroup,
       args: {},
+      wide: true,
       previewHtml:
         '<strata-card variant="outlined" size="regular" orientation="horizontal">' +
-        '<div slot="media" style="width:34%;height:180px;background:var(--strata-color-surface-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Fotografía</div>' +
+        cardMedia(
+          "strata-card-horizontal",
+          "Estanterías de un archivo documental",
+          900,
+          1200,
+        ) +
         '<div slot="header">' +
         '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Trazabilidad de facturas y documentos electrónicos</h3>' +
         "</div>" +
         '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
         "Sistema de trazabilidad para facturas y documentos tributarios electrónicos, con seguimiento de estado y envío automático." +
         "</div>" +
+        '<div slot="footer" style="display:flex;align-items:center;gap:var(--strata-space-2);color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">' +
+        "<span>12 min de lectura</span>" +
+        '<span aria-hidden="true">·</span><span>Facturación</span>' +
+        "</div>" +
+        '<div slot="actions" style="display:flex;gap:var(--strata-space-2)">' +
+        '<strata-button variant="filled" size="small" label="Ver expediente"></strata-button>' +
+        '<strata-button variant="outlined" size="small" label="Compartir"></strata-button>' +
+        "</div>" +
         "</strata-card>",
     },
-    // ── Orientation ──
     {
       id: "card-horizontal-reverse",
-      title: "Horizontal invertida",
+      title: "Horizontal invertida · media derecha",
       group: "Orientation" as StoryGroup,
       args: {},
+      wide: true,
       previewHtml:
         '<strata-card variant="subtle" size="regular" orientation="horizontal-reverse">' +
         '<div slot="header">' +
@@ -772,10 +889,50 @@ const curated: Record<string, CatalogStory[]> = {
         '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
         "Plan de auditoría para procesos concurrentes en Oracle EBS, con identificación de cuellos de botella y optimización de recursos." +
         "</div>" +
-        '<div slot="media" style="width:34%;height:180px;background:var(--strata-color-surface-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Auditoría</div>' +
+        '<div slot="footer" style="display:flex;align-items:center;gap:var(--strata-space-2);color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">' +
+        "<span>8 min de lectura</span>" +
+        '<span aria-hidden="true">·</span><span>Operaciones</span>' +
+        "</div>" +
+        '<div slot="actions" style="display:flex;gap:var(--strata-space-2)">' +
+        '<strata-button variant="outlined" size="small" label="Descargar plan"></strata-button>' +
+        "</div>" +
+        cardMedia(
+          "strata-card-reverse",
+          "Panel de control de procesos concurrentes",
+          900,
+          1200,
+        ) +
+        "</strata-card>",
+    },
+    {
+      id: "card-orientation-none",
+      title: "Sin media",
+      group: "Orientation" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular" orientation="vertical">' +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Nota interna de la redacción</h3>' +
+        '<p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Sin región de media: la tarjeta aprovecha todo el ancho.</p>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Cuando no se asigna contenido al slot `media`, la tarjeta no reserva espacio alguno para imagen: el cuerpo ocupa toda la superficie disponible." +
+        "</div>" +
         "</strata-card>",
     },
     // ── Appearance ──
+    {
+      id: "card-appearance-default",
+      title: "Default · outlined",
+      group: "Appearance" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular">' +
+        '<div style="font:var(--strata-type-body-medium) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Superficie de página con borde sutil. La variante por defecto: jerarquía por contorno, sin relleno diferenciado." +
+        "</div>" +
+        "</strata-card>",
+    },
     {
       id: "card-subtle",
       title: "Sutil",
@@ -787,6 +944,33 @@ const curated: Record<string, CatalogStory[]> = {
         "Superficie diferenciada suavemente del fondo, sin borde. Adecuada para listas de tarjetas donde la jerarquía debe permanecer discreta." +
         "</div>" +
         "</strata-card>",
+    },
+    {
+      id: "card-appearance-elevated",
+      title: "Elevada",
+      group: "Appearance" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="elevated" size="regular">' +
+        '<div style="font:var(--strata-type-body-medium) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Sombra de tarjeta sobre la superficie de página. Reservada para contenido que flota sobre el flujo editorial." +
+        "</div>" +
+        "</strata-card>",
+    },
+    {
+      id: "card-appearance-plain",
+      title: "Plana",
+      group: "Appearance" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="padding:var(--strata-space-3);border:var(--strata-border-small) dashed var(--strata-color-border-subtle)">' +
+        '<strata-card variant="plain" size="regular">' +
+        '<h3 style="margin:0 0 4px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Sin superficie propia</h3>' +
+        '<div style="font:var(--strata-type-body-medium) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "La variante `plain` elimina fondo, borde, radio y padding: el contenido se integra directamente en el contenedor padre." +
+        "</div>" +
+        "</strata-card>" +
+        "</div>",
     },
     {
       id: "card-accent",
@@ -813,6 +997,30 @@ const curated: Record<string, CatalogStory[]> = {
         "</div>" +
         "</strata-card>",
     },
+    {
+      id: "card-size-regular",
+      title: "Regular",
+      group: "Sizes" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular">' +
+        '<div style="font:var(--strata-type-body-medium) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Espaciado estándar. El equilibrio por defecto entre densidad y respiración para la mayoría de composiciones." +
+        "</div>" +
+        "</strata-card>",
+    },
+    {
+      id: "card-size-comfortable",
+      title: "Cómoda",
+      group: "Sizes" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="comfortable">' +
+        '<div style="font:var(--strata-type-body-medium) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Espaciado generoso para composiciones editoriales donde la lectura prima sobre la densidad." +
+        "</div>" +
+        "</strata-card>",
+    },
     // ── Interaction ──
     {
       id: "card-link",
@@ -821,6 +1029,12 @@ const curated: Record<string, CatalogStory[]> = {
       args: {},
       previewHtml:
         '<strata-card variant="outlined" size="regular" url="/article/el-archivo-del-tranvia">' +
+        cardMedia(
+          "strata-card-link",
+          "Tranvía histórico circulando por una avenida",
+          1200,
+          800,
+        ) +
         '<div slot="header">' +
         '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">El archivo del tranvía número 7</h3>' +
         "</div>" +
@@ -837,7 +1051,12 @@ const curated: Record<string, CatalogStory[]> = {
       args: {},
       previewHtml:
         '<strata-card variant="outlined" size="regular" orientation="vertical">' +
-        '<div slot="media" style="height:240px;background:var(--strata-color-surface-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Reportaje fotográfico</div>' +
+        cardMedia(
+          "strata-card-article",
+          "Vista de un tranvía histórico en una avenida de la ciudad",
+          1200,
+          800,
+        ) +
         '<div slot="header" style="display:flex;align-items:center;gap:var(--strata-space-2)">' +
         '<strata-badge tone="success">Publicado</strata-badge>' +
         '<strata-badge tone="neutral">Cultura</strata-badge>' +
@@ -847,9 +1066,9 @@ const curated: Record<string, CatalogStory[]> = {
         "Crónica sobre el último tranvía urbano y las historias que acumuló en sus décadas de servicio." +
         "</p>" +
         '<div slot="footer" style="display:flex;align-items:center;gap:var(--strata-space-1);color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">' +
-        '<span>Ana Ríos</span>' +
+        "<span>Ana Ríos</span>" +
         '<span style="margin:0 var(--strata-space-1)">·</span>' +
-        '<span>8 min read</span>' +
+        "<span>8 min read</span>" +
         "</div>" +
         '<div slot="actions">' +
         '<strata-button variant="outlined" size="small" label="Leer artículo"></strata-button>' +
@@ -862,8 +1081,13 @@ const curated: Record<string, CatalogStory[]> = {
       group: "Real-world examples" as StoryGroup,
       args: {},
       previewHtml:
-        '<strata-card variant="outlined" size="regular" orientation="vertical">' +
-        '<div slot="media" style="height:260px;background:var(--strata-color-surface-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Imagen del producto</div>' +
+        '<strata-card variant="outlined" size="regular" orientation="vertical" media-ratio="4/3">' +
+        cardMedia(
+          "strata-card-product",
+          "Lámpara de escritorio de estilo industrial sobre una mesa de trabajo",
+          1200,
+          900,
+        ) +
         '<div slot="header">' +
         '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Lámpara de escritorio industrial</h3>' +
         '<p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Iluminación · $89.000</p>' +
@@ -882,20 +1106,74 @@ const curated: Record<string, CatalogStory[]> = {
       group: "Real-world examples" as StoryGroup,
       args: {},
       previewHtml:
-        '<strata-card variant="subtle" size="regular" orientation="horizontal">' +
-        '<div slot="media" style="width:80px;height:80px;border-radius:var(--strata-radius-medium);background:var(--strata-color-border-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">AR</div>' +
-        '<div slot="header">' +
+        '<strata-card variant="subtle" size="regular" orientation="vertical">' +
+        '<div slot="header" style="display:flex;align-items:center;gap:var(--strata-space-3)">' +
+        '<strata-avatar variant="photo" size="large" label="Ana Ríos" src="https://picsum.photos/seed/strata-avatar-ana/192/192" alt="Ana Ríos"></strata-avatar>' +
+        '<div style="min-width:0">' +
         '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Ana Ríos</h3>' +
         '<p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Editora jefe · Archivo Histórico</p>' +
+        "</div>" +
         "</div>" +
         '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
         "Responsable de la sección de archivo histórico. Especialista en fotografía documental y conservación de materiales gráficos." +
         "</div>" +
         '<div slot="footer" style="display:flex;align-items:center;gap:var(--strata-space-1);color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">' +
-        '<span>Miembro desde 2020</span>' +
-        '</div>' +
+        "<span>Miembro desde 2020</span>" +
+        "</div>" +
         '<div slot="actions">' +
         '<strata-button variant="outlined" size="small" label="Contactar"></strata-button>' +
+        "</div>" +
+        "</strata-card>",
+    },
+    {
+      id: "card-resource",
+      title: "Tarjeta de recurso",
+      group: "Real-world examples" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="outlined" size="regular" orientation="vertical">' +
+        '<div slot="header">' +
+        '<div style="display:flex;align-items:center;gap:var(--strata-space-3)">' +
+        '<iconify-icon icon="carbon:document" style="font-size:var(--strata-icon-large);color:var(--strata-color-text-secondary)" aria-hidden="true"></iconify-icon>' +
+        '<div style="min-width:0">' +
+        '<div style="display:flex;align-items:center;gap:var(--strata-space-2)">' +
+        '<h3 style="margin:0;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Guía de estilo editorial</h3>' +
+        '<strata-badge tone="neutral">PDF</strata-badge>' +
+        "</div>" +
+        '<p style="margin:2px 0 0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Documento · 2,4 MB · 48 páginas</p>' +
+        "</div>" +
+        "</div>" +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Manual de uso del sistema editorial: tipografía, componentes y reglas de composición para publicaciones del archivo." +
+        "</div>" +
+        '<div slot="actions">' +
+        '<strata-button variant="outlined" size="small" label="Descargar"></strata-button>' +
+        "</div>" +
+        "</strata-card>",
+    },
+    {
+      id: "card-action",
+      title: "Tarjeta de llamada a la acción",
+      group: "Real-world examples" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<strata-card variant="accent" size="regular" orientation="vertical">' +
+        cardMedia(
+          "strata-card-action",
+          "Sala de lectura del archivo con mesas y estanterías",
+          1200,
+          800,
+        ) +
+        '<div slot="header">' +
+        '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Visita la sala de lectura</h3>' +
+        '<p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Archivo Histórico · acceso gratuito</p>' +
+        "</div>" +
+        '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">' +
+        "Consulta los originales en la sala de lectura de martes a sábado, de 9 a 19 h. Reserva tu mesa de trabajo en línea." +
+        "</div>" +
+        '<div slot="actions">' +
+        '<strata-button variant="filled" size="small" label="Reservar mesa"></strata-button>' +
         "</div>" +
         "</strata-card>",
     },

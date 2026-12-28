@@ -983,7 +983,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     description:
       "Superficie composable para contenido heterogéneo: header, media, cuerpo, pie y acciones, todas opcionales.",
     maturity: "beta",
-    controlAllowlist: ["variant", "size", "orientation", "url"],
+    controlAllowlist: ["variant", "size", "orientation", "mediaRatio", "url"],
     controls: [
       select("variant", "Apariencia", "outlined", [
         "outlined",
@@ -1003,10 +1003,20 @@ const catalogEntries: CatalogEntrySeed[] = [
         "horizontal-reverse",
         "media-bottom",
       ]),
+      select("mediaRatio", "Relación de imagen", "auto", [
+        "auto",
+        "21/9",
+        "16/9",
+        "3/2",
+        "4/3",
+        "1/1",
+        "4/5",
+        "3/4",
+      ]),
       text("url", "Url (enlace de toda la tarjeta)", ""),
     ],
     slotHtml:
-      '<div slot="media" style="height:200px;background:var(--strata-color-surface-subtle);border-bottom:var(--strata-border-small) solid var(--strata-color-border-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Imagen destacada</div>' +
+      '<img slot="media" src="https://picsum.photos/seed/strata-card-hero/1200/800" alt="Vista panorámica de una ciudad al atardecer" loading="lazy" />' +
       '<div slot="header">' +
       '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Regularización de transacciones sin movimiento asociado</h3>' +
       '<p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Contabilidad · 14 Nov 2026</p>' +
@@ -1022,9 +1032,9 @@ const catalogEntries: CatalogEntrySeed[] = [
       '<strata-button variant="outlined" size="small" label="Leer"></strata-button>' +
       '<strata-button variant="filled" size="small" label="Guardar"></strata-button>' +
       "</div>",
-    a11y: "La tarjeta es un contenedor semántico (sección, o enlace cuando se define `url`). Nunca impone interactividad: las regiones son opcionales y las acciones van en su propio slot como botones nativos. Las imágenes de media aceptan texto alternativo; el orden de lectura sigue el flujo del DOM.",
+    a11y: "La tarjeta es un contenedor semántico (sección, o enlace cuando se define `url`). Nunca impone interactividad: las regiones son opcionales y las acciones van en su propio slot como botones nativos. La región `media` solo se renderiza cuando recibe contenido; una imagen que falla muestra un fallback controlado, nunca un hueco reservado. Las imágenes de media aceptan texto alternativo; el orden de lectura sigue el flujo del DOM.",
     notes:
-      "Componente de superficie compuesto por regiones opcionales proyectadas mediante slots nativos (`media`, `header`, cuerpo por defecto, `footer`, `actions`). Las variantes (`outlined`, `subtle`, `elevated`, `plain`, `accent`), tamaños (`compact`, `regular`, `comfortable`) y orientaciones (`vertical`, `horizontal`, `horizontal-reverse`, `media-bottom`) se controlan por atributo. La orientación horizontal colapsa a vertical mediante container query cuando el contenedor es estrecho. `url` convierte toda la tarjeta en un enlace; las acciones independientes siguen siendo botones. Se consumen tokens semánticos STRATA (superficies, bordes, radios, espaciado, profundidad).",
+      "Componente de superficie compuesto por regiones opcionales proyectadas mediante slots nativos (`media`, `header`, cuerpo por defecto, `footer`, `actions`). Sin contenido en `media` no se renderiza ningún contenedor de imagen: ni altura, ni proporción, ni placeholder. Las variantes (`outlined`, `subtle`, `elevated`, `plain`, `accent`), tamaños (`compact`, `regular`, `comfortable`) y orientaciones (`vertical`, `horizontal`, `horizontal-reverse`, `media-bottom`) se controlan por atributo. `media-ratio` fija la proporción del marco de imagen (`cover`); `auto` conserva la proporción intrínseca. Las orientaciones horizontales colapsan a vertical mediante container query cuando el contenedor es estrecho. `url` convierte toda la tarjeta en un enlace; las acciones independientes siguen siendo botones. Se consumen tokens semánticos STRATA (superficies, bordes, radios, espaciado, profundidad).",
   },
   {
     id: "modal",

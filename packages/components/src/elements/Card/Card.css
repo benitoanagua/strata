@@ -10,6 +10,11 @@
  *
  * The root element is a `<section>` by default, or an `<a>` when `url` is
  * set. Regions keep their own semantics: the card never forces interactivity.
+ *
+ * Media is strictly optional: no `media` assignment means no media
+ * container is rendered at all. Slotted media is styled through
+ * `::slotted` — light-DOM children are not DOM descendants of the shadow
+ * wrappers, so plain descendant selectors never reach them.
  */
 
 :host {
@@ -60,29 +65,77 @@ a.strata-card:focus-visible {
   flex-direction: column;
   gap: var(--strata-space-3);
   width: 100%;
-}
-
-.strata-card__media {
-  flex: 0 0 auto;
-  width: 100%;
   min-width: 0;
 }
 
-/* Media content never distorts or overflows the surface. */
-.strata-card__media > * {
-  display: block;
+.strata-card__media {
+  position: relative;
+  flex: 0 0 auto;
   width: 100%;
-  height: auto;
-  object-fit: cover;
-  border-radius: inherit;
+  min-width: 0;
+  /* Media sits inside the card padding, so it carries its own radius —
+     scaled with `size` below — and clips slotted media to it. */
   overflow: hidden;
+  border-radius: var(--strata-radius-medium);
+  /* Neutral backdrop while media loads or after it fails; removed once the
+     media settles so transparent assets keep the page surface. */
+  aspect-ratio: var(--strata-card-media-ratio, auto);
 }
-.strata-card__media img,
-.strata-card__media video {
+.strata-card__media[data-status="loading"],
+.strata-card__media[data-status="error"] {
+  background: var(--strata-color-surface-subtle);
+  /* A pending or failed image can collapse to zero height before its
+     intrinsic size is known; keep a usable media box instead of an
+     invisible region. */
+  min-height: calc(var(--strata-icon-hero) * 3);
+}
+
+/* Slotted media never distorts or overflows the surface: it fills the
+   region width and keeps its intrinsic ratio by default. */
+.strata-card__media ::slotted(*) {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
+}
+.strata-card__media ::slotted(img),
+.strata-card__media ::slotted(video),
+.strata-card__media ::slotted(picture) {
   object-fit: cover;
+}
+
+/* Fixed-ratio frame (`media-ratio`): the region takes the requested ratio
+   and media crops to fill it without distortion. */
+.strata-card__media[data-ratio] ::slotted(*) {
+  height: 100%;
+}
+.strata-card__media[data-ratio] ::slotted(img),
+.strata-card__media[data-ratio] ::slotted(video) {
+  object-fit: cover;
+}
+
+/* Controlled fallback for media that was configured but failed to load.
+   Overlays the still-mounted slot so the media node keeps receiving
+   events; the slotted image stays in the accessibility tree with its own
+   alt text, so the fallback is purely visual. Never rendered when the
+   card simply has no media. */
+.strata-card__media-fallback {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--strata-space-2);
+  padding: var(--strata-space-4);
+  background: var(--strata-color-surface-subtle);
+  color: var(--strata-color-text-secondary);
+  font: var(--strata-type-label-medium) var(--strata-font-mono);
+  text-align: center;
+}
+.strata-card__media-fallback iconify-icon {
+  font-size: var(--strata-icon-large);
 }
 
 .strata-card__content {
@@ -93,14 +146,18 @@ a.strata-card:focus-visible {
 }
 
 /* Regions stack with a modest gap; empty slots render nothing. */
-.strata-card__content > * {
+.strata-card__content ::slotted(*) {
   margin: 0;
+  min-width: 0;
 }
 
 /* ── Sizes (padding scale) --------------------------------------------- */
 
 .strata-card--size-compact {
   padding: var(--strata-space-2);
+}
+.strata-card--size-compact .strata-card__media {
+  border-radius: var(--strata-radius-small);
 }
 .strata-card--size-compact .strata-card__grid {
   gap: var(--strata-space-2);
@@ -121,6 +178,9 @@ a.strata-card:focus-visible {
 
 .strata-card--size-comfortable {
   padding: var(--strata-space-6);
+}
+.strata-card--size-comfortable .strata-card__media {
+  border-radius: var(--strata-radius-large);
 }
 .strata-card--size-comfortable .strata-card__grid {
   gap: var(--strata-space-4);
@@ -144,9 +204,10 @@ a.strata-card:focus-visible {
 }
 
 .strata-card--variant-elevated {
-  background: var(--strata-color-surface-page);
+  /* Resting surfaces never cast shadows (Scale Law); elevation reads as
+     the raised surface tone plus the shared hairline. */
+  background: var(--strata-color-surface-raised);
   border: var(--strata-border-small) solid var(--strata-color-border-subtle);
-  box-shadow: var(--strata-shadow-card);
 }
 
 .strata-card--variant-plain {
@@ -170,7 +231,12 @@ a.strata-card:focus-visible {
   border: var(--strata-border-small) solid var(--strata-color-action-primary);
 }
 
-/* ── Orientations ------------------------------------------------------ */
+/* ── Orientations ------------------------------------------------------
+   Orders are explicit so each orientation produces a distinct structure:
+   - vertical:           media top,    content below
+   - horizontal:         media left,   content right
+   - horizontal-reverse: content left, media right
+   - media-bottom:       content top,  media below                                        */
 
 .strata-card--orientation-vertical .strata-card__grid {
   flex-direction: column;
@@ -188,10 +254,32 @@ a.strata-card:focus-visible {
   align-items: stretch;
 }
 .strata-card--orientation-horizontal .strata-card__media {
-  flex: 0 0 auto;
+  flex: 0 0 34%;
   width: 34%;
   min-width: 0;
+  /* Height is content-driven; keep a usable band so short content does
+     not collapse the media column into a sliver. */
+  min-height: calc(var(--strata-icon-hero) * 6);
   order: 1;
+}
+.strata-card--orientation-horizontal .strata-card__media[data-ratio] {
+  aspect-ratio: auto;
+}
+/* Horizontal media fills the stretched column: absolutely positioned media
+   crops to the content-driven height. A percentage height cannot resolve
+   against a stretch-sized flex item, so `height: 100%` alone falls back to
+   the intrinsic ratio and produces oversized media. */
+.strata-card--orientation-horizontal .strata-card__media ::slotted(img),
+.strata-card--orientation-horizontal .strata-card__media ::slotted(video),
+.strata-card--orientation-horizontal-reverse .strata-card__media ::slotted(img),
+.strata-card--orientation-horizontal-reverse
+  .strata-card__media
+  ::slotted(video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .strata-card--orientation-horizontal .strata-card__content {
   flex: 1 1 0;
@@ -200,11 +288,18 @@ a.strata-card:focus-visible {
 }
 
 .strata-card--orientation-horizontal-reverse .strata-card__grid {
-  flex-direction: row-reverse;
+  flex-direction: row;
   align-items: stretch;
 }
 .strata-card--orientation-horizontal-reverse .strata-card__media {
+  flex: 0 0 34%;
+  width: 34%;
+  min-width: 0;
+  min-height: calc(var(--strata-icon-hero) * 6);
   order: 2;
+}
+.strata-card--orientation-horizontal-reverse .strata-card__media[data-ratio] {
+  aspect-ratio: auto;
 }
 .strata-card--orientation-horizontal-reverse .strata-card__content {
   flex: 1 1 0;
@@ -213,7 +308,7 @@ a.strata-card:focus-visible {
 }
 
 .strata-card--orientation-media-bottom .strata-card__grid {
-  flex-direction: column-reverse;
+  flex-direction: column;
 }
 .strata-card--orientation-media-bottom .strata-card__media {
   order: 2;
@@ -224,30 +319,49 @@ a.strata-card:focus-visible {
   flex: 1;
 }
 
-/* Horizontal: media keeps its intrinsic ratio, content takes the rest. */
-.strata-card__media img {
-  height: 100%;
-}
+/* ── Container queries: horizontal collapses to vertical on narrow boxes --
+   40rem keeps a usable two-column split (~217px media + ~420px content at
+   the breakpoint) instead of collapsing only on phones. */
 
-/* ── Container queries: horizontal collapses to vertical on narrow boxes -- */
-
-@container strata-card (width < 48rem) {
+@container strata-card (width < 40rem) {
   .strata-card--orientation-horizontal .strata-card__grid,
-  .strata-card--orientation-horizontal-reverse .strata-card__grid,
-  .strata-card--orientation-media-bottom .strata-card__grid {
+  .strata-card--orientation-horizontal-reverse .strata-card__grid {
     flex-direction: column;
   }
+  /* Horizontal stacks media on top; the reverse variant mirrors it with
+     media on the bottom, preserving its visual identity. */
   .strata-card--orientation-horizontal .strata-card__media,
-  .strata-card--orientation-horizontal-reverse .strata-card__media,
-  .strata-card--orientation-media-bottom .strata-card__media {
+  .strata-card--orientation-horizontal-reverse .strata-card__media {
+    flex: 0 0 auto;
     width: 100%;
+    min-height: 0;
     order: 1;
   }
-  .strata-card--orientation-horizontal-reverse .strata-card__content {
+  .strata-card--orientation-horizontal-reverse .strata-card__media {
     order: 2;
   }
-  .strata-card--orientation-media-bottom .strata-card__content {
+  .strata-card--orientation-horizontal .strata-card__content,
+  .strata-card--orientation-horizontal-reverse .strata-card__content {
+    order: 2;
+    flex: 1;
+  }
+  .strata-card--orientation-horizontal-reverse .strata-card__content {
     order: 1;
+  }
+  /* media-bottom already stacks; collapsed horizontal media returns to
+     normal flow so the image keeps its intrinsic ratio. */
+  .strata-card--orientation-horizontal .strata-card__media ::slotted(img),
+  .strata-card--orientation-horizontal .strata-card__media ::slotted(video),
+  .strata-card--orientation-horizontal-reverse
+    .strata-card__media
+    ::slotted(img),
+  .strata-card--orientation-horizontal-reverse
+    .strata-card__media
+    ::slotted(video) {
+    position: static;
+    inset: auto;
+    width: 100%;
+    height: auto;
   }
 }
 
@@ -255,4 +369,5 @@ a.strata-card:focus-visible {
 
 .strata-card--variant-plain .strata-card__media {
   width: 100%;
+  border-radius: 0;
 }

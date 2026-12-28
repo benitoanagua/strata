@@ -173,6 +173,8 @@ const en: StrataI18nDictionary = {
   "media.previousMedia": "Previous media",
   "media.nextMedia": "Next media",
   "media.galleryNavigation": "Gallery navigation",
+  // Card
+  "card.mediaUnavailable": "Image unavailable",
   // Editorial components
   "editorial.references": "References",
   "editorial.backToCitation": "Back to citation {letter}",
@@ -384,6 +386,8 @@ const es: StrataI18nDictionary = {
   "media.previousMedia": "Elemento anterior",
   "media.nextMedia": "Elemento siguiente",
   "media.galleryNavigation": "Navegación de la galería",
+  // Card
+  "card.mediaUnavailable": "Imagen no disponible",
   "editorial.references": "Referencias",
   "editorial.backToCitation": "Volver a la cita {letter}",
   "editorial.backToText": "Volver al texto",
