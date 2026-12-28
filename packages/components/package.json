@@ -63,6 +63,11 @@
       "import": "./dist/extras-slideshow.js",
       "default": "./dist/extras-slideshow.js"
     },
+    "./extras/card": {
+      "types": "./dist/extras-card.d.ts",
+      "import": "./dist/extras-card.js",
+      "default": "./dist/extras-card.js"
+    },
     "./extras/sticky": {
       "types": "./dist/extras-sticky.d.ts",
       "import": "./dist/extras-sticky.js",

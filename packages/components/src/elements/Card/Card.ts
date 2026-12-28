@@ -39,6 +39,18 @@ import { safeHref } from "../../utils/items.js";
 export class StrataCard extends LitElement {
   static styles = [unsafeCSS(baseCSS), unsafeCSS(componentCSS)];
 
+  override connectedCallback() {
+    super.connectedCallback();
+    // Ensure the host is a block-level flex item that fills its container
+    // (e.g. the catalog preview stage) instead of shrink-wrapping to its
+    // slotted content. `width: 100%` covers block contexts; `flex-grow` covers
+    // flex-item contexts such as the preview stage.
+    this.style.display = "block";
+    this.style.minWidth = "0";
+    this.style.width = "100%";
+    this.style.flex = "1 1 auto";
+  }
+
   /** Visual appearance of the card surface. */
   @property({ type: String, reflect: true })
   variant: CardVariant = "outlined";
@@ -63,14 +75,24 @@ export class StrataCard extends LitElement {
   }
 
   private _assignedNodes(slotName: string): HTMLElement[] {
+    // On first render the shadow slot may not exist yet (conditional
+    // rendering), so fall back to light DOM children carrying the matching
+    // `slot` attribute. This avoids a chicken-and-egg where the media slot
+    // is never rendered because _assignedNodes("media") returns [] before
+    // the slot exists.
     const slot = this.renderRoot.querySelector(
       `slot[name="${slotName}"]`,
     ) as HTMLSlotElement | null;
-    if (!slot) return [];
-    return (
-      slot
-        .assignedElements({ flatten: true })
-        .filter((el): el is HTMLElement => el instanceof HTMLElement) || []
+    if (slot) {
+      return (
+        slot
+          .assignedElements({ flatten: true })
+          .filter((el): el is HTMLElement => el instanceof HTMLElement) || []
+      );
+    }
+    return Array.from(this.children).filter(
+      (el): el is HTMLElement =>
+        el instanceof HTMLElement && el.getAttribute("slot") === slotName,
     );
   }
 
@@ -86,9 +108,13 @@ export class StrataCard extends LitElement {
 
     const grid = html`
       <div class="strata-card__grid">
-        ${this.mediaSlotAssigned
-          ? html`<div class="strata-card__media"><slot name="media"></slot></div>`
-          : nothing}
+        ${
+          this.mediaSlotAssigned
+            ? html`<div class="strata-card__media">
+                <slot name="media"></slot>
+              </div>`
+            : nothing
+        }
         <div class="strata-card__content">
           <slot name="header"></slot>
           <slot></slot>

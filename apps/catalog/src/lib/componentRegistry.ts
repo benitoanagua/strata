@@ -992,7 +992,11 @@ const catalogEntries: CatalogEntrySeed[] = [
         "plain",
         "accent",
       ]),
-      select("size", "Tamaño", "regular", ["compact", "regular", "comfortable"]),
+      select("size", "Tamaño", "regular", [
+        "compact",
+        "regular",
+        "comfortable",
+      ]),
       select("orientation", "Orientación", "vertical", [
         "vertical",
         "horizontal",
@@ -1001,6 +1005,23 @@ const catalogEntries: CatalogEntrySeed[] = [
       ]),
       text("url", "Url (enlace de toda la tarjeta)", ""),
     ],
+    slotHtml:
+      '<div slot="media" style="height:200px;background:var(--strata-color-surface-subtle);border-bottom:var(--strata-border-small) solid var(--strata-color-border-subtle);display:flex;align-items:center;justify-content:center;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">Imagen destacada</div>' +
+      '<div slot="header">' +
+      '<h3 style="margin:0 0 2px;font:var(--strata-type-headline-medium) var(--strata-font-serif);color:var(--strata-color-text-primary)">Regularización de transacciones sin movimiento asociado</h3>' +
+      '<p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-sans)">Contabilidad · 14 Nov 2026</p>' +
+      '<strata-badge tone="neutral">Finanzas</strata-badge>' +
+      "</div>" +
+      '<div style="font:var(--strata-type-reading-body) var(--strata-font-serif);color:var(--strata-color-text-secondary)">Procedimiento para identificar, documentar y regularizar transacciones contables que no presentan movimiento asociado en el libro mayor.</div>' +
+      '<div slot="footer" style="display:flex;align-items:center;gap:var(--strata-space-1);color:var(--strata-color-text-secondary);font:var(--strata-type-label-medium) var(--strata-font-mono)">' +
+      "<span>Autor: Ana Ríos</span>" +
+      '<span style="margin:0 var(--strata-space-1)">·</span>' +
+      "<span>5 min read</span>" +
+      "</div>" +
+      '<div slot="actions" style="display:flex;gap:var(--strata-space-2)">' +
+      '<strata-button variant="outlined" size="small" label="Leer"></strata-button>' +
+      '<strata-button variant="filled" size="small" label="Guardar"></strata-button>' +
+      "</div>",
     a11y: "La tarjeta es un contenedor semántico (sección, o enlace cuando se define `url`). Nunca impone interactividad: las regiones son opcionales y las acciones van en su propio slot como botones nativos. Las imágenes de media aceptan texto alternativo; el orden de lectura sigue el flujo del DOM.",
     notes:
       "Componente de superficie compuesto por regiones opcionales proyectadas mediante slots nativos (`media`, `header`, cuerpo por defecto, `footer`, `actions`). Las variantes (`outlined`, `subtle`, `elevated`, `plain`, `accent`), tamaños (`compact`, `regular`, `comfortable`) y orientaciones (`vertical`, `horizontal`, `horizontal-reverse`, `media-bottom`) se controlan por atributo. La orientación horizontal colapsa a vertical mediante container query cuando el contenedor es estrecho. `url` convierte toda la tarjeta en un enlace; las acciones independientes siguen siendo botones. Se consumen tokens semánticos STRATA (superficies, bordes, radios, espaciado, profundidad).",

@@ -12,8 +12,16 @@
  * set. Regions keep their own semantics: the card never forces interactivity.
  */
 
-.strata-card {
+:host {
   display: block;
+  min-width: 0;
+  /* When the card is a flex item (e.g. inside the catalog preview stage),
+     grow to fill the available width instead of shrink-wrapping to content. */
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.strata-card {
   container-type: inline-size;
   container-name: strata-card;
   box-sizing: border-box;

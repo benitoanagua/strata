@@ -30,6 +30,7 @@ export default defineConfig({
         "extras-grille": resolve(__dirname, "src/extras/grille.ts"),
         "extras-carousel": resolve(__dirname, "src/extras/carousel.ts"),
         "extras-slideshow": resolve(__dirname, "src/extras/slideshow.ts"),
+        "extras-card": resolve(__dirname, "src/extras/card.ts"),
         "extras-sticky": resolve(__dirname, "src/extras/sticky.ts"),
         "extras-ticker": resolve(__dirname, "src/extras/ticker.ts"),
         "extras-ranked-list": resolve(__dirname, "src/extras/ranked-list.ts"),

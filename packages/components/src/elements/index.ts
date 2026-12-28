@@ -3,6 +3,7 @@ import { registerStrataIcons } from "../iconify.js";
 import "./AppShell/AppShell.js";
 import "./PageHeader/PageHeader.js";
 import "./AuthCard/AuthCard.js";
+import "./Card/Card.js";
 import "./CopyField/CopyField.js";
 import "./Timeline/Timeline.js";
 import "./Diff/Diff.js";
