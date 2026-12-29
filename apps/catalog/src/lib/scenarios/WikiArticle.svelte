@@ -76,31 +76,6 @@
     })),
   );
 
-  /* Citation list — only documents actually cited in the body. The full
-     source registry with validation/access state lives in the rail. */
-  const references = JSON.stringify([
-    {
-      id: "r1",
-      label:
-        "Oracle E-Business Suite · Inventory User's Guide, Release 12.2 — «Transaction Entries». Registro DOC-2026-0018.",
-    },
-    {
-      id: "r2",
-      label:
-        "Procedimiento interno de conciliación de facturas, v5. Registro DOC-2026-0021.",
-    },
-    {
-      id: "r3",
-      label:
-        "Registro de diagnóstico de interfaz INV→AR, v2. Registro DOC-2026-0034.",
-    },
-    {
-      id: "r4",
-      label:
-        "Nota técnica sobre ejecución de programas concurrentes, v1. Registro DOC-2026-0040.",
-    },
-  ]);
-
   /* ── Collapsible TOC: open while the layout keeps a side rail ── */
   let rootEl: HTMLDivElement | undefined;
   let tocOpen = $state(true);
@@ -249,10 +224,7 @@ SELECT m.transaction_id,
     </div>
   </strata-page-header>
 
-  <strata-alert
-    tone="info"
-    message="Escenario de demostración: todos los datos son sintéticos y no provienen de un sistema operativo."
-  ></strata-alert>
+  <aside class="wiki-prose-callout wiki-prose-callout--info" role="note"><p>Escenario de demostración: todos los datos son sintéticos y no provienen de un sistema operativo.</p></aside>
   {#if d.article.nextReviewOverdue}
     <strata-alert
       tone="warning"
@@ -399,10 +371,7 @@ SELECT m.transaction_id,
           Verifica el costo vigente antes de escalar el caso.
         </p>
         <p>
-          El registro de diagnóstico de la interfaz<strata-cite
-            ref="r3"
-            format="numeric"
-          ></strata-cite>
+          El registro de diagnóstico de la interfaz<sup><a href="#ref-r3" aria-label="Referencia 3">[3]</a></sup>
           resume los motivos más frecuentes por los que un movimiento no genera asiento.
         </p>
 
@@ -411,8 +380,7 @@ SELECT m.transaction_id,
           La conciliación compara movimiento a movimiento, no totales agregados. La
           siguiente tabla resume los estados posibles y la acción esperada.
         </p>
-        <strata-data-table responsive="auto" striped>
-          <table>
+        <table>
             <caption>
               Estados de conciliación entre movimientos de inventario y asientos
               de cuentas por cobrar
@@ -449,10 +417,7 @@ SELECT m.transaction_id,
                 </td>
                 <td data-label="Asiento en CxC">No aplica</td>
                 <td data-label="Acción">
-                  Revisar si corresponde a nota de crédito o ajuste<strata-cite
-                    ref="r2"
-                    format="numeric"
-                  ></strata-cite>.
+                  Revisar si corresponde a nota de crédito o ajuste<sup><a href="#ref-r2" aria-label="Referencia 2">[2]</a></sup>.
                 </td>
               </tr>
               <tr>
@@ -466,13 +431,7 @@ SELECT m.transaction_id,
               </tr>
             </tbody>
           </table>
-        </strata-data-table>
-        <strata-code-block
-          language="sql"
-          filename="conciliacion-inv-ar.sql"
-          label="Consulta de ejemplo, solo lectura"
-          code={sqlExample}
-        ></strata-code-block>
+        <pre><code>{sqlExample}</code></pre>
         <p>
           La consulta anterior es ilustrativa: ajústala al esquema y a los privilegios de
           solo lectura de tu instancia antes de usarla. Nunca ejecutes SQL de escritura
@@ -505,35 +464,20 @@ SELECT m.transaction_id,
           log antes de cualquier acción.
         </p>
         <p>
-          La nota técnica sobre ejecución de programas concurrentes<strata-cite
-            ref="r4"
-            format="numeric"
-          ></strata-cite>
+          La nota técnica sobre ejecución de programas concurrentes<sup><a href="#ref-r4" aria-label="Referencia 4">[4]</a></sup>
           detalla cómo interpretar el estado «En curso» frente a «Error» en la cola.
         </p>
-        <strata-alert
-          tone="warning"
-          message="No reproceses una interfaz con errores sin conservar el log previo: la evidencia es requisito del caso y de la auditoría."
-        ></strata-alert>
+        <aside class="wiki-prose-callout wiki-prose-callout--warning" role="note"><p>No reproceses una interfaz con errores sin conservar el log previo: la evidencia es requisito del caso y de la auditoría.</p></aside>
 
         <h2 id="evidencia">Evidencia y registros</h2>
         <p>
           Cada conciliación debe dejar evidencia reconstruible: identificadores de
           transacción, capturas o exportaciones de las pantallas de consulta, logs de
           programas concurrentes y la tabla de diferencias con su resolución. El manual
-          de Inventory define los campos obligatorios del asiento<strata-cite
-            ref="r1"
-            format="numeric"
-          ></strata-cite>,
-          y el procedimiento interno fija el formato de la tabla de diferencias<strata-cite
-            ref="r2"
-            format="numeric"
-          ></strata-cite>.
+          de Inventory define los campos obligatorios del asiento<sup><a href="#ref-r1" aria-label="Referencia 1">[1]</a></sup>,
+          y el procedimiento interno fija el formato de la tabla de diferencias<sup><a href="#ref-r2" aria-label="Referencia 2">[2]</a></sup>.
         </p>
-        <strata-alert
-          tone="info"
-          message="Las fuentes marcadas como Provisional deben contrastarse antes de citarlas en un caso de auditoría."
-        ></strata-alert>
+        <aside class="wiki-prose-callout wiki-prose-callout--info" role="note"><p>Las fuentes marcadas como Provisional deben contrastarse antes de citarlas en un caso de auditoría.</p></aside>
 
         <h2 id="cierre">Criterios de cierre y seguimiento</h2>
         <p>La conciliación se considera cerrada cuando:</p>
@@ -553,10 +497,15 @@ SELECT m.transaction_id,
           investigación y relaciona este artículo como contexto.
         </p>
 
-        <strata-references
-          heading="Referencias"
-          items={references}
-        ></strata-references>
+        <section class="wiki-prose-references" aria-labelledby="wiki-references-heading">
+          <h2 id="wiki-references-heading">Referencias</h2>
+          <ol>
+            <li id="ref-r1">Oracle E-Business Suite · Inventory User's Guide, Release 12.2 — «Transaction Entries». Registro DOC-2026-0018.</li>
+            <li id="ref-r2">Procedimiento interno de conciliación de facturas, v5. Registro DOC-2026-0021.</li>
+            <li id="ref-r3">Registro de diagnóstico de interfaz INV→AR, v2. Registro DOC-2026-0034.</li>
+            <li id="ref-r4">Nota técnica sobre ejecución de programas concurrentes, v1. Registro DOC-2026-0040.</li>
+          </ol>
+        </section>
       </strata-prose>
     </div>
 
