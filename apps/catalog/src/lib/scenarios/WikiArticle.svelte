@@ -394,38 +394,38 @@ SELECT m.transaction_id,
             </thead>
             <tbody>
               <tr>
-                <td data-label="Estado del movimiento">
+                <td>
                   Facturado e interfaceado
                 </td>
-                <td data-label="Asiento en CxC">Contabilizado</td>
-                <td data-label="Acción">
+                <td>Contabilizado</td>
+                <td>
                   Conciliado; registrar evidencia.
                 </td>
               </tr>
               <tr>
-                <td data-label="Estado del movimiento">
+                <td>
                   Facturado, pendiente de interface
                 </td>
-                <td data-label="Asiento en CxC">No generado</td>
-                <td data-label="Acción">
+                <td>No generado</td>
+                <td>
                   Verificar programa concurrente; no forzar la interfaz.
                 </td>
               </tr>
               <tr>
-                <td data-label="Estado del movimiento">
+                <td>
                   Movimiento sin factura asociada
                 </td>
-                <td data-label="Asiento en CxC">No aplica</td>
-                <td data-label="Acción">
+                <td>No aplica</td>
+                <td>
                   Revisar si corresponde a nota de crédito o ajuste<sup><a href="#ref-r2" aria-label="Referencia 2">[2]</a></sup>.
                 </td>
               </tr>
               <tr>
-                <td data-label="Estado del movimiento">
+                <td>
                   Asiento sin movimiento de inventario
                 </td>
-                <td data-label="Asiento en CxC">Contabilizado</td>
-                <td data-label="Acción">
+                <td>Contabilizado</td>
+                <td>
                   Escalar al caso de investigación; posible duplicado.
                 </td>
               </tr>
