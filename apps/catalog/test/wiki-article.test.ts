@@ -106,14 +106,19 @@ describe("WikiArticle scenario", () => {
     expect(body.textContent).not.toContain("Publicado");
   });
 
-  it("renders applicability as a compact adaptive grid", async () => {
+  it("renders applicability inside a card with description-list rows", async () => {
     const el = await render();
-    const grid = q(".applicability-grid", el)!;
-    expect(grid).not.toBeNull();
-    expect(grid.tagName.toLowerCase()).toBe("dl");
-    const cells = qa("div", grid);
+    const card = q<any>("strata-card.wiki-applicability", el);
+    expect(card).not.toBeNull();
+    const heading = q<any>("strata-section-header", card!);
+    expect(heading?.heading).toBe("Contexto técnico y aplicabilidad");
+    const dl = q<any>("strata-description-list", card!);
+    expect(dl).not.toBeNull();
+    expect(dl.label).toBe("Contexto técnico y aplicabilidad");
+    expect(dl.divider).toBe(true);
+    const cells = qa("div", dl!);
     expect(cells).toHaveLength(6);
-    const text = grid.textContent ?? "";
+    const text = dl!.textContent ?? "";
     for (const expected of [
       "Oracle E-Business Suite",
       "PROD",
@@ -156,6 +161,16 @@ describe("WikiArticle scenario", () => {
     expect(body.querySelector("h1")).toBeNull();
     const header = q<any>("strata-page-header", el);
     expect(header?.shadowRoot?.querySelectorAll("h1")).toHaveLength(1);
+    // Section headers outside the body keep real heading semantics.
+    const sectionHeaders = qa<any>("strata-section-header", el);
+    expect(sectionHeaders.map((s) => s.heading)).toEqual(
+      expect.arrayContaining([
+        "Contexto técnico y aplicabilidad",
+        "Historial de versiones",
+        "Procedencia",
+      ]),
+    );
+    expect(sectionHeaders.every((s) => Number(s.level) === 2)).toBe(true);
   });
 
   it("wraps the TOC in a collapsible panel pinned by strata-sticky", async () => {
@@ -175,7 +190,17 @@ describe("WikiArticle scenario", () => {
     const body = q("#wiki-article-body", el)!;
     expect(qa("ul", body).length).toBeGreaterThanOrEqual(2);
     expect(qa("ol", body).length).toBe(1);
-    expect(body.querySelector("table thead th")).not.toBeNull();
+    // The reconciliation matrix is a strata-data-table wrapping a real
+    // semantic table with caption and responsive data-labels.
+    const table = q<any>("strata-data-table", body);
+    expect(table).not.toBeNull();
+    expect(table.responsive).toBe("auto");
+    const inner = table!.querySelector("table")!;
+    expect(inner.querySelector("caption")?.textContent).toContain(
+      "conciliación",
+    );
+    expect(inner.querySelector("thead th")).not.toBeNull();
+    expect(qa("td[data-label]", inner)).toHaveLength(12);
     const code = q<any>("strata-code-block", body);
     expect(code).not.toBeNull();
     expect(code.language).toBe("sql");

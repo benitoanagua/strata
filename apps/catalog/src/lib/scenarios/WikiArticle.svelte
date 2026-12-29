@@ -260,12 +260,18 @@ SELECT m.transaction_id,
     ></strata-alert>
   {/if}
 
-  <section
-    class="wiki-applicability"
-    aria-labelledby="wiki-applicability-title"
-  >
-    <h2 id="wiki-applicability-title">Contexto técnico y aplicabilidad</h2>
-    <dl class="applicability-grid">
+  <strata-card class="wiki-applicability" variant="outlined" size="compact">
+    <div slot="header">
+      <strata-section-header
+        heading="Contexto técnico y aplicabilidad"
+        level="2"
+        bare
+      ></strata-section-header>
+    </div>
+    <strata-description-list
+      label="Contexto técnico y aplicabilidad"
+      divider
+    >
       <div>
         <dt>Producto o tecnología</dt>
         <dd>{d.technicalContext.product}</dd>
@@ -290,8 +296,8 @@ SELECT m.transaction_id,
         <dt>Módulo funcional</dt>
         <dd>{d.technicalContext.module}</dd>
       </div>
-    </dl>
-  </section>
+    </strata-description-list>
+  </strata-card>
 
   <strata-reading-progress
     target="#wiki-article-body"
@@ -405,42 +411,62 @@ SELECT m.transaction_id,
           La conciliación compara movimiento a movimiento, no totales agregados. La
           siguiente tabla resume los estados posibles y la acción esperada.
         </p>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Estado del movimiento</th>
-              <th scope="col">Asiento en CxC</th>
-              <th scope="col">Acción</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Facturado e interfaceado</td>
-              <td>Contabilizado</td>
-              <td>Conciliado; registrar evidencia.</td>
-            </tr>
-            <tr>
-              <td>Facturado, pendiente de interface</td>
-              <td>No generado</td>
-              <td>Verificar programa concurrente; no forzar la interfaz.</td>
-            </tr>
-            <tr>
-              <td>Movimiento sin factura asociada</td>
-              <td>No aplica</td>
-              <td>
-                Revisar si corresponde a nota de crédito o ajuste<strata-cite
-                  ref="r2"
-                  format="numeric"
-                ></strata-cite>.
-              </td>
-            </tr>
-            <tr>
-              <td>Asiento sin movimiento de inventario</td>
-              <td>Contabilizado</td>
-              <td>Escalar al caso de investigación; posible duplicado.</td>
-            </tr>
-          </tbody>
-        </table>
+        <strata-data-table responsive="auto" striped>
+          <table>
+            <caption>
+              Estados de conciliación entre movimientos de inventario y asientos
+              de cuentas por cobrar
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Estado del movimiento</th>
+                <th scope="col">Asiento en CxC</th>
+                <th scope="col">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Estado del movimiento">
+                  Facturado e interfaceado
+                </td>
+                <td data-label="Asiento en CxC">Contabilizado</td>
+                <td data-label="Acción">
+                  Conciliado; registrar evidencia.
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Estado del movimiento">
+                  Facturado, pendiente de interface
+                </td>
+                <td data-label="Asiento en CxC">No generado</td>
+                <td data-label="Acción">
+                  Verificar programa concurrente; no forzar la interfaz.
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Estado del movimiento">
+                  Movimiento sin factura asociada
+                </td>
+                <td data-label="Asiento en CxC">No aplica</td>
+                <td data-label="Acción">
+                  Revisar si corresponde a nota de crédito o ajuste<strata-cite
+                    ref="r2"
+                    format="numeric"
+                  ></strata-cite>.
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Estado del movimiento">
+                  Asiento sin movimiento de inventario
+                </td>
+                <td data-label="Asiento en CxC">Contabilizado</td>
+                <td data-label="Acción">
+                  Escalar al caso de investigación; posible duplicado.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </strata-data-table>
         <strata-code-block
           language="sql"
           filename="conciliacion-inv-ar.sql"
@@ -535,8 +561,13 @@ SELECT m.transaction_id,
     </div>
 
     <div slot="aside-end" class="wiki-rail">
-      <section class="rail-block" aria-label="Procedencia">
-        <span class="rail-caption">PROCEDENCIA</span>
+      <section class="rail-block">
+        <strata-section-header
+          heading="Procedencia"
+          level="2"
+          size="small"
+          bare
+        ></strata-section-header>
         <strata-provenance
           label="Cadena de procedencia del artículo"
           items={provenanceItems}
@@ -615,16 +646,12 @@ SELECT m.transaction_id,
     </div>
   </strata-page-layout>
 
-  <section
-    class="wiki-versions"
-    id="wiki-versions"
-    aria-labelledby="wiki-versions-title"
-  >
-    <h2 id="wiki-versions-title">Historial de versiones</h2>
-    <p class="rail-note">
-      Versiones inmutables del artículo. Restaurar una versión crea un nuevo
-      borrador; nunca modifica el historial.
-    </p>
+  <section class="wiki-versions" id="wiki-versions">
+    <strata-section-header
+      heading="Historial de versiones"
+      subheading="Versiones inmutables; restaurar crea un borrador nuevo, nunca modifica el historial."
+      level="2"
+    ></strata-section-header>
     <strata-accordion variant="bordered" multiple>
       {#each d.versions as versionEntry (versionEntry.version)}
         {@const vmeta = editorialMeta[versionEntry.state]}
@@ -839,42 +866,10 @@ SELECT m.transaction_id,
     line-height: 1.35;
     text-align: right;
   }
+  /* The applicability card keeps a contained measure so the description
+     list's term/value tracks stay readable instead of spanning the stage. */
   .wiki-applicability {
-    display: grid;
-    gap: 0.6rem;
-  }
-  .wiki-applicability h2 {
-    margin: 0;
-    font: var(--strata-type-title-medium) var(--strata-font-serif);
-  }
-  .applicability-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-    gap: 0.55rem;
-    margin: 0;
-  }
-  .applicability-grid > div {
-    display: grid;
-    gap: 0.15rem;
-    min-width: 0;
-    padding: 0.5rem 0.65rem;
-    border: var(--strata-border-small) solid
-      var(--strata-color-border-subtle);
-    border-radius: var(--strata-radius-medium);
-    background: var(--strata-color-surface-subtle);
-  }
-  .applicability-grid dt {
-    color: var(--strata-color-text-secondary);
-    font: 0.65rem var(--strata-font-mono);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-  .applicability-grid dd {
-    margin: 0;
-    font-size: 0.8rem;
-    font-weight: 600;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
+    max-width: 46rem;
   }
   .wiki-rail {
     display: grid;
@@ -885,11 +880,6 @@ SELECT m.transaction_id,
     display: grid;
     gap: 0.6rem;
     min-width: 0;
-  }
-  .rail-caption {
-    color: var(--strata-color-text-secondary);
-    font: 0.65rem var(--strata-font-mono);
-    letter-spacing: 0.08em;
   }
   .wiki-groups {
     display: grid;
@@ -909,10 +899,6 @@ SELECT m.transaction_id,
   .wiki-versions {
     display: grid;
     gap: 0.75rem;
-  }
-  .wiki-versions > h2 {
-    margin: 0;
-    font: var(--strata-type-title-medium) var(--strata-font-serif);
   }
   .version-body {
     display: grid;

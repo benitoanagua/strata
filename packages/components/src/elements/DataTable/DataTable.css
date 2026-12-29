@@ -226,11 +226,13 @@ strata-data-table[responsive="auto"] {
 }
 
 @container (max-width: 40rem) {
-  :host([responsive="auto"]) table {
+  :host([responsive="auto"]) table,
+  strata-data-table[responsive="auto"] table {
     display: block;
   }
 
-  :host([responsive="auto"]) thead {
+  :host([responsive="auto"]) thead,
+  strata-data-table[responsive="auto"] thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -240,35 +242,44 @@ strata-data-table[responsive="auto"] {
   }
 
   :host([responsive="auto"]) tbody,
-  :host([responsive="auto"]) tfoot {
+  :host([responsive="auto"]) tfoot,
+  strata-data-table[responsive="auto"] tbody,
+  strata-data-table[responsive="auto"] tfoot {
     display: block;
   }
 
-  :host([responsive="auto"]) tr {
+  :host([responsive="auto"]) tr,
+  strata-data-table[responsive="auto"] tr {
     display: block;
     padding: var(--strata-data-table-pad-block) 0;
   }
 
-  :host([responsive="auto"][divider]) tbody tr {
+  :host([responsive="auto"][divider]) tbody tr,
+  strata-data-table[responsive="auto"][divider] tbody tr {
     border-bottom: 1px solid var(--strata-color-border-subtle);
   }
 
-  :host([responsive="auto"]:not([divider])) tbody tr {
+  :host([responsive="auto"]:not([divider])) tbody tr,
+  strata-data-table[responsive="auto"]:not([divider]) tbody tr {
     border-bottom: 0;
   }
 
-  :host([responsive="auto"]) tbody tr:last-child {
+  :host([responsive="auto"]) tbody tr:last-child,
+  strata-data-table[responsive="auto"] tbody tr:last-child {
     border-bottom: 0;
   }
 
-  :host([responsive="auto"]) td {
+  :host([responsive="auto"]) td,
+  strata-data-table[responsive="auto"] td {
     display: block;
     width: 100%;
     padding: var(--strata-space-1) 0;
     border-bottom: 0;
   }
 
-  :host([responsive="auto"]) td[data-label]:not([data-label=""])::before {
+  :host([responsive="auto"]) td[data-label]:not([data-label=""])::before,
+  strata-data-table[responsive="auto"]
+    td[data-label]:not([data-label=""])::before {
     content: attr(data-label);
     display: block;
     padding-bottom: var(--strata-space-1);
@@ -276,7 +287,8 @@ strata-data-table[responsive="auto"] {
     color: var(--strata-color-text-secondary);
   }
 
-  :host([responsive="auto"]) tbody tr:last-child td:last-child {
+  :host([responsive="auto"]) tbody tr:last-child td:last-child,
+  strata-data-table[responsive="auto"] tbody tr:last-child td:last-child {
     padding-bottom: 0;
   }
 }
