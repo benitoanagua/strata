@@ -88,8 +88,12 @@ describe("WikiArticle scenario", () => {
 
   it("shows the overdue-review banner and the synthetic-data notice", async () => {
     const el = await render();
+    // The synthetic-data notice is a prose-native blockquote callout.
+    const notice = qa("blockquote", el).find((b) =>
+      b.textContent?.includes("datos son sintéticos"),
+    );
+    expect(notice).not.toBeNull();
     const alerts = qa<any>("strata-alert", el);
-    expect(alerts.some((a) => (a as any).tone === "info")).toBe(true);
     expect(alerts.some((a) => (a as any).tone === "warning")).toBe(true);
     const warning = alerts.find((a) => (a as any).tone === "warning");
     expect(warning?.message).toContain(d.article.nextReviewAt);
@@ -156,6 +160,7 @@ describe("WikiArticle scenario", () => {
       "interfaces",
       "evidencia",
       "cierre",
+      "wiki-references-heading",
     ]);
     expect(qa("h3", body).length).toBeGreaterThan(0);
     expect(body.querySelector("h1")).toBeNull();
@@ -189,26 +194,34 @@ describe("WikiArticle scenario", () => {
     const el = await render();
     const body = q("#wiki-article-body", el)!;
     expect(qa("ul", body).length).toBeGreaterThanOrEqual(2);
-    expect(qa("ol", body).length).toBe(1);
-    // The reconciliation matrix is a strata-data-table wrapping a real
-    // semantic table with caption and responsive data-labels.
-    const table = q<any>("strata-data-table", body);
-    expect(table).not.toBeNull();
-    expect(table.responsive).toBe("auto");
-    const inner = table!.querySelector("table")!;
-    expect(inner.querySelector("caption")?.textContent).toContain(
+    // The body is prose-native: semantic HTML only, no visual components.
+    expect(qa("strata-data-table", body)).toHaveLength(0);
+    expect(qa("strata-code-block", body)).toHaveLength(0);
+    expect(qa("strata-cite", body)).toHaveLength(0);
+    expect(qa("strata-references", body)).toHaveLength(0);
+    expect(qa("strata-alert", body)).toHaveLength(0);
+    // Semantic table with caption and scoped headers.
+    const table = body.querySelector("table")!;
+    expect(table.querySelector("caption")?.textContent).toContain(
       "conciliación",
     );
-    expect(inner.querySelector("thead th")).not.toBeNull();
-    expect(qa("td[data-label]", inner)).toHaveLength(12);
-    const code = q<any>("strata-code-block", body);
-    expect(code).not.toBeNull();
-    expect(code.language).toBe("sql");
-    expect(code.code).toContain("mtl_transactions");
-    expect(code.copyable).not.toBe(false);
-    const cites = qa("strata-cite", body);
+    expect(table.querySelectorAll("thead th[scope='col']")).toHaveLength(3);
+    expect(table.querySelectorAll("tbody tr")).toHaveLength(4);
+    // SQL is presented as pre/code content, never executed.
+    const code = body.querySelector("pre code")!;
+    expect(code.textContent).toContain("mtl_transactions");
+    // Numbered citations link to uniquely identified references.
+    const cites = qa('sup a[href^="#ref-"]', body);
     expect(cites.length).toBeGreaterThanOrEqual(5);
-    expect(q<any>("strata-references", body)).not.toBeNull();
+    const refs = qa("#wiki-article-body li[id^='ref-']", body);
+    expect(refs.length).toBe(4);
+    const refIds = new Set(refs.map((r) => r.id));
+    expect(refIds.size).toBe(4);
+    for (const cite of cites) {
+      expect(refIds.has(cite.getAttribute("href")!.slice(1))).toBe(true);
+    }
+    // Editorial callouts are blockquotes.
+    expect(qa("blockquote", body).length).toBeGreaterThanOrEqual(2);
   });
 
   it("never uses fictitious destinations", async () => {

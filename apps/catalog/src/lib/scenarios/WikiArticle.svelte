@@ -224,7 +224,12 @@ SELECT m.transaction_id,
     </div>
   </strata-page-header>
 
-  <blockquote><p>Escenario de demostración: todos los datos son sintéticos y no provienen de un sistema operativo.</p></blockquote>
+  <blockquote class="wiki-callout">
+    <p>
+      Escenario de demostración: todos los datos son sintéticos y no provienen de
+      un sistema operativo.
+    </p>
+  </blockquote>
   {#if d.article.nextReviewOverdue}
     <strata-alert
       tone="warning"
@@ -499,7 +504,7 @@ SELECT m.transaction_id,
 
         <section class="wiki-prose-references" aria-labelledby="wiki-references-heading">
           <h2 id="wiki-references-heading">Referencias</h2>
-          <ol>
+          <ol class="references">
             <li id="ref-r1">Oracle E-Business Suite · Inventory User's Guide, Release 12.2 — «Transaction Entries». Registro DOC-2026-0018.</li>
             <li id="ref-r2">Procedimiento interno de conciliación de facturas, v5. Registro DOC-2026-0021.</li>
             <li id="ref-r3">Registro de diagnóstico de interfaz INV→AR, v2. Registro DOC-2026-0034.</li>
@@ -808,6 +813,19 @@ SELECT m.transaction_id,
     gap: 0.35rem;
     justify-items: end;
     max-width: 16rem;
+  }
+  /* Page-level callout: mirrors the .strata-prose blockquote treatment with
+     tokens so the synthetic-data notice reads like the in-body callouts. */
+  .wiki-callout {
+    margin: 0;
+    padding: 0.2em 0 0.2em 1.2em;
+    border-left: var(--strata-border-large) solid
+      var(--strata-color-border-subtle);
+    color: var(--strata-color-text-secondary);
+    font-style: italic;
+  }
+  .wiki-callout p {
+    margin: 0;
   }
   .wiki-profile small {
     color: var(--strata-color-text-secondary);
