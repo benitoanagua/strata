@@ -49,11 +49,13 @@ afterEach(async () => {
 });
 
 describe("WikiArticle scenario", () => {
-  it("renders the governed header: breadcrumb, badges, version and audience", async () => {
+  it("renders the governed header with grouped metadata", async () => {
     const el = await render();
     const header = q<any>("strata-page-header", el);
     expect(header).not.toBeNull();
     expect(header.heading).toBe(d.article.title);
+    // The summary appears once: as the header subheading, not repeated in body.
+    expect(header.subheading).toBe(d.article.summary);
 
     const breadcrumb = q<any>("strata-breadcrumb", el);
     expect(breadcrumb).not.toBeNull();
@@ -64,11 +66,22 @@ describe("WikiArticle scenario", () => {
     const editorialBadge = badges.find((b) => (b as any).label === "Publicado");
     expect((editorialBadge as any)?.tone).toBe("success");
 
-    const meta = q<any>("strata-meta", el);
-    expect(meta.items).toContain("Versión 3 publicada");
-    expect(meta.items).toContain("Audiencia:");
-    expect(meta.items).toContain(d.article.author);
-    expect(meta.items).toContain("Última revisión");
+    const groups = q(".meta-groups", el)!;
+    const text = groups.textContent ?? "";
+    for (const expected of [
+      "Tipo",
+      "Procedimiento",
+      "Versión",
+      `v${d.version.number} publicada`,
+      "Audiencia",
+      d.article.author,
+      "Publicación",
+      d.article.publishedAt,
+      "Última revisión",
+      d.article.lastReviewAt,
+    ]) {
+      expect(text).toContain(expected);
+    }
   });
 
   it("shows the overdue-review banner and the synthetic-data notice", async () => {
@@ -76,15 +89,14 @@ describe("WikiArticle scenario", () => {
     const alerts = qa<any>("strata-alert", el);
     expect(alerts.some((a) => (a as any).tone === "info")).toBe(true);
     expect(alerts.some((a) => (a as any).tone === "warning")).toBe(true);
-    expect(
-      alerts.some((a) => a.message?.includes("Pendiente de revisión")),
-    ).toBe(true);
+    const warning = alerts.find((a) => (a as any).tone === "warning");
+    expect(warning?.message).toContain(d.article.nextReviewAt);
+    expect(warning?.message).toContain("audiencia autorizada");
   });
 
   it("separates editorial state from source validation states", async () => {
     const el = await render();
     const body = q("#wiki-article-body", el)!;
-    // Inside the reading body there is no editorial badge on sources.
     const sourceBadges = qa("strata-badge", el).filter((b) =>
       ["Provisional", "Confirmado", "Oficial"].includes((b as any).label ?? ""),
     );
@@ -92,16 +104,23 @@ describe("WikiArticle scenario", () => {
     expect(body.textContent).not.toContain("Publicado");
   });
 
-  it("renders the technical applicability as a description list", async () => {
+  it("renders applicability as a compact adaptive grid", async () => {
     const el = await render();
-    const section = q(".wiki-applicability", el)!;
-    expect(section).not.toBeNull();
-    const dl = q("dl", section)!;
-    const text = dl.textContent ?? "";
-    expect(text).toContain("Oracle E-Business Suite");
-    expect(text).toContain("PROD");
-    expect(text).toContain("R12.2");
-    expect(text).toContain("Inventory (INV)");
+    const grid = q(".applicability-grid", el)!;
+    expect(grid).not.toBeNull();
+    expect(grid.tagName.toLowerCase()).toBe("dl");
+    const cells = qa("div", grid);
+    expect(cells).toHaveLength(6);
+    const text = grid.textContent ?? "";
+    for (const expected of [
+      "Oracle E-Business Suite",
+      "PROD",
+      "Producción",
+      "R12.2",
+      "Inventory (INV)",
+    ]) {
+      expect(text).toContain(expected);
+    }
   });
 
   it("scopes progress, reading time and TOC to the knowledge body only", async () => {
@@ -118,7 +137,6 @@ describe("WikiArticle scenario", () => {
     expect(toc.target).toBe("#wiki-article-body");
     expect(toc.levels).toBe("2-3");
 
-    // Rails, versions and actions live outside the measured body.
     expect(body.contains(q(".wiki-rail", el))).toBe(false);
     expect(body.contains(q("#wiki-versions", el))).toBe(false);
     expect(body.contains(q(".wiki-actions", el))).toBe(false);
@@ -134,18 +152,20 @@ describe("WikiArticle scenario", () => {
     ]);
     expect(qa("h3", body).length).toBeGreaterThan(0);
     expect(body.querySelector("h1")).toBeNull();
-    // The page header emits the single h1 inside its shadow root.
     const header = q<any>("strata-page-header", el);
     expect(header?.shadowRoot?.querySelectorAll("h1")).toHaveLength(1);
   });
 
-  it("pins the TOC with strata-sticky disengaging below the reading width", async () => {
+  it("wraps the TOC in a collapsible panel pinned by strata-sticky", async () => {
     const el = await render();
     const pin = q<any>(".wiki-toc-pin", el);
     expect(pin).not.toBeNull();
-    expect(pin.tagName.toLowerCase()).toBe("strata-sticky");
-    expect(pin.getAttribute("slot")).toBe("aside-start");
     expect(Number(pin.minWidth)).toBeGreaterThanOrEqual(768);
+    const item = q<any>(".wiki-toc-accordion strata-accordion-item", el);
+    expect(item).not.toBeNull();
+    expect(item.open).toBe(true);
+    const toc = q<any>("strata-toc", item!);
+    expect(toc).not.toBeNull();
   });
 
   it("has rich body blocks: lists, table, code and citations", async () => {
@@ -158,6 +178,7 @@ describe("WikiArticle scenario", () => {
     expect(code).not.toBeNull();
     expect(code.language).toBe("sql");
     expect(code.code).toContain("mtl_transactions");
+    expect(code.copyable).not.toBe(false);
     const cites = qa("strata-cite", body);
     expect(cites.length).toBeGreaterThanOrEqual(5);
     expect(q<any>("strata-references", body)).not.toBeNull();
@@ -180,12 +201,37 @@ describe("WikiArticle scenario", () => {
     const rail = q(".wiki-rail", el)!;
     expect(rail.textContent).toContain("Fuente no disponible para ti");
     const hidden = d.sources.find((s) => s.access === "unavailable")!;
-    // No title, identifier or metadata of the protected source leaks.
     expect(rail.textContent).not.toContain(hidden.title);
     expect(rail.textContent).not.toContain(hidden.reference);
   });
 
-  it("lists sources with their own validation dimension and relations", async () => {
+  it("groups rail content into collapsible sections with counters", async () => {
+    const el = await render();
+    const rail = q(".wiki-rail", el)!;
+    const groups = qa(".wiki-groups strata-accordion-item", rail);
+    // Fuentes + Activos + Evidencias + Casos + Conversaciones + Artículos.
+    expect(groups).toHaveLength(6);
+    const headers = groups.map(
+      (g) => g.querySelector('[slot="header"]')?.textContent ?? "",
+    );
+    expect(headers[0]).toContain(`Fuentes y evidencias · ${d.sources.length}`);
+    for (const label of [
+      "Activos",
+      "Evidencias",
+      "Casos",
+      "Conversaciones",
+      "Artículos relacionados",
+    ]) {
+      expect(headers.some((h) => h.startsWith(label))).toBe(true);
+    }
+    // Sources group starts expanded; relation groups start collapsed.
+    expect((groups[0] as any).open).toBe(true);
+    expect((groups[1] as any).open).toBe(false);
+    expect(rail.textContent).toContain("Acceso: disponible");
+    expect(rail.textContent).toContain("no conceden acceso");
+  });
+
+  it("lists relations typed by resource class", async () => {
     const el = await render();
     const rail = q(".wiki-rail", el)!;
     const entries = qa("strata-entry", rail);
@@ -199,16 +245,15 @@ describe("WikiArticle scenario", () => {
         "Artículo",
       ]),
     );
-    expect(rail.textContent).toContain("no conceden acceso");
   });
 
-  it("shows version history with restore gated by capabilities", async () => {
+  it("marks the consulted version as vigente in the history", async () => {
     const el = await render();
     const versions = q("#wiki-versions", el)!;
-    expect(versions).not.toBeNull();
     const items = qa("strata-accordion-item", versions);
     expect(items).toHaveLength(d.versions.length);
-    // Lector profile: no restore action.
+    expect((items[0] as any).open).toBe(true);
+    expect(versions.textContent).toContain("Versión publicada vigente");
     expect(q("strata-button[label='Restaurar como borrador']", el)).toBeNull();
 
     await setProfile(el, "editor");
@@ -225,7 +270,6 @@ describe("WikiArticle scenario", () => {
         .map((b) => (b as any).label)
         .filter((l): l is string => Boolean(l));
 
-    // Lector: read + history + converse + report only.
     expect(labels()).toEqual(
       expect.arrayContaining([
         "Historial",
@@ -236,9 +280,14 @@ describe("WikiArticle scenario", () => {
     expect(labels()).not.toContain("Editar");
     expect(labels()).not.toContain("Compartir");
     expect(labels()).not.toContain("Retirar de consulta");
-    // Archivar/Eliminar are never offered on a published article.
     expect(labels()).not.toContain("Archivar");
     expect(labels()).not.toContain("Eliminar");
+
+    // Actions are grouped: utility vs. primary.
+    const utility = q(".actions-utility", el)!;
+    const primary = q(".actions-primary", el)!;
+    expect(utility.textContent).toContain("Historial");
+    expect(primary.textContent).toContain("Conversar sobre esto");
 
     await setProfile(el, "editor");
     expect(labels()).toEqual(
@@ -254,10 +303,10 @@ describe("WikiArticle scenario", () => {
 
   it("gives every visible action observable behavior", async () => {
     const el = await render();
-    const editBtn = qa("strata-button", el).find(
+    const btn = qa("strata-button", el).find(
       (b) => (b as any).label === "Reportar problema",
     )!;
-    editBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    btn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await tick();
     await tick();
     const modal = q<any>("strata-modal", el);
