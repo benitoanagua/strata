@@ -892,7 +892,6 @@ h1 {
   top: 0;
   width: 170px;
 }
-.scenario-article strata-article-header,
 .scenario-social strata-article-header {
   margin-bottom: 4px;
 }
@@ -973,12 +972,6 @@ h1 {
 .scenario .ph {
   background: var(--strata-color-surface-subtle);
   border: 1px solid var(--strata-color-border-subtle);
-}
-.scenario-article .ph {
-  height: 120px;
-}
-.scenario-article .ph-tall {
-  height: 180px;
 }
 @media (max-width: 900px) {
   .app-shell {
