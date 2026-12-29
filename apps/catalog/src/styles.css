@@ -875,26 +875,10 @@ h1 {
 }
 .scenario-wiki {
   position: relative;
-  max-width: 1080px;
-}
-.wiki-head {
-  display: grid;
-  gap: 6px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--strata-color-border-subtle);
-}
-.wiki-title {
-  margin: 0;
-  font: var(--strata-type-headline-large) var(--strata-font-serif);
-}
-.wiki-body {
-  position: relative;
-}
-.wiki-aside {
-  position: absolute;
-  right: -190px;
-  top: 0;
-  width: 170px;
+  /* Wide enough for the three-column editorial tier of strata-page-layout
+     (>= 70rem container) once the stage has room; narrower stages get the
+     reading tier with the relations rail after the article. */
+  max-width: 1160px;
 }
 .scenario-social strata-article-header {
   margin-bottom: 4px;
@@ -1068,9 +1052,6 @@ h1 {
   }
   .usage-panel {
     padding-bottom: 0;
-  }
-  .wiki-aside {
-    display: none;
   }
   .scenario-data .data-grid {
     grid-template-columns: 1fr;

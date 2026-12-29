@@ -33,7 +33,7 @@ export const scenarios: readonly ScenarioDef[] = [
     id: "wiki-article",
     name: "Artículo wiki",
     description:
-      "Página de conocimiento: TOC con scroll-spy, citas, referencias, progreso y anchors.",
+      "Vista de consulta gobernada: versión, audiencia, aplicabilidad, procedencia, relaciones, historial y acciones por capacidad.",
     component: WikiArticle,
   },
   {

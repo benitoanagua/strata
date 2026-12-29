@@ -14,3 +14,4 @@ export * from "./generators/audit";
 export * from "./datasets/knowledge-base";
 export * from "./datasets/editorial-workflow";
 export * from "./datasets/workspace";
+export * from "./datasets/wiki-article";
