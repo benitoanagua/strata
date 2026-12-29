@@ -43,14 +43,6 @@
     OFFICIAL: { label: "Oficial", tone: "success" },
   };
 
-  const relationKindLabels: Record<string, string> = {
-    asset: "Activo",
-    evidence: "Evidencia",
-    case: "Caso",
-    conversation: "Conversación",
-    article: "Artículo",
-  };
-
   /* Relations grouped by resource class, each collapsible with a counter. */
   const relationGroups = [
     { kind: "asset", label: "Activos" },
@@ -212,10 +204,12 @@ SELECT m.transaction_id,
         <strata-badge label={editorial.label} tone={editorial.tone}></strata-badge>
         <strata-badge label={d.article.classification} hue="auto"></strata-badge>
       </div>
-      <dl class="meta-groups">
+      <strata-description-list label="Metadatos del artículo">
         <div>
           <dt>Tipo</dt>
-          <dd>{d.article.type} · {d.article.category}</dd>
+          <dd>
+            {d.article.type} · {d.article.category}
+          </dd>
         </div>
         <div>
           <dt>Versión</dt>
@@ -239,7 +233,7 @@ SELECT m.transaction_id,
           <dt>Última revisión</dt>
           <dd>{d.article.lastReviewAt}</dd>
         </div>
-      </dl>
+      </strata-description-list>
     </div>
     <div slot="actions" class="wiki-profile">
       <strata-select
@@ -555,25 +549,35 @@ SELECT m.transaction_id,
             Fuentes y evidencias · {d.sources.length}
           </span>
           <div class="group-body">
-            {#each d.sources as source}
-              {#if source.access === "unavailable"}
-                <p class="source-unavailable">Fuente no disponible para ti</p>
-              {:else}
-                <article class="source-row">
-                  <div class="source-main">
-                    <strong>{source.title}</strong>
-                    <small
-                      >{source.kind} · {source.reference} · v{source.version} ·
-                      {source.date} · Acceso: disponible</small
+            <strata-list
+              divided
+              density="compact"
+              label="Fuentes y evidencias del artículo"
+            >
+              {#each d.sources as source}
+                {#if source.access === "unavailable"}
+                  <strata-list-item>
+                    <span slot="description"
+                      >Fuente no disponible para ti</span
                     >
-                  </div>
-                  <strata-badge
-                    label={validationMeta[source.validation].label}
-                    tone={validationMeta[source.validation].tone}
-                  ></strata-badge>
-                </article>
-              {/if}
-            {/each}
+                  </strata-list-item>
+                {:else}
+                  <strata-list-item>
+                    <span slot="title">{source.title}</span>
+                    <span slot="description"
+                      >{source.kind} · {source.reference} · v{source.version} ·
+                      {source.date}</span
+                    >
+                    <span slot="meta">Acceso: disponible</span>
+                    <strata-badge
+                      slot="trailing"
+                      label={validationMeta[source.validation].label}
+                      tone={validationMeta[source.validation].tone}
+                    ></strata-badge>
+                  </strata-list-item>
+                {/if}
+              {/each}
+            </strata-list>
             <p class="rail-note">
               La validación de cada fuente es una dimensión independiente: la
               aprobación del artículo no convierte sus fuentes en oficiales.
@@ -585,15 +589,21 @@ SELECT m.transaction_id,
           <strata-accordion-item>
             <span slot="header">{group.label} · {group.items.length}</span>
             <div class="group-body">
-              {#each group.items as relation}
-                <strata-entry
-                  heading={relation.title}
-                  category={relationKindLabels[relation.kind]}
-                  meta={relation.validation
-                    ? `${relation.meta} · Validación: ${validationMeta[relation.validation].label}`
-                    : relation.meta}
-                ></strata-entry>
-              {/each}
+              <strata-list divided density="compact" label={group.label}>
+                {#each group.items as relation}
+                  <strata-list-item>
+                    <span slot="title">{relation.title}</span>
+                    <span slot="description">{relation.meta}</span>
+                    {#if relation.validation}
+                      <strata-badge
+                        slot="trailing"
+                        label={validationMeta[relation.validation].label}
+                        tone={validationMeta[relation.validation].tone}
+                      ></strata-badge>
+                    {/if}
+                  </strata-list-item>
+                {/each}
+              </strata-list>
               <p class="rail-note">
                 Las relaciones no conceden acceso: cada recurso mantiene su propia
                 autorización.
@@ -807,34 +817,15 @@ SELECT m.transaction_id,
   }
   .wiki-header-meta {
     display: grid;
-    gap: 0.6rem;
+    gap: 0.35rem;
   }
   .meta-state {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-  .meta-groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-    gap: 0.5rem 1.25rem;
-    margin: 0;
-  }
-  .meta-groups > div {
-    display: grid;
-    gap: 0.1rem;
-    min-width: 0;
-  }
-  .meta-groups dt {
-    color: var(--strata-color-text-secondary);
-    font: 0.65rem var(--strata-font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .meta-groups dd {
-    margin: 0;
+  .wiki-header-meta strata-description-list {
     font-size: 0.8rem;
-    line-height: 1.4;
   }
   .wiki-profile {
     display: grid;
@@ -908,39 +899,6 @@ SELECT m.transaction_id,
     display: grid;
     gap: 0.35rem;
     padding-top: 0.5rem;
-  }
-  .source-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.6rem;
-    padding: 0.55rem 0;
-    border-bottom: 1px solid var(--strata-color-border-subtle);
-  }
-  .source-row:last-of-type {
-    border-bottom: 0;
-  }
-  .source-main {
-    display: grid;
-    gap: 0.15rem;
-    min-width: 0;
-  }
-  .source-main strong {
-    font-size: 0.8rem;
-    line-height: 1.4;
-  }
-  .source-main small {
-    color: var(--strata-color-text-secondary);
-    font-size: 0.7rem;
-    line-height: 1.45;
-  }
-  .source-unavailable {
-    margin: 0;
-    padding: 0.55rem 0;
-    border-bottom: 1px solid var(--strata-color-border-subtle);
-    color: var(--strata-color-text-secondary);
-    font-size: 0.78rem;
-    font-style: italic;
   }
   .rail-note {
     margin: 0.25rem 0 0;

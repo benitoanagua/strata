@@ -66,7 +66,9 @@ describe("WikiArticle scenario", () => {
     const editorialBadge = badges.find((b) => (b as any).label === "Publicado");
     expect((editorialBadge as any)?.tone).toBe("success");
 
-    const groups = q(".meta-groups", el)!;
+    const groups = q("strata-description-list", el)!;
+    expect(groups).not.toBeNull();
+    expect((groups as any).label).toBe("Metadatos del artículo");
     const text = groups.textContent ?? "";
     for (const expected of [
       "Tipo",
@@ -231,20 +233,26 @@ describe("WikiArticle scenario", () => {
     expect(rail.textContent).toContain("no conceden acceso");
   });
 
-  it("lists relations typed by resource class", async () => {
+  it("lists sources and relations as strata-list rows", async () => {
     const el = await render();
     const rail = q(".wiki-rail", el)!;
-    const entries = qa("strata-entry", rail);
-    const kinds = entries.map((e) => (e as any).category);
-    expect(kinds).toEqual(
-      expect.arrayContaining([
-        "Activo",
-        "Evidencia",
-        "Caso",
-        "Conversación",
-        "Artículo",
-      ]),
-    );
+    const lists = qa("strata-list", rail);
+    // One list per accordion group: sources + five relation kinds.
+    expect(lists).toHaveLength(6);
+    const items = qa("strata-list-item", rail);
+    expect(items).toHaveLength(d.sources.length + d.relations.length);
+    // Every related resource title is rendered.
+    for (const relation of d.relations) {
+      expect(rail.textContent).toContain(relation.title);
+    }
+    for (const source of d.sources.filter((s) => s.access === "available")) {
+      expect(rail.textContent).toContain(source.title);
+    }
+    // Validation states surface as toned badges in the trailing region.
+    const trailingBadges = qa('[slot="trailing"]', rail);
+    expect(trailingBadges.length).toBeGreaterThanOrEqual(4);
+    const tones = trailingBadges.map((b) => (b as any).tone);
+    expect(tones).toEqual(expect.arrayContaining(["warning", "info"]));
   });
 
   it("marks the consulted version as vigente in the history", async () => {
