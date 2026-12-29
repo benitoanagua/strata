@@ -1904,3 +1904,93 @@ h1 {
 .scenario-viewport .scenario-stage {
   padding: 4px;
 }
+
+/* ── Preview chrome: progressive compaction ──
+   The preview frame keeps its identity (border, labels, footer, tinted
+   canvas) but gives back horizontal space as the viewport narrows.
+   Component previews and live scenarios compact independently: scenario
+   routes already run leaner chrome, so they compact further. Typography,
+   borders and vertical rhythm are untouched. */
+@media (max-width: 900px) {
+  .canvas {
+    padding: 26px 18px 30px;
+  }
+  .preview-viewport {
+    padding: 10px;
+  }
+  .preview-stage {
+    padding: 20px 10px;
+  }
+  .scenario-page {
+    padding: 20px 20px 14px;
+  }
+  .scenario-viewport .canvas {
+    padding: 12px 12px 16px;
+  }
+  .scenario-viewport .preview-viewport {
+    padding: 6px;
+  }
+  .scenario-viewport .preview-stage {
+    padding: 6px 3px;
+  }
+  .scenario-viewport .scenario-stage {
+    padding: 3px;
+  }
+}
+
+@media (max-width: 640px) {
+  .canvas {
+    padding: 20px 12px 24px;
+  }
+  .preview-viewport {
+    padding: 8px;
+  }
+  .preview-stage {
+    padding: 16px 8px;
+  }
+  .scenario-page {
+    padding: 14px 12px 12px;
+  }
+  .scenario-page .page-heading {
+    margin-bottom: 16px;
+  }
+  .scenario-viewport .canvas {
+    padding: 10px 8px 14px;
+  }
+  .scenario-viewport .preview-viewport {
+    padding: 4px;
+  }
+  .scenario-viewport .preview-stage {
+    padding: 4px 2px;
+  }
+  .scenario-viewport .scenario-stage {
+    padding: 2px;
+  }
+}
+
+@media (max-width: 380px) {
+  .canvas {
+    padding: 16px 8px 20px;
+  }
+  .preview-viewport {
+    padding: 6px;
+  }
+  .preview-stage {
+    padding: 12px 6px;
+  }
+  .scenario-page {
+    padding: 10px 8px 10px;
+  }
+  .scenario-viewport .canvas {
+    padding: 8px 6px 12px;
+  }
+  .scenario-viewport .preview-viewport {
+    padding: 3px;
+  }
+  .scenario-viewport .preview-stage {
+    padding: 3px 2px;
+  }
+  .scenario-viewport .scenario-stage {
+    padding: 2px;
+  }
+}
