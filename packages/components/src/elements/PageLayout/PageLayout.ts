@@ -82,6 +82,15 @@ export class StrataPageLayout extends StrataElement {
           var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-large);
       }
+      /* A rail hosting strata-sticky must span the full row height: sticky
+         positioning is constrained by the containing block, and a
+         content-height rail leaves the pinned element no room to travel.
+         Opt-in via a DIRECTLY slotted strata-sticky — a wrapper element
+         would become the sticky containing block instead. Plain rails keep
+         their compact, content-sized card. */
+      .layout[data-sticky-start] .start {
+        align-self: stretch;
+      }
       /* Start rail: quiet tinted surface for navigation/context. */
       .start[data-filled] {
         background: var(--strata-color-surface-subtle);
@@ -149,6 +158,7 @@ export class StrataPageLayout extends StrataElement {
   @property({ type: Boolean, reflect: true }) sticky = false;
   @state() private hasStart = false;
   @state() private hasEnd = false;
+  @state() private stickyStart = false;
 
   private track(name: "hasStart" | "hasEnd") {
     return (event: Event) => {
@@ -162,15 +172,36 @@ export class StrataPageLayout extends StrataElement {
     };
   }
 
+  private trackStickyStart(event: Event) {
+    this.stickyStart = (event.target as HTMLSlotElement)
+      .assignedNodes()
+      .some(
+        (node) =>
+          node.nodeType === Node.ELEMENT_NODE &&
+          (node as Element).tagName === "STRATA-STICKY",
+      );
+  }
+
   render() {
     return html`<div class="page-layout">
-      <div class="layout" ?data-start=${this.hasStart} ?data-end=${this.hasEnd}>
+      <div
+        class="layout"
+        ?data-start=${this.hasStart}
+        ?data-end=${this.hasEnd}
+        ?data-sticky-start=${this.stickyStart}
+      >
         <aside
           class="start"
           ?data-filled=${this.hasStart}
           aria-label=${this.t("layout.contents")}
         >
-          <slot name="aside-start" @slotchange=${this.track("hasStart")}></slot>
+          <slot
+            name="aside-start"
+            @slotchange=${(e: Event) => {
+              this.track("hasStart")(e);
+              this.trackStickyStart(e);
+            }}
+          ></slot>
         </aside>
         <div class="main"><slot></slot></div>
         <aside

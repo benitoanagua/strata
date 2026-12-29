@@ -540,8 +540,14 @@ const catalogEntries: CatalogEntrySeed[] = [
       bool("error", "Error"),
       text("errorMessage", "Error message", "Please enable this option."),
     ],
+    slots: [
+      {
+        name: "default",
+        description: "Visible label content (defaults to the label prop).",
+      },
+    ],
     events: VALUE_EVENTS,
-    a11y: "Form-associated (`formAssociated = true`). role=switch with aria-checked; Space/Enter toggles; reports validation errors via role=alert.",
+    a11y: "Form-associated (`formAssociated = true`). role=switch with aria-checked; Space/Enter toggles; the label renders visibly beside the track; reports validation errors via role=alert.",
   },
   {
     id: "slider",
@@ -2041,7 +2047,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     maturity: "beta",
     controls: [bool("sticky", "Sticky asides", true)],
     notes:
-      "Distribution responds to the component's own width (inline-size container queries at 48rem/70rem), not the viewport — a narrow card never triggers three columns. Aside rails get subtle surfaces; the article keeps the editorial measure. `sticky` only engages in the wide editorial distribution and caps rail height with internal scroll.",
+      "Distribution responds to the component's own width (inline-size container queries at 48rem/70rem), not the viewport — a narrow card never triggers three columns. Aside rails get subtle surfaces; the article keeps the editorial measure. `sticky` only engages in the wide editorial distribution and caps rail height with internal scroll. For finer control, slot a `strata-sticky` directly into `aside-start`: the rail then stretches to the full row height so the pinned element has room to travel (a wrapper element would become the sticky containing block instead).",
     slotHtml:
       '<strata-toc slot="aside-start" target="#pl-article" levels="2-3" heading="Contenido" numbered></strata-toc>' +
       '<article id="pl-article"><strata-prose>' +

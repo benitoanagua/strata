@@ -328,6 +328,10 @@ h1 {
   border: 1px solid var(--strata-color-border-subtle);
   border-radius: var(--strata-radius-medium);
   overflow: hidden;
+  /* overflow:clip clips like hidden but does not create a scroll
+     container, so position:sticky descendants (scenario rails) still
+     stick to the viewport. */
+  overflow: clip;
   box-shadow: var(--strata-shadow-card);
 }
 .preview-block + .preview-block {

@@ -53,7 +53,7 @@ export class StrataSticky extends LitElement {
     if (changed.has("minWidth")) {
       this.mediaQuery?.removeEventListener("change", this.onScroll);
       this.mediaQuery =
-        this.minWidth > 0
+        this.minWidth > 0 && typeof window.matchMedia === "function"
           ? window.matchMedia(`(min-width: ${this.minWidth}px)`)
           : undefined;
       this.mediaQuery?.addEventListener("change", this.onScroll);
@@ -135,7 +135,8 @@ export class StrataSticky extends LitElement {
     const scrollingUp = !resetDirection && y < this.previousY;
     const enabled =
       this.minWidth <= 0 ||
-      window.matchMedia(`(min-width: ${this.minWidth}px)`).matches;
+      (typeof window.matchMedia === "function" &&
+        window.matchMedia(`(min-width: ${this.minWidth}px)`).matches);
     const nextActive = enabled && y >= Math.max(0, this.start);
     const nextVisible = !this.showOnUp || scrollingUp || y <= this.start;
     this.previousY = y;

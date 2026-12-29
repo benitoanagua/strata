@@ -22,8 +22,8 @@ const allowedRadiusSelectors = [
   { files: ["Card.css"], selectors: ["__author-image", "__author-bullet"] },
   // Carousel pagination dots.
   { files: ["Carousel.css"], selectors: ["__dot"] },
-  // Switch thumb.
-  { files: ["Switch.ts"], selectors: ["__thumb"] },
+  // Switch thumb and pill track are circular by definition.
+  { files: ["Switch.ts"], selectors: ["__thumb", "__track"] },
   // Notification status dot.
   { files: ["NotificationItem.ts"], selectors: [".marker"] },
   // Review checklist status mark.

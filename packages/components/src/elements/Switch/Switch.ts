@@ -19,49 +19,78 @@ export class StrataSwitch extends LitElement {
       :host {
         display: inline-block;
       }
-      button {
-        box-sizing: border-box;
-        width: 40px;
-        height: 24px;
-        padding: 2px;
-        border: 0;
-        border-radius: var(--strata-radius-medium);
-        background: var(--strata-color-border-subtle);
+      .strata-switch__field {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--strata-space-3);
         cursor: pointer;
       }
-      button:hover:not(:disabled) {
-        background: var(--strata-color-text-primary);
+      .strata-switch__track {
+        box-sizing: border-box;
+        flex: none;
+        width: 44px;
+        height: 24px;
+        padding: 3px;
+        border: 0;
+        border-radius: 9999px;
+        background: var(--strata-color-border-subtle);
+        cursor: pointer;
+        transition: background-color var(--strata-motion-fast)
+          var(--strata-ease-standard);
       }
-      button:hover:not(:disabled) .strata-switch__thumb {
-        background: var(--strata-color-surface-page);
+      .strata-switch__track:hover:not(:disabled) {
+        background: var(--strata-color-border-strong);
       }
-      button:focus-visible {
+      .strata-switch__track:active:not(:disabled) {
+        background: var(--strata-color-text-secondary);
+      }
+      .strata-switch__track:focus-visible {
         outline: 2px solid var(--strata-color-focus-ring);
         outline-offset: 3px;
       }
-      button:disabled {
+      .strata-switch__track:disabled {
         cursor: not-allowed;
-        opacity: 0.6;
+        opacity: 0.55;
       }
       .strata-switch__thumb {
         display: block;
-        width: 20px;
-        height: 20px;
-        border-radius: var(--strata-radius-medium);
-        background: var(--strata-color-text-primary);
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        /* OFF knob stays light in both themes: overlay-foreground resolves
+           to the constant sand.1 white, unlike action-foreground which
+           inverts to a dark ink on dark surfaces. */
+        background: var(--strata-color-overlay-foreground);
         transition:
           transform var(--strata-motion-normal) var(--strata-ease-standard),
-          background-color var(--strata-motion-normal)
-            var(--strata-ease-standard);
+          background-color var(--strata-motion-fast) var(--strata-ease-standard),
+          scale var(--strata-motion-fast) var(--strata-ease-standard);
       }
-      button[aria-checked="true"] {
+      .strata-switch__track:active:not(:disabled) .strata-switch__thumb {
+        scale: 0.85;
+      }
+      .strata-switch__track[aria-checked="true"] {
         background: var(--strata-color-action-primary);
       }
-      button[aria-checked="true"] .strata-switch__thumb {
-        background: var(--strata-color-surface-page);
-        transform: translateX(16px);
+      .strata-switch__track[aria-checked="true"]:hover:not(:disabled) {
+        background: var(--strata-color-action-hover);
+      }
+      .strata-switch__track[aria-checked="true"] .strata-switch__thumb {
+        background: var(--strata-color-action-foreground);
+        transform: translateX(20px);
+      }
+      .strata-switch__label {
+        font: var(--strata-type-body-medium) var(--strata-font-sans);
+        color: var(--strata-color-text-primary);
+      }
+      .strata-switch__label:empty {
+        display: none;
+      }
+      .strata-switch__field:has(.strata-switch__track:disabled) {
+        cursor: not-allowed;
       }
       @media (prefers-reduced-motion: reduce) {
+        .strata-switch__track,
         .strata-switch__thumb {
           transition: none;
         }
@@ -190,18 +219,22 @@ export class StrataSwitch extends LitElement {
     const isInvalid = this.error || Boolean(displayError);
 
     return html`<div class="strata-field-wrapper">
-      <button
-        type="button"
-        role="switch"
-        aria-checked=${this.checked}
-        aria-label=${this.label || strataTranslate(this, "common.toggle")}
-        aria-invalid=${isInvalid ? "true" : "false"}
-        aria-describedby=${displayError ? this.errorId : nothing}
-        ?disabled=${this.isDisabled}
-        @click=${this.toggle}
-      >
-        <span class="strata-switch__thumb"></span>
-      </button>
+      <label class="strata-switch__field">
+        <button
+          class="strata-switch__track"
+          type="button"
+          role="switch"
+          aria-checked=${this.checked}
+          aria-label=${this.label || strataTranslate(this, "common.toggle")}
+          aria-invalid=${isInvalid ? "true" : "false"}
+          aria-describedby=${displayError ? this.errorId : nothing}
+          ?disabled=${this.isDisabled}
+          @click=${this.toggle}
+        >
+          <span class="strata-switch__thumb"></span>
+        </button>
+        <span class="strata-switch__label"><slot>${this.label}</slot></span>
+      </label>
       ${displayError ? renderErrorAlert(this.errorId, displayError) : nothing}
     </div>`;
   }

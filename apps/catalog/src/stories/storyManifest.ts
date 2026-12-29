@@ -2439,6 +2439,39 @@ const curated: Record<string, CatalogStory[]> = {
     story("checked", "Checked", "States", { checked: true }),
     story("disabled", "Disabled", "States", { disabled: true }),
   ],
+  switch: [
+    {
+      id: "states",
+      title: "States",
+      group: "States" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="display:flex;flex-wrap:wrap;gap:20px 28px;align-items:center">' +
+        '<strata-switch label="Off"></strata-switch>' +
+        '<strata-switch label="On" checked></strata-switch>' +
+        '<strata-switch label="Disabled off" disabled></strata-switch>' +
+        '<strata-switch label="Disabled on" checked disabled></strata-switch>' +
+        '<strata-switch label="Required" required></strata-switch>' +
+        "</div>",
+    },
+    {
+      id: "with-description",
+      title: "With label and description",
+      group: "Composition" as StoryGroup,
+      args: {},
+      previewHtml:
+        '<div style="display:grid;gap:18px;max-width:380px">' +
+        "<div>" +
+        '<strata-switch label="Notificaciones por correo" checked></strata-switch>' +
+        '<p style="margin:6px 0 0 56px;font:var(--strata-type-reading-small) var(--strata-font-sans);color:var(--strata-color-text-secondary)">Recibe un aviso cuando un artículo relacionado se publique o se corrija.</p>' +
+        "</div>" +
+        "<div>" +
+        '<strata-switch label="Resumen semanal"></strata-switch>' +
+        '<p style="margin:6px 0 0 56px;font:var(--strata-type-reading-small) var(--strata-font-sans);color:var(--strata-color-text-secondary)">Un digest de los cambios editoriales de la semana. Sin notificaciones urgentes.</p>' +
+        "</div>" +
+        "</div>",
+    },
+  ],
   "auth-card": [
     // 02 — With Content: form fields in the main content region.
     {

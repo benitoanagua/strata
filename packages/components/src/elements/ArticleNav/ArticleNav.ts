@@ -24,6 +24,8 @@ export class StrataArticleNav extends StrataElement {
         border-radius: var(--strata-radius-small);
         color: var(--strata-color-text-primary);
         text-decoration: none;
+        transition: background var(--strata-motion-fast)
+          var(--strata-ease-standard);
       }
       a:hover {
         background: var(--strata-color-surface-hover);

@@ -34,7 +34,9 @@ describe("selection-control anatomy boundaries", () => {
     expect(source).toContain('role="switch"');
     expect(source).toContain("aria-checked=${this.checked}");
     expect(source).toContain("@click=${this.toggle}");
-    expect(StrataSwitch.styles[1].cssText).toContain("button:focus-visible");
+    expect(StrataSwitch.styles[1].cssText).toContain(
+      ".strata-switch__track:focus-visible",
+    );
   });
 
   it("keeps ThemeToggle's global theme action separate from form selection", () => {

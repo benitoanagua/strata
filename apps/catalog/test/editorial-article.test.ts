@@ -1,6 +1,7 @@
 import { mount, unmount } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import "@strata-design-system/components";
+import "@strata-design-system/components/extras/sticky";
 import EditorialArticle from "../src/lib/scenarios/EditorialArticle.svelte";
 import { editorialWorkflow } from "../src/lib/demo-data";
 
@@ -121,6 +122,35 @@ describe("EditorialArticle scenario", () => {
     expect(qa("h3", body)).toHaveLength(2);
   });
 
+  it("pins the index with strata-sticky inside the start rail", async () => {
+    const el = await render();
+    const pin = q<any>("strata-sticky.toc-pin", el);
+    expect(pin).not.toBeNull();
+    expect(pin.getAttribute("slot")).toBe("aside-start");
+    expect(pin.position).toBe("top");
+    expect(Number(pin.offset)).toBeGreaterThan(0);
+    // Sticky disengages below the reading-layout width so the stacked
+    // mobile index never floats mid-page.
+    expect(Number(pin.minWidth)).toBeGreaterThanOrEqual(768);
+    const toc = q<any>("strata-toc", pin!);
+    expect(toc).not.toBeNull();
+    expect(toc.target).toBe("#article-body");
+  });
+
+  it("has no switch or reading-mode control; the article opens with its header", async () => {
+    const el = await render();
+    expect(q("strata-switch", el)).toBeNull();
+    const scenario = q(".scenario-article", el)!;
+    // First meaningful child is the reading progress, then the header —
+    // no toolbar row separates them.
+    expect(q(".article-tools", el)).toBeNull();
+    expect(q("strata-article-header", scenario)).not.toBeNull();
+    // Progress remains a standalone, labelled element.
+    const progress = q<any>("strata-reading-progress", el);
+    expect(progress).not.toBeNull();
+    expect(progress.label).toBeTruthy();
+  });
+
   it("wires progress and back-to-top to the full article flow", async () => {
     const el = await render();
     expect(q<any>("strata-reading-progress", el)?.target).toBe("#article-flow");
@@ -168,22 +198,12 @@ describe("EditorialArticle scenario", () => {
     expect(nav.prevHref).toBe("");
   });
 
-  it("reading mode removes secondary regions but keeps the article", async () => {
+  it("keeps share, related and navigation visible without secondary toggles", async () => {
     const el = await render();
-    const sw = q<any>("strata-switch", el)!;
-    sw.dispatchEvent(
-      new CustomEvent("strata-change", {
-        detail: { value: true },
-        bubbles: true,
-        composed: true,
-      }),
-    );
-    await new Promise((r) => setTimeout(r, 0));
-
-    expect(q("strata-toc", el)).toBeNull();
-    expect(q("strata-reading-progress", el)).toBeNull();
-    expect(q(".share-slot", el)).toBeNull();
-    expect(q(".related", el)).toBeNull();
+    expect(q(".share-slot strata-share", el)).not.toBeNull();
+    expect(q(".related", el)).not.toBeNull();
+    expect(q("strata-toc", el)).not.toBeNull();
+    expect(q("strata-reading-progress", el)).not.toBeNull();
     // Core reading content and navigation remain.
     expect(q("#article-body .strata-prose", el)).not.toBeNull();
     expect(q("strata-author-box", el)).not.toBeNull();

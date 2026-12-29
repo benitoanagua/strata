@@ -16,10 +16,6 @@
   const COVER =
     "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHgxMDYxNDMyLWltYWdlLWt3eXJjbnBnLmpwZw.jpg";
 
-  const detail = (e: Event) =>
-    (e as CustomEvent).detail as Record<string, unknown>;
-
-  let readingMode = $state(false);
   let printing = $state(false);
 
   $effect(() => {
@@ -33,22 +29,11 @@
 </script>
 
 <div class="scenario scenario-article">
-  <div class="article-top">
-    <div class="article-tools">
-      <strata-switch
-        label="Modo de lectura"
-        checked={readingMode}
-        onstrata-change={(e: Event) => (readingMode = Boolean(detail(e).value))}
-      ></strata-switch>
-    </div>
-    {#if !readingMode}
-      <strata-reading-progress
-        target="#article-flow"
-        placement="inline"
-        label="Progreso de lectura"
-      ></strata-reading-progress>
-    {/if}
-  </div>
+  <strata-reading-progress
+    target="#article-flow"
+    placement="inline"
+    label="Progreso de lectura"
+  ></strata-reading-progress>
 
   <strata-article-header
     category={story.category}
@@ -61,26 +46,31 @@
     image-alt="Documentos contables y registros de inventario sobre un escritorio"
     caption="Documentación de respaldo del proceso de conciliación. Rawpixel, CC0."
   >
-    {#if !readingMode}
-      <div slot="share" class="share-slot">
-        <strata-share
-          networks="copy|email|x|linkedin"
-          url={shareUrl}
-          text={story.title}
-        ></strata-share>
-      </div>
-    {/if}
+    <div slot="share" class="share-slot">
+      <strata-share
+        networks="copy|email|x|linkedin"
+        url={shareUrl}
+        text={story.title}
+      ></strata-share>
+    </div>
   </strata-article-header>
 
-  <strata-page-layout sticky>
-    {#if !readingMode && !printing}
-      <strata-toc
+  <strata-page-layout>
+    {#if !printing}
+      <strata-sticky
         slot="aside-start"
-        target="#article-body"
-        levels="2-3"
-        heading="Contenido"
-        collapsible
-      ></strata-toc>
+        class="toc-pin"
+        position="top"
+        offset="16"
+        min-width="1100"
+      >
+        <strata-toc
+          target="#article-body"
+          levels="2-3"
+          heading="Contenido"
+          collapsible
+        ></strata-toc>
+      </strata-sticky>
     {/if}
 
     <div class="article-flow" id="article-flow">
@@ -302,7 +292,7 @@
         ></strata-share>
       </strata-author-box>
 
-      {#if !readingMode && related.length}
+      {#if related.length}
         <section class="related" aria-labelledby="related-title">
           <h2 id="related-title" class="related-title">
             Artículos relacionados
@@ -345,16 +335,6 @@
   .scenario-article {
     display: grid;
     gap: var(--strata-space-5);
-  }
-  .article-top {
-    display: grid;
-    gap: var(--strata-space-2);
-  }
-  .article-tools {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--strata-space-2);
   }
   .share-slot {
     display: flex;
@@ -407,8 +387,12 @@
     color: var(--strata-color-text-secondary);
   }
 
+  .toc-pin {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+
   @media print {
-    .article-tools,
     .share-slot,
     .related,
     strata-reading-progress,

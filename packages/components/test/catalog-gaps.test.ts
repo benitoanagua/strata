@@ -929,6 +929,38 @@ describe("strata-page-layout", () => {
     expect(end?.hasAttribute("data-filled")).toBe(false);
     el.remove();
   });
+
+  it("stretches the start rail only when it hosts a strata-sticky", async () => {
+    const el = document.createElement("strata-page-layout") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    el.innerHTML =
+      '<div slot="aside-start"><strata-sticky><nav>Index</nav></strata-sticky></div>' +
+      "<p>Article body</p>";
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await flush();
+    const layout = el.shadowRoot?.querySelector(".layout");
+    // The sticky element is wrapped in a plain div here, so the rail must
+    // NOT claim the stretch — detection looks at direct assigned nodes.
+    expect(layout?.hasAttribute("data-sticky-start")).toBe(false);
+    el.remove();
+
+    const direct = document.createElement(
+      "strata-page-layout",
+    ) as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    direct.innerHTML =
+      '<strata-sticky slot="aside-start"><nav>Index</nav></strata-sticky>' +
+      "<p>Article body</p>";
+    document.body.appendChild(direct);
+    await direct.updateComplete;
+    await flush();
+    const directLayout = direct.shadowRoot?.querySelector(".layout");
+    expect(directLayout?.hasAttribute("data-sticky-start")).toBe(true);
+    direct.remove();
+  });
 });
 
 describe("strata-toc", () => {
