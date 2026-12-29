@@ -8,7 +8,7 @@ Ported from the Vue 3 / Tailwind _UI Components Library_ (a Spanish-language new
 | `strata-meta`                                                            | `meta` pattern                  | Last edited · author · reading time                    |
 | `strata-section-header`                                                  | BlockHeader                     | Section titles, sidebar blocks                         |
 | `strata-author-box`                                                      | AuthorBox                       | Contributor / user page header                         |
-| `strata-share`                                                           | SocialShare                     | Share / copy permalink (mono glyphs, no brand colours) |
+| `strata-share`                                                           | SocialShare                     | Copy link or Web Share API handoff; no social networks |
 | `strata-comment`, `strata-comment-thread`                                | Comment                         | Talk pages with nested replies, role badges            |
 | `strata-article-header`                                                  | Article / Post header           | Page title, deck, lead figure                          |
 | `strata-entry`                                                           | Ticket, SingleCard, Filter rows | Search results, category listings, recent changes      |
@@ -29,7 +29,7 @@ Already covered by existing STRATA components (not duplicated): Alert boxes → 
 
 ## Deliberately not ported
 
-Radio player, horoscope, pricing table, classifieds, and the site-specific pages (Tribunales, Péndulo Político): news-vertical content with no wiki analogue. Brand-coloured share icons, shadows and pill radii were replaced to respect the Scale and Monochrome laws. WhatsApp/Telegram have no Carbon logo, so they use `carbon:chat` / `carbon:send-alt`.
+Radio player, horoscope, pricing table, classifieds, and the site-specific pages (Tribunales, Péndulo Político): news-vertical content with no wiki analogue. Brand-coloured share icons, shadows and pill radii were replaced to respect the Scale and Monochrome laws. `strata-share` no longer renders provider glyphs (X, Facebook, LinkedIn, WhatsApp, Telegram, email): it offers `mode="link"` (clipboard copy with visible confirmation) or `mode="native"` (Web Share API with copy fallback). It never generates public links or changes permissions — the consuming product decides which mechanism to enable.
 
 ## Usage
 

@@ -48,9 +48,10 @@
   >
     <div slot="share" class="share-slot">
       <strata-share
-        networks="copy|email|x|linkedin"
+        mode="link"
         url={shareUrl}
-        text={story.title}
+        label="Copiar enlace"
+        tooltip="Copiar enlace del artículo"
       ></strata-share>
     </div>
   </strata-article-header>
@@ -286,9 +287,10 @@
       >
         <strata-share
           slot="links"
-          networks="x|linkedin|email"
-          text={story.title}
+          mode="link"
           url={shareUrl}
+          label="Copiar enlace"
+          tooltip="Copiar enlace del artículo"
         ></strata-share>
       </strata-author-box>
 

@@ -57,8 +57,7 @@ describe("EditorialArticle scenario", () => {
 
     const share = q<any>(".share-slot strata-share", el);
     expect(share).not.toBeNull();
-    expect(share.networks).toContain("copy");
-    expect(share.networks).toContain("email");
+    expect(share.mode).toBe("link");
     expect(share.url).toContain(story.slug);
   });
 
@@ -157,7 +156,7 @@ describe("EditorialArticle scenario", () => {
     expect(q<any>("strata-back-to-top", el)?.target).toBe("#article-flow");
   });
 
-  it("renders author box with real metadata and social links", async () => {
+  it("renders author box with real metadata and no social links", async () => {
     const el = await render();
     const box = q<any>("strata-author-box", el);
     expect(box).not.toBeNull();

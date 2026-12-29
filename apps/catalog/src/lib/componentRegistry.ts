@@ -249,6 +249,41 @@ const catalogEntries: CatalogEntrySeed[] = [
     ],
     a11y: "Minus/plus buttons carry aria-labels; the value uses tabular mono numerals.",
   },
+  {
+    id: "share",
+    name: "Share",
+    category: "Actions",
+    tagName: "strata-share",
+    description:
+      'Generic share action: copy the resource URL to the clipboard (mode="link") or hand off to the Web Share API (mode="native", with copy fallback). No social networks and no public-link generation — the consumer owns access policy.',
+    maturity: "beta",
+    controls: [
+      select("mode", "Mode", "link", ["link", "native"]),
+      text("url", "URL", "https://example.org/articulo"),
+      text("title", "Title", ""),
+      text("text", "Text", ""),
+      text("label", "Label", ""),
+      text("tooltip", "Tooltip", ""),
+      select("variant", "Variant", "text", [
+        "filled",
+        "outlined",
+        "text",
+        "elevated",
+        "tonal",
+      ]),
+      select("size", "Size", "small", ["small", "medium", "large"]),
+      bool("disabled", "Disabled"),
+    ],
+    events: [
+      {
+        name: "strata-share",
+        detail: "{ mode, method, url, title, text }",
+        description:
+          "Fired when a share completes. method is clipboard, web-share or fallback-copy.",
+      },
+    ],
+    a11y: "Real strata-button, so hover, focus-visible, active, disabled and loading states come from Button. Success and failure are announced through a visible role=status line; tooltip maps to the native title hint.",
+  },
 
   // ── Forms ──────────────────────────────────────────────────────────────
   {
@@ -1698,29 +1733,13 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("description", "Description", demoAuthor.bio),
       text("href", "Href", `/autores/${demoAuthor.id}`),
     ],
-    slotHtml: `<strata-share slot="links" networks="x|linkedin|email" text="${demoAuthor.name}" url="https://example.org"></strata-share>`,
-    slots: [{ name: "links", description: "Share links or profile actions." }],
-  },
-  {
-    id: "share",
-    name: "Share",
-    category: "Editorial",
-    tagName: "strata-share",
-    description:
-      "Share actions as monochrome glyphs: x, facebook, linkedin, whatsapp, telegram, email, copy.",
-    maturity: "beta",
-    controls: [
-      list(
-        "networks",
-        "Networks",
-        "x|facebook|linkedin|whatsapp|telegram|email|copy",
-      ),
-      text("url", "URL", "https://example.org/articulo"),
-      text("text", "Text", ""),
-      text("label", "Label", "Share"),
-      select("direction", "Direction", "row", ["row", "col"]),
+    slotHtml: `<strata-share slot="links" mode="link" url="https://example.org/autores/${demoAuthor.id}" tooltip="Copiar enlace del perfil"></strata-share>`,
+    slots: [
+      {
+        name: "links",
+        description: "Profile links or a link-mode Share action.",
+      },
     ],
-    a11y: "ul with per-network aria-labels; copy feedback via role=status.",
   },
   {
     id: "comment",
@@ -1728,7 +1747,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     category: "Editorial",
     tagName: "strata-comment",
     description:
-      "A comment or talk-page message with role badge, permalink, reply action and nested replies.",
+      "A comment or talk-page message with role and moderation-status badges, permalink, reply action and nested replies.",
     maturity: "beta",
     controls: [
       text("author", "Author", demoComment.author.name),
@@ -1736,6 +1755,13 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("date", "Date", demoComment.date),
       text("dateTime", "Datetime", "2026-12-09T10:00:00.000Z"),
       text("role", "Role", "Moderador"),
+      select("status", "Status", "", [
+        "",
+        "published",
+        "pending",
+        "edited",
+        "deleted",
+      ]),
       text("href", "Permalink", "#c1"),
       text("replyLabel", "Reply label", "Responder"),
       bool("replyable", "Replyable", true),
@@ -1773,7 +1799,7 @@ const catalogEntries: CatalogEntrySeed[] = [
             `<strata-comment author="${comment.author.name}" avatar="${comment.author.initials}" date="${comment.date}"><p>${comment.body}</p></strata-comment>`,
         )
         .join("") +
-      '<div slot="form" style="display:grid;gap:10px;max-width:28rem"><strata-text-field label="Comentario" placeholder="Escribe tu comentario"></strata-text-field><strata-button variant="filled" size="small" label="Publicar comentario" aria-label="Publicar comentario"></strata-button></div>',
+      '<div slot="form" style="display:grid;gap:10px;max-width:28rem"><strata-textarea label="Comentario" placeholder="Escribe tu comentario" rows="3"></strata-textarea><strata-button variant="filled" size="small" label="Publicar comentario" aria-label="Publicar comentario"></strata-button></div>',
     slots: [
       { name: "default", description: "strata-comment children." },
       { name: "form", description: "Comment submission form." },
@@ -1803,7 +1829,7 @@ const catalogEntries: CatalogEntrySeed[] = [
       text("caption", "Caption", ""),
     ],
     slotHtml:
-      '<strata-share slot="share" networks="x|email|copy"></strata-share>',
+      '<strata-share slot="share" mode="link" url="https://example.org/articulo" tooltip="Copiar enlace del artículo"></strata-share>',
     slots: [{ name: "share", description: "Share actions row." }],
     a11y: "Header landmark with h1 headline and metadata list.",
   },

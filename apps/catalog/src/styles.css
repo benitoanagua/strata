@@ -886,6 +886,7 @@ h1 {
 .scenario-social .comment-form {
   display: grid;
   gap: 10px;
+  max-width: 32rem;
   padding: 12px;
   border: 1px solid var(--strata-color-border-subtle);
   border-radius: var(--strata-radius-small);

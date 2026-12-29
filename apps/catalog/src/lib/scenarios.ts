@@ -40,7 +40,7 @@ export const scenarios: readonly ScenarioDef[] = [
     id: "social",
     name: "Interacción social",
     description:
-      "Autor, compartir y hilo de comentarios con respuestas anidadas.",
+      "Autor, colaboración editorial y discusión de documentación mediante comentarios y respuestas.",
     component: Social,
   },
   {

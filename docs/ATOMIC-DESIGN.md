@@ -27,7 +27,8 @@ Complete sections that can be composed into multiple pages:
 - Forms: Fieldset, FileUpload.
 - Data: DataTable, DescriptionList, Pagination, Filters, IndexList, RankedList.
 - Feedback: Alert, MessageBar, EmptyState.
-- Editorial: ArticleHeader, SectionHeader, AuthorBox, Share, Comment, CommentThread, Quote, Entry, Gallery, References.
+- Editorial: ArticleHeader, SectionHeader, AuthorBox, Comment, CommentThread, Quote, Entry, Gallery, References.
+- Actions: Button, IconButton, ButtonGroup, Stepper, Share.
 - Content behavior: TOC, ReadingTime, ReadingProgress, BackToTop, HeadingAnchors, ArticleNav.
 - Surfaces and interaction: Accordion, Carousel, Modal, Tabs, Tab, Drawer, Slideshow, Sticky, Sortable, Grille.
 
@@ -65,7 +66,7 @@ These patterns should remain compositions until a repeated, distinct interaction
 - Knowledge workspace — AppShell + PageHeader + navigation + activity and review sections.
 - Wiki article — PageHeader + PageLayout + TOC + prose + references and provenance.
 - Editorial article — ArticleHeader + Meta + TagList + Prose + Gallery + AuthorBox.
-- Social interaction — Share + AuthorBox + CommentThread.
+- Internal collaboration — Share (link mode) + AuthorBox + CommentThread.
 - Data exploration — FilterBar + DataTable + Pagination + IndexList + RankedList.
 - Forms and Kanban — public controls composed into complete interaction examples.
 

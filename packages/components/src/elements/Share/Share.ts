@@ -1,59 +1,29 @@
-import { css, html } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { css, html, nothing } from "lit";
+import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
-import { emitValueEvent } from "../../events.js";
+import "../Button/Button.js";
+import type { ButtonSize, ButtonVariant } from "../../types/button.js";
 
-type Network = {
-  label: string;
-  icon: string;
-  build?: (url: string, text: string) => string;
-};
-
-const NETWORKS: Record<string, Network> = {
-  x: {
-    label: "X",
-    icon: "carbon:logo-x",
-    build: (u, t) =>
-      `https://twitter.com/intent/tweet?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}`,
-  },
-  facebook: {
-    label: "Facebook",
-    icon: "carbon:logo-facebook",
-    build: (u) =>
-      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}`,
-  },
-  linkedin: {
-    label: "LinkedIn",
-    icon: "carbon:logo-linkedin",
-    build: (u) =>
-      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(u)}`,
-  },
-  whatsapp: {
-    label: "WhatsApp",
-    icon: "carbon:chat",
-    build: (u, t) =>
-      `https://wa.me/?text=${encodeURIComponent(`${t} ${u}`.trim())}`,
-  },
-  telegram: {
-    label: "Telegram",
-    icon: "carbon:send-alt",
-    build: (u, t) =>
-      `https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}`,
-  },
-  email: {
-    label: "Email",
-    icon: "carbon:email",
-    build: (u, t) =>
-      `mailto:?subject=${encodeURIComponent(t)}&body=${encodeURIComponent(u)}`,
-  },
-  copy: { label: "Copy link", icon: "carbon:link" },
-};
-
-export const STRATA_SHARE_NETWORKS = Object.keys(NETWORKS);
+export type StrataShareMode = "link" | "native";
+export type StrataShareMethod = "clipboard" | "web-share" | "fallback-copy";
 
 /**
- * Share actions rendered as monochrome Carbon glyphs — brand colours are
- * intentionally not reproduced. Each action has an accessible name.
+ * Generic share action. STRATA provides the mechanism only — it never
+ * generates public links, changes permissions or assumes a social network.
+ *
+ * - `mode="link"` copies `url` (default: the current page URL) to the
+ *   clipboard and confirms the result.
+ * - `mode="native"` uses the Web Share API when the browser supports it
+ *   (`navigator.share` with `title`/`text`/`url`) and falls back to copying
+ *   the link otherwise. A user-cancelled share is silent; other failures
+ *   surface an error status.
+ *
+ * The action is a real `strata-button`, so hover, active, focus-visible,
+ * disabled and loading states come from Button. `label` is the visible
+ * action text (defaults to a localized "Copy link"/"Share"); `tooltip`
+ * renders a native `title` hint on the control. Completion is announced
+ * through a visible `role="status"` line and a `strata-share` event whose
+ * detail is `{ mode, method, url, title, text }`.
  */
 @customElement("strata-share")
 export class StrataShare extends StrataElement {
@@ -63,107 +33,172 @@ export class StrataShare extends StrataElement {
       :host {
         display: inline-block;
       }
-      ul {
-        display: flex;
-        gap: 2px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-      }
-      :host([direction="col"]) ul {
+      .strata-share {
+        display: inline-flex;
         flex-direction: column;
-      }
-      a,
-      button {
-        display: inline-grid;
-        place-items: center;
-        width: 36px;
-        height: 36px;
-        border: 0;
-        border-radius: var(--strata-radius-small);
-        background: transparent;
-        color: var(--strata-color-text-secondary);
-        font-size: var(--strata-icon-medium);
-        text-decoration: none;
-      }
-      a:hover,
-      button:hover {
-        background: var(--strata-color-surface-hover);
-        color: var(--strata-color-text-primary);
-      }
-      a:focus-visible,
-      button:focus-visible {
-        outline: 2px solid var(--strata-color-focus-ring);
-        outline-offset: 1px;
+        align-items: flex-start;
+        gap: 2px;
       }
       .status {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
+        min-height: 1.3em;
+        font: var(--strata-type-label-small) var(--strata-font-sans);
+        color: var(--strata-color-text-secondary);
+      }
+      .status--success {
+        color: var(--strata-color-status-success);
+      }
+      .status--error {
+        color: var(--strata-color-status-error);
       }
     `,
   ];
-  @property({ type: String }) label = "";
-  /** Pipe-separated: `x|facebook|linkedin|whatsapp|telegram|email|copy`. */
-  @property({ type: String }) networks = "x|facebook|linkedin|email|copy";
-  @property({ type: String }) url = "";
-  @property({ type: String }) text = "";
-  @property({ type: String, reflect: true }) direction: "row" | "col" = "row";
-  private notice = "";
 
-  private target() {
+  /** Sharing mechanism: clipboard copy or the Web Share API. */
+  @property({ type: String }) mode: StrataShareMode = "link";
+  /** Resource URL. Defaults to `location.href` when empty. */
+  @property({ type: String }) url = "";
+  /** Title offered to the native share sheet. */
+  @property({ type: String }) title = "";
+  /** Optional body text offered to the native share sheet. */
+  @property({ type: String }) text = "";
+  /** Visible action label; defaults to a localized per-mode label. */
+  @property({ type: String }) label = "";
+  /** Native `title` hint shown on hover/focus of the control. */
+  @property({ type: String }) tooltip = "";
+  @property({ type: Boolean, reflect: true }) disabled = false;
+  @property({ type: String }) variant: ButtonVariant = "text";
+  @property({ type: String }) size: ButtonSize = "small";
+
+  @state() private busy = false;
+  @state() private status = "";
+  @state() private statusKind: "success" | "error" | "" = "";
+
+  private get target(): string {
     return this.url || (typeof location !== "undefined" ? location.href : "");
   }
 
-  private async copy() {
-    try {
-      await navigator.clipboard?.writeText(this.target());
-      this.notice = this.t("common.linkCopied");
-    } catch {
-      this.notice = this.t("common.copyFailed");
+  private get actionLabel(): string {
+    if (this.label) return this.label;
+    return this.t(this.mode === "native" ? "common.share" : "common.copyLink");
+  }
+
+  private get actionIcon(): string {
+    return this.mode === "native" ? "carbon:share" : "carbon:copy";
+  }
+
+  private setStatus(kind: "success" | "error" | "", message: string) {
+    this.statusKind = kind;
+    this.status = message;
+  }
+
+  private async writeClipboard(text: string): Promise<StrataShareMethod> {
+    if (globalThis.navigator?.clipboard?.writeText) {
+      await globalThis.navigator.clipboard.writeText(text);
+      return "clipboard";
     }
-    emitValueEvent(this, "strata-change", {
-      network: "copy",
-      url: this.target(),
-    });
-    this.requestUpdate();
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.append(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    if (!copied) throw new Error("Clipboard unavailable");
+    return "fallback-copy";
+  }
+
+  private emitShare(method: StrataShareMethod) {
+    this.dispatchEvent(
+      new CustomEvent("strata-share", {
+        bubbles: true,
+        composed: true,
+        detail: {
+          mode: this.mode,
+          method,
+          url: this.target,
+          title: this.title,
+          text: this.text,
+        },
+      }),
+    );
+  }
+
+  private async copyLink(): Promise<boolean> {
+    const url = this.target;
+    if (!url) return false;
+    try {
+      const method = await this.writeClipboard(url);
+      this.setStatus("success", this.t("common.linkCopied"));
+      this.emitShare(method);
+      return true;
+    } catch {
+      this.setStatus("error", this.t("common.copyFailed"));
+      return false;
+    }
+  }
+
+  private async activate() {
+    if (this.disabled || this.busy) return;
+    const url = this.target;
+    if (!url) return;
+
+    const nativeShare =
+      this.mode === "native" &&
+      typeof navigator !== "undefined" &&
+      typeof navigator.share === "function";
+
+    if (!nativeShare) {
+      this.busy = true;
+      try {
+        await this.copyLink();
+      } finally {
+        this.busy = false;
+      }
+      return;
+    }
+
+    this.busy = true;
+    try {
+      await navigator.share({
+        title: this.title || undefined,
+        text: this.text || undefined,
+        url,
+      });
+      this.setStatus("", "");
+      this.emitShare("web-share");
+    } catch (error) {
+      // AbortError means the user dismissed the sheet — no feedback needed.
+      if ((error as DOMException)?.name !== "AbortError") {
+        this.setStatus("error", this.t("common.shareFailed"));
+      }
+    } finally {
+      this.busy = false;
+    }
   }
 
   render() {
-    const keys = this.networks
-      .split("|")
-      .map((n) => n.trim().toLowerCase())
-      .filter((n) => n in NETWORKS);
-    return html`<ul aria-label=${this.label || this.t("common.share")}>
-        ${keys.map((key) => {
-          const net = NETWORKS[key];
-          const icon = html`<iconify-icon
-            icon=${net.icon}
-            aria-hidden="true"
-          ></iconify-icon>`;
-          return html`<li>
-            ${
-              net.build
-                ? html`<a
-                    href=${net.build(this.target(), this.text)}
-                    target=${key === "email" ? "_self" : "_blank"}
-                    rel="noopener noreferrer"
-                    aria-label=${key === "email" ? this.t("common.shareByEmail") : this.t("common.shareOn", { network: net.label })}
-                    >${icon}</a
-                  >`
-                : html`<button
-                    type="button"
-                    aria-label=${net.label}
-                    @click=${this.copy}
-                  >
-                    ${icon}
-                  </button>`
-            }
-          </li>`;
-        })}
-      </ul>
-      <span class="status" role="status">${this.notice}</span>`;
+    return html`<span class="strata-share">
+      <strata-button
+        variant=${this.variant}
+        size=${this.size}
+        icon=${this.actionIcon}
+        label=${this.actionLabel}
+        title=${this.tooltip || nothing}
+        ?disabled=${this.disabled}
+        ?loading=${this.busy}
+        @click=${this.activate}
+      ></strata-button>
+      ${
+        this.status
+          ? html`<span
+              class=${`status${this.statusKind ? " status--" + this.statusKind : ""}`}
+              role="status"
+              >${this.status}</span
+            >`
+          : ""
+      }
+    </span>`;
   }
 }

@@ -20,7 +20,7 @@ The classification describes packaging and responsibility, not whether a compone
 
 ## Actions
 
-Button · IconButton · ButtonGroup · Stepper
+Button · IconButton · ButtonGroup · Stepper · Share
 
 ## Forms
 
@@ -50,7 +50,7 @@ DataTable · DescriptionList · Pagination · CursorPagination · List · ListIt
 
 ## Editorial
 
-Meta · TagList · SectionHeader · AuthorBox · Share · Comment · CommentThread · ArticleHeader · Entry · Quote · FilterBar · IndexList · PageLayout
+Meta · TagList · SectionHeader · AuthorBox · Comment · CommentThread · ArticleHeader · Entry · Quote · FilterBar · IndexList · PageLayout
 
 ## Review, provenance and audit
 

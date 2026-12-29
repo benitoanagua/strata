@@ -141,6 +141,7 @@ export { StrataSectionHeader } from "./SectionHeader/SectionHeader.js";
 export { StrataAuthorBox } from "./AuthorBox/AuthorBox.js";
 export { StrataShare } from "./Share/Share.js";
 export { StrataComment } from "./Comment/Comment.js";
+export type { StrataCommentStatus } from "./Comment/Comment.js";
 export { StrataCommentThread } from "./Comment/CommentThread.js";
 export { StrataArticleHeader } from "./ArticleHeader/ArticleHeader.js";
 export { StrataEntry } from "./Entry/Entry.js";
@@ -161,7 +162,7 @@ export { StrataHatnote } from "./Hatnote/Hatnote.js";
 export { StrataArticleNav } from "./ArticleNav/ArticleNav.js";
 export { StrataTree } from "./Tree/Tree.js";
 export type { StrataViewerSettings } from "./ViewerSettings/ViewerSettings.js";
-export { STRATA_SHARE_NETWORKS } from "./Share/Share.js";
+export type { StrataShareMode, StrataShareMethod } from "./Share/Share.js";
 export {
   STRATA_COMPONENT_CATALOG,
   STRATA_COMPONENT_PROFILES,

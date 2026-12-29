@@ -5,6 +5,18 @@ import "../Avatar/Avatar.js";
 import "../Badge/Badge.js";
 import { emitValueEvent } from "../../events.js";
 import { safeHref } from "../../utils/items.js";
+import type { StrataBadgeTone } from "../Badge/Badge.js";
+
+/** Moderation states a comment can carry; mapped to semantic badge tones. */
+export type StrataCommentStatus =
+  "published" | "pending" | "edited" | "deleted";
+
+const COMMENT_STATUS_TONES: Record<StrataCommentStatus, StrataBadgeTone> = {
+  published: "neutral",
+  pending: "warning",
+  edited: "info",
+  deleted: "error",
+};
 
 /**
  * One comment / talk-page message. The default slot holds the body (plain
@@ -96,6 +108,8 @@ export class StrataComment extends StrataElement {
    *  never `role`, which is the global ARIA attribute. */
   @property({ type: String, attribute: "role-label" }) role = "";
   @property({ type: String, attribute: "reply-label" }) replyLabel = "";
+  /** Optional moderation state badge (published/pending/edited/deleted). */
+  @property({ type: String }) status = "";
   @property({ type: Boolean }) replyable = true;
   @state() private hasReplies = false;
 
@@ -137,6 +151,14 @@ export class StrataComment extends StrataElement {
               ? html`<strata-badge
                   label=${this.role}
                   hue="auto"
+                ></strata-badge>`
+              : ""
+          }
+          ${
+            this.status in COMMENT_STATUS_TONES
+              ? html`<strata-badge
+                  label=${this.t(`editorial.status.${this.status}`)}
+                  tone=${COMMENT_STATUS_TONES[this.status as StrataCommentStatus]}
                 ></strata-badge>`
               : ""
           }
