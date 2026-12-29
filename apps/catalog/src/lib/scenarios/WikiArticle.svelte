@@ -224,7 +224,7 @@ SELECT m.transaction_id,
     </div>
   </strata-page-header>
 
-  <aside class="wiki-prose-callout wiki-prose-callout--info" role="note"><p>Escenario de demostración: todos los datos son sintéticos y no provienen de un sistema operativo.</p></aside>
+  <blockquote><p>Escenario de demostración: todos los datos son sintéticos y no provienen de un sistema operativo.</p></blockquote>
   {#if d.article.nextReviewOverdue}
     <strata-alert
       tone="warning"
@@ -467,7 +467,7 @@ SELECT m.transaction_id,
           La nota técnica sobre ejecución de programas concurrentes<sup><a href="#ref-r4" aria-label="Referencia 4">[4]</a></sup>
           detalla cómo interpretar el estado «En curso» frente a «Error» en la cola.
         </p>
-        <aside class="wiki-prose-callout wiki-prose-callout--warning" role="note"><p>No reproceses una interfaz con errores sin conservar el log previo: la evidencia es requisito del caso y de la auditoría.</p></aside>
+        <blockquote><p>No reproceses una interfaz con errores sin conservar el log previo: la evidencia es requisito del caso y de la auditoría.</p></blockquote>
 
         <h2 id="evidencia">Evidencia y registros</h2>
         <p>
@@ -477,7 +477,7 @@ SELECT m.transaction_id,
           de Inventory define los campos obligatorios del asiento<sup><a href="#ref-r1" aria-label="Referencia 1">[1]</a></sup>,
           y el procedimiento interno fija el formato de la tabla de diferencias<sup><a href="#ref-r2" aria-label="Referencia 2">[2]</a></sup>.
         </p>
-        <aside class="wiki-prose-callout wiki-prose-callout--info" role="note"><p>Las fuentes marcadas como Provisional deben contrastarse antes de citarlas en un caso de auditoría.</p></aside>
+        <blockquote><p>Las fuentes marcadas como Provisional deben contrastarse antes de citarlas en un caso de auditoría.</p></blockquote>
 
         <h2 id="cierre">Criterios de cierre y seguimiento</h2>
         <p>La conciliación se considera cerrada cuando:</p>
@@ -891,14 +891,6 @@ SELECT m.transaction_id,
   }
   .wiki-prose h3 {
     margin-top: 1.9em;
-  }
-  .wiki-prose strata-code-block,
-  .wiki-prose strata-alert {
-    display: block;
-    margin: 1.3em 0;
-  }
-  .wiki-prose strata-references {
-    margin-top: 2em;
   }
   @media (max-width: 40rem) {
     .wiki-actions {
