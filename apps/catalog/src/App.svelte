@@ -21,6 +21,7 @@
   } from "./lib/treeData";
   import {
     canvasSurface,
+    effectiveViewport,
     loadViewerPreferences,
     resolveTheme,
     saveViewerPreferences,
@@ -98,6 +99,25 @@
       !["system", "reduced"].includes(value.motion)
     ) return;
     prefs = { ...prefs, ...value };
+  }
+
+  // The viewport preference only caps the stage width; the label on each
+  // canvas reports the width the stage actually renders at, so a narrow
+  // window never claims DESKTOP while showing a mobile layout.
+  let viewportWidths = $state<Record<string, number>>({});
+  function observeViewport(node: HTMLElement, id: string) {
+    const measure = () => {
+      viewportWidths[id] = node.getBoundingClientRect().width;
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return {};
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return { destroy: () => observer.disconnect() };
+  }
+  function viewportLabel(id: string) {
+    const width = viewportWidths[id];
+    return (width === undefined ? prefs.viewport : effectiveViewport(width)).toUpperCase();
   }
 
   const foundationPalettes = [
@@ -1105,12 +1125,12 @@
             </div>
           </div>
           <div class="canvas" class:canvas-grid={canvas.grid} data-theme={canvas.theme}>
-            <div class="preview-viewport viewport-{prefs.viewport}">
+            <div class="preview-viewport viewport-{prefs.viewport}" use:observeViewport={"component"}>
               <div class="canvas-labels">
                 <span>PREVIEW AREA</span>
                 <span class="preview-selection">
                   DEFAULT COMPONENT
-                  <span>{prefs.viewport.toUpperCase()} / 01</span>
+                  <span>{viewportLabel("component")} / 01</span>
                 </span>
               </div>
               <div class="preview-stage" bind:this={previewHost}></div>
@@ -1128,10 +1148,10 @@
               </div>
             </div>
             <div class="canvas" class:canvas-grid={canvas.grid} data-theme={canvas.theme}>
-              <div class="preview-viewport viewport-{prefs.viewport}">
+              <div class="preview-viewport viewport-{prefs.viewport}" use:observeViewport={"snackbar"}>
                 <div class="canvas-labels">
                   <span>INTERACTIVE DEMO</span>
-                  <span>{prefs.viewport.toUpperCase()} / SNACKBAR</span>
+                  <span>{viewportLabel("snackbar")} / SNACKBAR</span>
                 </div>
                 <AlertSnackbarDemo />
               </div>
@@ -1316,8 +1336,8 @@
             </div>
           </div>
           <div class="canvas" class:canvas-grid={canvas.grid} data-theme={canvas.theme}>
-            <div class="preview-viewport viewport-{prefs.viewport} scenario-viewport">
-              <div class="canvas-labels"><span>SCENARIO</span><span>{prefs.viewport.toUpperCase()}</span></div>
+            <div class="preview-viewport viewport-{prefs.viewport} scenario-viewport" use:observeViewport={"scenario"}>
+              <div class="canvas-labels"><span>SCENARIO</span><span>{viewportLabel("scenario")}</span></div>
               <div class="preview-stage scenario-stage">
                 <ScenarioComponent />
               </div>

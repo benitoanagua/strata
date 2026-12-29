@@ -2169,8 +2169,15 @@
     font-style: italic;
   }
 
-  /* ── Responsive ── */
-  @media (max-width: 1024px) {
+  /* ── Responsive ──
+     All breakpoints are container queries on `strata-app-shell` — the same
+     container that switches the sidebar rail into the drawer — so the
+     scenario adapts to its real inline size (embedded previews, simulated
+     catalog viewports and real windows behave identically). The thresholds
+     mirror the previous viewport media queries: 64rem ≈ 1024px,
+     48rem ≈ 768px, 40rem ≈ 640px (compact mobile shell) and
+     26.25rem ≈ 420px (single-column rows). */
+  @container strata-app-shell (width < 64rem) {
     .workspace-primary-grid {
       grid-template-columns: 1fr;
     }
@@ -2185,19 +2192,16 @@
     }
   }
 
-  @media (max-width: 768px) {
+  @container strata-app-shell (width < 48rem) {
     .workspace-content {
-      padding: 1rem;
-    }
-
-    .workspace-metrics {
-      grid-template-columns: 1fr;
+      padding: 0.5rem;
     }
 
     .library-toolbar {
       flex-direction: column;
       align-items: stretch;
       width: 100%;
+      gap: 0.6rem;
     }
 
     .library-toolbar strata-search-field {
@@ -2214,6 +2218,30 @@
       max-width: 100%;
       min-width: 0;
       display: block;
+    }
+
+    /* Cabecera en dos filas: marca + acciones en la primera, buscador a
+       ancho completo en la segunda. `.workspace-top-actions` colapsa con
+       display:contents para que el botón de ayuda comparta la primera fila
+       y el campo de búsqueda ocupe la segunda sin crear una tercera. */
+    .workspace-topbar {
+      gap: 0.5rem 0.75rem;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .workspace-top-actions {
+      display: contents;
+    }
+
+    .workspace-top-actions strata-button {
+      order: 2;
+    }
+
+    .workspace-top-actions strata-search-field {
+      order: 3;
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 0;
     }
 
     /* En tablet, las filas de lista reducen columnas: el índice se estrecha,
@@ -2248,25 +2276,14 @@
     .workspace-footer {
       flex-direction: column;
       align-items: flex-start;
-      gap: 0.75rem;
-    }
-
-    .workspace-topbar {
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-
-    .workspace-top-actions {
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .workspace-top-actions strata-search-field {
-      width: 100%;
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+      padding-top: 0.6rem;
     }
 
     .settings-grid {
       grid-template-columns: 1fr;
+      gap: 0.6rem;
     }
 
     .audit-table {
@@ -2279,7 +2296,114 @@
     }
   }
 
-  @media (max-width: 420px) {
+  @container strata-app-shell (width < 40rem) {
+    /* El shell ya aporta el padding lateral del panel (clamp 16–32px por
+       container query units); el contenido no debe sumarle otro. */
+    .workspace-content {
+      padding: 0;
+    }
+
+    .workspace-brand small {
+      display: none;
+    }
+
+    .workspace-heading {
+      padding-bottom: 0.9rem;
+    }
+
+    .workspace-heading h1,
+    .library-header h1 {
+      font-size: clamp(1.4rem, 6.5cqi, 1.9rem);
+    }
+
+    .library-header {
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .workspace-panel {
+      padding: 0.85rem 1rem;
+    }
+
+    .workspace-metrics {
+      gap: 0.6rem;
+      margin: 0.9rem 0;
+    }
+
+    .metric-card {
+      padding: 0.75rem 0.85rem;
+      gap: 0.35rem;
+    }
+
+    .metric-value {
+      font-size: 1.6rem;
+    }
+
+    .workspace-primary-grid,
+    .workspace-secondary-grid {
+      gap: 0.6rem;
+      margin-top: 0.6rem;
+    }
+
+    .content-panel,
+    .activity-panel {
+      margin-top: 0.6rem;
+    }
+
+    .panel-title-row {
+      margin-bottom: 0.6rem;
+    }
+
+    .panel-title-row h2 {
+      font-size: 1.15rem;
+    }
+
+    .section-description {
+      font-size: 0.74rem;
+    }
+
+    .featured-footer {
+      padding-top: 0.9rem;
+    }
+
+    .article-list {
+      margin-top: 0.6rem;
+    }
+
+    .compact-list {
+      margin-top: 0.5rem;
+    }
+
+    .review-item {
+      padding: 0.65rem 0;
+    }
+
+    .review-item h3 {
+      font-size: 0.85rem;
+    }
+
+    .compact-row {
+      padding: 0.55rem 0;
+    }
+
+    .activity-list {
+      margin-top: 0.6rem;
+    }
+
+    .activity-item {
+      padding: 0.55rem 0;
+    }
+
+    .settings-card {
+      padding: 0.9rem 1rem;
+    }
+
+    .settings-actions {
+      margin-top: 0.9rem;
+    }
+  }
+
+  @container strata-app-shell (width < 26.25rem) {
     /* En móvil, cada fila se transforma en una composición vertical:
        1. Título, 2. Descripción, 3. Estado, 4. Metadatos, 5. Acción.
        No se comprime la fila de escritorio para hacerla caber en móvil. */
@@ -2337,10 +2461,6 @@
       display: block;
     }
 
-    .workspace-brand small {
-      display: none;
-    }
-
     .settings-grid {
       grid-template-columns: 1fr;
     }
@@ -2354,10 +2474,6 @@
       min-width: 600px;
     }
 
-    .workspace-metrics {
-      grid-template-columns: 1fr;
-    }
-
     .workspace-primary-grid {
       grid-template-columns: 1fr;
     }
@@ -2366,4 +2482,5 @@
       grid-template-columns: 1fr;
     }
   }
+
 </style>
