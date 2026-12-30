@@ -11,6 +11,10 @@ export * from "./types/tile.js";
 export * from "./types/tabs.js";
 export * from "./types/tree.js";
 export * from "./types/viewer-settings.js";
+export * from "./types/overlays.js";
+export * from "./types/feedback.js";
+export * from "./types/content.js";
+export * from "./types/sortable.js";
 export * from "./elements/index.js";
 
 export {

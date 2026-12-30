@@ -20,5 +20,6 @@ declare global {
   }
   interface WindowEventMap {
     "theme-change": ThemeChangeEvent;
+    "strata-cite-change": CustomEvent;
   }
 }

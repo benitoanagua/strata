@@ -15,8 +15,18 @@ export interface SlideshowChangeDetail {
 
 export type SlideshowChangeEvent = CustomEvent<SlideshowChangeDetail>;
 
+export interface SlideshowActionDetail {
+  slide: number;
+  action: number;
+  label: string;
+  variant: "filled" | "outlined" | "text";
+}
+
+export type SlideshowActionEvent = CustomEvent<SlideshowActionDetail>;
+
 declare global {
   interface HTMLElementEventMap {
     "strata-slideshow-change": SlideshowChangeEvent;
+    "strata-slideshow-action": SlideshowActionEvent;
   }
 }

@@ -14,9 +14,9 @@ function pressEscape() {
   );
 }
 
-async function settle(...els: Array<{ updateComplete: Promise<unknown> }>) {
+async function settle(...els: Element[]) {
   for (let i = 0; i < 3; i++) {
-    await Promise.all(els.map((el) => el.updateComplete));
+    await Promise.all(els.map((el) => waitForUpdate(el)));
     await new Promise((resolve) => setTimeout(resolve, 0));
   }
 }
