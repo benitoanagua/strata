@@ -53,7 +53,8 @@ export const scenarios: readonly ScenarioDef[] = [
   {
     id: "forms",
     name: "Formularios",
-    description: "Todos los controles de formulario con validación en vivo.",
+    description:
+      "Todos los controles de formulario agrupados en secciones, con validación en vivo.",
     component: FormsScenario,
   },
   {
