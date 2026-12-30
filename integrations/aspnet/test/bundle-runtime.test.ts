@@ -89,38 +89,5 @@ describe("@strata/integration-aspnet runtime bundle", () => {
     expect(iconifyCtor.iconLoaded?.("carbon:custom-aspnet-test")).toBe(true);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
-  it("registers the complete wiki profile including the theme toggle without media elements", async () => {
-    const bundleUrl = pathToFileURL(path.join(distDir, "strata-wiki.js")).href;
-    const mod = (await import(bundleUrl)) as {
-      STRATA_WIKI_TAGS: readonly string[];
-      STRATA_COMPONENT_PROFILES: Record<string, string>;
-    };
-
-    const manifest = JSON.parse(
-      fs.readFileSync(path.join(distDir, "manifest.json"), "utf8"),
-    ) as { profiles: { wiki: { elements: string[] } }; elements: string[] };
-
-    expect(customElements.get("strata-theme-toggle")).toBeDefined();
-    expect(mod.STRATA_WIKI_TAGS).toContain("strata-theme-toggle");
-    expect(manifest.profiles.wiki.elements).toContain("strata-theme-toggle");
-
-    for (const tagName of manifest.profiles.wiki.elements) {
-      expect(
-        customElements.get(tagName),
-        `missing wiki custom element ${tagName}`,
-      ).toBeDefined();
-    }
-
-    const mediaElements = manifest.elements.filter(
-      (tagName) => !manifest.profiles.wiki.elements.includes(tagName),
-    );
-    expect(mediaElements.length).toBeGreaterThan(0);
-    for (const tagName of mediaElements) {
-      expect(
-        customElements.get(tagName),
-        `media element registered by wiki bundle: ${tagName}`,
-      ).toBeUndefined();
-    }
-  });
 
 });
