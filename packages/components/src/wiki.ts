@@ -63,6 +63,7 @@ export { StrataListItem } from "./elements/ListItem/ListItem.js";
 export { StrataSpinner } from "./elements/Spinner/Spinner.js";
 export { StrataFileUpload } from "./elements/FileUpload/FileUpload.js";
 export { StrataStepper } from "./elements/Stepper/Stepper.js";
+export { StrataThemeToggle } from "./elements/ThemeToggle/ThemeToggle.js";
 export { StrataProse } from "./elements/Prose/Prose.js";
 export { StrataMeta } from "./elements/Meta/Meta.js";
 export { StrataSectionHeader } from "./elements/SectionHeader/SectionHeader.js";
@@ -155,6 +156,7 @@ export const STRATA_WIKI_TAGS = [
   "strata-spinner",
   "strata-file-upload",
   "strata-stepper",
+  "strata-theme-toggle",
   "strata-prose",
   "strata-meta",
   "strata-section-header",
