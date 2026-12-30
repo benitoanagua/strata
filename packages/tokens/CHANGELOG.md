@@ -1,5 +1,38 @@
 # @strata-design-system/tokens
 
+## 0.3.0-beta.1
+
+### Patch Changes
+
+- 53b104a: Semantic status badges become solid chips while taxonomy badges stay tinted. `tokens.json` adds two roles per status — `status<Status>Solid` (the filled chip background) and `status<Status>OnSolid` (the contrast-paired ink, validator-enforced ≥ 4.5:1 in both themes) — and `feedback-styles.ts` exposes them as `--strata-feedback-solid` / `--strata-feedback-on-solid`. `strata-badge` tones `error`, `warning`, `success` and `info` now render the solid fill with the on-solid ink and a whisper of on-solid edge, clearly distinct from `hue` category chips, which keep the discrete `--strata-tag-*` tint/ink treatment. Pressed interactive badges keep their channel surface and draw the selection edge with the channel accent (on-solid ink for tones, status strong / tag ink otherwise). Alert, MessageBar and NotificationItem keep the tinted notice-surface roles — a panel is a surface, a badge is a chip.
+- fcdb9ed: Chromatic identity refinement: widen the Sand surface steps for perceptible tonal hierarchy (default sand.3, raised sand.4, hover sand.5) and make `surfaceSelected` an accent-tinted Teal surface (teal.4 / tealDark.4) so selected navigation, tabs, options and rows carry the interaction identity in both themes.
+- f0e5fa1: Tokens de altura de control por tamaño (`--strata-control-height-small|medium|large` = 32/40/48 px) usados en Button, IconButton, CloseButton, TextField, NumberField, Select, DateField, SearchField, FileUpload (zona de botón), ThemeToggle y Tab. Todos los controles de un mismo tamaño miden la misma altura.
+- 1a22172: Shift the light neutral ramp from warm sepia toward clean ivory paper. `surfacePage`/`surfaceDefault` move `#FAF8F3` → `#FBFAF6`, `surfaceRaised` `#F3F0E8` → `#F4F2EC`, `surfaceSubtle` `#EEEAE0` → `#F0EEE8`, `surfaceHover` `#E8E3D7` → `#EAE7DE`, `surfaceSelected` `#DDD7C8` → `#E2DED4` and `borderSubtle` `#CFC9BB` → `#D2CDC1`; the light end of the `monochrome` ramp (`white`, `gray50`–`gray300`) and the `monochromeStatus` light backgrounds follow the same desaturation. Ink, mid and dark grays are unchanged, the dark theme is untouched, and the contrast/monotone validators still pass — the family keeps its single warm hue at lower chroma.
+- 6e9f0e5: Expand the functional color system into a centralized semantic palette. `tokens.json` now defines a five-role family per status — foreground, `Background`, `Border`, `Accent` and `Strong` — for `error`, `warning`, `success` and the new `statusInfo`, with independently designed light and dark values; `monochromeStatus` covers every role so `strictMonochrome` keeps working. Token validators now enforce the full contrast contract (text roles ≥4.5:1 on all surfaces and their own tint, accent ≥3:1, border ≥2:1).
+
+  In components, `feedback-styles.ts` now resolves each tone (`neutral`, `info`, `success`, `warning`, `error`) to `--strata-feedback-fg/bg/border/accent/strong`, and Alert, MessageBar, Badge and NotificationItem consume those shared variables instead of per-component `color-mix` palettes. Alert gains a `neutral` tone, keeps its semantic tint in snackbar mode (previously reset to a neutral surface), and `info` is now chromatic rather than monochrome. Badge keeps taxonomy hues strictly separate from status tones. Diff rows, ReviewChecklist marks, Correction and EditorFrame filetes now use the `-background`/`-accent` roles, and Button semantic colors use `-strong` fills and `-accent` outlines. Also fixes five components referencing the never-emitted `--strata-color-border` variable.
+
+- b8cf964: Semantic color hardening: new `overlay`/`overlay-foreground` roles replace the last monochrome alias consumers (scrims, inverse ink, skeleton/progress tracks); the `gray*` monochrome ramp is retired while `black`/`white` remain as deprecated compatibility aliases. New `zIndex` token scale publishes `--strata-z-*` layer variables; floating components (sticky, progress, modal, drawer, message bar, popovers, alerts, drag overlays) now consume them instead of literal z-index values. Token validation now enforces required semantic roles, overlay contrast and z-layer ordering.
+- b340839: refactor(share): `strata-share` pasa a ser una acción genérica de compartir en Core → Actions, sin redes sociales
+
+  **Breaking change:**
+
+  - Eliminadas las redes sociales (`x`, `facebook`, `linkedin`, `whatsapp`, `telegram`, `email`) y las props `networks` y `direction`, junto con la exportación `STRATA_SHARE_NETWORKS`. Share ya no renderiza iconos de proveedores ni construye URLs de difusión.
+
+  **Nueva API:**
+
+  - `mode="link"` (por defecto): copia `url` (o `location.href`) al portapapeles con fallback `execCommand`, confirmación visible y error real.
+  - `mode="native"`: usa Web Share API (`navigator.share` con `title`/`text`/`url`) cuando existe; si no, copia el enlace. `AbortError` se ignora en silencio.
+  - Props `url`, `title`, `text`, `label`, `tooltip`, `disabled`, `variant` y `size`; el control es un `strata-button` real (hereda hover, focus-visible, active, disabled y loading).
+  - Nuevo evento `strata-share` con `detail { mode, method, url, title, text }` (`method`: `clipboard` | `web-share` | `fallback-copy`).
+  - Nuevas claves i18n `common.copyLink` y `common.shareFailed` (en/es).
+
+  Share nunca genera enlaces públicos ni modifica permisos: la política de acceso pertenece al consumidor. MamayaWiki usa `mode="link"` de forma exclusiva.
+
+- 1948202: Visual refinement: `borderStrong` moves to sand.10/sandDark.10 so control boundaries meet ~3:1 contrast (validator-enforced); new `textDisabled` semantic role fixes previously unresolved `--strata-color-text-disabled` consumers; form fields, selects, copy fields, steppers, filter selects and pagination share `radius-medium` geometry with buttons; text-level links in Provenance, Annotation and RelationshipGraph unify on `accentLink`.
+
+  Follow-up: `surfaceHover` now resolves to a light Teal tint (teal.3/tealDark.3) so hover states share the interaction chromatic language; control heights migrate to `controlHeight` tokens (fields 44px→40px medium, compact 36px→32px small); Button outlined/elevated borders move to `borderStrong`; `strata-provenance` items accept an optional taxonomy `hue` (auto-derived from the relation label) rendered as a marker dot plus inked relation label, with serif titles and row hover.
+
 ## 0.2.0-next.5
 
 ### Minor Changes

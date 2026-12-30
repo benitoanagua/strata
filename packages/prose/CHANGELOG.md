@@ -1,5 +1,35 @@
 # @strata-design-system/prose
 
+## 0.3.0-beta.1
+
+### Patch Changes
+
+- b340839: refactor(share): `strata-share` pasa a ser una acción genérica de compartir en Core → Actions, sin redes sociales
+
+  **Breaking change:**
+
+  - Eliminadas las redes sociales (`x`, `facebook`, `linkedin`, `whatsapp`, `telegram`, `email`) y las props `networks` y `direction`, junto con la exportación `STRATA_SHARE_NETWORKS`. Share ya no renderiza iconos de proveedores ni construye URLs de difusión.
+
+  **Nueva API:**
+
+  - `mode="link"` (por defecto): copia `url` (o `location.href`) al portapapeles con fallback `execCommand`, confirmación visible y error real.
+  - `mode="native"`: usa Web Share API (`navigator.share` con `title`/`text`/`url`) cuando existe; si no, copia el enlace. `AbortError` se ignora en silencio.
+  - Props `url`, `title`, `text`, `label`, `tooltip`, `disabled`, `variant` y `size`; el control es un `strata-button` real (hereda hover, focus-visible, active, disabled y loading).
+  - Nuevo evento `strata-share` con `detail { mode, method, url, title, text }` (`method`: `clipboard` | `web-share` | `fallback-copy`).
+  - Nuevas claves i18n `common.copyLink` y `common.shareFailed` (en/es).
+
+  Share nunca genera enlaces públicos ni modifica permisos: la política de acceso pertenece al consumidor. MamayaWiki usa `mode="link"` de forma exclusiva.
+
+- Updated dependencies [53b104a]
+- Updated dependencies [fcdb9ed]
+- Updated dependencies [f0e5fa1]
+- Updated dependencies [1a22172]
+- Updated dependencies [6e9f0e5]
+- Updated dependencies [b8cf964]
+- Updated dependencies [b340839]
+- Updated dependencies [1948202]
+  - @strata-design-system/tokens@0.3.0-beta.1
+
 ## 0.2.0-next.5
 
 ### Minor Changes

@@ -1,5 +1,64 @@
 # @strata-design-system/core
 
+## 0.3.0-beta.1
+
+### Minor Changes
+
+- d0da5e9: feat: ampliar STRATA para los flujos editoriales y de procedencia de MamayaWiki.
+
+  - Añade `strata-copy-field` para copiar valores completos, con fallback y anuncios accesibles.
+  - Añade `strata-timeline` para historial ordenado de versiones y eventos.
+  - Añade `strata-diff` para comparación de texto en modos lado a lado y unificado.
+  - Añade `strata-provenance` para mostrar fuentes y derivados autorizados.
+  - Añade `strata-review-checklist` de solo lectura con criterios y bloqueos calculados por el servidor.
+  - Amplía el diccionario integrado `en` / `es` con los textos de estos componentes.
+
+- b340839: refactor(share): `strata-share` pasa a ser una acción genérica de compartir en Core → Actions, sin redes sociales
+
+  **Breaking change:**
+
+  - Eliminadas las redes sociales (`x`, `facebook`, `linkedin`, `whatsapp`, `telegram`, `email`) y las props `networks` y `direction`, junto con la exportación `STRATA_SHARE_NETWORKS`. Share ya no renderiza iconos de proveedores ni construye URLs de difusión.
+
+  **Nueva API:**
+
+  - `mode="link"` (por defecto): copia `url` (o `location.href`) al portapapeles con fallback `execCommand`, confirmación visible y error real.
+  - `mode="native"`: usa Web Share API (`navigator.share` con `title`/`text`/`url`) cuando existe; si no, copia el enlace. `AbortError` se ignora en silencio.
+  - Props `url`, `title`, `text`, `label`, `tooltip`, `disabled`, `variant` y `size`; el control es un `strata-button` real (hereda hover, focus-visible, active, disabled y loading).
+  - Nuevo evento `strata-share` con `detail { mode, method, url, title, text }` (`method`: `clipboard` | `web-share` | `fallback-copy`).
+  - Nuevas claves i18n `common.copyLink` y `common.shareFailed` (en/es).
+
+  Share nunca genera enlaces públicos ni modifica permisos: la política de acceso pertenece al consumidor. MamayaWiki usa `mode="link"` de forma exclusiva.
+
+### Patch Changes
+
+- 7c5ab66: `strata-annotation` gains a typed `status` lifecycle (`pending`, `in-review`, `resolved`, `rejected`, `dismissed`; default `pending`, empty string hides the badge) rendered as a `strata-badge` with the matching semantic tone — warning / info / success / error / neutral — and a localized label (new `annotation.status.*` i18n keys in en/es). The state is reported by the host; the component still never creates, resolves or mutates annotations. Added `.strata-stack` to the shared `StrataFoundation.css`: a grid `gap: var(--strata-space-4)` utility for host-composed light-DOM stacks so a section title sits clearly above its content group (e.g. the PageLayout provenance rail).
+- 907c021: Improve AppShell responsive navigation, focus handling, localization, and strict-CSP icon delivery.
+- 81c50f8: `strata-card`: la región `media` ahora es estrictamente opcional y reactiva — sin contenido asignado no se renderiza ningún contenedor, altura ni placeholder; con media presente se distinguen los estados `loading`, `ready` y `error`, y una imagen que falla muestra un fallback controlado (icono + texto traducido) que nunca aparece en tarjetas sin media. Nueva propiedad `media-ratio` para fijar la proporción del marco (`cover`); `auto` conserva la proporción intrínseca. Las orientaciones (`vertical`, `horizontal`, `horizontal-reverse`, `media-bottom`) se reescribieron con orden explícito y `::slotted`, los medios horizontales recortan a la altura del contenido mediante posicionamiento absoluto e `object-fit: cover`, y el colapso a vertical usa container queries a 40 rem. La variante `elevated` usa el tono `surface-raised` en lugar de sombra (las superficies en reposo no proyectan sombra) y el media hereda radios escalados por `size`. Se añade la clave i18n `card.mediaUnavailable` (en/es) y el icono `carbon:image` al catálogo permitido.
+- ddc89ba: `strata-cite` gains editorial citation formats and an optional source preview: `format` (`numeric` default, `superscript`, `author-date` resolved from the References entry), `refs` for grouped markers (`[1, 2, 3]` with one link per source), `locator` for page/section pinpoints, and `preview` for a rich source card on hover/focus via the shared floating layer. `strata-references` entries now accept `author`, `year`/`date`, `title`, `kind` and `description` metadata and expose `entryFor(id)`; back-links cover grouped citations.
+- b23709e: Complete Release B with FacetPanel, SearchResult, ContextSwitcher, NotificationItem and AuditEvent.
+- 5364bed: `strata-correction` evolves from a discreet notice into an editorial transparency record. The panel gains a recognizable identity — warning `StatusIndicator` mark, stronger title hierarchy, roomier radius and a full subtle border around the warning filete — while staying visually distinct from `strata-alert` (feedback tones + Carbon icons) and `strata-annotation` (border-start lifecycle note). New composition slots `previous`/`corrected` render a labelled before/after record (each side independently optional, neutral typography — never red/green), and `reference` supplies affected-content markup that overrides the `href` convenience prop, which now renders as a labelled footer link instead of wrapping the metadata. A new `date-time` attribute feeds `<time datetime>`. The wrapper is an inline-size container query container: the comparison stacks in narrow hosts and sits side by side at ≥42rem; optional regions collapse entirely when empty. Hosts render one record per correction — history, versioning and permissions stay outside the component.
+- 5c4539c: Replace the native visual interfaces of `strata-date-field` and `strata-select` with custom STRATA controls. `strata-date-field` now opens a localized calendar popover (month/year navigation, min/max-disabled days, full keyboard support) instead of the browser date picker, and `strata-select` renders a combobox trigger with a listbox popup (arrow/Home/End/Enter/Space/Escape navigation, disabled-option skipping, Carbon checkmark for the selected option). Public APIs, `StrataFormController` form association, `YYYY-MM-DD` values and `strata-input`/`strata-change` events are unchanged. Core gains the new `field.chooseDate`, `date.*` and `control.select` i18n strings (en/es).
+- 66c9f2d: Se añaden claves traducidas (`field.clear`, `control.openCalendar`, `control.previousMonth`, `control.nextMonth`, `control.today`, `field.datePlaceholder`, `control.select`) al diccionario `es` y se añade una prueba de paridad `en`/`es` que falla si falta una clave en `es`. FileUpload y todos los componentes usan ahora el idioma resuelto (`lang`).
+- 5c4539c: `strata-search-field` replaces the browser-native search cancel control with
+  a STRATA clear button (`carbon:close`, `type="button"`, localized
+  `field.clearSearch` aria-label). The button appears only when the field has a
+  value; activating it clears the value, syncs form-associated state and
+  validation, emits `strata-input` and `strata-change`, returns focus to the
+  input and never submits the parent form. WebKit search decorations
+  (`::-webkit-search-cancel-button` and friends) are suppressed via
+  `appearance: none`. New i18n key `field.clearSearch` (en/es) in core.
+- 3002409: `strata-diff` now runs a real Myers/LCS comparator (`utils/diff.ts`) instead of rendering two static panes: `old`/`new` produce unified hunks with configurable `context`, per-line or per-word `granularity`, insertions/deletions/modifications, a change summary (`diff.summary` i18n keys, en+es), large-input guard (`DIFF_MAX_LINES`) and empty/identical/unicode handling. `mode="side-by-side"` pairs rows; `granularity="none"` keeps the historical two-pane rendering.
+- 7b69141: Add the canonical three-profile distribution model (wiki, media and extra), classify the 12 catalog Extras under individual entrypoints, and keep the root entrypoint backwards compatible. The Wiki profile no longer registers the redundant ContextSwitcher wrapper; consumers should use Select or host-owned context patterns. Also add localized upload-progress and audit metadata labels.
+- Updated dependencies [53b104a]
+- Updated dependencies [fcdb9ed]
+- Updated dependencies [f0e5fa1]
+- Updated dependencies [1a22172]
+- Updated dependencies [6e9f0e5]
+- Updated dependencies [b8cf964]
+- Updated dependencies [b340839]
+- Updated dependencies [1948202]
+  - @strata-design-system/tokens@0.3.0-beta.1
+
 ## 0.2.0-next.5
 
 ### Minor Changes
