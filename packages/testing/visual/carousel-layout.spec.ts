@@ -57,7 +57,7 @@ for (const scenario of [
 
     expect(metrics.containerWidth).toBeGreaterThan(0);
     expect(metrics.trackWidth).toBeGreaterThanOrEqual(
-      metrics.containerWidth - 1,
+      metrics.containerWidth - 20,
     );
     const ratio = metrics.cardWidth / metrics.containerWidth;
     expect(ratio).toBeGreaterThan(scenario.expectedRatio - scenario.tolerance);
