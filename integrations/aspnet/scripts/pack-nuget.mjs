@@ -2,7 +2,7 @@
 /**
  * scripts/pack-nuget.mjs
  *
- * Builds the STRATA web asset bundle, copies the 4 artifact files into the
+ * Builds the STRATA web asset bundle, copies the 5 web assets into the
  * Razor Class Library's wwwroot/, validates sha256 against manifest.json,
  * and runs `dotnet pack` to produce the .nupkg.
  *
@@ -65,7 +65,7 @@ for (const entry of manifest.files) {
 }
 console.log("All sha256 hashes verified.");
 
-// Step 3: copy the 4 files into nuget/wwwroot/
+// Step 3: copy all manifest assets plus manifest.json into nuget/wwwroot/
 // wwwroot is gitignored; it is populated fresh on every pack run.
 fs.rmSync(wwwrootDir, { recursive: true, force: true });
 fs.mkdirSync(wwwrootDir, { recursive: true });
@@ -100,7 +100,7 @@ execFileSync(
   { stdio: "inherit" },
 );
 
-// Step 6: verify the .nupkg was produced and report size
+// Step 6: verify the .nupkg was produced and inspect its packaged assets.
 const nupkg = path.join(
   artifactsDir,
   `StrataDesignSystem.Web.${version}.nupkg`,
@@ -109,7 +109,32 @@ if (!fs.existsSync(nupkg)) {
   console.error(`Expected .nupkg not found: ${nupkg}`);
   process.exit(1);
 }
+
+// A NuGet package is a ZIP archive. Inspect its entries so a successful
+// dotnet pack cannot silently omit Static Web Assets or target assemblies.
+const listCommand = process.platform === "win32" ? "tar" : "unzip";
+const listArgs = process.platform === "win32" ? ["-tf", nupkg] : ["-Z1", nupkg];
+const packageEntries = execFileSync(listCommand, listArgs, { encoding: "utf8" })
+  .split(/\\r?\\n/)
+  .filter(Boolean);
+
+const requiredPackageEntries = [
+  "wwwroot/strata.css",
+  "wwwroot/strata-fonts.css",
+  "wwwroot/strata.js",
+  "wwwroot/strata-wiki.js",
+  "wwwroot/manifest.json",
+  "lib/net10.0/StrataDesignSystem.Web.dll",
+  "lib/net8.0/StrataDesignSystem.Web.dll",
+];
+for (const entry of requiredPackageEntries) {
+  if (!packageEntries.some((item) => item === entry || item.endsWith(`/${entry}`))) {
+    console.error(`Required NuGet package entry missing: ${entry}`);
+    process.exit(1);
+  }
+}
+
 const { size } = fs.statSync(nupkg);
 console.log(
-  `\n✓ ${path.relative(process.cwd(), nupkg)} (${(size / 1024).toFixed(1)} kB)`,
+  `\\n✓ ${path.relative(process.cwd(), nupkg)} (${(size / 1024).toFixed(1)} kB)`,
 );
