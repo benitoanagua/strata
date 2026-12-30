@@ -105,7 +105,10 @@ describe("@strata/integration-aspnet runtime bundle", () => {
     expect(manifest.profiles.wiki.elements).toContain("strata-theme-toggle");
 
     for (const tagName of manifest.profiles.wiki.elements) {
-      expect(customElements.get(tagName), `missing wiki custom element ${tagName}`).toBeDefined();
+      expect(
+        customElements.get(tagName),
+        `missing wiki custom element ${tagName}`,
+      ).toBeDefined();
     }
 
     const mediaElements = manifest.elements.filter(
@@ -113,7 +116,10 @@ describe("@strata/integration-aspnet runtime bundle", () => {
     );
     expect(mediaElements.length).toBeGreaterThan(0);
     for (const tagName of mediaElements) {
-      expect(customElements.get(tagName), `media element registered by wiki bundle: ${tagName}`).toBeUndefined();
+      expect(
+        customElements.get(tagName),
+        `media element registered by wiki bundle: ${tagName}`,
+      ).toBeUndefined();
     }
   });
 
