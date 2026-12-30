@@ -116,7 +116,7 @@ if (!fs.existsSync(nupkg)) {
 const listCommand = process.platform === "win32" ? "tar" : "unzip";
 const listArgs = process.platform === "win32" ? ["-tf", nupkg] : ["-Z1", nupkg];
 const packageEntries = execFileSync(listCommand, listArgs, { encoding: "utf8" })
-  .split(/\\r?\\n/)
+  .split(/\r?\n/)
   .filter(Boolean);
 
 const requiredPackageEntries = [
@@ -137,5 +137,5 @@ for (const entry of requiredPackageEntries) {
 
 const { size } = fs.statSync(nupkg);
 console.log(
-  `\\n✓ ${path.relative(process.cwd(), nupkg)} (${(size / 1024).toFixed(1)} kB)`,
+  `\n✓ ${path.relative(process.cwd(), nupkg)} (${(size / 1024).toFixed(1)} kB)`,
 );
