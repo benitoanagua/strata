@@ -136,7 +136,11 @@ const requiredPackageEntries = [
   "lib/net8.0/StrataDesignSystem.Web.dll",
 ];
 for (const entry of requiredPackageEntries) {
-  if (!packageEntries.some((item) => item === entry || item.endsWith(`/${entry}`))) {
+  if (
+    !packageEntries.some(
+      (item) => item === entry || item.endsWith(`/${entry}`),
+    )
+  ) {
     console.error(`Required NuGet package entry missing: ${entry}`);
     process.exit(1);
   }
