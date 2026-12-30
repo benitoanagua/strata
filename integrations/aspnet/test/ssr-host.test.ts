@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import "@strata-design-system/components";
+import "@strata-design-system/components/wiki";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixturePath = path.join(here, "fixtures", "ssr-host.html");
@@ -77,7 +77,7 @@ describe("SSR host maquette (Razor-like markup)", () => {
     expect(links).toContain("/integrations/aspnet/dist/strata-web/strata.css");
     expect(
       doc.querySelector("script[type='module']")?.getAttribute("src"),
-    ).toBe("/integrations/aspnet/dist/strata-web/strata.js");
+    ).toBe("/integrations/aspnet/dist/strata-web/strata-wiki.js");
   });
 });
 
