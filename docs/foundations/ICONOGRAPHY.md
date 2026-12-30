@@ -26,3 +26,11 @@ STRATA deliberately does not invent an icon abstraction.
 To add an icon: add its `carbon:*` name to the component, then regenerate or
 extend `carbon-icons.json` from `@iconify-json/carbon` (the package remains
 a dependency as the canonical source).
+
+## Known debt
+
+`packages/tokens/src/tokens.json` still carries two overlapping size maps:
+`iconSize` (`micro`/`small`/`medium`/`large`/`hero`) and `icon`
+(`small`/`medium`/`large`/`hero`/`touchTarget`). Components consume
+`--strata-icon-*`; `iconSize` has no consumers. Consolidating them is a
+breaking token change and stays deferred until a major release.
