@@ -36,9 +36,10 @@ for (const scenario of [
 
     const carousel = stage.locator("#carousel-probe strata-carousel");
     await expect(carousel).toBeAttached();
-    await carousel.evaluate((element) =>
-      (element as HTMLElement & { updateComplete: Promise<unknown> })
-        .updateComplete,
+    await carousel.evaluate(
+      (element) =>
+        (element as HTMLElement & { updateComplete: Promise<unknown> })
+          .updateComplete,
     );
     await page.waitForTimeout(100);
 
