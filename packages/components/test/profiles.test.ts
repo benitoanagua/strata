@@ -31,8 +31,10 @@ describe("STRATA component profiles (ADR-0002)", () => {
     // ContextSwitcher remains available from the full legacy bundle, but is
     // not a canonical profile component.
     expect(STRATA_COMPONENT_CATALOG).not.toContain("context-switcher");
-    // Quote remains in Media; the 12 optional catalog components are Extras.
+    // Quote remains in Media; theme-toggle belongs to Wiki (every wiki
+    // consumer needs it) and the 11 optional catalog components are Extras.
     expect(media.sort()).toEqual(["quote"]);
+    expect(wiki).toContain("theme-toggle");
     expect(extra.sort()).toEqual([
       "carousel",
       "gallery",
@@ -41,7 +43,6 @@ describe("STRATA component profiles (ADR-0002)", () => {
       "ranked-list",
       "slideshow",
       "sticky",
-      "theme-toggle",
       "ticker",
       "tile",
       "viewer-settings",

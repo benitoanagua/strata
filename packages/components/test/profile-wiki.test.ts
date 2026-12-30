@@ -25,7 +25,6 @@ describe("strata wiki profile entry point", () => {
       "strata-grille",
       "strata-logo",
       "strata-slideshow",
-      "strata-theme-toggle",
       "strata-ticker",
       "strata-tile",
       "strata-viewer-settings",
