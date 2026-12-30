@@ -3,6 +3,7 @@
  * the root entry point (@strata-design-system/components) remains the
  * backwards-compatible full bundle.
  */
+import "./ssr-dom.js";
 import "@strata-design-system/tokens/styles.css";
 import "./iconify.js";
 import { registerStrataIcons } from "./iconify.js";

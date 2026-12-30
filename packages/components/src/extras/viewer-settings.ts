@@ -2,6 +2,7 @@
  * Opt-in Extras entrypoint: registers `strata-viewer-settings` only.
  * Import as `@strata-design-system/components/extras/viewer-settings`.
  */
+import "../ssr-dom.js";
 import "iconify-icon";
 import "../iconify.js";
 import "../elements/ViewerSettings/ViewerSettings.js";

@@ -138,6 +138,7 @@
   "sideEffects": [
     "**/*.css",
     "./src/iconify.ts",
+    "./src/ssr-dom.ts",
     "./dist/*.js"
   ],
   "peerDependencies": {

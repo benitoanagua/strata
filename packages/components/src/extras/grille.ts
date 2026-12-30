@@ -3,6 +3,7 @@
  * `strata-grille-item` only.
  * Import as `@strata-design-system/components/extras/grille`.
  */
+import "../ssr-dom.js";
 import "../elements/Grille/Grille.js";
 import "../elements/Grille/GrilleItem.js";
 

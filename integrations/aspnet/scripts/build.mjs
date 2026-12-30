@@ -303,14 +303,12 @@ const sizeBudgets = {
 };
 let budgetFailed = false;
 for (const [file, budget] of Object.entries(sizeBudgets)) {
-  const gzipBytes = zlib
-    .gzipSync(fs.readFileSync(path.join(outDir, file)))
-    .length;
+  const gzipBytes = zlib.gzipSync(
+    fs.readFileSync(path.join(outDir, file)),
+  ).length;
   const status = gzipBytes <= budget ? "ok" : "OVER BUDGET";
   if (gzipBytes > budget) budgetFailed = true;
-  console.log(
-    `  ${file}: ${gzipBytes}B gzip (budget ${budget}B) ${status}`,
-  );
+  console.log(`  ${file}: ${gzipBytes}B gzip (budget ${budget}B) ${status}`);
 }
 
 console.log(

@@ -1,3 +1,4 @@
+import "./ssr-dom.js";
 import "@strata-design-system/tokens/styles.css";
 import "./iconify.js";
 import "./main.css";
