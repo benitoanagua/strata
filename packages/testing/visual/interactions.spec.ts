@@ -127,6 +127,7 @@ test("Sortable kanban reorders via keyboard and moves cards across columns", asy
     .toEqual([
       expect.stringContaining("Definir enfoque"),
       expect.stringContaining("Revisar fuentes"),
+      expect.stringContaining("Contactar archivo histórico"),
     ]);
 
   // Pointer drag: move "Revisar fuentes" from column 1 to column 2.
@@ -134,6 +135,8 @@ test("Sortable kanban reorders via keyboard and moves cards across columns", asy
     .locator("article.task-card", { hasText: "Revisar fuentes" })
     .first();
   const targetList = page.locator("strata-sortable").nth(1);
+  await card.scrollIntoViewIfNeeded();
+  await targetList.scrollIntoViewIfNeeded();
   const cardBox = await card.boundingBox();
   const targetBox = await targetList.boundingBox();
   expect(cardBox).not.toBeNull();
@@ -161,6 +164,9 @@ test("Sortable kanban reorders via keyboard and moves cards across columns", asy
     );
   await expect
     .poll(() => orderIn(firstList))
-    .toEqual([expect.stringContaining("Definir enfoque")]);
+    .toEqual([
+      expect.stringContaining("Definir enfoque"),
+      expect.stringContaining("Contactar archivo histórico"),
+    ]);
   await expect(page.locator(".kanban-status")).toContainText("añadida");
 });
