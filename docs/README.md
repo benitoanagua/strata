@@ -30,6 +30,7 @@ Maintained documentation for the current design system. Public component exports
 
 ## Engineering
 
+- [Migration guide](MIGRATION.md)
 - [Testing](TESTING.md)
 - [Releasing](RELEASING.md)
 - [Agent guardrails](AGENT-GUARDRAILS.md)

@@ -14,7 +14,7 @@ This document maps host views to existing STRATA presentation capabilities. It d
 | Editor              | `strata-editor-frame`                                                                                                                                                                                    | Draft state, save endpoint, dirty guard policy, server preview and shortcuts                 |
 | Audit               | `strata-audit-event`                                                                                                                                                                                     | Immutable event creation, access control and retention                                       |
 | Forms               | Existing form-associated STRATA controls + `StrataFormTagHelper` (`asp-for` → name/label/required/value, ModelState → `error`/`error-message`; registered via `@addTagHelper *, StrataDesignSystem.Web`) | Model binding, ModelState, antiforgery, validation and authorization                         |
-| Asset delivery      | ASP.NET static web asset bundle; `strata-wiki.js` (wiki profile only, ~112 kB vs ~659 kB) is shipped and listed in `manifest.json` `profiles.wiki`                                                       | Deployment, CSP headers and version pinning                                                  |
+| Asset delivery      | ASP.NET static web asset bundle; `strata-wiki.js` (wiki profile only, ~631 kB vs ~729 kB uncompressed; ~135 kB vs ~157 kB gzip) is shipped and listed in `manifest.json` `profiles.wiki`                 | Deployment, CSP headers and version pinning                                                  |
 
 ## History and version-selection contract
 
