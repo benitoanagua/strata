@@ -162,12 +162,12 @@ test.describe("STRATA responsive layout", () => {
     const carousel = page.locator(".preview-stage > strata-carousel");
     await expect(carousel).toBeAttached();
     const gap = await carousel.evaluate((element) => {
-      const viewport = element.shadowRoot?.querySelector(".viewport");
+      const track = element.shadowRoot?.querySelector(".track");
       const items = [...element.querySelectorAll(":scope > article")];
       const first = items[0].getBoundingClientRect();
       const second = items[1].getBoundingClientRect();
       return {
-        cssGap: viewport ? getComputedStyle(viewport).gap : "",
+        cssGap: track ? getComputedStyle(track).gap : "",
         distance: second.left - first.right,
       };
     });
@@ -254,12 +254,14 @@ test.describe("STRATA responsive layout", () => {
       const viewport = slideshow.shadowRoot?.querySelector(
         ".viewport",
       ) as HTMLElement;
-      const slide = slideshow.querySelector("article") as HTMLElement;
+      const slide = slideshow.shadowRoot?.querySelector(
+        ".slide",
+      ) as HTMLElement;
       const desktop = {
         width: viewport.getBoundingClientRect().width,
         height: viewport.getBoundingClientRect().height,
         arrowWidth: getComputedStyle(arrow).width,
-        slideOverflow: getComputedStyle(slide).overflow,
+        slideOverflow: slide ? getComputedStyle(slide).overflow : "",
       };
       slideshow.style.width = "360px";
       await new Promise((resolve) =>
@@ -299,32 +301,27 @@ test.describe("STRATA responsive layout", () => {
       await page.setViewportSize(viewport);
 
       for (const layout of [
-        { align: "left", width: "is-half" },
-        { align: "right", width: "is-half" },
-        { align: "bottom", width: "is-half" },
-        { align: "left", width: "is-full" },
+        { orientation: "vertical" },
+        { orientation: "horizontal" },
+        { orientation: "horizontal-reverse" },
+        { orientation: "media-bottom" },
       ]) {
         const gap = await card.evaluate(async (element, config) => {
           const component = element as HTMLElement & {
-            feature_image: string;
-            media_align: string;
-            media_width: string;
-            elevation: boolean;
+            orientation: string;
             updateComplete: Promise<unknown>;
           };
-          component.feature_image =
-            "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
-          component.media_align = config.align;
-          component.media_width = config.width;
-          component.elevation = true;
+          component.orientation = config.orientation;
           await component.updateComplete;
-          const container = component.querySelector(".strata-card__container")!;
+          const container = component.shadowRoot!.querySelector(
+            ".strata-card__grid",
+          )!;
           return Number.parseFloat(getComputedStyle(container).gap);
         }, layout);
 
         expect(
           gap,
-          `media/content gap for ${layout.align} / ${layout.width} at ${viewport.width}px`,
+          `media/content gap for ${layout.orientation} at ${viewport.width}px`,
         ).toBeGreaterThan(0);
       }
     }

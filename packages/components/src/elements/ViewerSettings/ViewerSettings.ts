@@ -32,12 +32,24 @@ const SETTING_DEFAULTS: ViewerSettingsValue = {
 /** Every preference the component can render, in display order. */
 const ALL_SETTINGS: SettingKey[] = ["theme", "surface", "viewport", "motion"];
 
-/** Human-readable default labels for each preference. */
-const DEFAULT_LABELS: Record<SettingKey, string> = {
-  theme: "Tema",
-  surface: "Superficie",
-  viewport: "Viewport",
-  motion: "Movimiento",
+/** i18n keys for each preference label and option value. */
+const SETTING_LABEL_KEYS: Record<SettingKey, string> = {
+  theme: "control.settingTheme",
+  surface: "control.settingSurface",
+  viewport: "control.settingViewport",
+  motion: "control.settingMotion",
+};
+
+const OPTION_LABEL_KEYS: Record<string, string> = {
+  system: "control.optionSystem",
+  light: "control.optionLight",
+  dark: "control.optionDark",
+  auto: "control.optionAuto",
+  grid: "control.optionGrid",
+  desktop: "control.optionDesktop",
+  tablet: "control.optionTablet",
+  mobile: "control.optionMobile",
+  reduced: "control.optionReduced",
 };
 
 /**
@@ -124,7 +136,14 @@ export class StrataViewerSettings extends LitElement {
     const custom = (this as unknown as Record<string, string>)[
       this.labelProp[key]
     ];
-    return custom || DEFAULT_LABELS[key];
+    return custom || strataTranslate(this, SETTING_LABEL_KEYS[key]);
+  }
+
+  private optionsFor(key: SettingKey) {
+    return SETTING_OPTIONS[key].map((value) => ({
+      value,
+      label: strataTranslate(this, OPTION_LABEL_KEYS[value] ?? value),
+    }));
   }
 
   private onPopoverOpen = () => {
@@ -151,12 +170,12 @@ export class StrataViewerSettings extends LitElement {
     );
   }
 
-  private setting(key: SettingKey, options: readonly string[]) {
+  private setting(key: SettingKey) {
     return html`
       <strata-select
         label=${this.labelFor(key)}
         .value=${this.validValue(key, this[key])}
-        .options=${[...options]}
+        .options=${this.optionsFor(key)}
         @strata-change=${(event: Event) => this.onSetting(key, event)}
       ></strata-select>
     `;
@@ -185,7 +204,7 @@ export class StrataViewerSettings extends LitElement {
         </button>
         <div class="vs-panel" role="group" aria-label=${this.accessibleLabel}>
           ${ALL_SETTINGS.filter((key) => this.isShown(key)).map((key) =>
-            this.setting(key, SETTING_OPTIONS[key]),
+            this.setting(key),
           )}
         </div>
       </strata-popover>

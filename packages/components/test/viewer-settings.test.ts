@@ -158,7 +158,7 @@ describe("strata-viewer-settings", () => {
     const element = await mount({ showSurface: false, showMotion: false });
     const selects = element.shadowRoot?.querySelectorAll("strata-select");
     expect(selects).toHaveLength(2);
-    expect(selects?.[0]?.getAttribute("label")).toContain("Tema");
+    expect(selects?.[0]?.getAttribute("label")).toContain("Theme");
     expect(selects?.[1]?.getAttribute("label")).toContain("Viewport");
     element.remove();
   });

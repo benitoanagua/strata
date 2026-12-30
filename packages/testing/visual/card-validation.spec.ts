@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Card catalog page — no empty previews", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("http://localhost:5174/#/card");
+    await page.goto("/#/card", { waitUntil: "domcontentloaded" });
     await page.waitForSelector(".preview-stage", {
       state: "visible",
       timeout: 30000,
@@ -51,14 +51,18 @@ test.describe("Card catalog page — no empty previews", () => {
 
     // Oscuro
     await page.locator("strata-viewer-settings .vs-toggle").click();
-    await page.getByRole("combobox", { name: /tema/i }).click();
-    await page.getByRole("option", { name: "Oscuro", exact: true }).click();
+    await page
+      .locator(".vs-panel")
+      .getByRole("combobox", { name: /^Theme/ })
+      .click();
+    await page.getByRole("option", { name: "dark", exact: true }).click();
     await page.waitForTimeout(400);
 
     await expect(page.locator("strata-card").first()).toBeVisible();
     const darkText = await page.locator("strata-card").first().textContent();
     expect(darkText.length).toBeGreaterThan(10);
-    await expect(page.locator("strata-badge")).toBeVisible();
-    await expect(page.locator("strata-button")).toHaveCount(2);
+    const card = page.locator(".preview-stage > strata-card");
+    await expect(card.locator("strata-badge").first()).toBeVisible();
+    await expect(card.locator("strata-button")).toHaveCount(2);
   });
 });
