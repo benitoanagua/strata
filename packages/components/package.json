@@ -96,7 +96,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && cem analyze --config custom-elements-manifest.config.mjs --litelement --outdir dist",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "tsc --noEmit"
@@ -108,13 +108,14 @@
     "iconify-icon": "^3.0.2"
   },
   "devDependencies": {
+    "@custom-elements-manifest/analyzer": "0.11.0",
     "@types/node": "^22.0.0",
     "jsdom": "^26.0.0",
+    "lit": "^3.3.3",
     "typescript": "^5.7.0",
     "vite": "^6.0.0",
     "vite-plugin-dts": "^5.0.3",
-    "vitest": "^4.1.12",
-    "lit": "^3.3.3"
+    "vitest": "^4.1.12"
   },
   "publishConfig": {
     "access": "public"
@@ -146,5 +147,6 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "customElements": "dist/custom-elements.json"
 }
