@@ -129,7 +129,7 @@ export const STRATA_COMPONENT_PROFILES: Record<
   tile: "extra",
   tab: "wiki",
   tabs: "wiki",
-  "theme-toggle": "extra",
+  "theme-toggle": "wiki",
   slideshow: "extra",
   sticky: "extra",
   surface: "wiki",
