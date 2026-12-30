@@ -1,4 +1,4 @@
-# ADR 0002 — Refinement editorial: iteración de pulido 1 (12 ajustes)
+# ADR 0006 — Refinement editorial: iteración de pulido 1 (12 ajustes)
 
 - Estado: aceptado
 - Rama: `feat/editorial-polish` (local, sin publicar, sin merge a `main`)
