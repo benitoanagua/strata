@@ -126,12 +126,6 @@ try {
   );
   process.exit(1);
 }
-const listCommand = process.platform === "win32" ? "tar" : "unzip";
-const listArgs = process.platform === "win32" ? ["-tf", nupkg] : ["-Z1", nupkg];
-const packageEntries = execFileSync(listCommand, listArgs, { encoding: "utf8" })
-  .split(/\r?\n/)
-  .filter(Boolean);
-
 const requiredPackageEntries = [
   "wwwroot/strata.css",
   "wwwroot/strata-fonts.css",
