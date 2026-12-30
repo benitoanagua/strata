@@ -281,6 +281,14 @@ const manifest = {
       file: "strata-wiki.js",
       elements: readProfileElements("wiki"),
     },
+    media: {
+      file: null,
+      elements: readProfileElements("media"),
+    },
+    extra: {
+      file: null,
+      elements: readProfileElements("extra"),
+    },
   },
   fonts: {
     provider: "google-fonts",
