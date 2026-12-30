@@ -67,17 +67,17 @@ describe("SSR host maquette (Razor-like markup)", () => {
     expect(submit?.getAttribute("value")).toBe("save");
   });
 
-  it("loads the STRATA web assets from the _content-style path", () => {
+  it("loads the Wiki profile web assets from the NuGet Static Web Assets path", () => {
     const links = Array.from(
       doc.querySelectorAll<Element>("link[rel='stylesheet']"),
     ).map((l) => l.getAttribute("href"));
     expect(links).toContain(
-      "/integrations/aspnet/dist/strata-web/strata-fonts.css",
+      "/_content/StrataDesignSystem.Web/strata-fonts.css",
     );
-    expect(links).toContain("/integrations/aspnet/dist/strata-web/strata.css");
+    expect(links).toContain("/_content/StrataDesignSystem.Web/strata.css");
     expect(
       doc.querySelector("script[type='module']")?.getAttribute("src"),
-    ).toBe("/integrations/aspnet/dist/strata-web/strata-wiki.js");
+    ).toBe("/_content/StrataDesignSystem.Web/strata-wiki.js");
   });
 });
 
