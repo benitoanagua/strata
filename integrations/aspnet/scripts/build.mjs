@@ -131,7 +131,7 @@ function readProfileElements(profile) {
   }
   const names = [
     ...match[1].matchAll(
-      /(?:"([a-z0-9-]+)"|([a-zA-Z][\w-]*))\s*:\s*"(wiki|media)"/g,
+      /(?:"([a-z0-9-]+)"|([a-zA-Z][\w-]*))\s*:\s*"(wiki|media|extra)"/g,
     ),
   ]
     .filter((m) => m[3] === profile)
