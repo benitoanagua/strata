@@ -61,7 +61,11 @@ for (const scenario of [
       metrics.containerWidth - 20,
     );
     const ratio = metrics.cardWidth / metrics.containerWidth;
-    expect(ratio).toBeGreaterThan(scenario.expectedRatio - scenario.tolerance);
-    expect(ratio).toBeLessThan(scenario.expectedRatio + scenario.tolerance);
+    expect(ratio).toBeGreaterThan(
+      scenario.expectedRatio - scenario.tolerance,
+    );
+    expect(ratio).toBeLessThan(
+      scenario.expectedRatio + scenario.tolerance,
+    );
   });
 }
