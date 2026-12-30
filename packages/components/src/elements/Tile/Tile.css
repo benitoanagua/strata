@@ -16,7 +16,7 @@
 
 .strata-tile--align-start {
   --tile-meta-justify: flex-start;
-  --tile-text-align: left;
+  --tile-text-align: start;
   justify-content: flex-start;
 }
 .strata-tile--align-center {
@@ -26,7 +26,7 @@
 }
 .strata-tile--align-end {
   --tile-meta-justify: flex-end;
-  --tile-text-align: right;
+  --tile-text-align: end;
   justify-content: flex-end;
 }
 .strata-tile--position-top {
@@ -185,8 +185,9 @@
   overflow-wrap: anywhere;
 }
 .strata-tile__meta-item + .strata-tile__meta-item {
-  border-left: 1px solid color-mix(in srgb, var(--tile-ink) 45%, transparent);
-  padding-left: 10px;
+  border-inline-start: 1px solid
+    color-mix(in srgb, var(--tile-ink) 45%, transparent);
+  padding-inline-start: 10px;
 }
 
 @media (max-width: 768px) {

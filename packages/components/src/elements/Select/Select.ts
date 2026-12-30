@@ -102,7 +102,7 @@ export class StrataSelect extends StrataElement {
         background: var(--strata-color-surface-page);
         color: var(--strata-color-text-primary);
         font: var(--strata-type-body-medium) var(--strata-font-sans);
-        text-align: left;
+        text-align: start;
       }
       .strata-select__trigger:hover:not(:disabled) {
         background: var(--strata-color-surface-hover);
@@ -193,7 +193,7 @@ export class StrataSelect extends StrataElement {
         background: transparent;
         color: var(--strata-color-text-primary);
         font: var(--strata-type-body-medium) var(--strata-font-sans);
-        text-align: left;
+        text-align: start;
         cursor: pointer;
       }
       .strata-select__option:hover:not([aria-disabled="true"]) {

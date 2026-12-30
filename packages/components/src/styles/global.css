@@ -50,6 +50,35 @@
     cursor: pointer;
   }
 
+  /* Windows High Contrast / forced-colors: system color keywords are the
+     only palette that survives forced-color adjustment, so focus,
+     selection and ARIA state indicators are re-declared with them.
+     Mirrored for shadow DOM by `forcedColorsStyles` in
+     utils/interaction-styles.ts. */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+    ::selection,
+    ::target-text {
+      background: Highlight;
+      color: HighlightText;
+    }
+    [aria-selected="true"],
+    [aria-checked="true"],
+    [aria-pressed="true"],
+    [aria-current] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+    :disabled,
+    [aria-disabled="true"],
+    [disabled] {
+      color: GrayText;
+    }
+  }
+
   /* Scrollbar global: discreto, identificable e interactivo.
      Se aplica al light DOM (anfitriones y slotted content). Los componentes
      con Shadow DOM heredan estas reglas a través de la hoja de estilos

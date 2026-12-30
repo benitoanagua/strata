@@ -36,7 +36,7 @@ export class StrataArticleNav extends StrataElement {
       }
       .next {
         grid-column: 2;
-        text-align: right;
+        text-align: end;
       }
       /* A lone prev/next link spans the full row instead of leaving an
          empty column. */

@@ -164,7 +164,7 @@ export class StrataToc extends StrataElement {
         list-style: none;
       }
       ol ol {
-        padding-left: 14px;
+        padding-inline-start: 14px;
       }
       li {
         margin: 0 0 2px;
@@ -249,7 +249,7 @@ export class StrataToc extends StrataElement {
         content: "";
         position: absolute;
         top: 50%;
-        left: calc(6px + var(--_d, 0) * 9px);
+        inset-inline-start: calc(6px + var(--_d, 0) * 9px);
         width: 12px;
         height: 2px;
         transform: translateY(-50%);
@@ -279,7 +279,7 @@ export class StrataToc extends StrataElement {
           gap: 6px;
         }
         ol ol {
-          padding-left: 10px;
+          padding-inline-start: 10px;
         }
       }
       @media (prefers-reduced-motion: reduce) {

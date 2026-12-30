@@ -43,10 +43,10 @@ export class StrataAlert extends StrataElement {
         bottom: 16px;
       }
       :host([mode="snackbar"][placement$="start"]) {
-        left: 16px;
+        inset-inline-start: 16px;
       }
       :host([mode="snackbar"][placement$="end"]) {
-        right: 16px;
+        inset-inline-end: 16px;
       }
       :host([mode="snackbar"][placement$="center"]) {
         left: 50%;
@@ -58,7 +58,7 @@ export class StrataAlert extends StrataElement {
         gap: 12px;
         padding: 12px 14px;
         border: 1px solid var(--strata-feedback-border);
-        border-left: var(--strata-border-large) solid
+        border-inline-start: var(--strata-border-large) solid
           var(--strata-feedback-accent);
         border-radius: var(--strata-radius-small);
         background: var(--strata-feedback-bg);

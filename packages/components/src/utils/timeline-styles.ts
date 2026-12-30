@@ -44,7 +44,7 @@ export const timelineListStyles = css`
   li::after {
     content: "";
     position: absolute;
-    left: calc(var(--strata-timeline-marker-size, 9px) / 2);
+    inset-inline-start: calc(var(--strata-timeline-marker-size, 9px) / 2);
     top: calc(var(--strata-timeline-marker-size, 9px) / 2 + 5px);
     bottom: 0;
     width: 1px;

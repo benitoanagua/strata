@@ -79,6 +79,11 @@ export class StrataSwitch extends LitElement {
         background: var(--strata-color-action-foreground);
         transform: translateX(20px);
       }
+      :host(:dir(rtl))
+        .strata-switch__track[aria-checked="true"]
+        .strata-switch__thumb {
+        transform: translateX(-20px);
+      }
       .strata-switch__label {
         font: var(--strata-type-body-medium) var(--strata-font-sans);
         color: var(--strata-color-text-primary);

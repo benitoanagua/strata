@@ -102,17 +102,17 @@ export class StrataListItem extends StrataElement {
          (Slotted nodes are display:contents grid items, so a grid-column
          rule on the slots cannot place them — padding is robust.) */
       :host([data-ordered]) .content {
-        padding-left: calc(3ch + var(--strata-space-3));
+        padding-inline-start: calc(3ch + var(--strata-space-3));
       }
       :host([data-ordered]) .content::before {
         content: var(--_ordinal, none);
         position: absolute;
-        left: 0;
+        inset-inline-start: 0;
         top: 0;
         width: 3ch;
         font: var(--strata-type-label-medium) var(--strata-font-sans);
         color: var(--strata-color-text-secondary);
-        text-align: right;
+        text-align: end;
       }
       .link {
         display: block;
@@ -200,13 +200,13 @@ export class StrataListItem extends StrataElement {
           flex-basis: 11rem;
         }
         .region.trailing {
-          margin-left: auto;
+          margin-inline-start: auto;
         }
         .region.actions {
-          margin-left: var(--strata-space-2);
+          margin-inline-start: var(--strata-space-2);
         }
         .row:not(:has(> .region.trailing:not([hidden]))) > .region.actions {
-          margin-left: auto;
+          margin-inline-start: auto;
         }
       }
     `,

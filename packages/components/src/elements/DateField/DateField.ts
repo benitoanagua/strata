@@ -83,7 +83,7 @@ export class StrataDateField extends StrataElement {
         background: transparent;
         color: inherit;
         font: var(--strata-type-body-medium) var(--strata-font-sans);
-        text-align: left;
+        text-align: start;
       }
       .strata-date-field__trigger:focus-visible {
         outline: 2px solid var(--strata-color-focus-ring);

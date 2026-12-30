@@ -121,10 +121,10 @@ describe("strata-timeline", () => {
     // La línea se posiciona a partir de la mitad del tamaño del marcador
     // (centro de la columna Grid), sin sumar márgenes ajenos al grid.
     expect(css).toContain(
-      "left: calc(var(--strata-timeline-marker-size, 9px) / 2);",
+      "inset-inline-start: calc(var(--strata-timeline-marker-size, 9px) / 2);",
     );
     expect(css).not.toContain(
-      "left: calc(3px + var(--strata-timeline-marker-size, 9px) / 2);",
+      "inset-inline-start: calc(3px + var(--strata-timeline-marker-size, 9px) / 2);",
     );
     // La primera columna del grid tiene exactamente el ancho del marcador
     // (Prettier puede romper la línea; se verifica el inicio de la declaración).
@@ -140,7 +140,7 @@ describe("strata-timeline", () => {
     // La línea parte del centro horizontal del marcador (mitad del tamaño,
     // centro de la columna Grid).
     expect(css).toContain(
-      "left: calc(var(--strata-timeline-marker-size, 9px) / 2);",
+      "inset-inline-start: calc(var(--strata-timeline-marker-size, 9px) / 2);",
     );
     // La línea parte del centro vertical del marcador.
     expect(css).toContain(

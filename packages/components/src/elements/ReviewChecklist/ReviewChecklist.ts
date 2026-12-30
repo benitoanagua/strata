@@ -127,8 +127,8 @@ export class StrataReviewChecklist extends StrataElement {
          completa. Permite reconocer rápido si la revisión está bloqueada. */
       .summary--blocking {
         color: var(--strata-color-status-warning);
-        padding-left: 10px;
-        border-left: 1px solid var(--strata-color-status-warning-border);
+        padding-inline-start: 10px;
+        border-inline-start: 1px solid var(--strata-color-status-warning-border);
         background: var(--strata-color-status-warning-background);
         border-radius: var(--strata-radius-small);
       }

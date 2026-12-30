@@ -68,7 +68,7 @@ export class StrataReferences extends StrataElement {
         outline-offset: 1px;
       }
       .back {
-        margin-right: 6px;
+        margin-inline-end: 6px;
         color: var(--strata-color-text-secondary);
         font: var(--strata-type-label-small) var(--strata-font-sans);
         white-space: nowrap;

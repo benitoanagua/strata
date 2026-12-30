@@ -93,7 +93,7 @@ export class StrataAppShell extends StrataElement {
         border-radius: var(--strata-radius-small);
       }
       .strata-shell__skip:focus {
-        left: var(--strata-space-2);
+        inset-inline-start: var(--strata-space-2);
         top: var(--strata-space-2);
       }
       .strata-shell__skip:focus-visible,

@@ -82,13 +82,13 @@
 }
 
 .strata-tree__href {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 10px;
   color: var(--strata-color-text-secondary);
 }
 
 .strata-tree__meta {
-  margin-left: auto;
+  margin-inline-start: auto;
   font: var(--strata-type-label-small) var(--strata-font-mono);
   color: var(--strata-color-text-secondary);
   letter-spacing: 0.04em;

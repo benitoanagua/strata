@@ -20,7 +20,7 @@ export class StrataBackToTop extends StrataElement {
     css`
       :host([variant="floating"]) {
         position: fixed;
-        right: 16px;
+        inset-inline-end: 16px;
         bottom: 16px;
         z-index: var(--strata-z-floating-control);
       }

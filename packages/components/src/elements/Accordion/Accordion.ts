@@ -22,7 +22,10 @@ export class StrataAccordion extends LitElement implements AccordionProps {
 
   connectedCallback() {
     super.connectedCallback();
-    this.addEventListener("strata-accordion-toggle", this.onToggle as EventListener);
+    this.addEventListener(
+      "strata-accordion-toggle",
+      this.onToggle as EventListener,
+    );
   }
 
   disconnectedCallback() {

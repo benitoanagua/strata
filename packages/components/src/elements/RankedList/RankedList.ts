@@ -39,7 +39,7 @@ export class StrataRankedList extends StrataElement {
         font: var(--strata-type-numeric-large) var(--strata-font-mono);
         font-variant-numeric: tabular-nums;
         color: var(--strata-color-text-secondary);
-        text-align: right;
+        text-align: end;
       }
       a {
         color: var(--strata-color-text-primary);

@@ -82,8 +82,8 @@ export class StrataComment extends StrataElement {
       .replies {
         grid-column: 2;
         margin-top: var(--strata-space-3);
-        padding-left: var(--strata-space-4);
-        border-left: var(--strata-border-medium) solid
+        padding-inline-start: var(--strata-space-4);
+        border-inline-start: var(--strata-border-medium) solid
           var(--strata-color-border-subtle);
         display: grid;
         gap: var(--strata-space-4);
@@ -93,7 +93,7 @@ export class StrataComment extends StrataElement {
       }
       @media (max-width: 480px) {
         .replies {
-          padding-left: var(--strata-space-2);
+          padding-inline-start: var(--strata-space-2);
         }
       }
     `,

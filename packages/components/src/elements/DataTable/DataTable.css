@@ -50,7 +50,7 @@ strata-data-table caption {
   padding: 0 0 var(--strata-data-table-pad-block);
   font: var(--strata-type-label-medium) var(--strata-font-sans);
   color: var(--strata-color-text-secondary);
-  text-align: left;
+  text-align: start;
 }
 
 :host th,
@@ -61,7 +61,7 @@ strata-data-table th {
     var(--strata-color-border-strong);
   font: var(--strata-type-label-medium) var(--strata-font-sans);
   font-weight: 700;
-  text-align: left;
+  text-align: start;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   vertical-align: var(--strata-data-table-valign);
@@ -92,12 +92,12 @@ strata-data-table td.numeric,
 strata-data-table th.numeric {
   font-family: var(--strata-font-mono);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
 }
 
 :host td.align-left,
 strata-data-table td.align-left {
-  text-align: left;
+  text-align: start;
 }
 
 :host td.align-center,
@@ -109,7 +109,7 @@ strata-data-table th.align-center {
 
 :host td.align-right,
 strata-data-table td.align-right {
-  text-align: right;
+  text-align: end;
 }
 
 :host td.nowrap,

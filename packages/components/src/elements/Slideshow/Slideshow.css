@@ -119,13 +119,14 @@
    readable measure. Sits on top of the overlay and image layer. */
 .slide__content {
   position: absolute;
-  inset: 0 auto auto 0;
+  inset-block-start: 0;
+  inset-inline-start: 0;
   z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: flex-start;
-  text-align: left;
+  text-align: start;
   padding: var(--strata-space-4);
   box-sizing: border-box;
   max-width: 100%;
@@ -136,8 +137,7 @@
   justify-content: center;
   align-items: center;
   text-align: center;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   padding: var(--strata-space-6);
 }
 
@@ -298,17 +298,17 @@
 }
 
 .nav-arrow--prev {
-  left: var(--strata-space-3);
+  inset-inline-start: var(--strata-space-3);
 }
 
 .nav-arrow--next {
-  right: var(--strata-space-3);
+  inset-inline-end: var(--strata-space-3);
 }
 
 /* Playback icon — right side of the content area. */
 .playback {
   position: absolute;
-  right: var(--strata-space-3);
+  inset-inline-end: var(--strata-space-3);
   bottom: var(--strata-space-4);
   z-index: 3;
   display: grid;
@@ -348,7 +348,7 @@
   .slideshow--align-bottom-left .slide__content {
     padding: var(--strata-space-3);
     bottom: var(--strata-space-3);
-    left: var(--strata-space-3);
+    inset-inline-start: var(--strata-space-3);
   }
   .slideshow--align-center .slide__content {
     padding: var(--strata-space-4);
@@ -383,13 +383,13 @@
     width: 1.5rem;
   }
   .nav-arrow--prev {
-    left: var(--strata-space-2);
+    inset-inline-start: var(--strata-space-2);
   }
   .nav-arrow--next {
-    right: var(--strata-space-2);
+    inset-inline-end: var(--strata-space-2);
   }
   .playback {
-    right: var(--strata-space-2);
+    inset-inline-end: var(--strata-space-2);
     bottom: var(--strata-space-3);
     width: 2.25rem;
     height: 2.25rem;

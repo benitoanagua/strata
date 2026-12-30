@@ -5,10 +5,12 @@ import {
   strataFieldErrorStyles,
   strataFieldLayoutStyles,
 } from "../utils/formAssociated.js";
+import { forcedColorsStyles } from "../utils/interaction-styles.js";
 
 export const strataComponentStyles = css`
   ${strataFieldLayoutStyles}
   ${strataFieldErrorStyles}
+  ${forcedColorsStyles}
   :host {
     --strata-control-height-small: 32px;
     --strata-control-height-medium: 40px;
