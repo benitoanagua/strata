@@ -9,13 +9,19 @@ import { describe, expect, it } from "vitest";
  * globals only when they are absent.
  */
 describe("SSR-safe root import", () => {
-  it("imports the root entrypoint without a DOM and registers nothing", async () => {
-    const mod = await import("../src/main.js");
-    expect(mod.StrataButton).toBeDefined();
-    expect(mod.installStrataDirtyGuard).toBeTypeOf("function");
-    // No real custom-element registry exists in Node: nothing was defined.
-    expect(customElements.get("strata-button")).toBeUndefined();
-  });
+  // The root entrypoint pulls in every element; allow well beyond the 5s
+  // default for cold transforms under parallel turbo runs.
+  it(
+    "imports the root entrypoint without a DOM and registers nothing",
+    { timeout: 30_000 },
+    async () => {
+      const mod = await import("../src/main.js");
+      expect(mod.StrataButton).toBeDefined();
+      expect(mod.installStrataDirtyGuard).toBeTypeOf("function");
+      // No real custom-element registry exists in Node: nothing was defined.
+      expect(customElements.get("strata-button")).toBeUndefined();
+    },
+  );
 
   it("imports the wiki and media profile entrypoints", async () => {
     const wiki = await import("../src/wiki.js");
