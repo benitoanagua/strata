@@ -3,7 +3,7 @@
   SSR host maquette (Razor-like static output of MamayaWiki).
   Served by packages/testing/visual/fixtures/static-server.mjs with the repo
   root as document root, so STRATA assets resolve at
-  /integrations/aspnet/dist/strata-web/ exactly like /_content/<PackageId>/
+  /_content/StrataDesignSystem.Web/ exactly like /_content/<PackageId>/
   resolves in an ASP.NET Core host that installs the NuGet package.
 -->
 <html lang="es" data-theme="light">
@@ -13,15 +13,15 @@
     <title>Maqueta SSR — MamayaWiki</title>
     <link
       rel="stylesheet"
-      href="/integrations/aspnet/dist/strata-web/strata-fonts.css"
+      href="/_content/StrataDesignSystem.Web/strata-fonts.css"
     />
     <link
       rel="stylesheet"
-      href="/integrations/aspnet/dist/strata-web/strata.css"
+      href="/_content/StrataDesignSystem.Web/strata.css"
     />
     <script
       type="module"
-      src="/integrations/aspnet/dist/strata-web/strata.js"
+      src="/_content/StrataDesignSystem.Web/strata-wiki.js"
     ></script>
     <style>
       /* Host chrome (topbar/sidenav shell) — plain CSS, no STRATA internals. */
