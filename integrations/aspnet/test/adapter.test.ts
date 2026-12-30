@@ -83,7 +83,9 @@ describe("@strata/integration-aspnet artifact contract", () => {
       ...manifest.profiles.media.elements,
       ...manifest.profiles.extra.elements,
     ];
-    expect([...allProfileElements].sort()).toEqual([...manifest.elements].sort());
+    expect([...allProfileElements].sort()).toEqual(
+      [...manifest.elements].sort(),
+    );
     expect(new Set(allProfileElements).size).toBe(allProfileElements.length);
     const catalogElements = new Set(manifest.elements);
     for (const el of manifest.profiles.wiki.elements) {
@@ -115,7 +117,7 @@ describe("@strata/integration-aspnet artifact contract", () => {
       path.join(repoRoot, "packages/components/src/wiki.ts"),
       "utf8",
     );
-    expect(wikiEntry).toContain('export { StrataThemeToggle }');
+    expect(wikiEntry).toContain("export { StrataThemeToggle }");
     expect(wikiEntry).toContain('"strata-theme-toggle"');
 
     const antiFouc = fs.readFileSync(

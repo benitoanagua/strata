@@ -89,5 +89,4 @@ describe("@strata/integration-aspnet runtime bundle", () => {
     expect(iconifyCtor.iconLoaded?.("carbon:custom-aspnet-test")).toBe(true);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
-
 });
