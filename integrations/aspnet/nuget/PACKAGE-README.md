@@ -43,7 +43,6 @@ dotnet add package StrataDesignSystem.Web
 default-src 'self';
 script-src 'self';
 style-src 'self' https://fonts.googleapis.com;
-style-src-attr 'unsafe-inline';
 font-src 'self' https://fonts.gstatic.com;
 img-src 'self' data:;
 ```
