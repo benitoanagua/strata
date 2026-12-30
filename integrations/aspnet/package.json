@@ -9,8 +9,7 @@
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
-    "test:aspnet": "vitest run"
+    "test": "vitest run"
   },
   "dependencies": {
     "@strata-design-system/components": "workspace:*",
