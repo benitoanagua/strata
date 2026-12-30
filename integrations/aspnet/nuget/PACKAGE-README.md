@@ -67,8 +67,4 @@ The assets are served directly from the package; no manual file copying is neede
 
 ## Wiki profile
 
-Wiki and content hosts should load `strata-wiki.js` instead of `strata.js`.
-It includes the `wiki` component profile, including `strata-theme-toggle`,
-while excluding media and optional extra components. Hosts that need the full
-component catalogue can continue to load `strata.js`. Never load both bundles
-on the same page.
+The Wiki bundle includes the `wiki` component profile, including `strata-theme-toggle`, while excluding media and optional extra components. Hosts that need the full component catalogue can continue to load `strata.js`. Never load both bundles on the same page.
