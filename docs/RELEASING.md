@@ -54,17 +54,17 @@ Requirements outside the repository:
 - GitHub Actions must be allowed to create pull requests (Settings → Actions → General).
 - For maximum safety, set each package's Publishing access to "Require two-factor authentication and disallow bypass 2fa tokens".
 
-## Release cycle (pre-mode)
+## Release cycle (beta pre-mode)
 
-While `.changeset/pre.json` exists, releases are prereleases on the `next` dist-tag:
+While `.changeset/pre.json` exists, Changesets is in prerelease mode and publishes prereleases to the `beta` npm dist-tag. Keep the pre-mode tag aligned with this guide (`tag: "beta"` in `.changeset/pre.json`):
 
-1. Push a changeset to `main`. The Release job opens or updates the **Version Packages (next)** pull request; nothing is published yet.
+1. Push a changeset to `main`. The Release job opens or updates the **Version Packages (beta)** pull request; nothing is published yet.
 2. That pull request is created by the bot, so its CI run may stay in `action_required` until approved in GitHub Actions.
 3. Review the PR (only `package.json`, `CHANGELOG.md` and `.changeset/pre.json` should change) and merge it.
 4. The push to `main` created by the merge runs the Release job again, which now publishes to npm.
 5. Verify: `npm view @strata-design-system/tokens dist-tags` and `npm view <package>@<version> dist.attestations` (provenance).
 
-A published version can never be republished: if a publish fails halfway, bump to the next `next.N`.
+A published version can never be republished: if a publish fails halfway, bump to the next `beta.N`.
 
 To leave pre-mode and promote a stable version, run `pnpm changeset pre exit`, commit, and follow the same PR cycle; verify installation from npm before moving `latest`.
 
@@ -108,10 +108,10 @@ A re-run of the Release job does **not** push to NuGet again: `published` is onl
 
 Never build the .nupkg **before** merging the Version PR: a locally packed .nupkg would carry the npm version that is already published but without the new components, and `--skip-duplicate` would then refuse the correct package later.
 
-### Consuming the packages in pre-mode
+### Consuming the packages in beta pre-mode
 
-- npm: install with the `next` dist-tag, e.g. `npm install @strata-design-system/components@next`.
-- NuGet: `dotnet add package StrataDesignSystem.Web --prerelease` (or pin the exact version, e.g. `0.2.0-next.2`). Prerelease versions are not selected by floating versions, so use `--prerelease` or the exact version.
+- npm: install with the `beta` dist-tag, e.g. `npm install @strata-design-system/components@beta`.
+- NuGet: `dotnet add package StrataDesignSystem.Web --prerelease` (or pin the exact beta version produced by the release, e.g. `0.3.0-beta.1`). Prerelease versions are not selected by floating versions, so use `--prerelease` or the exact version.
 
 ### Local pack
 
