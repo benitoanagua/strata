@@ -28,7 +28,7 @@ dotnet add package StrataDesignSystem.Web
           href="~/_content/StrataDesignSystem.Web/strata.css"
           asp-append-version="true" />
     <script type="module"
-            src="~/_content/StrataDesignSystem.Web/strata.js"
+            src="~/_content/StrataDesignSystem.Web/strata-wiki.js"
             asp-append-version="true"></script>
   </head>
   <body>
