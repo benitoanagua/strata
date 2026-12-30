@@ -101,7 +101,8 @@ strata-button:not(:defined) {
 }
 
 strata-icon-button:not(:defined),
-strata-close-button:not(:defined) {
+strata-close-button:not(:defined),
+strata-theme-toggle:not(:defined) {
   display: inline-grid;
   place-items: center;
   min-width: 40px;
