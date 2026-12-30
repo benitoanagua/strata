@@ -150,7 +150,11 @@
 /* Compact: one primary card fills the width, next item partially visible.
    Keep controls accessible and prevent overflow in narrow containers. */
 @container strata-carousel (max-width: 479px) {
-  .carousel {
+  /* The query container is .carousel itself, so apply composition to its
+     descendants. The track becomes the percentage containing block for its
+     slotted cards and loop clones. */
+  .track {
+    width: 100%;
     --item-min-width: 100%;
   }
   .controls {
@@ -175,14 +179,16 @@
 
 /* Standard: two or three cards with balanced proportions. */
 @container strata-carousel (min-width: 480px) and (max-width: 799px) {
-  .carousel {
+  .track {
+    width: 100%;
     --item-min-width: 45%;
   }
 }
 
 /* Expanded: multiple cards with clear horizontal sequence. */
 @container strata-carousel (min-width: 800px) {
-  .carousel {
+  .track {
+    width: 100%;
     --item-min-width: 28%;
   }
 }
