@@ -92,6 +92,33 @@ describe("@strata/integration-aspnet artifact contract", () => {
     expect(manifest.elements).toEqual(readCatalogElements());
   });
 
+  it("includes the theme toggle in the published wiki profile contract", () => {
+    const catalogPath = path.join(
+      repoRoot,
+      "packages/components/src/elements/ComponentCatalog.ts",
+    );
+    const catalogSource = fs.readFileSync(catalogPath, "utf8");
+    expect(catalogSource).toMatch(/"theme-toggle":\s*"wiki"/);
+
+    const wikiEntry = fs.readFileSync(
+      path.join(repoRoot, "packages/components/src/wiki.ts"),
+      "utf8",
+    );
+    expect(wikiEntry).toContain('export { StrataThemeToggle }');
+    expect(wikiEntry).toContain('"strata-theme-toggle"');
+
+    const antiFouc = fs.readFileSync(
+      path.join(pkgRoot, "src/anti-fouc.css"),
+      "utf8",
+    );
+    expect(antiFouc).toContain("strata-theme-toggle:not(:defined)");
+
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(distDir, "manifest.json"), "utf8"),
+    );
+    expect(manifest.profiles.wiki.elements).toContain("strata-theme-toggle");
+  });
+
   it("produces deterministic asset hashes across repeated builds", () => {
     execFileSync(process.execPath, [buildScript], { stdio: "pipe" });
     const first = JSON.parse(
