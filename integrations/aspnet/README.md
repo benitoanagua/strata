@@ -18,7 +18,7 @@ Output directory: `integrations/aspnet/dist/strata-web/` (gitignored; generated 
 | `strata-wiki.js`   | Slim bundle for wiki hosts: same self-contained contract, but only the `wiki` profile components (see below)                           |
 | `manifest.json`    | Schema metadata (`strataVersion`, `gitSha`, `generatedAt`, SHA-256 hashes & byte sizes of the assets, `elements`, `profiles`, `fonts`) |
 
-`manifest.json` also carries a `profiles` map (`wiki`, `media`) with the element list each profile registers. `strata-wiki.js` registers exactly the `wiki` profile elements; `strata.js` registers everything (backward compatible). Choose `strata-wiki.js` for content/wiki hosts that do not need gallery/carousel/media components — it parses ~6× less JavaScript (112 kB vs 659 kB at `0.2.0-next.5`).
+`manifest.json` also carries a `profiles` map (`wiki`, `media`) with the element list each profile registers. `strata-wiki.js` registers exactly the `wiki` profile elements; `strata.js` registers everything (backward compatible). Choose `strata-wiki.js` for content/wiki hosts that do not need gallery/carousel/media components. The wiki profile is broad by design (ADR-0002: knowledge, navigation, forms, review, provenance, prose, history and audit), so the saving today is the media/extra surface only — measured at `0.2.0-next.5`+fixes: ~154 kB vs ~133 kB gzip (`strata.js` vs `strata-wiki.js`, self-contained with Lit). The build enforces gzip budgets (`strata.js` ≤ 170 kB, `strata-wiki.js` ≤ 145 kB) and fails when a bundle grows past its cap.
 
 Asset hashes (`strata.css`, `strata-fonts.css`, `strata.js`) are deterministic across builds for identical inputs; only `manifest.json`'s `generatedAt` timestamp varies.
 
