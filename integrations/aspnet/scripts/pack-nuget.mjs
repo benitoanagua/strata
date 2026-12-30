@@ -17,6 +17,7 @@ import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync as exec } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -114,7 +115,7 @@ if (!fs.existsSync(nupkg)) {
 // dotnet pack cannot silently omit Static Web Assets or target assemblies.
 const listCommand = process.platform === "win32" ? "tar" : "unzip";
 const listArgs = process.platform === "win32" ? ["-tf", nupkg] : ["-Z1", nupkg];
-const packageEntries = execFileSync(listCommand, listArgs, { encoding: "utf8" })
+const packageEntries = exec(listCommand, listArgs, { encoding: "utf8" })
   .split(/\\r?\\n/)
   .filter(Boolean);
 
