@@ -14,9 +14,9 @@ test("card preview renders badges, title and media without overflow", async ({
 
   const badges = card.locator("strata-badge");
   await expect(badges.first()).toBeVisible();
-  expect(((await badges.first().textContent()) ?? "").trim().length).toBeGreaterThan(
-    0,
-  );
+  expect(
+    ((await badges.first().textContent()) ?? "").trim().length,
+  ).toBeGreaterThan(0);
 
   // The card never forces horizontal page overflow at desktop width.
   const scrollWidth = await page.evaluate(() => document.body.scrollWidth);

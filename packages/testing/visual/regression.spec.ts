@@ -313,9 +313,8 @@ test.describe("STRATA responsive layout", () => {
           };
           component.orientation = config.orientation;
           await component.updateComplete;
-          const container = component.shadowRoot!.querySelector(
-            ".strata-card__grid",
-          )!;
+          const container =
+            component.shadowRoot!.querySelector(".strata-card__grid")!;
           return Number.parseFloat(getComputedStyle(container).gap);
         }, layout);
 

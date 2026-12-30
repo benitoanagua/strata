@@ -506,9 +506,7 @@ test("global playground keeps a compact, persistent properties popover", async (
   );
   await expect(popover.getByText("Elevation", { exact: true })).toHaveCount(0);
   await expect(popover.getByText("Font group", { exact: true })).toHaveCount(0);
-  await expect(
-    popover.getByText("orientation", { exact: true }),
-  ).toBeVisible();
+  await expect(popover.getByText("orientation", { exact: true })).toBeVisible();
 
   // Quick view cards live outside the popover; using them must not close it.
   await page
