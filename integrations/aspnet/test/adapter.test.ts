@@ -74,6 +74,8 @@ describe("@strata/integration-aspnet artifact contract", () => {
     // Profile metadata: wiki bundle element list is a subset of the full
     // catalog and every listed element is a real catalog element.
     expect(manifest.profiles.wiki.file).toBe("strata-wiki.js");
+    expect(manifest.profiles.media.file).toBeNull();
+    expect(manifest.profiles.extra.file).toBeNull();
     const catalogElements = new Set(manifest.elements);
     for (const el of manifest.profiles.wiki.elements) {
       expect(catalogElements.has(el)).toBe(true);
