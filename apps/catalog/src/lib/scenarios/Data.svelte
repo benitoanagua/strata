@@ -26,7 +26,31 @@
     Borrador: "neutral",
   };
 
-  const chipItems = articles.map((article) => article.title).join("|");
+  // Compact chip labels, aligned by position with knowledgeBase.articles
+  // (the generator emits a fixed, deterministic order). The full article
+  // title remains the filter criterion and stays available to assistive
+  // tech through the legend below the filter bar.
+  const CHIP_LABELS = [
+    "Conciliación",
+    "Interfaces OM / INV",
+    "Facturas",
+    "Regularización",
+    "PL/SQL",
+    "Oracle EBS",
+  ];
+  const chipByArticle = new Map(
+    articles.map((article, index) => [
+      article.id,
+      CHIP_LABELS[index] ?? article.title,
+    ]),
+  );
+  const chipItems = [...chipByArticle.values()].join("|");
+  const chipLegend = articles
+    .map(
+      (article, index) =>
+        `«${CHIP_LABELS[index] ?? article.title}» corresponde a «${article.title}»`,
+    )
+    .join("; ");
   const breadcrumbItems = JSON.stringify([
     { label: "Library" },
     { label: "Data & Content" },
@@ -61,7 +85,8 @@
 
   let filtered = $derived(
     articles.filter((article) => {
-      if (category && article.title !== category) return false;
+      if (category && chipByArticle.get(article.id) !== category)
+        return false;
       const query = search.trim().toLowerCase();
       if (
         query &&
@@ -119,10 +144,16 @@
   });
 
   function onFilterBar(e: Event) {
-    // strata-filter-bar emits the full filter state as detail.value.
+    // strata-filter-bar emits the full filter state as detail.value. Its
+    // own search state is unused here (search lives in the dedicated
+    // control below), so only the category is read back.
     const d = (detail(e).value ?? {}) as Record<string, unknown>;
     if (typeof d.category === "string") category = d.category;
-    if (typeof d.search === "string") search = d.search;
+  }
+
+  function onSearchInput(e: Event) {
+    const value = detail(e).value;
+    if (typeof value === "string") search = value;
   }
 
   function onSortChange(e: Event) {
@@ -169,17 +200,27 @@
     ></strata-section-header>
     <div class="data-filters">
       <strata-filter-bar
+        label="Filtrar por artículo"
         items={chipItems}
         value={category}
-        search={search}
-        searchable
-        search-placeholder="Buscar artículo o área"
         all-label="Todos"
         hide-tools
         onstrata-change={onFilterBar}
       ></strata-filter-bar>
+      <p class="sr-only">{chipLegend}</p>
+    </div>
+    <div class="data-controls">
+      <div class="data-control">
+        <span class="data-control__label">Buscar artículos o áreas</span>
+        <strata-search-field
+          label="Buscar artículos o áreas"
+          placeholder="Título o área…"
+          value={search}
+          onstrata-input={onSearchInput}
+        ></strata-search-field>
+      </div>
       <strata-select
-        class="data-sort"
+        class="data-control data-control--sort"
         label="Ordenar artículos"
         options={SORT_OPTIONS}
         value={sort}

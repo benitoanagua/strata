@@ -906,18 +906,35 @@ h1 {
   min-width: 0;
 }
 .scenario-data .data-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  min-width: 0;
+}
+/* Chips stay compact: tighten the shared 8px rhythm to the 4px step
+   without touching badge padding or touch targets. */
+.scenario-data strata-filter-bar {
+  --strata-space-2: var(--strata-space-1);
+}
+.scenario-data .data-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px 18px;
+  align-items: start;
 }
-.scenario-data .data-filters strata-filter-bar {
-  flex: 1 1 26rem;
+.scenario-data .data-control {
+  display: grid;
+  gap: 6px;
   min-width: 0;
 }
-.scenario-data .data-sort {
-  flex: 0 1 14rem;
+.scenario-data .data-control__label {
+  font: var(--strata-type-label-medium) var(--strata-font-sans);
+  color: var(--strata-color-text-secondary);
+}
+.scenario-data .data-control--sort {
   min-width: 0;
+}
+@container (max-width: 40rem) {
+  .scenario-data .data-controls {
+    grid-template-columns: 1fr;
+  }
 }
 .scenario-data .data-pagination {
   display: flex;

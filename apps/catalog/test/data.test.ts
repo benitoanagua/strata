@@ -47,6 +47,11 @@ describe("Data scenario (shared dataset showcase)", () => {
     expect(q("strata-index-list", el)).not.toBeNull();
     expect(q("strata-ranked-list", el)).not.toBeNull();
     expect(qa("strata-card", el)).toHaveLength(TOTAL_ARTICLES);
+    // Category chips use compact labels; full titles stay as criteria.
+    const filterBar = q<any>("strata-filter-bar", el);
+    expect(filterBar.items).toContain("Interfaces OM / INV");
+    expect(filterBar.items).toContain("Oracle EBS");
+    expect(filterBar.items).not.toContain("Order Management");
   });
 
   it("paginates the table for real: 4 rows per page, 2 pages total", async () => {
@@ -93,14 +98,13 @@ describe("Data scenario (shared dataset showcase)", () => {
     const el = await render();
     const filterBar = q<any>("strata-filter-bar", el);
     const target = knowledgeBase.articles[0];
-    filterBar.value = target.title;
     filterBar.dispatchEvent(
       new CustomEvent("strata-change", {
         bubbles: true,
         composed: true,
         detail: {
           value: {
-            category: target.title,
+            category: "Conciliación",
             view: "list",
             sort: "asc",
             search: "",
@@ -145,19 +149,12 @@ describe("Data scenario (shared dataset showcase)", () => {
 
   it("shows an empty state with a working clear action", async () => {
     const el = await render();
-    const filterBar = q<any>("strata-filter-bar", el);
-    filterBar.dispatchEvent(
-      new CustomEvent("strata-change", {
+    const searchField = q<any>("strata-search-field", el);
+    searchField.dispatchEvent(
+      new CustomEvent("strata-input", {
         bubbles: true,
         composed: true,
-        detail: {
-          value: {
-            category: "",
-            view: "list",
-            sort: "asc",
-            search: "zzz-no-match",
-          },
-        },
+        detail: { value: "zzz-no-match" },
       }),
     );
     await tick();
