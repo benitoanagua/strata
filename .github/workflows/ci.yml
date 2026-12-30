@@ -86,6 +86,59 @@ jobs:
       - name: Browser checks
         run: pnpm test:visual
 
+  # Pixel-diff del catálogo construído desde main contra el del PR, en el
+  # mismo job y sin guardar capturas en git: se suben como artifact para
+  # revisar en el run. Las peticiones de terceros se abortan en ambos lados
+  # para que la comparación sea determinista.
+  visual-diff:
+    name: Visual diff vs main
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build workspace and catalog
+        run: pnpm build
+      - name: Build main baseline in a worktree
+        run: |
+          git worktree add ../strata-main "origin/${{ github.base_ref }}"
+          cd ../strata-main
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Serve both builds
+        run: |
+          nohup pnpm --filter @strata/catalog preview --host 127.0.0.1 --port 5174 --strictPort > preview-pr.log 2>&1 &
+          (cd ../strata-main && nohup pnpm --filter @strata/catalog preview --host 127.0.0.1 --port 5175 --strictPort > ../preview-main.log 2>&1 &)
+          for port in 5174 5175; do
+            for i in $(seq 1 60); do
+              curl -sf "http://127.0.0.1:${port}/" > /dev/null && break
+              sleep 1
+            done
+          done
+      - name: Pixel diff (main vs PR)
+        run: node packages/testing/scripts/visual-diff.mjs http://127.0.0.1:5175 http://127.0.0.1:5174 --out visual-diff
+      - name: Upload diff report and images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff
+          path: visual-diff/
+          if-no-files-found: warn
+
   changesets:
     name: Release
     runs-on: ubuntu-latest

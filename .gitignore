@@ -50,3 +50,6 @@ coverage
 
 # Playwright screenshot baselines are local artifacts — never tracked
 *-snapshots/
+
+# visual-diff CI artifacts (generated per-run, uploaded as artifacts)
+visual-diff/
