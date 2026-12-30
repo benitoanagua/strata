@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Component } from "svelte";
   import type { StrataTreeNode } from "@strata-design-system/components";
   import Controls from "./lib/PropertyControls.svelte";
   import QuickPreview from "./lib/QuickPreview.svelte";
@@ -167,6 +168,22 @@
   let selectedScenario = $derived(
     route.kind === "scenario" ? scenarioById(route.id) : undefined,
   );
+  // Scenarios are code-split: only the selected one is fetched.
+  let ScenarioComponent = $state<Component | undefined>(undefined);
+  $effect(() => {
+    const scenario = selectedScenario;
+    if (!scenario) {
+      ScenarioComponent = undefined;
+      return;
+    }
+    let live = true;
+    scenario.load().then((m) => {
+      if (live) ScenarioComponent = m.default;
+    });
+    return () => {
+      live = false;
+    };
+  });
 
   let controls = $derived<PropInfo[]>(
     selectedEntry ? deriveControls(selectedEntry) : [],
@@ -1304,7 +1321,6 @@
       </div>
     {:else if selectedScenario}
       {@const scenario = selectedScenario}
-      {@const ScenarioComponent = scenario.component}
       <header class="topbar">
         <div class="breadcrumbs">
           <span>Scenarios</span><span class="breadcrumb-divider">/</span><strong>{scenario.name}</strong>
@@ -1339,7 +1355,9 @@
             <div class="preview-viewport viewport-{prefs.viewport} scenario-viewport" use:observeViewport={"scenario"}>
               <div class="canvas-labels"><span>SCENARIO</span><span>{viewportLabel("scenario")}</span></div>
               <div class="preview-stage scenario-stage">
-                <ScenarioComponent />
+                {#if ScenarioComponent}
+                  <ScenarioComponent />
+                {/if}
               </div>
             </div>
             <span class="canvas-footer">STRATA COMPONENT CATALOG</span>
