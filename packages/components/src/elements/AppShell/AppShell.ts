@@ -366,8 +366,8 @@ export class StrataAppShell extends StrataElement {
               position="left"
               title=${navLabel}
               ?open=${this.drawerOpen}
-              @drawer-close=${this.onDrawerClose}
-              @drawer-hidden=${this.onDrawerHidden}
+              @strata-drawer-close=${this.onDrawerClose}
+              @strata-drawer-hidden=${this.onDrawerHidden}
             >
               ${this.renderSidebarNav("strata-shell__drawer-nav")}
             </strata-drawer>`

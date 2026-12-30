@@ -735,7 +735,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     ],
     events: [
       {
-        name: "tab-change",
+        name: "strata-tab-change",
         detail: "{ activeTab, previousTab }",
         description: "Fired when the active tab changes.",
       },
@@ -896,7 +896,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     ],
     events: [
       {
-        name: "remove",
+        name: "strata-remove",
         description: "Fired when the remove button is clicked.",
       },
     ],
@@ -1103,13 +1103,19 @@ const catalogEntries: CatalogEntrySeed[] = [
       { name: "actions", description: "Footer actions." },
     ],
     events: [
-      { name: "modal-open", description: "Fired after the modal opens." },
       {
-        name: "modal-before-close",
+        name: "strata-modal-open",
+        description: "Fired after the modal opens.",
+      },
+      {
+        name: "strata-modal-before-close",
         detail: "cancelable",
         description: "Fired before closing; preventDefault cancels.",
       },
-      { name: "modal-close", description: "Fired after the modal closes." },
+      {
+        name: "strata-modal-close",
+        description: "Fired after the modal closes.",
+      },
     ],
     a11y: "role=dialog aria-modal; scroll lock, focus trap and Escape handling via the shared overlay stack (topmost surface wins); focus restored on close.",
     notes:
@@ -1362,7 +1368,7 @@ const catalogEntries: CatalogEntrySeed[] = [
     ],
     events: [
       {
-        name: "pagination-change",
+        name: "strata-pagination-change",
         detail: "{ page, pages }",
         description: "Fired when a page control is activated.",
       },

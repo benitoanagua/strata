@@ -167,8 +167,8 @@ export class StrataViewerSettings extends LitElement {
       <strata-popover
         .open=${this.open}
         label=${this.accessibleLabel}
-        @popover-open=${this.onPopoverOpen}
-        @popover-close=${this.onPopoverClose}
+        @strata-popover-open=${this.onPopoverOpen}
+        @strata-popover-close=${this.onPopoverClose}
       >
         <button
           slot="trigger"

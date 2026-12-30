@@ -4,6 +4,7 @@ import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { resolveHue, tagHueStyles, type TagHueInput } from "../../utils/hue.js";
 import { feedbackToneStyles } from "../../utils/feedback-styles.js";
 import { safeHref } from "../../utils/items.js";
+import { emitStrataEvent } from "../../events.js";
 
 export type StrataBadgeTone =
   "neutral" | "error" | "warning" | "success" | "info";
@@ -166,7 +167,7 @@ export class StrataBadge extends StrataElement {
         ? html`<button
             type="button"
             aria-label=${this.t("common.remove")}
-            @click=${() => this.dispatchEvent(new CustomEvent("remove", { bubbles: true, composed: true }))}
+            @click=${() => emitStrataEvent(this, "remove")}
           >
             <iconify-icon icon="carbon:close" aria-hidden="true"></iconify-icon>
           </button>`

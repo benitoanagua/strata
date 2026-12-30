@@ -7,9 +7,10 @@ import {
 } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Tab.css?inline";
-import type { TabsProps, TabChangeEvent } from "../../types/tabs.js";
+import type { TabsProps } from "../../types/tabs.js";
 import type { StrataTab } from "./Tab.js";
 import type { StrataTabPanel } from "./TabPanel.js";
+import { emitStrataEvent } from "../../events.js";
 
 let tabsInstanceSequence = 0;
 
@@ -52,13 +53,9 @@ export class StrataTabs extends LitElement implements TabsProps {
     this.selected = index;
     this.updateTabs();
 
-    this.dispatchEvent(
-      new CustomEvent("tab-change", {
-        detail: { activeTab: this.selected, previousTab },
-        bubbles: true,
-        composed: true,
-      }) as TabChangeEvent,
-    );
+    emitStrataEvent(this, "tab-change", {
+      detail: { activeTab: this.selected, previousTab },
+    });
   }
 
   private updateTabs() {

@@ -21,6 +21,8 @@ export interface TabChangeEvent extends CustomEvent {
 
 declare global {
   interface HTMLElementEventMap {
+    "strata-tab-change": TabChangeEvent;
+    /** @deprecated Use `strata-tab-change`. */
     "tab-change": TabChangeEvent;
   }
 }

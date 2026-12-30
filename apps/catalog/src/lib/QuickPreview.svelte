@@ -78,7 +78,7 @@
         tail.style.cssText = "height:220px;display:flex;align-items:flex-end;padding:12px;color:var(--strata-color-text-secondary);font:8px var(--strata-font-mono);";
         stage.appendChild(tail);
       }
-      for (const eventName of ["modal-close", "drawer-close", "message-bar-close", "popover-close"]) {
+      for (const eventName of ["strata-modal-close", "strata-drawer-close", "strata-message-bar-close", "strata-popover-close"]) {
         handle.element.addEventListener(eventName, () => {
           // The launcher remains mounted and can reopen the same instance.
           mounting = false;

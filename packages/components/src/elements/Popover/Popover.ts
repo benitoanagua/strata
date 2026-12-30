@@ -10,6 +10,7 @@ import {
 } from "../../utils/overlay.js";
 import { positionAnchoredPanel } from "../../utils/anchored-panel.js";
 import { floatingLayerOwnsEvent } from "../../utils/floating-layer.js";
+import { emitStrataEvent } from "../../events.js";
 
 /**
  * Floating content associated with an optional trigger. Opens by click or
@@ -170,15 +171,11 @@ export class StrataPopover extends StrataElement {
   }
 
   private emitOpen() {
-    this.dispatchEvent(
-      new CustomEvent("popover-open", { bubbles: true, composed: true }),
-    );
+    emitStrataEvent(this, "popover-open");
   }
 
   private emitClose() {
-    this.dispatchEvent(
-      new CustomEvent("popover-close", { bubbles: true, composed: true }),
-    );
+    emitStrataEvent(this, "popover-close");
   }
 
   /** The element that opened the popover: slotted trigger or default button. */

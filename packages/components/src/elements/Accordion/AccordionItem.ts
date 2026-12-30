@@ -3,6 +3,7 @@ import { customElement, property } from "lit/decorators.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Accordion.css?inline";
 import type { AccordionItemProps } from "../../types/accordion.js";
+import { emitStrataEvent } from "../../events.js";
 
 @customElement("strata-accordion-item")
 export class StrataAccordionItem
@@ -25,13 +26,7 @@ export class StrataAccordionItem
 
     const index = Array.from(this.parentElement?.children || []).indexOf(this);
 
-    this.dispatchEvent(
-      new CustomEvent("accordion-toggle", {
-        bubbles: true,
-        composed: true,
-        detail: { index },
-      }),
-    );
+    emitStrataEvent(this, "accordion-toggle", { detail: { index } });
   }
 
   private handleKeyDown(e: KeyboardEvent) {

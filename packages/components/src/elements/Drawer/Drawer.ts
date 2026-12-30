@@ -13,6 +13,7 @@ import {
   restoreActiveElement,
   trapTabKey,
 } from "../../utils/overlay.js";
+import { emitStrataEvent } from "../../events.js";
 
 type DrawerPosition = "left" | "right";
 
@@ -232,9 +233,7 @@ export class StrataDrawer extends StrataElement {
   }
 
   private emit(name: string, detail?: Record<string, unknown>) {
-    this.dispatchEvent(
-      new CustomEvent(name, { bubbles: true, composed: true, detail }),
-    );
+    emitStrataEvent(this, name, { detail });
   }
 
   render() {

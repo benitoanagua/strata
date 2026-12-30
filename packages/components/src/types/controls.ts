@@ -20,6 +20,8 @@ export interface CheckboxChangeEvent extends CustomEvent<{
 
 declare global {
   interface HTMLElementEventMap {
+    "strata-pagination-change": PaginationChangeEvent;
+    /** @deprecated Use `strata-pagination-change`. */
     "pagination-change": PaginationChangeEvent;
   }
 }

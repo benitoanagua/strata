@@ -364,7 +364,7 @@
             slotContent: storySlotContent,
           });
           previewHandle = handle;
-          for (const eventName of ["modal-close", "drawer-close", "message-bar-close", "popover-close"]) {
+          for (const eventName of ["strata-modal-close", "strata-drawer-close", "strata-message-bar-close", "strata-popover-close"]) {
             handle.element.addEventListener(eventName, () => {
               launcher.disabled = false;
               launcher.textContent = `Open ${entry.name}`;

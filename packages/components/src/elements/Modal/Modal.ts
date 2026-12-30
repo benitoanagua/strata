@@ -15,6 +15,7 @@ import {
   restoreActiveElement,
   trapTabKey,
 } from "../../utils/overlay.js";
+import { emitStrataEvent } from "../../events.js";
 
 /** Safety margin added to the real animation duration before the fallback timer fires. */
 const ANIMATION_FALLBACK_BUFFER_MS = 80;
@@ -47,12 +48,8 @@ export class StrataModal extends LitElement {
   /** Single entry point for every interactive close request. */
   private closeModal() {
     if (!this.open || this.closing) return;
-    const beforeCloseEvent = new CustomEvent("modal-before-close", {
-      bubbles: true,
-      composed: true,
-      cancelable: true,
-    });
-    if (this.dispatchEvent(beforeCloseEvent)) this.open = false;
+    if (emitStrataEvent(this, "modal-before-close", { cancelable: true }))
+      this.open = false;
   }
 
   private handleKeydown = (event: KeyboardEvent) => {
@@ -196,9 +193,7 @@ export class StrataModal extends LitElement {
   }
 
   private emit(name: string) {
-    this.dispatchEvent(
-      new CustomEvent(name, { bubbles: true, composed: true }),
-    );
+    emitStrataEvent(this, name);
   }
 
   private handleOverlayClick(e: MouseEvent) {

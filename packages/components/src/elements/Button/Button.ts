@@ -165,7 +165,7 @@ export class StrataButton extends LitElement {
     return html`<strata-modal
       ?open=${this.confirmOpen}
       title=${this.confirmTitle || strataTranslate(this, "common.confirm")}
-      @modal-close=${() => (this.confirmOpen = false)}
+      @strata-modal-close=${() => (this.confirmOpen = false)}
     >
       ${this.confirmMessage ? html`<p>${this.confirmMessage}</p>` : nothing}
       <strata-button
