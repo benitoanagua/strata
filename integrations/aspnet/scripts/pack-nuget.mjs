@@ -125,22 +125,45 @@ try {
   );
   process.exit(1);
 }
+// Razor Class Library static web assets are packed under staticwebassets/
+// (not wwwroot/) and mapped to /_content/<PackageId>/ by the generated
+// build/Microsoft.AspNetCore.StaticWebAssets.props — verify both.
 const requiredPackageEntries = [
-  "wwwroot/strata.css",
-  "wwwroot/strata-fonts.css",
-  "wwwroot/strata.js",
-  "wwwroot/strata-wiki.js",
-  "wwwroot/manifest.json",
+  "staticwebassets/strata.css",
+  "staticwebassets/strata-fonts.css",
+  "staticwebassets/strata.js",
+  "staticwebassets/strata-wiki.js",
+  "staticwebassets/manifest.json",
+  "build/Microsoft.AspNetCore.StaticWebAssets.props",
   "lib/net10.0/StrataDesignSystem.Web.dll",
   "lib/net8.0/StrataDesignSystem.Web.dll",
 ];
 for (const entry of requiredPackageEntries) {
   if (
-    !packageEntries.some(
-      (item) => item === entry || item.endsWith(`/${entry}`),
-    )
+    !packageEntries.some((item) => item === entry || item.endsWith(`/${entry}`))
   ) {
     console.error(`Required NuGet package entry missing: ${entry}`);
+    process.exit(1);
+  }
+}
+
+// The props file is what actually serves the assets at
+// /_content/StrataDesignSystem.Web/ — a package without it would 404.
+const propsEntry = packageEntries.find((item) =>
+  item.endsWith("/build/Microsoft.AspNetCore.StaticWebAssets.props"),
+);
+if (propsEntry) {
+  const props = execFileSync(
+    listCommand === "tar" ? "tar" : "unzip",
+    listCommand === "tar"
+      ? ["-xOf", nupkg, propsEntry]
+      : ["-p", nupkg, propsEntry],
+    { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
+  );
+  if (!props.includes("_content/StrataDesignSystem.Web")) {
+    console.error(
+      "StaticWebAssets props does not map assets to /_content/StrataDesignSystem.Web/",
+    );
     process.exit(1);
   }
 }
