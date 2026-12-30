@@ -896,21 +896,81 @@ h1 {
   font-size: 11px;
   color: var(--strata-color-status-success);
 }
-.scenario-data .data-controls {
+.scenario-data {
+  max-width: 1120px;
+  container-type: inline-size;
+}
+.scenario-data .data-block {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.scenario-data .data-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 18px;
+}
+.scenario-data .data-filters strata-filter-bar {
+  flex: 1 1 26rem;
+  min-width: 0;
+}
+.scenario-data .data-sort {
+  flex: 0 1 14rem;
+  min-width: 0;
+}
+.scenario-data .data-pagination {
   display: flex;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
 }
-.scenario-data .data-grid {
+.scenario-data .data-lower {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 18px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 28px 36px;
+  align-items: start;
 }
-.scenario-data .data-side {
+.scenario-data .data-cards {
   display: grid;
-  gap: 14px;
-  align-content: start;
+  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.scenario-data .data-card__title {
+  margin: 0 0 6px;
+  font: var(--strata-type-title-small) var(--strata-font-serif);
+  color: var(--strata-color-text-primary);
+}
+.scenario-data .data-card__summary {
+  margin: 0;
+  font: var(--strata-type-reading-small) var(--strata-font-serif);
+  color: var(--strata-color-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.scenario-data .data-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font: 10px var(--strata-font-mono);
+  color: var(--strata-color-text-secondary);
+}
+@container (max-width: 62rem) {
+  .scenario-data .data-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 56rem) {
+  .scenario-data .data-lower {
+    grid-template-columns: 1fr;
+  }
+}
+@container (max-width: 34rem) {
+  .scenario-data .data-cards {
+    grid-template-columns: 1fr;
+  }
 }
 .scenario-forms .form-grid {
   display: grid;
@@ -1053,9 +1113,6 @@ h1 {
   }
   .usage-panel {
     padding-bottom: 0;
-  }
-  .scenario-data .data-grid {
-    grid-template-columns: 1fr;
   }
   .scenario-forms .form-grid {
     grid-template-columns: 1fr;

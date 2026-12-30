@@ -47,7 +47,7 @@ export const scenarios: readonly ScenarioDef[] = [
     id: "data",
     name: "Componentes de datos",
     description:
-      "Tabla, paginación, filtros, índice, ranking y grille con datos coherentes.",
+      "Tabla, paginación, filtros, índice, ranking y tarjetas con datos coherentes.",
     component: DataScenario,
   },
   {
