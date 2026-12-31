@@ -166,6 +166,24 @@ export function strataProfileForTag(tagName: string): StrataProfile {
 type CatalogEntrySeed = Omit<CatalogEntry, "profile">;
 
 const catalogEntries: CatalogEntrySeed[] = [
+  {
+    id: "accordion-item",
+    name: "AccordionItem",
+    category: "Surfaces",
+    tagName: "strata-accordion-item",
+    description: "A single expandable section with a labelled header and content panel.",
+    maturity: "stable",
+    controls: [
+      bool("open", "Open"),
+      bool("disabled", "Disabled"),
+    ],
+    slotHtml: '<span slot="header">Section heading</span><p>Expandable section content.</p>',
+    slots: [
+      { name: "header", description: "Visible heading for the expandable section." },
+      { name: "default", description: "Content revealed when the section is open." },
+    ],
+    a11y: "The header is a native button with aria-expanded and aria-controls; the content panel is a labelled region.",
+  },
   // ── Actions ────────────────────────────────────────────────────────────
   {
     id: "button",
