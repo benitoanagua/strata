@@ -179,14 +179,8 @@ const catalogEntries: CatalogEntrySeed[] = [
     ],
     slotHtml: '<span slot="header">Section heading</span><p>Expandable section content.</p>',
     slots: [
-      {
-        name: "header",
-        description: "Visible heading for the expandable section.",
-      },
-      {
-        name: "default",
-        description: "Content revealed when the section is open.",
-      },
+      { name: "header", description: "Visible heading for the expandable section." },
+      { name: "default", description: "Content revealed when the section is open." },
     ],
     a11y: "The header is a native button with aria-expanded and aria-controls; the content panel is a labelled region.",
   },
