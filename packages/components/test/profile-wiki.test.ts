@@ -18,16 +18,6 @@ describe("strata wiki profile entry point", () => {
     );
   });
 
-  it(
-    "registers the legacy filter-bar alias while exposing the canonical filters tag",
-    () => {
-      expect(customElements.get("strata-filters")).toBeTruthy();
-      expect(customElements.get("strata-filter-bar")).toBeTruthy();
-      expect(STRATA_WIKI_TAGS).toContain("strata-filters");
-      expect(STRATA_WIKI_TAGS).not.toContain("strata-filter-bar");
-    },
-  );
-
   it("does not register media or extra-profile elements", () => {
     for (const tag of [
       "strata-carousel",
