@@ -10,7 +10,6 @@
 @import "./elements/Tab/Tab.css";
 @import "./elements/StrataFoundation.css";
 
-
 /* SSR light-DOM descendants cannot be selected with ::slotted(). Keep the
    breadcrumb contract scoped to its host while styling the server-rendered
    list and its nested links in both themes. */
