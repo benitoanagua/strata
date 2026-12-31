@@ -174,7 +174,8 @@ const catalogEntries: CatalogEntrySeed[] = [
     description: "A single expandable section with a labelled header and content panel.",
     maturity: "stable",
     controls: [bool("open", "Open"), bool("disabled", "Disabled")],
-    slotHtml: '<span slot="header">Section heading</span><p>Expandable section content.</p>',
+    slotHtml:
+      '<span slot="header">Section heading</span><p>Expandable section content.</p>',
     slots: [
       {
         name: "header",
