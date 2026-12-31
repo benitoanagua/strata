@@ -18,7 +18,7 @@ for (const scenario of [
     await expect(stage).toBeVisible();
     await stage.evaluate((element, width) => {
       element.innerHTML = `
-          <div id="carousel-probe" style="width:${width}px;max-width:none">
+          <div id="carousel-probe" style="width:${width}px;max-width:none;flex:none">
             <strata-carousel navigation="none">
               <article>One</article>
               <article>Two</article>

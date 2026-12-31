@@ -191,21 +191,23 @@ export class StrataCarousel extends LitElement {
     if (!this.viewport || !this.track || !this.carousel) return;
 
     this.carousel.style.setProperty("--gap", `${this.gapPixels}px`);
+    // Consumer sizing lives on .track as inline custom properties so it wins
+    // over the composition percentages the container queries declare there.
     if (this.minItemWidth !== 220) {
-      this.carousel.style.setProperty(
+      this.track.style.setProperty(
         "--item-min-width",
         `${this.minItemWidth}px`,
       );
     } else {
-      this.carousel.style.removeProperty("--item-min-width");
+      this.track.style.removeProperty("--item-min-width");
     }
     if (this.maxItemWidth !== null) {
-      this.carousel.style.setProperty(
+      this.track.style.setProperty(
         "--item-max-width",
         `${this.maxItemWidth}px`,
       );
     } else {
-      this.carousel.style.removeProperty("--item-max-width");
+      this.track.style.removeProperty("--item-max-width");
     }
 
     const previousCount = this.count;
