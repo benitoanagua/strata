@@ -186,7 +186,8 @@ const catalogEntries: CatalogEntrySeed[] = [
         description: "Content revealed when the section is open.",
       },
     ],
-    a11y: "The header is a native button with aria-expanded and aria-controls; the content panel is a labelled region.",
+    a11y:
+      "The header is a native button with aria-expanded and aria-controls; the content panel is a labelled region.",
   },
   // ── Actions ────────────────────────────────────────────────────────────
   {
