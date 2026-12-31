@@ -1,5 +1,6 @@
 export const STRATA_COMPONENT_CATALOG = [
   "accordion",
+  "accordion-item",
   "button",
   "card",
   "carousel",
@@ -119,6 +120,7 @@ export const STRATA_COMPONENT_PROFILES: Record<
   StrataProfile
 > = {
   accordion: "wiki",
+  "accordion-item": "wiki",
   button: "wiki",
   card: "wiki",
   carousel: "extra",

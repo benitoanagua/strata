@@ -32,8 +32,11 @@ papel de `/_content/<PackageId>/`):
   nativo; verificado en la maqueta) y **no hay encabezados de grupo** en
   Menu/Nav: se escriben como elementos light DOM (`<h2>`) dentro del slot —
   no hay primitivo `strata-menu-heading`.
-- `strata-breadcrumb` **no acepta hijos light DOM**: usa la prop `items`
-  (pipe o JSON) y queda vacío antes del upgrade.
+- `strata-breadcrumb` **acepta hijos light DOM SSR** (`<ol><li>…</li></ol>`):
+  el servidor entrega la lista legible antes del upgrade, el componente la
+  proyecta mediante slot y marca el último elemento con `aria-current="page"`.
+  La hoja global del paquete aplica estilos a los enlaces anidados, ya que
+  `::slotted()` no puede seleccionar descendientes del `<ol>` asignado.
 
 ### b) ¿DataTable acepta filas/celdas como HTML hijo (light DOM)?
 

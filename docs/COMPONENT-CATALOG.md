@@ -14,7 +14,7 @@ The classification describes packaging and responsibility, not whether a compone
 
 | Profile | Current count | Scope                                                                 | Recommendation                                   |
 | ------- | ------------: | --------------------------------------------------------------------- | ------------------------------------------------ |
-| wiki    |            89 | Article, navigation, forms, data, search, review, audit and app shell | Recommended for MamayaWiki                       |
+| wiki    |            90 | Article, navigation, forms, data, search, review, audit and app shell | Recommended for MamayaWiki                       |
 | media   |             1 | Quote                                                                 | Opt in when required                             |
 | extra   |            12 | Optional presentation and catalog widgets                             | Import only the individual Extras the host needs |
 
@@ -46,7 +46,7 @@ All 12 are optional catalog components. They are excluded from the Wiki and Medi
 
 ## Data & Content
 
-DataTable · DescriptionList · Pagination · CursorPagination · List · ListItem · Accordion · Avatar · Divider · Prose · CodeBlock
+DataTable · DescriptionList · Pagination · CursorPagination · List · ListItem · Accordion · AccordionItem · Avatar · Divider · Prose · CodeBlock
 
 ## Editorial
 

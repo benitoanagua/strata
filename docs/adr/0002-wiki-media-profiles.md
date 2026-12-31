@@ -26,7 +26,7 @@ The wiki profile remains the recommended entry point for MamayaWiki. Profile cla
 - Registry, profile and entrypoint synchronization must be covered by executable tests.
 - The root entry remains available for compatibility; existing root exports are not removed by this profile decision.
 - Profile-specific bundles and package subpaths must be built and measured before claiming a size reduction.
-- Current canonical catalog: 102 components — 89 Wiki, 1 Media and 12 Extras.
+- Current canonical catalog: 103 components — 90 Wiki, 1 Media and 12 Extras.
 - The package's current public version is `0.2.0-next.5`; use Changesets for package-visible API changes.
 
 ## Verification

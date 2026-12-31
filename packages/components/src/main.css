@@ -9,3 +9,27 @@
 @import "./elements/MessageBar/MessageBar.css";
 @import "./elements/Tab/Tab.css";
 @import "./elements/StrataFoundation.css";
+
+
+/* SSR light-DOM descendants cannot be selected with ::slotted(). Keep the
+   breadcrumb contract scoped to its host while styling the server-rendered
+   list and its nested links in both themes. */
+strata-breadcrumb > ol > li {
+  display: flex;
+  align-items: center;
+  gap: var(--strata-space-2);
+}
+
+strata-breadcrumb > ol > li > a {
+  color: var(--strata-color-accent-link);
+  text-decoration: none;
+}
+
+strata-breadcrumb > ol > li > a:hover {
+  text-decoration: underline;
+}
+
+strata-breadcrumb > ol > li > [aria-current="page"] {
+  color: var(--strata-color-text-primary);
+  font-weight: 700;
+}

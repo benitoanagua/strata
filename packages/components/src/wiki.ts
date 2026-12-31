@@ -13,6 +13,7 @@ import "./dirty-guard.js";
 registerStrataIcons();
 
 export { StrataAccordion } from "./elements/Accordion/Accordion.js";
+export { StrataAccordionItem } from "./elements/Accordion/AccordionItem.js";
 export { StrataButton } from "./elements/Button/Button.js";
 export { StrataCloseButton } from "./elements/CloseButton/CloseButton.js";
 export { StrataModal } from "./elements/Modal/Modal.js";
@@ -110,6 +111,7 @@ export { StrataEditorFrame } from "./elements/EditorFrame/EditorFrame.js";
 
 export const STRATA_WIKI_TAGS = [
   "strata-accordion",
+  "strata-accordion-item",
   "strata-button",
   "strata-close-button",
   "strata-modal",

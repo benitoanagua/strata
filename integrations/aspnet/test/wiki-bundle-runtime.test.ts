@@ -44,6 +44,11 @@ describe("@strata/integration-aspnet isolated Wiki runtime bundle", () => {
     };
 
     expect(mod.STRATA_WIKI_TAGS).toContain("strata-theme-toggle");
+    expect(mod.STRATA_WIKI_TAGS).toContain("strata-accordion-item");
+    expect(customElements.get("strata-accordion-item")).toBeDefined();
+    // The old tag remains a runtime compatibility alias; the manifest keeps
+    // the canonical strata-filters name as the profile entry.
+    expect(customElements.get("strata-filter-bar")).toBeDefined();
     expect(manifest.profiles.wiki.elements).toContain("strata-theme-toggle");
     expect(typeof mod.setStrataTheme).toBe("function");
     expect(typeof mod.getStrataTheme).toBe("function");
