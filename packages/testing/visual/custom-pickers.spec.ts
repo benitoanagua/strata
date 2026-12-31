@@ -165,7 +165,12 @@ test.describe("strata-date-field custom calendar", () => {
         .updateComplete;
     });
     await trigger.click();
-    const popover = host.locator(".strata-date-field__popover");
+    // The calendar is portaled to a body-level floating layer (one per
+    // date-field instance) so ancestor overflow/transform/contain boxes
+    // cannot clip it. Other date-field instances on the catalog page keep
+    // their portaled popovers hidden, so scope to the visible one — this
+    // host's calendar just opened.
+    const popover = page.locator(".strata-date-field__popover:visible");
     await expect(popover).toBeVisible();
     await expect(popover).toHaveAttribute("role", "dialog");
     await expect(popover.locator('[role="grid"]')).toBeVisible();

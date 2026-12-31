@@ -27,11 +27,54 @@ export function lockBodyScroll(doc: Document = document): () => void {
   };
 }
 
+/**
+ * Deepest focused element, piercing nested shadow roots. `document.activeElement`
+ * only reports the outermost host, so restoring focus from it would drop the
+ * user on the host instead of the actual control (e.g. a button inside a
+ * `strata-select` shadow root).
+ */
+export function deepActiveElement(
+  doc: Document = document,
+): HTMLElement | null {
+  let active: HTMLElement | null =
+    doc.activeElement instanceof HTMLElement ? doc.activeElement : null;
+  while (active?.shadowRoot) {
+    const inner = active.shadowRoot.activeElement;
+    if (!(inner instanceof HTMLElement)) break;
+    active = inner;
+  }
+  return active;
+}
+
 /** Capture the currently focused element so an overlay can restore focus. */
 export function captureActiveElement(
   doc: Document = document,
 ): HTMLElement | null {
-  return doc.activeElement instanceof HTMLElement ? doc.activeElement : null;
+  return deepActiveElement(doc);
+}
+
+/**
+ * Composed-tree containment: `Node.contains` does not cross shadow boundaries,
+ * so an element focused inside a descendant's shadow root would look "outside"
+ * the overlay even though it is part of it.
+ */
+export function composedContains(ancestor: Node, node: Node | null): boolean {
+  let current: Node | null = node;
+  while (current) {
+    if (current === ancestor) return true;
+    if (current instanceof ShadowRoot) {
+      current = current.host;
+      continue;
+    }
+    // Slotted nodes keep their light-DOM parent; the flat-tree parent is the
+    // <slot> they are assigned to, which lives inside the shadow tree.
+    if (current instanceof Element && current.assignedSlot) {
+      current = current.assignedSlot;
+      continue;
+    }
+    current = current.parentNode;
+  }
+  return false;
 }
 
 /** Restore focus only when the original element is still connected. */
@@ -45,7 +88,7 @@ const FOCUSABLE_SELECTOR =
 /** Return visible, enabled focus targets within an overlay, including slotted content. */
 export function getFocusableElements(container: HTMLElement): HTMLElement[] {
   const elements: HTMLElement[] = [];
-  const visit = (parent: Element) => {
+  const visit = (parent: Element | ShadowRoot) => {
     for (const child of Array.from(parent.children)) {
       if (child.localName === "slot") {
         const slot = child as HTMLSlotElement;
@@ -63,6 +106,10 @@ export function getFocusableElements(container: HTMLElement): HTMLElement[] {
       if (child instanceof HTMLElement) {
         if (child.matches(FOCUSABLE_SELECTOR)) elements.push(child);
         visit(child);
+        // Pierce open shadow roots so focusables rendered inside custom
+        // elements (strata-button, strata-close-button internals, …) take
+        // part in the trap's first/last boundary detection.
+        if (child.shadowRoot) visit(child.shadowRoot);
       }
     }
   };
@@ -91,20 +138,20 @@ export function trapTabKey(
   }
   const first = items[0];
   const last = items[items.length - 1];
-  const root = container.getRootNode();
-  const active =
-    root instanceof ShadowRoot
-      ? root.activeElement
-      : container.ownerDocument.activeElement;
-  if (
-    event.shiftKey &&
-    (active === first || (wrapOutside && !container.contains(active)))
-  ) {
+  const doc = container.ownerDocument;
+  // Deepest focused node plus composed containment: focus may sit inside a
+  // nested shadow root (slotted custom elements, portaled controls), where
+  // `activeElement === first` and `container.contains(active)` both fail.
+  const active = deepActiveElement(doc);
+  const isOrWithin = (el: HTMLElement) =>
+    active === el || composedContains(el, active);
+  const inside = composedContains(container, active);
+  if (event.shiftKey && (isOrWithin(first) || (wrapOutside && !inside))) {
     event.preventDefault();
     last.focus();
   } else if (
     !event.shiftKey &&
-    (active === last || (wrapOutside && !container.contains(active)))
+    (isOrWithin(last) || (wrapOutside && !inside))
   ) {
     event.preventDefault();
     first.focus();

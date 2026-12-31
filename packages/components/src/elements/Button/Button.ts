@@ -286,7 +286,6 @@ export class StrataButton extends LitElement {
         <a
           class="${classes}"
           href="${href}"
-          role="button"
           aria-label=${this.ariaLabel || nothing}
           aria-busy=${this.loading ? "true" : nothing}
           @click="${this.handleClick}"

@@ -43,12 +43,14 @@ export class StrataCarousel extends LitElement {
 
   /** Minimum readable card width (px). Container queries set defaults per
    *  composition; this property overrides when explicitly provided. */
-  @property({ type: Number }) minItemWidth = 220;
+  @property({ type: Number, attribute: "min-item-width" })
+  minItemWidth = 220;
   /** Maximum card width (px). Cards stop growing once this is reached. */
-  @property({ type: Number }) maxItemWidth: number | null = null;
+  @property({ type: Number, attribute: "max-item-width" })
+  maxItemWidth: number | null = null;
   /** Gap between adjacent cards. */
   @property({ type: String }) gap: CarouselGap = "medium";
-  /** Navigation controls: none / dots / arrows-dots. */
+  /** Navigation controls: none / dots / arrows / arrows-dots. */
   @property({ type: String }) navigation: CarouselNavigation = "arrows-dots";
   /** When true, navigation wraps from last to first and back seamlessly. */
   @property({ type: Boolean }) loop = false;
@@ -73,11 +75,12 @@ export class StrataCarousel extends LitElement {
   @query(".track") private track?: HTMLElement;
   @query("slot") private slotElement?: HTMLSlotElement;
 
-  /** Cloned stand-ins for the last (prepended) and first (appended) item,
-   *  only present when `loop` is enabled with more than one item. */
-  private leadingClone?: HTMLElement;
-  private trailingClone?: HTMLElement;
-
+  /** Cloned stand-ins for the trailing edge (prepended, mirrors the last
+   *  `visible` items) and leading edge (appended, mirrors the first
+   *  `visible` items) while looping. Multi-item groups keep the wrap
+   *  seamless when more than one card is visible per view. */
+  private leadingCloneGroup: HTMLElement[] = [];
+  private trailingCloneGroup: HTMLElement[] = [];
   private observer?: ResizeObserver;
   private timer?: number;
   private scrollFrame = 0;
@@ -193,7 +196,12 @@ export class StrataCarousel extends LitElement {
     this.carousel.style.setProperty("--gap", `${this.gapPixels}px`);
     // Consumer sizing lives on .track as inline custom properties so it wins
     // over the composition percentages the container queries declare there.
-    if (this.minItemWidth !== 220) {
+    // An explicit attribute always overrides — including `min-item-width="220"`
+    // — while a property set to a non-default value counts as explicit too.
+    if (
+      (this.hasAttribute("min-item-width") || this.minItemWidth !== 220) &&
+      Number.isFinite(this.minItemWidth)
+    ) {
       this.track.style.setProperty(
         "--item-min-width",
         `${this.minItemWidth}px`,
@@ -201,7 +209,11 @@ export class StrataCarousel extends LitElement {
     } else {
       this.track.style.removeProperty("--item-min-width");
     }
-    if (this.maxItemWidth !== null) {
+    if (
+      (this.hasAttribute("max-item-width") || this.maxItemWidth !== null) &&
+      this.maxItemWidth !== null &&
+      Number.isFinite(this.maxItemWidth)
+    ) {
       this.track.style.setProperty(
         "--item-max-width",
         `${this.maxItemWidth}px`,
@@ -285,31 +297,35 @@ export class StrataCarousel extends LitElement {
     // Remove clones from any previous sync so they always mirror the
     // current first and last real items and are never duplicated.
     track.querySelectorAll("[data-clone]").forEach((clone) => clone.remove());
+    this.leadingCloneGroup = [];
+    this.trailingCloneGroup = [];
 
-    if (!shouldLoop) {
-      this.leadingClone = undefined;
-      this.trailingClone = undefined;
-      return;
-    }
+    if (!shouldLoop) return;
 
     const items = this.items;
     if (items.length < 2) return;
 
-    // Clone of the last item, prepended: scrolling "previous" from the first
-    // real item briefly lands here before teleporting to the real last item.
-    const leadingClone = this.createLoopClone(items[items.length - 1]);
-    track.insertBefore(
-      leadingClone,
-      this.slotElement ?? track.firstChild ?? null,
-    );
+    // One clone per visible card on each edge: when several cards fit per
+    // view, the wrap must replicate the whole visible window or the track
+    // would show empty space mid-transition.
+    const cloneCount = Math.min(this.visible, items.length);
+    const insertionPoint = this.slotElement ?? track.firstChild ?? null;
 
-    // Clone of the first item, appended: scrolling "next" from the last real
-    // item briefly lands here before teleporting to the real first item.
-    const trailingClone = this.createLoopClone(items[0]);
-    track.appendChild(trailingClone);
+    // Prepended: clones of the last items, in order, so scrolling "previous"
+    // from the first real item lands on the same visual window the last
+    // group shows before teleporting to the real items.
+    for (let i = items.length - cloneCount; i < items.length; i++) {
+      this.leadingCloneGroup.push(
+        track.insertBefore(this.createLoopClone(items[i]), insertionPoint),
+      );
+    }
 
-    this.leadingClone = leadingClone;
-    this.trailingClone = trailingClone;
+    // Appended: clones of the first items, in order, for the "next" wrap.
+    for (let i = 0; i < cloneCount; i++) {
+      this.trailingCloneGroup.push(
+        track.appendChild(this.createLoopClone(items[i])),
+      );
+    }
   }
 
   private scrollToElement(element: HTMLElement | null, smooth = true) {
@@ -368,7 +384,13 @@ export class StrataCarousel extends LitElement {
     if (this.scrolling || this.count < 2) return;
     this.scrolling = true;
 
-    const clone = source === "next" ? this.trailingClone : this.leadingClone;
+    // The edge clone that reproduces the wrapped window: the first appended
+    // clone (mirror of item 0) for "next", the last prepended clone (mirror
+    // of the last item, adjacent to the real items) for "previous".
+    const clone =
+      source === "next"
+        ? this.trailingCloneGroup[0]
+        : this.leadingCloneGroup[this.leadingCloneGroup.length - 1];
     if (!clone) {
       this.scrolling = false;
       return this.change(targetIndex, source);
@@ -517,7 +539,8 @@ export class StrataCarousel extends LitElement {
   private renderNavigation() {
     if (this.navigation === "none" || !this.canMove()) return html``;
 
-    const showArrows = this.navigation === "arrows-dots";
+    const showArrows =
+      this.navigation === "arrows" || this.navigation === "arrows-dots";
     const showDots =
       this.navigation === "dots" || this.navigation === "arrows-dots";
 

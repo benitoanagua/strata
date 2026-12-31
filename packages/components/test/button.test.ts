@@ -63,11 +63,11 @@ describe("strata-button API surface", () => {
     }
   });
 
-  it("renders an <a role=button> when href is set", async () => {
+  it("preserves native link semantics when href is set", async () => {
     const el = await mount({ label: "Docs", href: "/docs" });
     const link = inner(el) as HTMLAnchorElement;
     expect(link.tagName).toBe("A");
-    expect(link.getAttribute("role")).toBe("button");
+    expect(link.hasAttribute("role")).toBe(false);
     expect(link.getAttribute("href")).toBe("/docs");
     el.remove();
   });

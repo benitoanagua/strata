@@ -2071,7 +2071,7 @@ const curated: Record<string, CatalogStory[]> = {
       args: { navigation: "arrows-dots" },
       wide: true,
       previewHtml:
-        `<div style="max-width:480px;padding:6px 2px"><strata-carousel navigation="arrows-dots" min-item-width="100%">` +
+        `<div style="max-width:480px;padding:6px 2px"><strata-carousel navigation="arrows-dots">` +
         `<article style="padding:16px;background:var(--strata-color-surface-subtle);border-radius:var(--strata-radius-medium)"><h3 style="margin:0 0 4px;font:var(--strata-type-title-medium) var(--strata-font-serif)">Destacado</h3><p style="margin:0;color:var(--strata-color-text-secondary);font:var(--strata-type-reading-small) var(--strata-font-serif)">Una sola pieza a la vez, con foco total en el contenido. No hay más elementos que navegar.</p></article>` +
         `</strata-carousel></div>`,
     },

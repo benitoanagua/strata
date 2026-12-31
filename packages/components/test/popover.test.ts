@@ -349,3 +349,52 @@ describe("Popover positioning", () => {
     expect(types).toContain("keydown");
   });
 });
+
+describe("Popover custom trigger ARIA mirroring", () => {
+  it("mirrors dialog semantics onto a slotted trigger and restores them on disconnect", async () => {
+    const popover = mountPopover();
+    const custom = document.createElement("button");
+    custom.id = "custom-trigger";
+    custom.slot = "trigger";
+    custom.textContent = "Details";
+    custom.setAttribute("aria-label", "Details");
+    popover.appendChild(custom);
+    await popover.updateComplete;
+
+    expect(custom.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(custom.getAttribute("aria-expanded")).toBe("false");
+    const panelId = custom.getAttribute("aria-controls");
+    expect(panelId).toBeTruthy();
+    expect(popover.shadowRoot!.getElementById(panelId!)).not.toBeNull();
+
+    popover.open = true;
+    await popover.updateComplete;
+    expect(custom.getAttribute("aria-expanded")).toBe("true");
+    popover.open = false;
+    await popover.updateComplete;
+    expect(custom.getAttribute("aria-expanded")).toBe("false");
+
+    // The consumer's own aria-label is untouched; mirrored attrs are removed.
+    popover.remove();
+    expect(custom.getAttribute("aria-label")).toBe("Details");
+    expect(custom.hasAttribute("aria-haspopup")).toBe(false);
+    expect(custom.hasAttribute("aria-expanded")).toBe(false);
+    expect(custom.hasAttribute("aria-controls")).toBe(false);
+  });
+
+  it("does not clobber pre-existing trigger ARIA while connected", async () => {
+    const popover = mountPopover();
+    const custom = document.createElement("button");
+    custom.setAttribute("slot", "trigger");
+    custom.setAttribute("aria-expanded", "maybe");
+    popover.appendChild(custom);
+    await popover.updateComplete;
+    popover.open = true;
+    await popover.updateComplete;
+    // While connected the component owns the semantics…
+    expect(custom.getAttribute("aria-expanded")).toBe("true");
+    // …but the original value is restored when the popover disconnects.
+    popover.remove();
+    expect(custom.getAttribute("aria-expanded")).toBe("maybe");
+  });
+});

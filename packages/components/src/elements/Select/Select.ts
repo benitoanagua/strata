@@ -19,7 +19,17 @@ export interface StrataSelectOption {
   value: string;
   label?: string;
   disabled?: boolean;
+  /** Optional group label, mirroring `<optgroup label>`. */
+  group?: string;
 }
+
+type NormalizedOption = {
+  value: string;
+  label: string;
+  disabled?: boolean;
+  /** Label of the `<optgroup>` this option belongs to, if any. */
+  group?: string;
+};
 
 const jsonConverter = {
   fromAttribute(value: string | null): unknown {
@@ -35,8 +45,6 @@ const jsonConverter = {
     return JSON.stringify(value ?? []);
   },
 };
-
-type NormalizedOption = { value: string; label: string; disabled?: boolean };
 
 @customElement("strata-select")
 export class StrataSelect extends StrataElement {
@@ -217,6 +225,14 @@ export class StrataSelect extends StrataElement {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
+      .strata-select__value--placeholder {
+        color: var(--strata-color-text-secondary);
+      }
+      .strata-select__group-label {
+        padding: 6px 10px 2px;
+        font: var(--strata-type-label-small) var(--strata-font-sans);
+        color: var(--strata-color-text-secondary);
+      }
     `,
   ];
 
@@ -232,6 +248,10 @@ export class StrataSelect extends StrataElement {
   @property({ type: Boolean, reflect: true }) required = false;
   @property({ type: Boolean, reflect: true }) error = false;
   @property({ attribute: "error-message" }) errorMessage = "";
+  /** Ghost text shown while the control has no value. Setting it opts the
+     select into an explicit empty state: `value=""` stays unset (and can
+     fail `required`) instead of falling back to the first option. */
+  @property({ type: String }) placeholder = "";
   /**
    * Options as strings or { value, label, disabled } objects. Native <option>
    * children are supported too and are mirrored into the option list.
@@ -251,6 +271,8 @@ export class StrataSelect extends StrataElement {
   private slotOptions: NormalizedOption[] = [];
   private optionObserver?: MutationObserver;
   private outsideListener: ((event: Event) => void) | null = null;
+  private typeaheadBuffer = "";
+  private typeaheadTimer: ReturnType<typeof setTimeout> | undefined;
 
   get form(): HTMLFormElement | null {
     return this.formCtrl.form;
@@ -316,6 +338,11 @@ export class StrataSelect extends StrataElement {
       document.removeEventListener("pointerdown", this.outsideListener, true);
       this.outsideListener = null;
     }
+    if (this.typeaheadTimer !== undefined) {
+      clearTimeout(this.typeaheadTimer);
+      this.typeaheadTimer = undefined;
+    }
+    this.typeaheadBuffer = "";
     disposeFloating(this);
     if (typeof window !== "undefined") {
       window.removeEventListener("scroll", this.boundReposition, true);
@@ -349,13 +376,34 @@ export class StrataSelect extends StrataElement {
   }
 
   private syncSlottedOptions() {
-    this.slotOptions = Array.from(this.querySelectorAll("option")).map(
-      (option) => ({
-        value: option.value,
-        label: option.textContent?.trim() || option.value,
-        disabled: option.disabled,
-      }),
-    );
+    // `<optgroup>` contributes its label to every child option and its own
+    // `disabled` flag is inherited by them, matching native <select>.
+    // Only direct children count: native <select> accepts <option> and
+    // <optgroup> as direct children, and options nested inside an optgroup
+    // must not be picked up a second time as top-level entries.
+    this.slotOptions = Array.from(this.children).flatMap((node) => {
+      if (node.tagName === "OPTGROUP") {
+        const group = node as HTMLOptGroupElement;
+        const label = group.getAttribute("label") || "";
+        return Array.from(group.querySelectorAll("option")).map((option) => ({
+          value: option.value,
+          label: option.textContent?.trim() || option.value,
+          disabled: option.disabled || group.disabled,
+          group: label,
+        }));
+      }
+      if (node.tagName === "OPTION") {
+        const option = node as HTMLOptionElement;
+        return [
+          {
+            value: option.value,
+            label: option.textContent?.trim() || option.value,
+            disabled: option.disabled,
+          },
+        ];
+      }
+      return [];
+    });
     this.syncFormState();
     this.requestUpdate();
   }
@@ -388,6 +436,10 @@ export class StrataSelect extends StrataElement {
             value: option.value,
             label: option.label ?? option.value,
             disabled: option.disabled,
+            group:
+              typeof option.group === "string" && option.group
+                ? option.group
+                : undefined,
           },
         ];
       }
@@ -398,6 +450,10 @@ export class StrataSelect extends StrataElement {
 
   private resolveEffectiveValue(options = this.normalizedOptions()): string {
     if (this.value) return this.value;
+    // An explicit placeholder opts into the empty state: the control stays
+    // unset (form value "", `required` reports valueMissing) instead of
+    // silently adopting the first option like a native <select>.
+    if (this.placeholder) return "";
     const first = options.find((opt) => !opt.disabled);
     return first ? first.value : "";
   }
@@ -503,6 +559,64 @@ export class StrataSelect extends StrataElement {
       edge === "first" ? enabled[0] : enabled[enabled.length - 1];
   }
 
+  /** PageUp/PageDown jump a page of enabled options (clamped, no wrap). */
+  private moveActiveByPage(step: number) {
+    const enabled = this.enabledIndices(this.normalizedOptions());
+    if (!enabled.length) return;
+    const position = enabled.indexOf(this.activeIndex);
+    const next =
+      position === -1
+        ? step > 0
+          ? 0
+          : enabled.length - 1
+        : Math.max(0, Math.min(enabled.length - 1, position + step));
+    this.activeIndex = enabled[next];
+  }
+
+  /** Case- and accent-insensitive form used by type-ahead matching. */
+  private static foldText(text: string): string {
+    return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  }
+
+  /**
+   * Type-ahead: printable characters accumulate in a 400 ms buffer and jump
+   * to the next enabled option whose label starts with the buffer, wrapping
+   * around. Matching ignores case and diacritics.
+   */
+  private typeaheadJump(key: string) {
+    const options = this.normalizedOptions();
+    const enabled = this.enabledIndices(options);
+    if (!enabled.length) return;
+    this.typeaheadBuffer += StrataSelect.foldText(key);
+    if (this.typeaheadTimer !== undefined) clearTimeout(this.typeaheadTimer);
+    this.typeaheadTimer = setTimeout(() => {
+      this.typeaheadBuffer = "";
+      this.typeaheadTimer = undefined;
+    }, 400);
+    const position = enabled.indexOf(this.activeIndex);
+    const start = position === -1 ? 0 : (position + 1) % enabled.length;
+    for (let i = 0; i < enabled.length; i++) {
+      const index = enabled[(start + i) % enabled.length];
+      if (
+        StrataSelect.foldText(options[index].label).startsWith(
+          this.typeaheadBuffer,
+        )
+      ) {
+        this.activeIndex = index;
+        return;
+      }
+    }
+  }
+
+  private isTypeaheadKey(event: KeyboardEvent): boolean {
+    return (
+      event.key.length === 1 &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey
+    );
+  }
+
   private commitActive() {
     const option = this.normalizedOptions()[this.activeIndex];
     if (!option || option.disabled || this.isDisabled) return;
@@ -536,6 +650,13 @@ export class StrataSelect extends StrataElement {
         // picker does not open twice.
         event.preventDefault();
         this.openPicker();
+        return;
+      }
+      // Type-ahead on the closed trigger opens the listbox and jumps.
+      if (this.isTypeaheadKey(event)) {
+        event.preventDefault();
+        this.openPicker();
+        this.typeaheadJump(event.key);
       }
       return;
     }
@@ -556,6 +677,14 @@ export class StrataSelect extends StrataElement {
         event.preventDefault();
         this.moveActiveTo("last");
         break;
+      case "PageDown":
+        event.preventDefault();
+        this.moveActiveByPage(10);
+        break;
+      case "PageUp":
+        event.preventDefault();
+        this.moveActiveByPage(-10);
+        break;
       case "Enter":
       case " ":
         event.preventDefault();
@@ -568,6 +697,12 @@ export class StrataSelect extends StrataElement {
         break;
       case "Tab":
         this.closePicker();
+        break;
+      default:
+        if (this.isTypeaheadKey(event)) {
+          event.preventDefault();
+          this.typeaheadJump(event.key);
+        }
         break;
     }
   }
@@ -622,7 +757,26 @@ export class StrataSelect extends StrataElement {
     // with the same id the shadow tree uses.
     const nameId = this.label ? this.labelId : this.valueId;
     const selected = options.find((opt) => opt.value === effective);
-    const nameText = this.label || (selected?.label ?? this.value);
+    const nameText =
+      this.label ||
+      selected?.label ||
+      this.value ||
+      this.placeholder ||
+      this.t("control.select");
+    // Interleave non-interactive group headers so <optgroup> labels stay
+    // visible without becoming focusable/ selectable rows.
+    const rows: Array<
+      | { kind: "group"; label: string }
+      | { kind: "option"; option: NormalizedOption; index: number }
+    > = [];
+    let lastGroup: string | undefined;
+    options.forEach((option, index) => {
+      if (option.group && option.group !== lastGroup) {
+        rows.push({ kind: "group", label: option.group });
+        lastGroup = option.group;
+      }
+      rows.push({ kind: "option", option, index });
+    });
     return html`
       ${
         this.open
@@ -639,21 +793,31 @@ export class StrataSelect extends StrataElement {
         ?hidden=${!this.open}
         @keydown=${this.handlePopupKeydown}
       >
-        ${options.map(
-          (option, index) => html`
-            <div
-              class="strata-select__option"
-              role="option"
-              id=${`${this.listboxId}-opt-${index}`}
-              aria-selected=${option.value === effective ? "true" : "false"}
-              aria-disabled=${option.disabled ? "true" : nothing}
-              data-active=${index === this.activeIndex ? "true" : nothing}
-              @click=${() => this.handleOptionClick(index)}
-              @pointermove=${() => this.handleOptionHover(index)}
-            >
-              <span class="strata-select__option-label">${option.label}</span>
-            </div>
-          `,
+        ${rows.map((row) =>
+          row.kind === "group"
+            ? html`<div class="strata-select__group-label" role="presentation">
+                ${row.label}
+              </div>`
+            : html`
+                <div
+                  class="strata-select__option"
+                  role="option"
+                  id=${`${this.listboxId}-opt-${row.index}`}
+                  aria-selected=${
+                    row.option.value === effective ? "true" : "false"
+                  }
+                  aria-disabled=${row.option.disabled ? "true" : nothing}
+                  data-active=${
+                    row.index === this.activeIndex ? "true" : nothing
+                  }
+                  @click=${() => this.handleOptionClick(row.index)}
+                  @pointermove=${() => this.handleOptionHover(row.index)}
+                >
+                  <span class="strata-select__option-label"
+                    >${row.option.label}</span
+                  >
+                </div>
+              `,
         )}
       </div>
     `;
@@ -669,7 +833,10 @@ export class StrataSelect extends StrataElement {
     const effective = this.resolveEffectiveValue(options);
     const selected = options.find((opt) => opt.value === effective);
     const displayLabel = selected?.label ?? this.value;
-    const hasText = Boolean(displayLabel);
+    const showPlaceholder = !displayLabel && Boolean(this.placeholder);
+    const shownLabel =
+      displayLabel || (showPlaceholder ? this.placeholder : "");
+    const hasText = Boolean(shownLabel);
     const activeDescendant =
       this.open && this.activeIndex >= 0
         ? `${this.listboxId}-opt-${this.activeIndex}`
@@ -707,9 +874,11 @@ export class StrataSelect extends StrataElement {
           @keydown=${this.handleTriggerKeydown}
         >
           <span
-            class="strata-select__value${hasText ? "" : " strata-select__value--empty"}"
+            class="strata-select__value${hasText ? "" : " strata-select__value--empty"}${
+              showPlaceholder ? " strata-select__value--placeholder" : ""
+            }"
             id=${this.valueId}
-            >${displayLabel}</span
+            >${shownLabel}</span
           >
           <iconify-icon
             class="strata-select__icon"
@@ -719,6 +888,18 @@ export class StrataSelect extends StrataElement {
         </button>
       </div>
       ${displayError ? renderErrorAlert(this.errorId, displayError) : nothing}
+      ${
+        // Mirror of the listbox id for aria-controls: the real listbox lives
+        // in the body-level floating layer, outside this shadow tree, so the
+        // IDREF would not resolve without an in-tree element carrying it.
+        this.open
+          ? html`<span
+              class="strata-select__mirror"
+              id=${this.listboxId}
+              aria-hidden="true"
+            ></span>`
+          : nothing
+      }
       ${
         // Mirror of the active option for aria-activedescendant: IDREFs
         // cannot reach the floating layer, so the trigger's tree gets a

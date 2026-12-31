@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, beforeAll } from "vitest";
 import "../src/elements/index.ts";
+import { floatingLayerRoot } from "../src/utils/floating-layer.js";
 import { installFormInternalsPolyfill } from "./helpers/form-internals-polyfill.js";
 
 beforeAll(() => {
@@ -32,20 +33,24 @@ function trigger(el: HTMLElement) {
   ) as HTMLButtonElement;
 }
 
+// The calendar popover renders in the body-level floating layer, not the
+// shadow root — same pattern as strata-select.
+function layer(el: HTMLElement) {
+  return floatingLayerRoot(el);
+}
+
 function popover(el: HTMLElement) {
-  return el.shadowRoot?.querySelector(
-    ".strata-date-field__popover",
-  ) as HTMLElement;
+  return layer(el)?.querySelector(".strata-date-field__popover") as HTMLElement;
 }
 
 function days(el: HTMLElement) {
   return Array.from(
-    el.shadowRoot?.querySelectorAll(".strata-date-field__day") ?? [],
+    floatingLayerRoot(el)?.querySelectorAll(".strata-date-field__day") ?? [],
   ) as HTMLButtonElement[];
 }
 
 function dayByYmd(el: HTMLElement, ymd: string) {
-  return el.shadowRoot?.querySelector(
+  return floatingLayerRoot(el)?.querySelector(
     `.strata-date-field__day[data-ymd="${ymd}"]`,
   ) as HTMLButtonElement | null;
 }
@@ -110,12 +115,12 @@ describe("strata-date-field calendar", () => {
     expect(popover(el).hasAttribute("hidden")).toBe(false);
     expect(popover(el).getAttribute("role")).toBe("dialog");
     expect(popover(el).getAttribute("aria-label")).toBe("Calendar");
-    const grid = el.shadowRoot?.querySelector('[role="grid"]');
+    const grid = layer(el)?.querySelector('[role="grid"]');
     expect(grid).toBeTruthy();
     // November 2026: Nov 1 is a Sunday; en-US weeks start Sunday → 5 rows.
     expect(days(el).length % 7).toBe(0);
     expect(days(el).length).toBeGreaterThanOrEqual(35);
-    const selected = el.shadowRoot?.querySelector(
+    const selected = layer(el)?.querySelector(
       '.strata-date-field__cell[aria-selected="true"]',
     );
     expect(
@@ -155,11 +160,11 @@ describe("strata-date-field calendar", () => {
     const el = await mount({ value: "2026-11-22" });
     await open(el);
     const title = () =>
-      el.shadowRoot
+      layer(el)
         ?.querySelector(".strata-date-field__title")
         ?.textContent?.trim();
     const initial = title();
-    const nextMonth = el.shadowRoot?.querySelector(
+    const nextMonth = layer(el)?.querySelector(
       '[aria-label="Next month"]',
     ) as HTMLButtonElement;
     nextMonth.click();
@@ -167,14 +172,14 @@ describe("strata-date-field calendar", () => {
     await el.updateComplete;
     expect(title()).not.toBe(initial);
     expect(dayByYmd(el, "2026-12-22")).toBeTruthy();
-    const nextYear = el.shadowRoot?.querySelector(
+    const nextYear = layer(el)?.querySelector(
       '[aria-label="Next year"]',
     ) as HTMLButtonElement;
     nextYear.click();
     await el.updateComplete;
     await el.updateComplete;
     expect(dayByYmd(el, "2027-12-22")).toBeTruthy();
-    const prevMonth = el.shadowRoot?.querySelector(
+    const prevMonth = layer(el)?.querySelector(
       '[aria-label="Previous month"]',
     ) as HTMLButtonElement;
     prevMonth.click();
@@ -188,7 +193,7 @@ describe("strata-date-field calendar", () => {
     const el = await mount({ value: "2026-11-22" });
     await open(el);
     (
-      el.shadowRoot?.querySelector('[aria-label="Next month"]') as HTMLElement
+      layer(el)?.querySelector('[aria-label="Next month"]') as HTMLElement
     ).click();
     await el.updateComplete;
     await el.updateComplete;
@@ -225,21 +230,21 @@ describe("strata-date-field calendar", () => {
     const el = await mount({ value: "2026-11-22" });
     await open(el);
     const focused = () =>
-      el.shadowRoot?.querySelector(".strata-date-field__day[data-focused]");
+      layer(el)?.querySelector(".strata-date-field__day[data-focused]");
     expect(focused()?.getAttribute("data-ymd")).toBe("2026-11-22");
-    keydown(el.shadowRoot!.querySelector('[role="grid"]')!, "ArrowRight");
+    keydown(layer(el)!.querySelector('[role="grid"]')!, "ArrowRight");
     await el.updateComplete;
     await el.updateComplete;
     expect(focused()?.getAttribute("data-ymd")).toBe("2026-11-23");
-    keydown(el.shadowRoot!.querySelector('[role="grid"]')!, "ArrowDown");
+    keydown(layer(el)!.querySelector('[role="grid"]')!, "ArrowDown");
     await el.updateComplete;
     await el.updateComplete;
     expect(focused()?.getAttribute("data-ymd")).toBe("2026-11-30");
-    keydown(el.shadowRoot!.querySelector('[role="grid"]')!, "PageDown");
+    keydown(layer(el)!.querySelector('[role="grid"]')!, "PageDown");
     await el.updateComplete;
     await el.updateComplete;
     expect(focused()?.getAttribute("data-ymd")).toBe("2026-12-30");
-    keydown(el.shadowRoot!.querySelector('[role="grid"]')!, "Enter");
+    keydown(layer(el)!.querySelector('[role="grid"]')!, "Enter");
     await el.updateComplete;
     expect(el.value).toBe("2026-12-30");
     expect(popover(el).hasAttribute("hidden")).toBe(true);
@@ -249,9 +254,9 @@ describe("strata-date-field calendar", () => {
   it("moves focus with Home/End within the week", async () => {
     const el = await mount({ value: "2026-11-22" });
     await open(el);
-    const grid = el.shadowRoot!.querySelector('[role="grid"]')!;
+    const grid = layer(el)!.querySelector('[role="grid"]')!;
     const focused = () =>
-      el.shadowRoot?.querySelector(".strata-date-field__day[data-focused]");
+      layer(el)?.querySelector(".strata-date-field__day[data-focused]");
     keydown(grid, "End");
     await el.updateComplete;
     await el.updateComplete;
@@ -267,7 +272,7 @@ describe("strata-date-field calendar", () => {
   it("closes on Escape and returns focus to the trigger", async () => {
     const el = await mount({ value: "2026-11-22" });
     await open(el);
-    keydown(el.shadowRoot!.querySelector('[role="grid"]')!, "Escape");
+    keydown(layer(el)!.querySelector('[role="grid"]')!, "Escape");
     await el.updateComplete;
     expect(popover(el).hasAttribute("hidden")).toBe(true);
     expect(el.shadowRoot?.activeElement).toBe(trigger(el));
@@ -345,5 +350,192 @@ describe("strata-date-field form integration", () => {
     await el.updateComplete;
     expect(el.value).toBe("");
     el.remove();
+  });
+});
+
+describe("strata-date-field edge cases", () => {
+  it("supports years 0001–0099 without the 1900 offset", async () => {
+    const el = await mount({ value: "0099-05-10", label: "Ancient" });
+    // Must render a real date, not fall back to the placeholder.
+    const value = el.shadowRoot?.querySelector(".strata-date-field__value");
+    expect(
+      value?.classList.contains("strata-date-field__value--placeholder"),
+    ).toBe(false);
+    expect(value?.textContent).toContain("99");
+    await open(el);
+    // The calendar opens on May of year 99, not 1999.
+    expect(dayByYmd(el, "0099-05-10")).toBeTruthy();
+    expect(
+      layer(el)
+        ?.querySelector(".strata-date-field__title")
+        ?.textContent?.trim(),
+    ).toContain("99");
+    el.remove();
+  });
+
+  it("flags non-ISO values as badInput instead of submitting them", async () => {
+    const el = document.createElement("strata-date-field") as HTMLElement & {
+      value: string;
+      validity: { badInput: boolean; valueMissing: boolean };
+      checkValidity: () => boolean;
+      updateComplete: Promise<unknown>;
+    };
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await el.updateComplete;
+    el.value = "2026-02-30";
+    await el.updateComplete;
+    expect(el.checkValidity()).toBe(false);
+    expect(el.validity.badInput).toBe(true);
+    el.value = "not-a-date";
+    await el.updateComplete;
+    expect(el.validity.badInput).toBe(true);
+    el.value = "2026-02-28";
+    await el.updateComplete;
+    expect(el.validity.badInput).toBe(false);
+    el.remove();
+  });
+
+  it("ignores malformed min/max bounds", async () => {
+    const el = await mount({
+      value: "2026-06-15",
+      min: "garbage",
+      max: "2026-13-40",
+    });
+    await open(el);
+    // Neither bound is a real ISO date → days in the viewed month (June
+    // 2026) stay enabled instead of being clipped by lexical comparison.
+    expect(
+      dayByYmd(el, "2026-06-01")?.getAttribute("aria-disabled"),
+    ).toBeNull();
+    expect(
+      dayByYmd(el, "2026-06-28")?.getAttribute("aria-disabled"),
+    ).toBeNull();
+    el.remove();
+  });
+});
+
+describe("strata-date-field manual entry and actions", () => {
+  function manualInput(el: HTMLElement) {
+    return layer(el)?.querySelector(
+      ".strata-date-field__manual",
+    ) as HTMLInputElement;
+  }
+
+  function actionButton(el: HTMLElement, text: string) {
+    return Array.from(
+      layer(el)?.querySelectorAll(".strata-date-field__action") ?? [],
+    ).find((b) => b.textContent?.trim() === text) as HTMLButtonElement;
+  }
+
+  it("commits a manually typed ISO date with Enter", async () => {
+    const el = await mount({ value: "2026-11-22" });
+    await open(el);
+    const input = manualInput(el);
+    expect(input).toBeTruthy();
+    input.value = "2026-12-05";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    keydown(input, "Enter");
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(el.value).toBe("2026-12-05");
+    expect(popover(el).hasAttribute("hidden")).toBe(true);
+    el.remove();
+  });
+
+  it("accepts the locale numeric format (MM/DD/YYYY for en)", async () => {
+    const el = await mount();
+    await open(el);
+    const input = manualInput(el);
+    input.value = "12/25/2026";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    keydown(input, "Enter");
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(el.value).toBe("2026-12-25");
+    el.remove();
+  });
+
+  it("rejects invalid manual input without changing the value", async () => {
+    const el = await mount({ value: "2026-11-22" });
+    await open(el);
+    const input = manualInput(el);
+    input.value = "31/02/2026";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    keydown(input, "Enter");
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(el.value).toBe("2026-11-22");
+    expect(popover(el).hasAttribute("hidden")).toBe(false);
+    expect(
+      layer(el)
+        ?.querySelector(".strata-date-field__manual-error")
+        ?.textContent?.trim(),
+    ).toBeTruthy();
+    el.remove();
+  });
+
+  it("rejects manual dates outside min/max with a range message", async () => {
+    const el = await mount({ min: "2026-06-10", max: "2026-06-20" });
+    await open(el);
+    const input = manualInput(el);
+    input.value = "2026-06-01";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    keydown(input, "Enter");
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(el.value).toBe("");
+    expect(
+      layer(el)?.querySelector(".strata-date-field__manual-error")?.textContent,
+    ).toContain("2026-06-10");
+    el.remove();
+  });
+
+  it("Today sets the current date and Clear empties the value", async () => {
+    const el = await mount();
+    await open(el);
+    actionButton(el, "Today").click();
+    await el.updateComplete;
+    await el.updateComplete;
+    const now = new Date();
+    const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    expect(el.value).toBe(ymd);
+    expect(popover(el).hasAttribute("hidden")).toBe(true);
+
+    await open(el);
+    actionButton(el, "Clear").click();
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(el.value).toBe("");
+    el.remove();
+  });
+
+  it("disables Clear when there is no value", async () => {
+    const el = await mount();
+    await open(el);
+    expect(actionButton(el, "Clear").disabled).toBe(true);
+    el.remove();
+  });
+});
+
+describe("strata-date-field aria and cleanup", () => {
+  it("resolves aria-controls to an in-tree mirror while open", async () => {
+    const el = await mount({ value: "2026-11-22" });
+    const controls = trigger(el).getAttribute("aria-controls");
+    expect(controls).toBeTruthy();
+    expect(el.shadowRoot?.getElementById(controls!)).toBeNull();
+    await open(el);
+    expect(el.shadowRoot?.getElementById(controls!)).not.toBeNull();
+    const dialog = layer(el)?.querySelector(`[role="dialog"]#${controls}`);
+    expect(dialog).not.toBeNull();
+    el.remove();
+  });
+
+  it("removes its floating layer on disconnect", async () => {
+    const el = await mount({ value: "2026-11-22" });
+    const host = floatingLayerRoot(el);
+    expect(host).not.toBeNull();
+    el.remove();
+    expect(document.body.contains(host)).toBe(false);
   });
 });

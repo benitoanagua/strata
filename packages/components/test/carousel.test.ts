@@ -262,6 +262,70 @@ describe("Carousel", () => {
     el.remove();
   });
 
+  it("navigation='arrows' renders only arrow controls", async () => {
+    const el = await mount(
+      "strata-carousel",
+      { navigation: "arrows", "min-item-width": "100" },
+      "<article>One</article><article>Two</article><article>Three</article>",
+    );
+    expect(arrowOf(el, "Previous items")).toBeTruthy();
+    expect(arrowOf(el, "Next items")).toBeTruthy();
+    expect(
+      el.shadowRoot?.querySelectorAll(".strata-carousel__dot").length,
+    ).toBe(0);
+    el.remove();
+  });
+
+  it("navigation='dots' renders only dot controls", async () => {
+    const el = await mount(
+      "strata-carousel",
+      { navigation: "dots", "min-item-width": "100" },
+      "<article>One</article><article>Two</article><article>Three</article>",
+    );
+    expect(arrowOf(el, "Previous items")).toBeNull();
+    expect(arrowOf(el, "Next items")).toBeNull();
+    expect(
+      el.shadowRoot?.querySelectorAll(".strata-carousel__dot").length,
+    ).toBe(3);
+    el.remove();
+  });
+
+  it("navigation='arrows-dots' renders both control kinds", async () => {
+    const el = await mount(
+      "strata-carousel",
+      { navigation: "arrows-dots", "min-item-width": "100" },
+      "<article>One</article><article>Two</article><article>Three</article>",
+    );
+    expect(arrowOf(el, "Previous items")).toBeTruthy();
+    expect(arrowOf(el, "Next items")).toBeTruthy();
+    expect(
+      el.shadowRoot?.querySelectorAll(".strata-carousel__dot").length,
+    ).toBe(3);
+    el.remove();
+  });
+
+  it("honors an explicit min-item-width='220' over the composition", async () => {
+    const el = await mount(
+      "strata-carousel",
+      { "min-item-width": "220" },
+      "<article>One</article><article>Two</article>",
+    );
+    const track = el.shadowRoot?.querySelector<HTMLElement>(".track");
+    expect(track?.style.getPropertyValue("--item-min-width")).toBe("220px");
+    el.remove();
+  });
+
+  it("leaves item sizing to the composition when min-item-width is not set", async () => {
+    const el = await mount(
+      "strata-carousel",
+      {},
+      "<article>One</article><article>Two</article>",
+    );
+    const track = el.shadowRoot?.querySelector<HTMLElement>(".track");
+    expect(track?.style.getPropertyValue("--item-min-width")).toBe("");
+    el.remove();
+  });
+
   it("loop next click lands on the first real item and sets index 0", async () => {
     const el = await mount(
       "strata-carousel",

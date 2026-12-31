@@ -4,6 +4,7 @@ import { StrataElement } from "../StrataBase.js";
 import baseCSS from "../../component-base.css?inline";
 import componentCSS from "./Gallery.css?inline";
 import { strataTranslate } from "../../i18n.js";
+import { deepActiveElement } from "../../utils/overlay.js";
 import type {
   GalleryChangeDetail,
   GalleryLayout,
@@ -70,6 +71,33 @@ export class StrataGallery extends StrataElement {
     HTMLElement,
     { width: number; height: number }
   >();
+  /**
+   * Original inline styles/attributes of slotted items before Gallery touched
+   * them, restored on disconnect so unmounting leaves the consumer DOM clean.
+   */
+  private readonly itemOriginals = new Map<
+    HTMLElement,
+    {
+      styles: Record<string, string>;
+      attrs: Record<string, string | null>;
+    }
+  >();
+  /** Inline style properties Gallery writes onto items and media. */
+  private static readonly ITEM_STYLE_PROPS = [
+    "display",
+    "width",
+    "height",
+    "objectFit",
+    "objectPosition",
+    "gridRowEnd",
+  ] as const;
+  /** Attributes Gallery may set on items for keyboard/lightbox semantics. */
+  private static readonly ITEM_ATTRS = [
+    "tabindex",
+    "role",
+    "aria-label",
+    "title",
+  ] as const;
 
   @query(".grid") private gridElement?: HTMLElement;
   @query("slot") private slotElement?: HTMLSlotElement;
@@ -83,12 +111,45 @@ export class StrataGallery extends StrataElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.stopAutoplay();
+    this.restoreItemOriginals();
     this.layoutObserver?.disconnect();
     this.layoutObserver = undefined;
     this.slotObserver?.disconnect();
     this.slotObserver = undefined;
+    this.index = -1;
+    this.previouslyFocused = null;
     this.removeEventListener("click", this.onGridClick);
     this.removeEventListener("keydown", this.onGridKeydown);
+  }
+
+  /** Record an element's current inline styles/attributes before mutating it. */
+  private preserveElement(el: HTMLElement) {
+    if (this.itemOriginals.has(el)) return;
+    const styles = {} as Record<string, string>;
+    const style = el.style as unknown as Record<string, string>;
+    for (const prop of StrataGallery.ITEM_STYLE_PROPS) {
+      styles[prop] = style[prop] ?? "";
+    }
+    const attrs = {} as Record<string, string | null>;
+    for (const name of StrataGallery.ITEM_ATTRS) {
+      attrs[name] = el.getAttribute(name);
+    }
+    this.itemOriginals.set(el, { styles, attrs });
+  }
+
+  /** Undo every inline style/attribute Gallery wrote onto slotted content. */
+  private restoreItemOriginals() {
+    for (const [el, original] of this.itemOriginals) {
+      const style = el.style as unknown as Record<string, string>;
+      for (const [prop, value] of Object.entries(original.styles)) {
+        style[prop] = value;
+      }
+      for (const [name, value] of Object.entries(original.attrs)) {
+        if (value === null) el.removeAttribute(name);
+        else el.setAttribute(name, value);
+      }
+    }
+    this.itemOriginals.clear();
   }
 
   protected firstUpdated() {
@@ -165,6 +226,8 @@ export class StrataGallery extends StrataElement {
     for (const item of this.items) {
       const media = this.media(item);
       if (!media) continue;
+      this.preserveElement(item);
+      this.preserveElement(media);
 
       // Apply consistent image styles directly so slotted media is always
       // styled correctly regardless of CSS selector support for slotted
@@ -190,8 +253,21 @@ export class StrataGallery extends StrataElement {
       const titleTarget = item.matches("figure")
         ? item
         : (item.querySelector("figure") ?? item);
+      this.preserveElement(titleTarget);
       if (captionText) {
         titleTarget.setAttribute("title", captionText);
+      }
+
+      // Keyboard/lightbox semantics: items become focusable buttons only
+      // when the lightbox can actually open for them.
+      if (this.lightbox) {
+        if (!item.hasAttribute("tabindex")) item.setAttribute("tabindex", "0");
+        if (!item.hasAttribute("role") && !item.matches("a, button")) {
+          item.setAttribute("role", "button");
+        }
+        if (captionText && !item.hasAttribute("aria-label")) {
+          item.setAttribute("aria-label", captionText);
+        }
       }
 
       const rect = item.getBoundingClientRect();
@@ -294,19 +370,43 @@ export class StrataGallery extends StrataElement {
       (item) => path.includes(item) || item.contains(event.target as Node),
     );
     if (hit < 0) return;
+    // Interactive descendants and natively interactive items keep their own
+    // behavior; only clicks on the item surface open the lightbox.
+    const target = event.target;
+    if (target instanceof HTMLElement) {
+      const interactive = target.closest(StrataGallery.INTERACTIVE_SELECTOR);
+      if (interactive === items[hit]) return;
+      if (interactive && items[hit].contains(interactive)) return;
+    }
     const media = this.media(items[hit]);
     if (!media) return;
     this.open(hit);
   };
 
+  private static readonly INTERACTIVE_SELECTOR =
+    'a[href], button, input, select, textarea, [contenteditable="true"]';
+
   private onGridKeydown = (event: KeyboardEvent) => {
     if (event.key !== "Enter" && event.key !== " ") return;
-    if (!this.items.some((item) => event.composedPath().includes(item))) return;
+    const path = event.composedPath();
+    const hit = this.items.findIndex((item) => path.includes(item));
+    if (hit < 0) return;
+    const item = this.items[hit];
+    const target = event.target;
+    // Interactive descendants (links, buttons inside captions, form controls)
+    // keep their native keyboard behavior; only the item itself activates
+    // the lightbox.
+    if (target instanceof HTMLElement) {
+      const interactive = target.closest(StrataGallery.INTERACTIVE_SELECTOR);
+      if (interactive && interactive !== item && item.contains(interactive)) {
+        return;
+      }
+      // Natively interactive items (a link or button as the item) activate
+      // themselves instead of opening the lightbox.
+      if (interactive === item) return;
+    }
     event.preventDefault();
-    const hit = this.items.findIndex((item) =>
-      event.composedPath().includes(item),
-    );
-    if (hit >= 0) this.open(hit);
+    this.open(hit);
   };
 
   private open(index: number) {
@@ -314,7 +414,9 @@ export class StrataGallery extends StrataElement {
     if (!this.lightbox || items.length === 0) return;
     if (!this.media(items[index])) return;
     this.index = index;
-    this.previouslyFocused = document.activeElement as HTMLElement;
+    // Deepest focused node across shadow boundaries so focus returns to the
+    // real control (e.g. inside a custom element) instead of its host.
+    this.previouslyFocused = deepActiveElement(document);
     this.dispatchChange("open");
     this.updateComplete.then(() => {
       const dialog = this.renderRoot.querySelector("dialog");
@@ -340,7 +442,11 @@ export class StrataGallery extends StrataElement {
     this.stopAutoplay();
     this.index = -1;
     this.swipeStart = null;
-    this.updateComplete.then(() => this.previouslyFocused?.focus());
+    const restore = this.previouslyFocused;
+    this.previouslyFocused = null;
+    this.updateComplete.then(() => {
+      if (restore?.isConnected) restore.focus();
+    });
   };
 
   private stopAutoplay() {

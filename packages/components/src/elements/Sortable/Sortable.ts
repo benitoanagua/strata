@@ -1,5 +1,5 @@
 import { css, html } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 
 type SortablePointer = {
@@ -71,6 +71,17 @@ export class StrataSortable extends StrataElement {
           }
         }
       }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
     `,
   ];
 
@@ -91,6 +102,8 @@ export class StrataSortable extends StrataElement {
 
   private pointer: SortablePointer | null = null;
   private cleanupTimer: number | undefined;
+  /** Screen-reader announcement of the last committed position change. */
+  @state() private announcement = "";
 
   private items(): HTMLElement[] {
     return (
@@ -277,8 +290,17 @@ export class StrataSortable extends StrataElement {
       passive: false,
     });
     this.ownerDocument.addEventListener("pointerup", this.onPointerUp);
-    this.ownerDocument.addEventListener("pointercancel", this.onPointerUp);
+    this.ownerDocument.addEventListener("pointercancel", this.onPointerCancel);
   };
+
+  private releasePointerListeners() {
+    this.ownerDocument.removeEventListener("pointermove", this.onPointerMove);
+    this.ownerDocument.removeEventListener("pointerup", this.onPointerUp);
+    this.ownerDocument.removeEventListener(
+      "pointercancel",
+      this.onPointerCancel,
+    );
+  }
 
   private onPointerMove = (event: PointerEvent) => {
     const drag = this.pointer;
@@ -403,9 +425,7 @@ export class StrataSortable extends StrataElement {
   private onPointerUp = (event: PointerEvent) => {
     const drag = this.pointer;
     if (!drag || event.pointerId !== drag.pointerId) return;
-    this.ownerDocument.removeEventListener("pointermove", this.onPointerMove);
-    this.ownerDocument.removeEventListener("pointerup", this.onPointerUp);
-    this.ownerDocument.removeEventListener("pointercancel", this.onPointerUp);
+    this.releasePointerListeners();
     this.items().forEach((item) => item.removeAttribute("data-sortable-over"));
     const destination =
       drag.placeholder?.closest("strata-sortable") ??
@@ -474,20 +494,77 @@ export class StrataSortable extends StrataElement {
       },
       Math.max(0, destination.duration),
     );
+    destination.announcePosition(drag.item);
   };
+
+  /**
+   * `pointercancel` aborts the gesture (OS gesture, touch scroll takeover,
+   * pen lift): no reorder is committed, no sort events fire, and the item
+   * stays at its origin — the placeholder only ever marked a drop target,
+   * the item itself never moved in the DOM.
+   */
+  private onPointerCancel = (event: PointerEvent) => {
+    const drag = this.pointer;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    this.releasePointerListeners();
+    this.items().forEach((item) => item.removeAttribute("data-sortable-over"));
+    drag.item.removeAttribute("data-sortable-dragging");
+    if (this.dragClass)
+      drag.item.classList.remove(
+        ...this.dragClass.split(/\s+/).filter(Boolean),
+      );
+    drag.item.style.display = drag.originalDisplay;
+    this.removeAttribute("data-sortable-active");
+    this.removeAttribute("data-sortable-pending");
+    this.pointer = null;
+    if (drag.source.handleVisibility === "press")
+      drag.source.setHandleVisibility(drag.item, false);
+    drag.placeholder?.remove();
+    drag.ghost?.remove();
+    drag.source.dispatchSortableEvent("strata-sort-stop", {
+      item: drag.item,
+      from: drag.source,
+      to: drag.source,
+    });
+  };
+
+  /** Polite live-region announcement of a committed position change. */
+  private announcePosition(item: HTMLElement) {
+    const items = this.items();
+    const position = items.indexOf(item) + 1;
+    if (position < 1) return;
+    this.announcement = this.t("control.sortableMoved", {
+      position,
+      total: items.length,
+    });
+  }
+
+  private static readonly INTERNAL_CONTROL_SELECTOR =
+    'button, input, select, textarea, a[href], [contenteditable="true"]';
 
   private onKeyDown = (event: KeyboardEvent) => {
     if (this.disabled || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
     const item = this.itemFromEvent(event);
     if (!item) return;
+    const eventTarget = event.target;
+    if (
+      eventTarget instanceof HTMLElement &&
+      eventTarget !== item &&
+      (eventTarget.closest(StrataSortable.INTERNAL_CONTROL_SELECTOR) ||
+        (this.handle && eventTarget.closest(this.handle)))
+    ) {
+      // Internal controls (buttons, links, inputs, drag handles) keep their
+      // own arrow-key behavior; only the item itself reorders.
+      return;
+    }
     const siblings = this.items();
     const index = siblings.indexOf(item);
-    const target = siblings[index + (event.key === "ArrowUp" ? -1 : 1)];
-    if (!target) return;
+    const neighbor = siblings[index + (event.key === "ArrowUp" ? -1 : 1)];
+    if (!neighbor) return;
     event.preventDefault();
     item.parentElement?.insertBefore(
-      event.key === "ArrowUp" ? item : target,
-      event.key === "ArrowUp" ? target : item,
+      event.key === "ArrowUp" ? item : neighbor,
+      event.key === "ArrowUp" ? neighbor : item,
     );
     item.focus();
     item.removeAttribute("data-sortable-animate");
@@ -500,6 +577,7 @@ export class StrataSortable extends StrataElement {
       order: this.items(),
       input: "keyboard",
     });
+    this.announcePosition(item);
   };
 
   private dispatchSortableEvent(name: string, detail: Record<string, unknown>) {
@@ -527,7 +605,10 @@ export class StrataSortable extends StrataElement {
     super.disconnectedCallback();
     this.ownerDocument.removeEventListener("pointermove", this.onPointerMove);
     this.ownerDocument.removeEventListener("pointerup", this.onPointerUp);
-    this.ownerDocument.removeEventListener("pointercancel", this.onPointerUp);
+    this.ownerDocument.removeEventListener(
+      "pointercancel",
+      this.onPointerCancel,
+    );
     this.removeAttribute("data-sortable-active");
     this.removeAttribute("data-sortable-pending");
     if (this.pointer) {
@@ -555,17 +636,23 @@ export class StrataSortable extends StrataElement {
 
   render() {
     return html`<div
-      class="list"
-      role="list"
-      aria-label=${this.label || this.t("control.reorderItems")}
-      @pointerdown=${this.onPointerDown}
-      @pointerover=${this.onPointerOver}
-      @pointerout=${this.onPointerOut}
-      @focusin=${this.onFocusIn}
-      @focusout=${this.onFocusOut}
-      @keydown=${this.onKeyDown}
-    >
-      <slot @slotchange=${this.onSlotChange}></slot>
-    </div>`;
+        class="list"
+        role="list"
+        aria-label=${this.label || this.t("control.reorderItems")}
+        @pointerdown=${this.onPointerDown}
+        @pointerover=${this.onPointerOver}
+        @pointerout=${this.onPointerOut}
+        @focusin=${this.onFocusIn}
+        @focusout=${this.onFocusOut}
+        @keydown=${this.onKeyDown}
+      >
+        <slot @slotchange=${this.onSlotChange}></slot>
+      </div>
+      <!-- Polite live region announcing committed position changes. It lives as
+       a sibling of the list (not inside it) so the list only ever exposes
+       listitem children and passes aria-required-children. -->
+      <div class="sr-only" role="status" aria-live="polite">
+        ${this.announcement}
+      </div>`;
   }
 }

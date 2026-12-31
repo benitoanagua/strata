@@ -365,3 +365,71 @@ describe("strata-gallery", () => {
     el.remove();
   });
 });
+
+describe("strata-gallery keyboard and restoration", () => {
+  it("makes slotted items keyboard-focusable with button semantics", async () => {
+    const el = await mount("strata-gallery", {}, galleryFigures());
+    const figures = el.querySelectorAll("figure");
+    for (const figure of figures) {
+      expect(figure.getAttribute("tabindex")).toBe("0");
+      expect(figure.getAttribute("role")).toBe("button");
+    }
+    el.remove();
+  });
+
+  it("opens the lightbox on Enter targeted at an item", async () => {
+    const el = await mount("strata-gallery", {}, galleryFigures());
+    const figure = el.querySelector("figure")!;
+    figure.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await el.updateComplete;
+    await new Promise((r) => setTimeout(r, 0));
+    const dialog = el.shadowRoot?.querySelector("dialog");
+    expect(dialog?.hasAttribute("open")).toBe(true);
+    el.remove();
+  });
+
+  it("does not open the lightbox for Enter on an interactive descendant", async () => {
+    const el = await mount(
+      "strata-gallery",
+      {},
+      '<figure><a href="https://example.com"><img alt="Linked" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900"></a><figcaption>Linked</figcaption></figure>',
+    );
+    const link = el.querySelector("a")!;
+    const event = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true,
+      cancelable: true,
+    });
+    link.dispatchEvent(event);
+    await el.updateComplete;
+    const dialog = el.shadowRoot?.querySelector("dialog");
+    expect(dialog?.hasAttribute("open")).not.toBe(true);
+    el.remove();
+  });
+
+  it("restores item attributes and inline styles on disconnect", async () => {
+    const el = await mount(
+      "strata-gallery",
+      { layout: "masonry" },
+      '<figure data-caption="Custom" style="color: red"><img alt="Styled" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900" style="opacity: 0.5"><figcaption>Custom</figcaption></figure>',
+    );
+    const figure = el.querySelector("figure") as HTMLElement;
+    const img = el.querySelector("img") as HTMLElement;
+    // Gallery applied its semantics and styles while connected.
+    expect(figure.getAttribute("tabindex")).toBe("0");
+    expect(img.style.objectFit).toBe("cover");
+
+    el.remove();
+    expect(figure.getAttribute("tabindex")).toBeNull();
+    expect(figure.getAttribute("role")).toBeNull();
+    expect(figure.style.color).toBe("red");
+    expect(img.style.opacity).toBe("0.5");
+    expect(img.style.objectFit).toBe("");
+  });
+});

@@ -46,6 +46,18 @@ describe("strata-dirty-guard", () => {
     expect(form.getAttribute("data-dirty")).toBeNull();
   });
 
+  it("keeps dirty when the reset is canceled", async () => {
+    const form = mountGuarded();
+    const input = form.querySelector("input")!;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(form.getAttribute("data-dirty")).toBe("1");
+    const resetEvent = new Event("reset", { bubbles: true, cancelable: true });
+    resetEvent.preventDefault();
+    form.dispatchEvent(resetEvent);
+    await Promise.resolve();
+    expect(form.getAttribute("data-dirty")).toBe("1");
+  });
+
   it("reacts to strata-change from STRATA controls", () => {
     const form = mountGuarded();
     form.dispatchEvent(

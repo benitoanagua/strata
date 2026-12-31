@@ -4,6 +4,8 @@ import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { focusRingStyles } from "../../utils/interaction-styles.js";
 import { createUniqueId } from "../../utils/formAssociated.js";
 import {
+  composedContains,
+  deepActiveElement,
   isTopOverlay,
   pushOverlay,
   removeOverlay,
@@ -107,6 +109,11 @@ export class StrataPopover extends StrataElement {
 
   private readonly panelId = createUniqueId("strata-popover-panel");
   private wasOpen = false;
+  /** Prior ARIA values on a slotted trigger, restored on disconnect. */
+  private mirroredTrigger: {
+    element: HTMLElement;
+    values: Record<string, string | null>;
+  } | null = null;
   private boundReposition = () => this.reposition();
   private repositionFrame: number | undefined;
 
@@ -125,11 +132,53 @@ export class StrataPopover extends StrataElement {
       this.repositionFrame = undefined;
     }
     removeOverlay(this);
+    this.restoreTriggerAria();
     if (this.hoverCloseTimer) clearTimeout(this.hoverCloseTimer);
     super.disconnectedCallback();
   }
 
+  /**
+   * Mirror dialog semantics onto a slotted custom trigger. The default
+   * trigger button already carries them in the template; consumer-provided
+   * triggers cannot be reached by the shadow-root template, so the attributes
+   * are applied to the assigned element and restored on disconnect.
+   */
+  private syncTriggerAria() {
+    const slot = this.renderRoot.querySelector<HTMLSlotElement>(
+      'slot[name="trigger"]',
+    );
+    const assigned = slot?.assignedElements({ flatten: true })[0];
+    const trigger =
+      assigned instanceof HTMLElement ? assigned : (this.triggerEl ?? null);
+    if (!trigger || trigger === this.triggerEl) {
+      this.restoreTriggerAria();
+      return;
+    }
+    if (this.mirroredTrigger?.element !== trigger) {
+      this.restoreTriggerAria();
+      const values: Record<string, string | null> = {};
+      for (const name of ["aria-haspopup", "aria-expanded", "aria-controls"]) {
+        values[name] = trigger.getAttribute(name);
+      }
+      this.mirroredTrigger = { element: trigger, values };
+    }
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-expanded", String(this.open));
+    trigger.setAttribute("aria-controls", this.panelId);
+  }
+
+  private restoreTriggerAria() {
+    const mirrored = this.mirroredTrigger;
+    if (!mirrored) return;
+    this.mirroredTrigger = null;
+    for (const [name, value] of Object.entries(mirrored.values)) {
+      if (value === null) mirrored.element.removeAttribute(name);
+      else mirrored.element.setAttribute(name, value);
+    }
+  }
+
   protected updated(changed: Map<string, unknown>) {
+    this.syncTriggerAria();
     if (changed.has("open")) {
       if (this.open) {
         // Register on the shared overlay stack while open so Escape only
@@ -226,9 +275,9 @@ export class StrataPopover extends StrataElement {
   };
 
   private isFocusWithin(): boolean {
-    const active = this.ownerDocument.activeElement;
-    if (active && this.contains(active)) return true;
-    return (this.renderRoot as ShadowRoot).activeElement != null;
+    // Deepest focused node across shadow boundaries, compared on the
+    // composed tree so focus inside slotted custom-element internals counts.
+    return composedContains(this, deepActiveElement(this.ownerDocument));
   }
 
   private openOnHover = () => {
