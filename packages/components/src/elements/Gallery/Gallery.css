@@ -1,0 +1,386 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* ── Grid container ──────────────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--_cols, 3), minmax(0, 1fr));
+  gap: var(--strata-space-4);
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+  container-name: gallery;
+}
+
+/* ── Base figure (grid cell) ─────────────────────────────────────── */
+::slotted(figure) {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--strata-radius-medium);
+  display: flex;
+  flex-direction: column;
+  gap: var(--strata-space-1);
+  overflow-wrap: break-word;
+  /* Editorial caption treatment, inherited by the nested figcaption.
+     ::slotted() must be the last selector, so the font/color are set here
+     and inherited into figcaption, unifying captions across every layout. */
+  color: var(--strata-color-text-secondary);
+  font-family: var(--strata-font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* Base image: all variants use cover + center center, fill their cell */
+::slotted(figure) > img,
+::slotted(figure) > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  flex: 0 0 auto;
+  object-fit: cover;
+  object-position: center center;
+  cursor: zoom-in;
+}
+
+/* Optional per-image focal override via data-object-position attribute
+   (applied through JavaScript in syncMediaStyles). */
+
+/* ── Uniform: every cell shares one aspect ratio ─────────────────── */
+.grid--uniform {
+  --_aspect-ratio: 4 / 3;
+}
+.grid--uniform ::slotted(figure) {
+  display: flex;
+  flex-direction: column;
+  /* No aspect-ratio constraint on the figure; height grows with caption. */
+}
+.grid--uniform ::slotted(figure) > img,
+.grid--uniform ::slotted(figure) > video {
+  position: static;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--_aspect-ratio);
+  flex: 0 0 auto;
+}
+/* Caption uses the shared editorial treatment above. */
+
+/* ── Masonry: Pinterest-style columns, independent heights ───────── */
+.grid--masonry {
+  grid-auto-rows: 1px;
+}
+.grid--masonry ::slotted(figure) {
+  display: block;
+  width: 100%;
+  flex: none;
+}
+
+/* ── Mosaic: featured image + secondary images, dense packing ──────
+   Columns adapt to the container width (auto-fit) and never shrink below
+   240px, so secondary images always have sufficient width. One featured
+   image (data-size="large") spans two columns for visual weight. Row
+   spans are measured from each photo's aspect ratio (+ caption) so images
+   are never compressed and captions sit permanently below each image.
+   When the container is too narrow, a container query steps the featured
+   image back to a single column (coherent reorganization). */
+.grid--mosaic {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-auto-rows: 1px;
+  grid-auto-flow: dense;
+  gap: var(--strata-space-3);
+}
+.grid--mosaic ::slotted(figure) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 120px;
+  flex: none;
+}
+.grid--mosaic ::slotted(figure) > img,
+.grid--mosaic ::slotted(figure) > video {
+  /* height: auto lets each photo keep its intrinsic aspect ratio (no
+     distortion) inside its measured cell; width: 100% fills the column. */
+  height: auto;
+  flex: 0 0 auto;
+}
+.grid--mosaic ::slotted([data-size="small"]) {
+  grid-row-end: span 2;
+}
+.grid--mosaic ::slotted([data-size="medium"]) {
+  grid-row-end: span 3;
+}
+.grid--mosaic ::slotted([data-size="large"]) {
+  grid-column: span 2;
+  grid-row-end: span 4;
+}
+
+/* Narrow container: featured image gives up its second column so the
+   composition reorganizes into a balanced single-column stack. */
+@container gallery (max-width: 560px) {
+  .grid--mosaic ::slotted([data-size="large"]) {
+    grid-column: span 1;
+  }
+}
+
+/* ── Grid: simple uniform grid without forced aspect ratio ───────── */
+.grid--grid ::slotted(figure) {
+  aspect-ratio: var(--_aspect-ratio, 4 / 3);
+}
+
+/* ── Responsive: container-width breakpoints ─────────────────────── */
+@media (max-width: 480px) {
+  .grid,
+  .grid--masonry,
+  .grid--grid {
+    grid-template-columns: repeat(min(var(--_cols, 3), 2), minmax(0, 1fr));
+  }
+}
+
+/* ── Lightbox (dialog) ───────────────────────────────────────────── */
+dialog:not([open]) {
+  display: none;
+}
+dialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  padding: var(--strata-space-4)
+    clamp(var(--strata-space-3), 3vw, var(--strata-space-8));
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--strata-color-surface-page);
+  color: var(--strata-color-text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--strata-space-3);
+}
+dialog::backdrop {
+  background: var(--strata-color-overlay);
+  opacity: 0.88;
+}
+
+/* Lightbox header bar */
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 2.5rem;
+}
+.bar .counter {
+  grid-column: 1;
+  justify-self: start;
+}
+.bar .close {
+  grid-column: 3;
+  justify-self: end;
+}
+
+/* Counter */
+.counter {
+  color: var(--strata-color-text-secondary);
+  font: var(--strata-type-label-small) var(--strata-font-mono);
+  letter-spacing: 0.08em;
+}
+
+/* Lightbox stage */
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  justify-items: center;
+  gap: var(--strata-space-3);
+  touch-action: pan-y;
+}
+.stage > img,
+.stage > video {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 9rem);
+  object-fit: contain;
+  margin: auto;
+  transition:
+    opacity var(--strata-motion-slow) var(--strata-ease-standard),
+    transform var(--strata-motion-slow) var(--strata-ease-standard);
+}
+.stage > img {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+.stage > button {
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  border: 1px solid var(--strata-color-border-subtle);
+  color: var(--strata-color-text-secondary);
+  background: var(--strata-color-surface-page);
+  border-radius: var(--strata-radius-small);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.stage > button:hover {
+  color: var(--strata-color-text-primary);
+  background: var(--strata-color-surface-hover);
+}
+.stage > button:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Lightbox caption */
+.caption {
+  flex: 0 0 auto;
+  margin: 0;
+  text-align: center;
+  color: var(--strata-color-text-secondary);
+  font-family: var(--strata-font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* Lightbox navigation */
+.navigation {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  align-items: center;
+  gap: var(--strata-space-2);
+  flex-wrap: wrap;
+}
+.navigation button {
+  overflow: hidden;
+  border: 1px solid var(--strata-color-border-subtle);
+  color: var(--strata-color-text-secondary);
+  background: var(--strata-color-surface-page);
+  border-radius: var(--strata-radius-small);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.navigation button[aria-current="true"] {
+  border-color: var(--strata-color-border-strong);
+  outline: 1px solid var(--strata-color-focus-ring);
+  outline-offset: 2px;
+}
+.navigation.dots button {
+  width: 0.5rem;
+  height: 0.5rem;
+  min-width: 0.5rem;
+  min-height: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--strata-radius-medium);
+  background: var(--strata-color-border-strong);
+}
+.navigation.dots button[aria-current="true"] {
+  background: var(--strata-color-action-primary);
+  outline: 1px solid var(--strata-color-focus-ring);
+}
+.navigation.thumbnails button {
+  width: 3.25rem;
+  height: 2.25rem;
+  min-width: 3.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+}
+.navigation img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--strata-radius-small);
+}
+
+/* Lightbox animations */
+.stage[data-animation="slide"] > img,
+.stage[data-animation="slide"] > video {
+  animation: strata-gallery-slide 0.24s ease both;
+}
+.stage[data-animation="fade"] > img,
+.stage[data-animation="fade"] > video {
+  animation: strata-gallery-fade 0.24s ease both;
+}
+.stage[data-animation="scale"] > img,
+.stage[data-animation="scale"] > video {
+  animation: strata-gallery-scale 0.24s ease both;
+}
+@keyframes strata-gallery-slide {
+  from {
+    opacity: 0.35;
+    transform: translateX(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes strata-gallery-fade {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes strata-gallery-scale {
+  from {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Generic button reset (lightbox controls) */
+button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  border: 0;
+  border-radius: var(--strata-radius-small);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+button:hover {
+  background: var(--strata-color-surface-hover);
+}
+button:focus-visible {
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+  .stage[data-animation] > img,
+  .stage[data-animation] > video {
+    animation: none;
+  }
+}

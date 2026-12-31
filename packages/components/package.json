@@ -1,6 +1,6 @@
 {
   "name": "@strata-design-system/components",
-  "version": "0.2.0-next.5",
+  "version": "0.3.0-beta.1",
   "type": "module",
   "description": "STRATA Design System Web Components",
   "license": "MIT",
@@ -68,6 +68,26 @@
       "import": "./dist/extras-card.js",
       "default": "./dist/extras-card.js"
     },
+    "./extras/sticky": {
+      "types": "./dist/extras-sticky.d.ts",
+      "import": "./dist/extras-sticky.js",
+      "default": "./dist/extras-sticky.js"
+    },
+    "./extras/ticker": {
+      "types": "./dist/extras-ticker.d.ts",
+      "import": "./dist/extras-ticker.js",
+      "default": "./dist/extras-ticker.js"
+    },
+    "./extras/ranked-list": {
+      "types": "./dist/extras-ranked-list.d.ts",
+      "import": "./dist/extras-ranked-list.js",
+      "default": "./dist/extras-ranked-list.js"
+    },
+    "./extras/gallery": {
+      "types": "./dist/extras-gallery.d.ts",
+      "import": "./dist/extras-gallery.js",
+      "default": "./dist/extras-gallery.js"
+    },
     "./styles.css": "./dist/components.css"
   },
   "files": [
@@ -76,7 +96,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && cem analyze --config custom-elements-manifest.config.mjs --litelement --outdir dist",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "tsc --noEmit"
@@ -88,13 +108,14 @@
     "iconify-icon": "^3.0.2"
   },
   "devDependencies": {
+    "@custom-elements-manifest/analyzer": "0.11.0",
     "@types/node": "^22.0.0",
     "jsdom": "^26.0.0",
+    "lit": "^3.3.3",
     "typescript": "^5.7.0",
     "vite": "^6.0.0",
     "vite-plugin-dts": "^5.0.3",
-    "vitest": "^4.1.12",
-    "lit": "^3.3.3"
+    "vitest": "^4.1.12"
   },
   "publishConfig": {
     "access": "public"
@@ -118,6 +139,7 @@
   "sideEffects": [
     "**/*.css",
     "./src/iconify.ts",
+    "./src/ssr-dom.ts",
     "./dist/*.js"
   ],
   "peerDependencies": {
@@ -125,5 +147,6 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "customElements": "dist/custom-elements.json"
 }

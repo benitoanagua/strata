@@ -123,6 +123,18 @@ export function loadViewerPreferences(
   }
 }
 
+/**
+ * Buckets a measured preview width into the same desktop/tablet/mobile
+ * labels the viewport preference uses. The preference only caps the stage
+ * (`max-width`); the effective size is the smaller of that cap and the real
+ * available width, so narrow windows report the size they actually render.
+ */
+export function effectiveViewport(widthPx: number): ViewerViewportPreference {
+  if (widthPx <= 480) return "mobile";
+  if (widthPx <= 900) return "tablet";
+  return "desktop";
+}
+
 /** Persists viewer preferences under the catalog-owned key. */
 export function saveViewerPreferences(
   prefs: ViewerSettingsValue,

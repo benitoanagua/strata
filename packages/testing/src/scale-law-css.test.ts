@@ -42,6 +42,8 @@ describe("STRATA component geometry follows the Scale Law", () => {
       "Select/Select.ts",
       "DateField/DateField.ts",
       "AppShell/AppShell.ts",
+      // Cite preview card renders through the shared floating layer.
+      "Cite/Cite.ts",
     ];
     const floating = new Set(layers);
     const elements = path.join(root, "packages/components/src/elements");

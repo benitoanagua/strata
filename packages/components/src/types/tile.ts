@@ -1,7 +1,10 @@
-import type { CardHeading, CardAspectRatio } from "./card.js";
+import type { CardHeading } from "./card.js";
 
 export type TileAlign = "start" | "center" | "end";
 export type TilePosition = "top" | "center" | "bottom";
+
+/** Aspect ratio applied to a tile's background or feature media. */
+export type CardAspectRatio = "monitor" | "square" | "video";
 
 export interface TileProps {
   title: string;

@@ -76,11 +76,11 @@ describe("strata-surface", () => {
     el.remove();
   });
 
-  it("uses the theme-independent ink primitive for the ink surface", () => {
-    // --strata-color-black never flips with the theme, so ink stays dark
+  it("uses the theme-independent overlay ink for the ink surface", () => {
+    // --strata-color-overlay never flips with the theme, so ink stays dark
     // in both light and dark contexts.
     expect(surfaceCss).toMatch(
-      /variant="ink"\]\) \.strata-surface \{[\s\S]*?background-color:\s*var\(--strata-color-black\)/,
+      /variant="ink"\]\) \.strata-surface \{[\s\S]*?background-color:\s*var\(--strata-color-overlay\)/,
     );
     expect(surfaceCss).toMatch(
       /:host\(\[variant="ink"\]\)\s*\{[^}]*color:\s*var\(--strata-color-text-primary\)/,

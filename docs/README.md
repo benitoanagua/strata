@@ -24,9 +24,13 @@ Maintained documentation for the current design system. Public component exports
 - [ADR 0002 — Wiki and media profiles](adr/0002-wiki-media-profiles.md)
 - [ADR 0003 — Font provider and self-hosting](adr/0003-preserve-existing-font-provider-until-build-pipeline.md)
 - [ADR 0004 — Remote editing verification limits](adr/0004-remote-github-editing-limitations.md)
+- [ADR 0005 — Diff line/word granularity](adr/0005-diff-line-word.md)
+- [ADR 0006 — Editorial polish iteration 1](adr/0006-editorial-polish-iteration-1.md)
+- [ADR 0007 — Second ink for review](adr/0007-second-ink.md)
 
 ## Engineering
 
+- [Migration guide](MIGRATION.md)
 - [Testing](TESTING.md)
 - [Releasing](RELEASING.md)
 - [Agent guardrails](AGENT-GUARDRAILS.md)

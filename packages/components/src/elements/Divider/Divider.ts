@@ -1,5 +1,6 @@
 import { LitElement, html, css } from "lit";
 import { customElement, property } from "lit/decorators.js";
+
 @customElement("strata-divider")
 export class StrataDivider extends LitElement {
   static styles = css`
@@ -7,18 +8,24 @@ export class StrataDivider extends LitElement {
       display: block;
       width: 100%;
     }
-    .divider {
+    .strata-divider {
+      display: block;
+      width: 100%;
+      margin: 0;
       border: 0;
       border-top: var(--strata-border-small) solid
         var(--strata-color-border-subtle);
+      box-sizing: border-box;
+      color: inherit;
     }
-    :host([variant="double"]) .divider {
-      border-top-width: var(--strata-editorial-divider-double);
+    :host([variant="double"]) .strata-divider {
+      border-top: var(--strata-border-small) solid
+        var(--strata-color-border-subtle);
       border-bottom: var(--strata-border-small) solid
         var(--strata-color-border-subtle);
-      padding-top: var(--strata-editorial-divider-double);
+      height: var(--strata-space-1);
     }
-    :host([variant="dashed"]) .divider {
+    :host([variant="dashed"]) .strata-divider {
       border-top-style: dashed;
     }
   `;

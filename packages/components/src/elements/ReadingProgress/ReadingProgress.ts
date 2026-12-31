@@ -13,7 +13,7 @@ export class StrataReadingProgress extends StrataElement {
       :host([placement="fixed"]) {
         position: fixed;
         inset: 0 0 auto 0;
-        z-index: 50;
+        z-index: var(--strata-z-progress);
       }
       .track {
         height: 4px;

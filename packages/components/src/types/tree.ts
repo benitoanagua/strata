@@ -42,3 +42,11 @@ export interface TreeToggleDetail {
 export type StrataTreeSelectEvent = CustomEvent<TreeSelectDetail>;
 export type StrataTreeSelectionEvent = CustomEvent<TreeSelectionDetail>;
 export type StrataTreeToggleEvent = CustomEvent<TreeToggleDetail>;
+
+declare global {
+  interface HTMLElementEventMap {
+    "strata-select": StrataTreeSelectEvent;
+    "strata-selection-change": StrataTreeSelectionEvent;
+    "strata-toggle": StrataTreeToggleEvent;
+  }
+}

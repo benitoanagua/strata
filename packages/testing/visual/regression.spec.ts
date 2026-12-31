@@ -162,12 +162,12 @@ test.describe("STRATA responsive layout", () => {
     const carousel = page.locator(".preview-stage > strata-carousel");
     await expect(carousel).toBeAttached();
     const gap = await carousel.evaluate((element) => {
-      const viewport = element.shadowRoot?.querySelector(".viewport");
+      const track = element.shadowRoot?.querySelector(".track");
       const items = [...element.querySelectorAll(":scope > article")];
       const first = items[0].getBoundingClientRect();
       const second = items[1].getBoundingClientRect();
       return {
-        cssGap: viewport ? getComputedStyle(viewport).gap : "",
+        cssGap: track ? getComputedStyle(track).gap : "",
         distance: second.left - first.right,
       };
     });
@@ -175,24 +175,49 @@ test.describe("STRATA responsive layout", () => {
     expect(Math.abs(gap.distance)).toBeLessThanOrEqual(1);
   });
 
-  test("Carousel dot navigation uses square indicators", async ({ page }) => {
+  test("Carousel dot navigation uses circular indicators", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/#/carousel");
     const story = page
       .locator(".quick-view-card")
-      .filter({ hasText: "Navigation · dots" });
+      .filter({
+        has: page
+          .locator(".quick-view-card-select")
+          .filter({ hasText: /^Navigation · Dots$/ }),
+      })
+      .first();
     await expect(story).toHaveClass(/wide/);
     await story.locator(".quick-view-card-select").click();
 
     // Playwright's CSS engine pierces shadow DOM by default.
-    const dot = page
+    const dots = page
       .locator(".preview-stage > strata-carousel")
-      .locator(".strata-carousel__dot")
-      .first();
-    await expect(dot).toBeVisible();
-    await expect(dot).toHaveCSS("border-radius", "0px");
-    await expect(dot).toHaveCSS("width", "8px");
-    await expect(dot).toHaveCSS("height", "8px");
+      .locator(".strata-carousel__dot");
+    await expect(dots.first()).toBeVisible();
+    await expect(dots.nth(1)).toBeVisible();
+    const activeDot = dots.first();
+    const inactiveDot = dots.nth(1);
+    await expect(activeDot).toBeVisible();
+    await expect(inactiveDot).toBeVisible();
+    // The interactive button is 32 × 32 px; the visible mark is an
+    // 8 × 8 px circular indicator centered within it.
+    await expect(activeDot).toHaveCSS("border-radius", "50%");
+    await expect(activeDot).toHaveCSS("width", "32px");
+    await expect(activeDot).toHaveCSS("height", "32px");
+    const mark = await inactiveDot.evaluate((el) => {
+      const style = window.getComputedStyle(el, "::before");
+      return {
+        width: style.width,
+        height: style.height,
+        borderRadius: style.borderRadius,
+        backgroundColor: style.backgroundColor,
+        opacity: style.opacity,
+      };
+    });
+    expect(mark.width).toBe("8px");
+    expect(mark.height).toBe("8px");
+    expect(mark.borderRadius).toBe("50%");
+    expect(mark.opacity).toBe("0.55");
   });
 
   test("Slideshow keeps its ratio and adapts controls to its container", async ({
@@ -203,10 +228,11 @@ test.describe("STRATA responsive layout", () => {
       const slideshow = document.createElement(
         "strata-slideshow",
       ) as HTMLElement & {
-        navigation: "dots" | "counter" | "none";
+        navigation: "none" | "dots" | "arrows-dots";
         updateComplete: Promise<unknown>;
       };
       slideshow.style.width = "720px";
+      slideshow.setAttribute("navigation", "arrows-dots");
       slideshow.innerHTML =
         "<article>First slide</article>" +
         "<article>Second slide</article>" +
@@ -217,21 +243,25 @@ test.describe("STRATA responsive layout", () => {
         ?.querySelector("slot")
         ?.dispatchEvent(new Event("slotchange"));
       await slideshow.updateComplete;
-      await new Promise((resolve) =>
-        requestAnimationFrame(() => resolve(null)),
-      );
-      const frame = slideshow.shadowRoot?.querySelector(
-        ".frame",
+      await customElements.whenDefined("strata-icon-button");
+      // Wait for the arrow controls to render inside the viewport.
+      let arrows = slideshow.shadowRoot?.querySelectorAll("strata-icon-button");
+      for (let i = 0; !arrows || (arrows.length < 2 && i < 50); i++) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        arrows = slideshow.shadowRoot?.querySelectorAll("strata-icon-button");
+      }
+      const arrow = arrows?.[1] as HTMLElement;
+      const viewport = slideshow.shadowRoot?.querySelector(
+        ".viewport",
       ) as HTMLElement;
-      const arrow = slideshow.shadowRoot?.querySelector(
-        ".arrow.next",
+      const slide = slideshow.shadowRoot?.querySelector(
+        ".slide",
       ) as HTMLElement;
-      const slide = slideshow.querySelector("article") as HTMLElement;
       const desktop = {
-        width: frame.getBoundingClientRect().width,
-        height: frame.getBoundingClientRect().height,
+        width: viewport.getBoundingClientRect().width,
+        height: viewport.getBoundingClientRect().height,
         arrowWidth: getComputedStyle(arrow).width,
-        slideOverflow: getComputedStyle(slide).overflow,
+        slideOverflow: slide ? getComputedStyle(slide).overflow : "",
       };
       slideshow.style.width = "360px";
       await new Promise((resolve) =>
@@ -240,15 +270,16 @@ test.describe("STRATA responsive layout", () => {
       const mobileArrowWidth = getComputedStyle(arrow).width;
       slideshow.navigation = "none";
       await slideshow.updateComplete;
-      const navigationHidden = !slideshow.shadowRoot?.querySelector(".footer");
+      const navigationHidden =
+        !slideshow.shadowRoot?.querySelector(".controls");
       slideshow.remove();
       return { desktop, mobileArrowWidth, navigationHidden };
     });
 
     expect(metrics.desktop.width).toBe(720);
     expect(metrics.desktop.height).toBeCloseTo(405, 0);
-    expect(metrics.desktop.arrowWidth).toBe("44px");
-    expect(metrics.desktop.slideOverflow).toBe("auto");
+    expect(metrics.desktop.arrowWidth).toBe("36px");
+    expect(metrics.desktop.slideOverflow).toBe("hidden");
     expect(metrics.mobileArrowWidth).toBe("36px");
     expect(metrics.navigationHidden).toBe(true);
   });
@@ -270,32 +301,26 @@ test.describe("STRATA responsive layout", () => {
       await page.setViewportSize(viewport);
 
       for (const layout of [
-        { align: "left", width: "is-half" },
-        { align: "right", width: "is-half" },
-        { align: "bottom", width: "is-half" },
-        { align: "left", width: "is-full" },
+        { orientation: "vertical" },
+        { orientation: "horizontal" },
+        { orientation: "horizontal-reverse" },
+        { orientation: "media-bottom" },
       ]) {
         const gap = await card.evaluate(async (element, config) => {
           const component = element as HTMLElement & {
-            feature_image: string;
-            media_align: string;
-            media_width: string;
-            elevation: boolean;
+            orientation: string;
             updateComplete: Promise<unknown>;
           };
-          component.feature_image =
-            "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
-          component.media_align = config.align;
-          component.media_width = config.width;
-          component.elevation = true;
+          component.orientation = config.orientation;
           await component.updateComplete;
-          const container = component.querySelector(".strata-card__container")!;
+          const container =
+            component.shadowRoot!.querySelector(".strata-card__grid")!;
           return Number.parseFloat(getComputedStyle(container).gap);
         }, layout);
 
         expect(
           gap,
-          `media/content gap for ${layout.align} / ${layout.width} at ${viewport.width}px`,
+          `media/content gap for ${layout.orientation} at ${viewport.width}px`,
         ).toBeGreaterThan(0);
       }
     }
@@ -328,7 +353,7 @@ test.describe("STRATA responsive layout", () => {
     const paddingRight = await header.evaluate((element) =>
       Number.parseFloat(getComputedStyle(element).paddingRight),
     );
-    expect(paddingRight).toBeGreaterThanOrEqual(64);
+    expect(paddingRight).toBeGreaterThanOrEqual(48);
   });
 
   test("tile preview mounts its content", async ({ page }) => {

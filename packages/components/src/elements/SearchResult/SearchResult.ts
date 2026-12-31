@@ -12,9 +12,10 @@ export class StrataSearchResult extends StrataElement {
     css`
       article {
         display: grid;
-        gap: 6px;
-        padding: 14px 0;
-        border-bottom: 1px solid var(--strata-color-border-subtle);
+        gap: var(--strata-space-2);
+        padding: var(--strata-space-3) 0;
+        border-bottom: var(--strata-border-small) solid
+          var(--strata-color-border-subtle);
       }
       h3,
       p {

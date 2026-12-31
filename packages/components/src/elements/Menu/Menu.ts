@@ -11,9 +11,9 @@ export class StrataMenu extends StrataElement {
       .strata-menu {
         display: grid;
         align-content: start;
-        gap: 2px;
+        gap: var(--strata-space-1);
         min-width: 180px;
-        padding: 6px;
+        padding: var(--strata-space-2);
         border: 1px solid var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-medium);
         background: var(--strata-color-surface-raised);

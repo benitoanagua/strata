@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import "../src/elements/index.ts";
+import "../src/extras/sticky.js";
 
 const stickyCss = fs.readFileSync(
   path.resolve(

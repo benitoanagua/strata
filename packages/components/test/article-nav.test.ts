@@ -156,6 +156,60 @@ describe("<strata-toc>", () => {
     });
     expect(toc.shadowRoot!.querySelectorAll("a")).toHaveLength(2);
   });
+
+  it("does not duplicate numbers the consumer already provided", async () => {
+    const toc = await mount("strata-toc", {
+      numbered: "",
+      items: JSON.stringify([
+        { label: "1. Introducción", level: 2 },
+        { label: "2.1. Detalle", level: 3 },
+      ]),
+    });
+    expect(toc.shadowRoot!.querySelectorAll(".num")).toHaveLength(0);
+    expect(toc.shadowRoot!.textContent).toContain("1. Introducción");
+  });
+
+  it("exposes aria-controls linking each toggle to its sublist", async () => {
+    document.body.insertAdjacentHTML("beforeend", ARTICLE);
+    const toc = await mount("strata-toc", { target: "#art", collapsible: "" });
+    const btn =
+      toc.shadowRoot!.querySelector<HTMLButtonElement>("button.toggle")!;
+    const sub = toc.shadowRoot!.getElementById(
+      btn.getAttribute("aria-controls")!,
+    );
+    expect(sub?.tagName).toBe("OL");
+    expect(sub?.hasAttribute("hidden")).toBe(true);
+  });
+
+  it("rail ticks indent by tree depth", async () => {
+    document.body.insertAdjacentHTML("beforeend", ARTICLE);
+    const toc = await mount("strata-toc", { target: "#art", variant: "rail" });
+    const depths = [...toc.shadowRoot!.querySelectorAll(".rail a")].map((a) =>
+      (a as HTMLElement).style.getPropertyValue("--_d"),
+    );
+    expect(depths).toEqual(["0", "0", "1", "1", "0", "0"]);
+  });
+
+  it("reports reading progress through a real progressbar", async () => {
+    document.body.insertAdjacentHTML("beforeend", ARTICLE);
+    const art = document.getElementById("art")!;
+    art.getBoundingClientRect = () =>
+      ({
+        top: window.innerHeight * 0.5,
+        height: window.innerHeight,
+      }) as DOMRect;
+    const toc = await mount("strata-toc", {
+      target: "#art",
+      progress: "",
+    });
+    const bar = toc.shadowRoot!.querySelector(
+      '[role="progressbar"]',
+    ) as HTMLElement;
+    expect(bar).toBeTruthy();
+    // p = (0.9vh − 0.5vh) / vh = 0.4 → 40%
+    expect(bar.getAttribute("aria-valuenow")).toBe("40");
+    expect((bar.querySelector("i") as HTMLElement).style.width).toBe("40%");
+  });
 });
 
 describe("<strata-reading-time>", () => {
@@ -235,6 +289,145 @@ describe("citations and references", () => {
     expect(links).toHaveLength(1);
     expect(links[0].getAttribute("href")).toBe("https://e.org");
   });
+
+  it("renders structured bibliographic lines when entries carry metadata", async () => {
+    const refs = await mount("strata-references", {
+      items: JSON.stringify([
+        {
+          id: "x",
+          author: "García, M.",
+          year: "2024",
+          title: "Manual de cartografía andina",
+          venue: "Instituto Andino, pp. 24–26.",
+        },
+      ]),
+    });
+    const src = refs.shadowRoot!.querySelector(".src")!;
+    expect(src.querySelector("em")!.textContent).toBe(
+      "Manual de cartografía andina",
+    );
+    expect(src.textContent).toContain("García, M. (2024).");
+    expect(src.querySelector(".ve")!.textContent).toBe(
+      "Instituto Andino, pp. 24–26.",
+    );
+    // textFor still resolves the composed plain citation.
+    expect(refs.textFor("x")).toContain("Manual de cartografía andina");
+  });
+
+  it("groups several references under one marker, one link each", async () => {
+    document.body.innerHTML = `
+      <p>Conclusión<strata-cite refs="b|a|b"></strata-cite></p>
+      <strata-references><li id="a">A</li><li id="b">B</li></strata-references>`;
+    const cite = document.querySelector("strata-cite") as El;
+    const refs = document.querySelector("strata-references") as El;
+    await tick();
+    await tick();
+    await Promise.all([cite.updateComplete, refs.updateComplete]);
+    const links = [...cite.shadowRoot!.querySelectorAll("a")];
+    // Duplicates collapse; every id keeps its own link in first-appearance order.
+    expect(links.map((a) => a.textContent)).toEqual(["1", "2"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["#b", "#a"]);
+    const rows = [
+      ...refs.shadowRoot!.querySelectorAll<HTMLElement>("li[data-ref]"),
+    ];
+    expect(rows.map((r) => r.dataset.ref)).toEqual(["b", "a"]);
+    // The grouped marker back-links from both entries.
+    expect(
+      refs.shadowRoot!.querySelectorAll("li[data-ref='b'] .back a"),
+    ).toHaveLength(1);
+    expect(
+      refs.shadowRoot!.querySelectorAll("li[data-ref='a'] .back a"),
+    ).toHaveLength(1);
+  });
+
+  it("renders superscript and author-date formats", async () => {
+    const refs = await mount("strata-references", {
+      items: JSON.stringify([
+        {
+          id: "r1",
+          label: "García, M. (2024). Manual.",
+          author: "García, M.",
+          year: "2024",
+        },
+      ]),
+    });
+    const sup = await mount("strata-cite", {
+      ref: "r1",
+      format: "superscript",
+    });
+    await tick();
+    await sup.updateComplete;
+    expect(sup.shadowRoot!.querySelector("sup")).not.toBeNull();
+    expect(sup.shadowRoot!.querySelector("a")!.textContent).toBe("1");
+    const ad = await mount("strata-cite", {
+      ref: "r1",
+      format: "author-date",
+    });
+    await tick();
+    await ad.updateComplete;
+    expect(ad.shadowRoot!.textContent).toContain("(García, M., 2024)");
+    void refs;
+  });
+
+  it("falls back to numeric when author-date data is missing", async () => {
+    const cite = await mount("strata-cite", {
+      ref: "ghost",
+      format: "author-date",
+    });
+    await tick();
+    await cite.updateComplete;
+    expect(cite.shadowRoot!.querySelector("a")!.textContent).toBe("[1]");
+  });
+
+  it("appends the locator inside the marker", async () => {
+    const cite = await mount("strata-cite", {
+      ref: "r1",
+      locator: "p. 24",
+    });
+    await tick();
+    await cite.updateComplete;
+    expect(cite.shadowRoot!.querySelector("a")!.textContent).toBe("[1, p. 24]");
+    expect(
+      cite.shadowRoot!.querySelector("a")!.getAttribute("aria-label"),
+    ).toContain("p. 24");
+  });
+
+  it("shows a preview card on focus and dismisses it on Escape", async () => {
+    await mount("strata-references", {
+      items: JSON.stringify([
+        {
+          id: "r1",
+          label: "García, M. (2024). Manual de cartografía andina.",
+          author: "García, M.",
+          year: "2024",
+          title: "Manual de cartografía andina",
+          kind: "Libro",
+        },
+      ]),
+    });
+    const cite = await mount("strata-cite", { ref: "r1", preview: "" });
+    await tick();
+    await cite.updateComplete;
+    const link = cite.shadowRoot!.querySelector("a")!;
+    link.dispatchEvent(new Event("focus"));
+    await cite.updateComplete;
+    await tick();
+    const card = document.querySelector<HTMLElement>(
+      "[data-strata-floating] .strata-cite-preview",
+    );
+    expect(card).not.toBeNull();
+    expect(card!.textContent).toContain("Manual de cartografía andina");
+    expect(card!.textContent).toContain("García, M.");
+    expect(card!.querySelector("a.go")).not.toBeNull();
+    link.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    await cite.updateComplete;
+    await tick();
+    expect(
+      document.querySelector("[data-strata-floating] .strata-cite-preview"),
+    ).toBeNull();
+  });
 });
 
 describe("back to top, anchors, hatnote, article nav", () => {
@@ -255,16 +448,15 @@ describe("back to top, anchors, hatnote, article nav", () => {
     expect(inline.shadowRoot!.querySelector("button")!.hidden).toBe(false);
   });
 
-  it("heading anchors add one permalink per heading, idempotently, and clean up", async () => {
-    document.body.insertAdjacentHTML("beforeend", ARTICLE);
-    const ha = await mount("strata-heading-anchors", {
-      target: "#art",
-      levels: "2-3",
-    });
+  it("strata-prose adds one permalink per heading, idempotently", async () => {
+    const prose = await mount("strata-prose", { levels: "2-3" }, ARTICLE);
+    await prose.updateComplete;
+    await tick();
     expect(document.querySelectorAll("a.strata-anchor")).toHaveLength(6);
-    (ha as any).apply();
+    // Idempotent: re-applying doesn't duplicate.
+    (prose as any).apply();
     expect(document.querySelectorAll("a.strata-anchor")).toHaveLength(6);
-    ha.remove();
+    prose.remove();
     expect(document.querySelectorAll("a.strata-anchor")).toHaveLength(0);
   });
 

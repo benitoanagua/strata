@@ -1,4 +1,4 @@
-# ADR-0001: Segunda tinta para revisión de contenido
+# ADR 0007: Segunda tinta para revisión de contenido
 
 - Estado: Aceptado
 - Fecha: 2026-12-10

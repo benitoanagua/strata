@@ -30,12 +30,12 @@ export class StrataIndexList extends StrataElement {
       .groups {
         display: grid;
         grid-template-columns: repeat(var(--_cols, 1), minmax(0, 1fr));
-        gap: 24px 32px;
+        gap: var(--strata-space-6) var(--strata-space-8);
       }
       ul {
-        margin-top: 8px;
+        margin-top: var(--strata-space-2);
         display: grid;
-        gap: 4px;
+        gap: var(--strata-space-1);
       }
       a {
         color: var(--strata-color-text-primary);

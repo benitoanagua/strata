@@ -28,7 +28,7 @@ dotnet add package StrataDesignSystem.Web
           href="~/_content/StrataDesignSystem.Web/strata.css"
           asp-append-version="true" />
     <script type="module"
-            src="~/_content/StrataDesignSystem.Web/strata.js"
+            src="~/_content/StrataDesignSystem.Web/strata-wiki.js"
             asp-append-version="true"></script>
   </head>
   <body>
@@ -43,7 +43,6 @@ dotnet add package StrataDesignSystem.Web
 default-src 'self';
 script-src 'self';
 style-src 'self' https://fonts.googleapis.com;
-style-src-attr 'unsafe-inline';
 font-src 'self' https://fonts.gstatic.com;
 img-src 'self' data:;
 ```
@@ -63,3 +62,7 @@ dotnet add package StrataDesignSystem.Web
 ```
 
 The assets are served directly from the package; no manual file copying is needed.
+
+## Wiki profile
+
+The Wiki bundle includes the `wiki` component profile, including `strata-theme-toggle`, while excluding media and optional extra components. Hosts that need the full component catalogue can continue to load `strata.js`. Never load both bundles on the same page.

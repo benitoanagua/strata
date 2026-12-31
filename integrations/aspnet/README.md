@@ -18,7 +18,7 @@ Output directory: `integrations/aspnet/dist/strata-web/` (gitignored; generated 
 | `strata-wiki.js`   | Slim bundle for wiki hosts: same self-contained contract, but only the `wiki` profile components (see below)                           |
 | `manifest.json`    | Schema metadata (`strataVersion`, `gitSha`, `generatedAt`, SHA-256 hashes & byte sizes of the assets, `elements`, `profiles`, `fonts`) |
 
-`manifest.json` also carries a `profiles` map (`wiki`, `media`) with the element list each profile registers. `strata-wiki.js` registers exactly the `wiki` profile elements; `strata.js` registers everything (backward compatible). Choose `strata-wiki.js` for content/wiki hosts that do not need gallery/carousel/media components — it parses ~6× less JavaScript (112 kB vs 659 kB at `0.2.0-next.5`).
+`manifest.json` also carries a `profiles` map (`wiki`, `media`, `extra`) with the element list each profile registers. `strata-wiki.js` registers exactly the `wiki` profile elements; `strata.js` registers everything (backward compatible). The `wiki` profile includes `strata-theme-toggle` because theme selection is a core host capability. Choose `strata-wiki.js` for content/wiki hosts that do not need gallery/carousel/media components. The wiki profile is broad by design (ADR-0002: knowledge, navigation, forms, review, provenance, prose, history and audit), so the saving today is the media/extra surface only — measured at `0.2.0-next.5`+fixes: ~157 kB vs ~135 kB gzip (`strata.js` vs `strata-wiki.js`, self-contained with Lit). The build enforces gzip budgets (`strata.js` ≤ 170 kB, `strata-wiki.js` ≤ 145 kB) and fails when a bundle grows past its cap.
 
 Asset hashes (`strata.css`, `strata-fonts.css`, `strata.js`) are deterministic across builds for identical inputs; only `manifest.json`'s `generatedAt` timestamp varies.
 
@@ -61,7 +61,7 @@ Then use `~/lib/strata/strata-fonts.css` etc. in `_Layout.cshtml`.
 
 ### Load order (`_Layout.cshtml`)
 
-Load `strata-fonts.css` and `strata.css` in `<head>`, and load `strata.js` as a module.
+Load `strata-fonts.css` and `strata.css` in `<head>`, and load `strata-wiki.js` as a module for Wiki hosts. Use `strata.js` only when the host needs media or extra components.
 
 **NuGet path** (`/_content/StrataDesignSystem.Web/`):
 
@@ -83,7 +83,7 @@ Load `strata-fonts.css` and `strata.css` in `<head>`, and load `strata.js` as a 
     />
     <script
       type="module"
-      src="~/_content/StrataDesignSystem.Web/strata.js"
+      src="~/_content/StrataDesignSystem.Web/strata-wiki.js"
       asp-append-version="true"
     ></script>
   </head>
@@ -97,7 +97,7 @@ Load `strata-fonts.css` and `strata.css` in `<head>`, and load `strata.js` as a 
 
 ## Content Security Policy (CSP)
 
-`strata.js` contains no `eval`, no `new Function`, and no bare module specifiers; Lit and `iconify-icon` use `adoptedStyleSheets` in Shadow DOM. Recommended CSP headers:
+Both `strata.js` and `strata-wiki.js` contain no `eval`, no `new Function`, and no bare module specifiers; Lit and `iconify-icon` use `adoptedStyleSheets` in Shadow DOM. Recommended CSP headers:
 
 ```text
 default-src 'self';
@@ -132,10 +132,10 @@ Because strict CSP forbids inline `<script>` tags in `<head>`, do **not** embed 
 
    `setStrataTheme` and `<strata-theme-toggle>` automatically write the `strata-theme` cookie alongside `localStorage` on every theme change, so the value is always present on the next server request with no extra code required.
 
-2. **Client-side toggle & persistence:** `strata.js` exports `setStrataTheme(theme, root?)` and `getStrataTheme(root?)`. `<strata-theme-toggle>` reads from (in priority order) `data-theme` attribute, the `strata-theme` cookie, `localStorage`, and `prefers-color-scheme` — and writes all three on change.
+2. **Client-side toggle & persistence:** Both bundles export `setStrataTheme(theme, root?)` and `getStrataTheme(root?)`. `<strata-theme-toggle>` reads from (in priority order) `data-theme` attribute, the `strata-theme` cookie, `localStorage`, and `prefers-color-scheme` — and writes all three on change.
 
 ```js
-import { setStrataTheme, getStrataTheme } from "/lib/strata/strata.js";
+import { setStrataTheme, getStrataTheme } from "/lib/strata/strata-wiki.js";
 
 setStrataTheme("dark"); // sets data-theme, cookie, localStorage, dispatches theme-change
 ```
@@ -147,7 +147,7 @@ All Carbon icons referenced internally by STRATA components (`packages/component
 STRATA policy permits **only** `carbon:*` icons (`@iconify-json/carbon`). To register additional `carbon:*` icons used dynamically by your Razor views (e.g., `<strata-button icon="carbon:save">`) without hitting the public Iconify API under CSP, import `addIcon` or `addCollection` from `strata.js` in your static app module:
 
 ```js
-import { addIcon, addCollection } from "/lib/strata/strata.js";
+import { addIcon, addCollection } from "/lib/strata/strata-wiki.js";
 
 addIcon("carbon:save", {
   body: '<path fill="currentColor" d="..."/>',

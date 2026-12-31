@@ -1,25 +1,34 @@
-# ADR 0002 — Explicit wiki and media component profiles
+# ADR 0002 — Explicit wiki, media and extra component profiles
 
 - Status: accepted
 - Date: 2026-12-10
 
 ## Context
 
-STRATA is consumed by editorial applications and by knowledge/wiki interfaces. Both use the same design language, but a wiki host should be able to opt into a focused component surface without removing the broader library from existing consumers.
+STRATA is consumed by editorial applications and knowledge/wiki interfaces, as well as by its own component catalog. A wiki host should be able to opt into a focused component surface without removing the broader library from existing consumers. Optional presentation widgets also need a clear home without being mistaken for core Wiki or Media requirements.
 
 ## Decision
 
-Keep the root entry point backwards compatible and introduce explicit `wiki` and `media` export subpaths. Every catalog item must declare one profile. Components whose primary responsibility is presentation of media collections or editorial promotion are assigned to `media`; knowledge, navigation, forms, review, provenance, prose and dashboard primitives are assigned to `wiki`.
+Keep the root entry point backwards compatible and maintain explicit `wiki` and `media` export subpaths. Every canonical catalog item declares exactly one distribution profile: `wiki`, `media` or `extra`.
 
-The wiki profile is the recommended entry point for MamayaWiki. The media profile is an opt-in extension. Do not use this profile split as a proxy for authorization, persistence, content sanitization or domain ownership; those remain host responsibilities.
+- `wiki` contains the core knowledge, navigation, forms, review, provenance, prose, history and audit components.
+- `media` contains media-specific components. At present, Quote is the only canonical member.
+- `extra` contains optional presentation and catalog-oriented widgets: Sticky, Card, Tile, ThemeToggle, Carousel, Slideshow, Grille, Logo, Ticker, RankedList, Gallery and ViewerSettings.
+
+Extras remain available through their individual `./extras/<name>` package entrypoints. They are excluded from both `./wiki` and `./media`; there is no requirement to load a combined Extras bundle.
+
+ContextSwitcher is a Select wrapper without a distinct context-management contract. It is no longer part of the canonical catalog or Wiki profile. Its implementation remains available through the backwards-compatible root bundle while consumers migrate to Select or host-owned context patterns.
+
+The wiki profile remains the recommended entry point for MamayaWiki. Profile classification is about packaging and responsibility, not authorization, persistence, sanitization or domain ownership; those remain host responsibilities.
 
 ## Consequences
 
-- New profile metadata and export maps must be covered by registry/export synchronization tests.
-- The main entry remains available, and no existing export is removed by this decision.
-- Profile-specific bundles and package subpaths must be produced and measured before claiming a size reduction.
-- The package's current public version is `0.2.0-next.5`; use a Changeset for package-visible additive exports.
+- Registry, profile and entrypoint synchronization must be covered by executable tests.
+- The root entry remains available for compatibility; existing root exports are not removed by this profile decision.
+- Profile-specific bundles and package subpaths must be built and measured before claiming a size reduction.
+- Current canonical catalog: 102 components — 89 Wiki, 1 Media and 12 Extras.
+- The package's current public version is `0.2.0-next.5`; use Changesets for package-visible API changes.
 
 ## Verification
 
-Static source inspection only in this environment. Package builds, typecheck and browser tests are not claimed.
+The CI workflow is the source of truth for format, lint, typecheck, build, unit and package checks. Static source inspection alone is not a passing verification result.

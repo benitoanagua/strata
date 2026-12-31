@@ -28,8 +28,9 @@ apps/catalog
 
 The public component inventory is broad. The recommended wiki consumer surface is a focused profile, while media-oriented components remain available as an opt-in profile.
 
-- **wiki**: knowledge navigation, forms, dashboard/data presentation, prose, review, provenance, audit and integration primitives.
-- **media**: carousel, slideshow, gallery, ticker, grille, ranked-list, share, slider and author-box where their primary consumer role is media/editorial presentation rather than the wiki workflow.
+- **wiki**: 89 components for knowledge navigation, forms, dashboard/data presentation, prose, review, provenance, history, audit and integration primitives.
+- **media**: 1 component today — Quote. Media-specific components will be added only when a real media consumer and distinct contract justify them.
+- **extra**: 12 optional presentation/catalog components that remain available through individual entrypoints and are excluded from the Wiki and Media bundles.
 
 The profile split is an additive packaging boundary, not a deletion policy. The main root entry remains the compatibility entry point. The `./wiki`, `./media` and data-only `./catalog` export subpaths are shipped (`src/wiki.ts`, `src/media.ts`, `src/catalog.ts`), verified against generated declarations, and covered by `packages/components/test/profiles*.test.ts`. `STRATA_COMPONENT_PROFILES` marks every canonical tag; the ASP.NET adapter emits a matching `strata-wiki.js` bundle.
 
@@ -37,7 +38,9 @@ ADR: [0002 — Wiki and media profiles](adr/0002-wiki-media-profiles.md).
 
 ### Extras
 
-Eight components are opt-in Extras: `Tile`, `ThemeToggle`, `ViewerSettings`, `Logo`, `Grille`, `Carousel`, `Slideshow` and `Card`. They are always visible and documented in the catalog, but the main entrypoint neither registers nor bundles them. Each ships as an independent subpath export — `@strata-design-system/components/extras/<name>` for `tile`, `theme-toggle`, `viewer-settings`, `logo`, `grille`, `carousel`, `slideshow` and `card` (`src/extras/*.ts`, `dist/extras-*.js`) — so consumers import and register exactly what they need. `AuthCard` stays in Core. `strata-overlay` was removed; `strata-tile` is its faithful successor under the Tile identity (same structure, styles, API and behavior, renamed).
+The 12 opt-in Extras are `Card`, `Carousel`, `Gallery`, `Grille`, `Logo`, `RankedList`, `Slideshow`, `Sticky`, `ThemeToggle`, `Ticker`, `Tile` and `ViewerSettings`. They are documented in the catalog but excluded from the Wiki and Media bundles. Each ships as an independent subpath export — `@strata-design-system/components/extras/<name>` — so consumers import and register exactly what they need. `AuthCard` remains in the Wiki profile because it is used by multiple authentication/access views.
+
+`ContextSwitcher` is not canonical and is not in the Wiki profile; its legacy root-bundle export remains temporarily for backwards compatibility. New consumers should compose Select or host-owned organization patterns instead. The root entrypoint remains backwards compatible; it is not the same as the focused Wiki/Media profile bundles.
 
 ## Packages
 

@@ -3,6 +3,7 @@ import type { CSSResult } from "lit";
 import { installFormInternalsPolyfill } from "./helpers/form-internals-polyfill.js";
 import "../src/elements/index.js";
 import { StrataSearchField } from "../src/elements/SearchField/SearchField.js";
+import { StrataTextField } from "../src/elements/TextField/TextField.js";
 
 beforeAll(() => {
   installFormInternalsPolyfill();
@@ -205,6 +206,143 @@ describe("strata-search-field clear button", () => {
     await sf.updateComplete;
     expect(sf.checkValidity()).toBe(false);
     expect(sf.validity.valueMissing).toBe(true);
+    sf.remove();
+  });
+});
+
+describe("strata-search-field vs strata-text-field alignment", () => {
+  function shadowCss(el: HTMLElement & { shadowRoot: ShadowRoot }) {
+    return Array.from(el.shadowRoot.querySelectorAll("style"))
+      .map((s) => s.textContent ?? "")
+      .join("\n");
+  }
+
+  async function mountPair(
+    value = "wiki",
+  ): Promise<[SearchFieldEl, StrataTextField & { shadowRoot: ShadowRoot }]> {
+    const sf = await mount(
+      `<strata-search-field value="${value}"></strata-search-field>`,
+    );
+    const tf = (await mount(
+      `<strata-text-field value="${value}"></strata-text-field>`,
+    )) as StrataTextField & { shadowRoot: ShadowRoot };
+    return [sf, tf];
+  }
+
+  it("shares the control height token with TextField", async () => {
+    const [sf, tf] = await mountPair();
+    const sfCss = shadowCss(sf);
+    const tfCss = shadowCss(tf);
+    expect(sfCss).toContain("control-height-medium");
+    expect(tfCss).toContain("control-height-medium");
+    sf.remove();
+    tf.remove();
+  });
+
+  it("shares the border token and radius with TextField", async () => {
+    const [sf, tf] = await mountPair();
+    const sfCss = shadowCss(sf);
+    const tfCss = shadowCss(tf);
+    for (const css of [sfCss, tfCss]) {
+      expect(css).toContain("border-strong");
+      expect(css).toContain("radius-medium");
+    }
+    sf.remove();
+    tf.remove();
+  });
+
+  it("uses the same focus contract as TextField (focus ring, offset, tokens)", async () => {
+    const [sf, tf] = await mountPair();
+    const sfCss = shadowCss(sf);
+    const tfCss = shadowCss(tf);
+
+    // TextField applies the focus ring on the input; SearchField applies the
+    // identical token contract on the field container via :focus-within so a
+    // single indicator is shown whether the input or the clear button is focused.
+    expect(tfCss).toContain("border-color: var(--strata-color-focus-ring)");
+    expect(tfCss).toContain("outline-offset: 1px");
+    expect(tfCss).toContain(
+      "color-mix(in srgb, var(--strata-color-focus-ring)",
+    );
+    expect(sfCss).toContain("border-color: var(--strata-color-focus-ring)");
+    expect(sfCss).toContain("outline-offset: 1px");
+    expect(sfCss).toContain(
+      "color-mix(in srgb, var(--strata-color-focus-ring)",
+    );
+    expect(sfCss).toContain(":focus-within");
+    sf.remove();
+    tf.remove();
+  });
+
+  it("keeps a single focus indicator when the clear button is focused", async () => {
+    const sf = await mount(
+      `<strata-search-field value="wiki"></strata-search-field>`,
+    );
+    const { clear } = inner(sf);
+    clear!.focus();
+    await sf.updateComplete;
+    // Focusing the clear button keeps the field focused: the focus indicator
+    // is not lost. SearchField exposes a single field-level :focus-within
+    // ring (the input keeps outline: 0 and has no per-input focus ring).
+    const css = shadowCss(sf);
+    expect(css).toContain(".strata-field:focus-within");
+    expect(css).toContain("border-color: var(--strata-color-focus-ring)");
+    expect(css).not.toContain("input:focus");
+    sf.remove();
+  });
+
+  it("error state colors the field border in both components", async () => {
+    const [sf, tf] = await mountPair();
+    sf.error = true;
+    tf.error = true;
+    await Promise.all([sf.updateComplete, tf.updateComplete]);
+    expect(shadowCss(sf)).toContain("status-error");
+    expect(shadowCss(tf)).toContain("status-error");
+    sf.remove();
+    tf.remove();
+  });
+
+  it("disabled state reduces opacity in both components", async () => {
+    const [sf, tf] = await mountPair();
+    sf.disabled = true;
+    tf.disabled = true;
+    await Promise.all([sf.updateComplete, tf.updateComplete]);
+    expect(shadowCss(sf)).toContain("opacity: 0.45");
+    expect(shadowCss(tf)).toContain("opacity: 0.45");
+    sf.remove();
+    tf.remove();
+  });
+
+  it("field height does not grow when the clear button appears", async () => {
+    const empty = await mount(`<strata-search-field></strata-search-field>`);
+    const emptyHeight = (
+      empty.shadowRoot.querySelector(".strata-field") as HTMLElement
+    ).getBoundingClientRect().height;
+    empty.remove();
+
+    const filled = await mount(
+      `<strata-search-field value="wiki"></strata-search-field>`,
+    );
+    const filledHeight = (
+      filled.shadowRoot.querySelector(".strata-field") as HTMLElement
+    ).getBoundingClientRect().height;
+    expect(filledHeight).toBe(emptyHeight);
+    filled.remove();
+  });
+
+  it("the search icon and clear button do not alter the input alignment", async () => {
+    const sf = await mount(
+      `<strata-search-field value="wiki"></strata-search-field>`,
+    );
+    const { input, clear } = inner(sf);
+    expect(clear).toBeTruthy();
+    // The input stays a flex: 1 child of the field (it shrinks to make room
+    // for the clear button instead of shifting its text alignment).
+    const inputCss = shadowCss(sf);
+    expect(inputCss).toContain(".strata-field input {");
+    expect(inputCss).toContain("flex: 1;");
+    // The input keeps its natural left alignment (no align attribute).
+    expect(input.getAttribute("align")).toBeNull();
     sf.remove();
   });
 });

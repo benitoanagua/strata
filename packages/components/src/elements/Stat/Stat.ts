@@ -19,9 +19,10 @@ export class StrataStat extends StrataElement {
       }
       .stat {
         display: grid;
-        gap: 2px;
-        padding: 12px;
-        border: 1px solid var(--strata-color-border-subtle);
+        gap: var(--strata-space-1);
+        padding: var(--strata-space-3);
+        border: var(--strata-border-small) solid
+          var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-small);
         background: var(--strata-color-surface-default);
         color: var(--strata-color-text-primary);

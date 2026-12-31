@@ -2,9 +2,6 @@
 
 :root {
   --catalog-playground-width: min(420px, calc(100vw - 16px));
-  --catalog-shadow-1: 0 2px 8px rgb(0 0 0 / 8%);
-  --catalog-shadow-2: 0 8px 24px rgb(0 0 0 / 12%);
-  --catalog-shadow-3: 0 18px 48px rgb(0 0 0 / 18%);
   font-family: var(--strata-font-serif);
   color: var(--strata-color-text-primary);
   background: var(--strata-color-surface-page);
@@ -47,7 +44,7 @@ select:focus-visible {
   grid-template-columns: 244px minmax(0, 1fr);
 }
 .sidebar {
-  background: var(--strata-color-surface-subtle);
+  background: var(--strata-color-surface-default);
   border-right: 1px solid var(--strata-color-border-subtle);
   padding: 24px 16px 16px;
   display: flex;
@@ -170,7 +167,7 @@ select:focus-visible {
 /* Global property Playground: this must remain available at desktop widths. */
 .playground-popover {
   position: fixed;
-  z-index: 80;
+  z-index: var(--strata-z-popover);
   top: 60px;
   right: 0;
   bottom: 0;
@@ -185,7 +182,7 @@ select:focus-visible {
   border-radius: var(--strata-radius-medium) 0 0 0;
   background: var(--strata-color-surface-raised);
   color: var(--strata-color-text-primary);
-  box-shadow: var(--catalog-shadow-3);
+  box-shadow: var(--strata-shadow-popover);
   overscroll-behavior: contain;
   animation: playground-enter 180ms ease-out both;
 }
@@ -199,7 +196,7 @@ select:focus-visible {
 }
 .playground-kicker {
   margin: 0 0 5px;
-  color: var(--strata-color-text-tertiary);
+  color: var(--strata-color-text-secondary);
   font: 9px var(--strata-font-mono);
   letter-spacing: 0.1em;
 }
@@ -213,7 +210,7 @@ select:focus-visible {
   font-weight: 400;
 }
 .playground-status {
-  color: var(--strata-color-text-tertiary);
+  color: var(--strata-color-text-secondary);
   font: 8px var(--strata-font-mono);
   letter-spacing: 0.08em;
 }
@@ -320,7 +317,7 @@ h1 {
 .element-tag {
   margin-top: 2px;
   padding: 7px 9px;
-  background: var(--strata-color-surface-hover);
+  background: var(--strata-color-surface-subtle);
   border: 1px solid var(--strata-color-border-subtle);
   border-radius: var(--strata-radius-small);
   color: var(--strata-color-text-secondary);
@@ -331,6 +328,11 @@ h1 {
   border: 1px solid var(--strata-color-border-subtle);
   border-radius: var(--strata-radius-medium);
   overflow: hidden;
+  /* overflow:clip clips like hidden but does not create a scroll
+     container, so position:sticky descendants (scenario rails) still
+     stick to the viewport. */
+  overflow: clip;
+  box-shadow: var(--strata-shadow-card);
 }
 .preview-block + .preview-block {
   margin-top: 14px;
@@ -394,12 +396,8 @@ h1 {
   max-width: 100%;
   min-width: 0;
   min-height: 222px;
-  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-  background: color-mix(
-    in srgb,
-    var(--strata-color-surface-page) 94%,
-    transparent
-  );
+  border: 1px solid var(--strata-color-border-subtle);
+  background: var(--strata-color-surface-default);
   padding: 14px;
   transition: max-width var(--strata-motion-normal);
 }
@@ -877,34 +875,18 @@ h1 {
 }
 .scenario-wiki {
   position: relative;
-  max-width: 1080px;
+  /* Wide enough for the three-column editorial tier of strata-page-layout
+     (>= 70rem container) once the stage has room; narrower stages get the
+     reading tier with the relations rail after the article. */
+  max-width: 1160px;
 }
-.wiki-head {
-  display: grid;
-  gap: 6px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--strata-color-border-subtle);
-}
-.wiki-title {
-  margin: 0;
-  font: var(--strata-type-headline-large) var(--strata-font-serif);
-}
-.wiki-body {
-  position: relative;
-}
-.wiki-aside {
-  position: absolute;
-  right: -190px;
-  top: 0;
-  width: 170px;
-}
-.scenario-article strata-article-header,
 .scenario-social strata-article-header {
   margin-bottom: 4px;
 }
 .scenario-social .comment-form {
   display: grid;
   gap: 10px;
+  max-width: 32rem;
   padding: 12px;
   border: 1px solid var(--strata-color-border-subtle);
   border-radius: var(--strata-radius-small);
@@ -914,62 +896,145 @@ h1 {
   font-size: 11px;
   color: var(--strata-color-status-success);
 }
+.scenario-data {
+  max-width: 1120px;
+  container-type: inline-size;
+}
+.scenario-data .data-block {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.scenario-data .data-filters {
+  min-width: 0;
+}
+/* Chips stay compact: tighten the shared 8px rhythm to the 4px step
+   without touching badge padding or touch targets. */
+.scenario-data strata-filter-bar {
+  --strata-space-2: var(--strata-space-1);
+}
 .scenario-data .data-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  align-items: start;
+}
+.scenario-data .data-control {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.scenario-data .data-control__label {
+  font: var(--strata-type-label-medium) var(--strata-font-sans);
+  color: var(--strata-color-text-secondary);
+}
+.scenario-data .data-control--sort {
+  min-width: 0;
+}
+@container (max-width: 40rem) {
+  .scenario-data .data-controls {
+    grid-template-columns: 1fr;
+  }
+}
+.scenario-data .data-pagination {
   display: flex;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
 }
-.scenario-data .data-grid {
+.scenario-data .data-lower {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 18px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 28px 36px;
+  align-items: start;
 }
-.scenario-data .data-side {
+.scenario-data .data-cards {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.scenario-data .data-card__title {
+  margin: 0 0 6px;
+  font: var(--strata-type-title-small) var(--strata-font-serif);
+  color: var(--strata-color-text-primary);
+}
+.scenario-data .data-card__summary {
+  margin: 0;
+  font: var(--strata-type-reading-small) var(--strata-font-serif);
+  color: var(--strata-color-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.scenario-data .data-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font: 10px var(--strata-font-mono);
+  color: var(--strata-color-text-secondary);
+}
+@container (max-width: 62rem) {
+  .scenario-data .data-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 56rem) {
+  .scenario-data .data-lower {
+    grid-template-columns: 1fr;
+  }
+}
+@container (max-width: 34rem) {
+  .scenario-data .data-cards {
+    grid-template-columns: 1fr;
+  }
+}
+/* Forms scenario: sections flow in two balanced columns and collapse to a
+   single column when the stage gets narrow (container query, not viewport). */
+.scenario-forms {
+  max-width: 960px;
+  container-type: inline-size;
+}
+.scenario-forms .form-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px 40px;
+  align-items: start;
+}
+@container (max-width: 40rem) {
+  .scenario-forms .form-sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.scenario-forms .form-section {
   display: grid;
   gap: 14px;
   align-content: start;
+  min-width: 0;
+  container-type: inline-size;
 }
-.scenario-forms .form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+.scenario-forms .form-section > * {
+  min-width: 0;
 }
-.scenario-forms fieldset.choice-group {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-}
-.scenario-forms legend {
-  font: 700 10px var(--strata-font-sans);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--strata-color-text-secondary);
-  padding: 0;
-  margin-bottom: 6px;
-}
-.scenario-forms .choice-row {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.scenario-forms .slider-block,
-.scenario-forms .stepper-block {
+.scenario-forms .field-block {
   display: grid;
   gap: 6px;
 }
 .scenario-forms .field-label {
-  font-size: 11px;
+  margin: 0;
+  font: var(--strata-type-label-medium) var(--strata-font-sans);
   color: var(--strata-color-text-secondary);
 }
-.scenario-forms .form-actions {
-  display: flex;
+.scenario-forms .choice-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+}
+@container (max-width: 24rem) {
+  .scenario-forms .choice-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .status-ok {
   font-size: 11px;
@@ -977,14 +1042,8 @@ h1 {
 }
 .gallery .ph,
 .scenario .ph {
-  background: var(--strata-color-surface-hover);
+  background: var(--strata-color-surface-subtle);
   border: 1px solid var(--strata-color-border-subtle);
-}
-.scenario-article .ph {
-  height: 120px;
-}
-.scenario-article .ph-tall {
-  height: 180px;
 }
 @media (max-width: 900px) {
   .app-shell {
@@ -1039,9 +1098,13 @@ h1 {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 40;
+    z-index: var(--strata-z-floating-control);
     border: 0;
-    background: color-mix(in srgb, var(--strata-color-black) 40%, transparent);
+    background: color-mix(
+      in srgb,
+      var(--strata-color-overlay) 40%,
+      transparent
+    );
     cursor: pointer;
   }
   .nav-toggle {
@@ -1073,15 +1136,6 @@ h1 {
   }
   .usage-panel {
     padding-bottom: 0;
-  }
-  .wiki-aside {
-    display: none;
-  }
-  .scenario-data .data-grid {
-    grid-template-columns: 1fr;
-  }
-  .scenario-forms .form-grid {
-    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 640px) {
@@ -1244,6 +1298,7 @@ h1 {
 }
 .quick-view-card.selected {
   border-color: var(--strata-color-border-strong);
+  background: var(--strata-color-surface-selected);
 }
 .quick-view-card-stage {
   display: flex;
@@ -1337,5 +1392,664 @@ h1 {
   }
   .playground-popover .control-field {
     min-height: 0;
+  }
+}
+
+/* Foundations catalog — rendered from the published STRATA token contract. */
+.foundations-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--strata-color-border-subtle);
+  border-radius: var(--strata-radius-small);
+  color: var(--strata-color-text-primary);
+  text-decoration: none;
+  font: 600 12px/1.2 var(--strata-font-sans);
+}
+
+.foundations-link:hover,
+.foundations-link[aria-current="page"] {
+  background: var(--strata-color-surface-selected);
+  border-color: var(--strata-color-border-strong);
+}
+
+.foundations-link-mark {
+  color: var(--strata-color-accent-link);
+  font-size: 16px;
+}
+
+.foundations-page {
+  max-width: 1440px;
+}
+
+.foundation-section {
+  margin: 42px 0 0;
+}
+
+.foundation-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--strata-color-border-subtle);
+}
+
+.foundation-section-heading h2 {
+  margin: 5px 0 0;
+  color: var(--strata-color-text-primary);
+  font: 600 22px/1.2 var(--strata-font-serif);
+}
+
+.foundation-section-heading > p {
+  margin: 0;
+  color: var(--strata-color-text-secondary);
+  font: 11px/1.5 var(--strata-font-mono);
+}
+
+.foundation-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.foundation-palette-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--strata-color-border-subtle);
+  border-radius: var(--strata-radius-medium);
+  background: var(--strata-color-surface-default);
+}
+
+.foundation-palette-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 12px;
+}
+
+.foundation-palette-card h3 {
+  margin: 0;
+  color: var(--strata-color-text-primary);
+  font: 600 15px/1.3 var(--strata-font-sans);
+}
+
+.foundation-palette-card p {
+  margin: 3px 0 0;
+  color: var(--strata-color-text-secondary);
+  font: 11px/1.4 var(--strata-font-sans);
+}
+
+.foundation-theme-label,
+.foundation-token-label {
+  color: var(--strata-color-text-secondary);
+  font: 10px/1.3 var(--strata-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.foundation-swatches {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.foundation-swatch {
+  min-width: 0;
+  color: var(--strata-color-text-secondary);
+  font: 9px/1.4 var(--strata-font-mono);
+  text-align: center;
+}
+
+.foundation-swatch-chip {
+  height: 34px;
+  margin-bottom: 5px;
+  border: 1px solid
+    color-mix(in srgb, var(--strata-color-border-subtle) 55%, transparent);
+  border-radius: var(--strata-radius-small);
+}
+
+.foundation-semantic-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.foundation-semantic-card {
+  min-height: 205px;
+  padding: 20px;
+  border-radius: var(--strata-radius-large);
+  box-shadow: var(--strata-shadow-card);
+}
+
+.foundation-semantic-card h3 {
+  margin: 18px 0 8px;
+  font: 600 20px/1.2 var(--strata-font-serif);
+}
+
+.foundation-semantic-card p {
+  max-width: 34ch;
+  margin: 0 0 18px;
+  color: inherit;
+  font: 13px/1.55 var(--strata-font-sans);
+  opacity: 0.78;
+}
+
+.foundation-semantic-inset {
+  display: inline-flex;
+  padding: 8px 12px;
+  border-radius: var(--strata-radius-medium);
+  font: 11px/1.4 var(--strata-font-sans);
+}
+
+.foundation-action,
+.foundation-focus-demo {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--strata-color-action-primary);
+  border-radius: var(--strata-radius-medium);
+  font: 600 12px/1.2 var(--strata-font-sans);
+  cursor: pointer;
+}
+
+.foundation-action {
+  background: var(--strata-color-action-primary);
+  color: var(--strata-color-action-foreground);
+}
+
+.foundation-action:hover {
+  background: var(--strata-color-action-hover);
+}
+
+.foundation-focus-demo {
+  background: var(--strata-color-surface-default);
+  color: var(--strata-color-text-primary);
+  outline: 2px solid var(--strata-color-focus-ring);
+  outline-offset: 3px;
+}
+
+.foundation-status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.foundation-status-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px;
+  border-radius: var(--strata-radius-medium);
+}
+
+.foundation-status-card strong {
+  font: 600 16px/1.2 var(--strata-font-sans);
+}
+
+.foundation-status-card > span:last-child {
+  font: 11px/1.4 var(--strata-font-sans);
+  opacity: 0.8;
+}
+
+.foundation-depth-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding: 10px 4px 22px;
+}
+
+.foundation-depth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 125px;
+  padding: 16px;
+  border: 1px solid var(--strata-color-border-subtle);
+  border-radius: var(--strata-radius-large);
+  background: var(--strata-color-surface-default);
+  color: var(--strata-color-text-primary);
+}
+
+.foundation-depth-card strong {
+  font: 600 17px/1.2 var(--strata-font-serif);
+}
+
+.foundation-depth-card p {
+  margin: 0;
+  color: var(--strata-color-text-secondary);
+  font: 11px/1.45 var(--strata-font-sans);
+}
+
+.foundation-depth-card-raised {
+  background: var(--strata-color-surface-raised);
+  box-shadow: var(--strata-shadow-card);
+}
+
+.foundation-depth-popover {
+  box-shadow: var(--strata-shadow-popover);
+}
+
+.foundation-depth-modal {
+  box-shadow: var(--strata-shadow-modal);
+}
+
+.foundation-radius-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--strata-color-border-subtle);
+}
+
+.foundation-radius-row > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  color: var(--strata-color-text-secondary);
+  font: 10px/1.3 var(--strata-font-mono);
+  text-transform: uppercase;
+}
+
+.foundation-radius-sample {
+  width: 100%;
+  height: 48px;
+  border: 1px solid var(--strata-color-border-strong);
+  background: var(--strata-color-surface-raised);
+}
+
+.foundation-theme-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.foundation-theme-panel {
+  padding: 16px;
+  border: 1px solid var(--strata-color-border-subtle);
+  border-radius: var(--strata-radius-large);
+  background: var(--strata-color-surface-default);
+  color: var(--strata-color-text-primary);
+}
+
+.foundation-theme-panel header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.foundation-theme-panel header strong {
+  font: 600 15px/1.2 var(--strata-font-serif);
+}
+
+.foundation-theme-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.foundation-theme-swatch {
+  display: flex;
+  align-items: flex-end;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: var(--strata-radius-small);
+  color: var(--strata-color-text-primary);
+  font: 10px/1.3 var(--strata-font-mono);
+  text-transform: uppercase;
+}
+
+.foundation-type-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.foundation-type-row {
+  display: grid;
+  grid-template-columns: 150px 1fr 210px;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--strata-color-border-subtle);
+}
+
+.foundation-type-row:last-child {
+  border-bottom: 0;
+}
+
+.foundation-type-name {
+  color: var(--strata-color-text-secondary);
+  font: 11px/1.4 var(--strata-font-mono);
+}
+
+.foundation-type-specimen {
+  color: var(--strata-color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.foundation-type-meta {
+  color: var(--strata-color-text-secondary);
+  font: 10px/1.4 var(--strata-font-mono);
+  text-align: right;
+}
+
+.foundation-space-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.foundation-space-row {
+  display: grid;
+  grid-template-columns: 220px 90px 50px;
+  align-items: center;
+  gap: 14px;
+}
+
+.foundation-space-bar {
+  display: block;
+  height: 14px;
+  border-radius: var(--strata-radius-small);
+  background: var(--strata-color-action-primary);
+}
+
+.foundation-space-name {
+  color: var(--strata-color-text-primary);
+  font: 11px/1.4 var(--strata-font-mono);
+}
+
+.foundation-space-px {
+  color: var(--strata-color-text-secondary);
+  font: 10px/1.4 var(--strata-font-mono);
+  text-align: right;
+}
+
+.foundation-icon-list,
+.foundation-control-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.foundation-icon-row {
+  display: grid;
+  grid-template-columns: 220px 90px 50px;
+  align-items: center;
+  gap: 14px;
+}
+
+.foundation-icon-glyph {
+  display: block;
+  border-radius: var(--strata-radius-micro);
+  background: var(--strata-color-action-primary);
+}
+
+.foundation-control-row {
+  display: grid;
+  grid-template-columns: 220px 90px 50px;
+  align-items: center;
+  gap: 14px;
+}
+
+.foundation-control-bar {
+  display: block;
+  width: 120px;
+  border-radius: var(--strata-radius-small);
+  background: var(--strata-color-action-primary);
+}
+
+.foundation-z-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.foundation-z-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 90px;
+  align-items: center;
+  gap: 14px;
+}
+
+.foundation-z-track {
+  display: block;
+  height: 10px;
+  border-radius: var(--strata-radius-small);
+  background: var(--strata-color-action-primary);
+}
+
+.foundation-layout-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.foundation-motion-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.foundation-motion-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 110px;
+  padding: 16px;
+  border: 1px solid var(--strata-color-border-subtle);
+  border-radius: var(--strata-radius-medium);
+  background: var(--strata-color-surface-default);
+}
+
+.foundation-motion-card strong {
+  font: 600 18px/1.2 var(--strata-font-mono);
+}
+
+.foundation-motion-curve {
+  font-size: 12px !important;
+  word-break: break-all;
+}
+
+.foundation-motion-easing {
+  color: var(--strata-color-text-secondary);
+  font: 10px/1.4 var(--strata-font-mono);
+}
+
+@media (max-width: 900px) {
+  .foundation-semantic-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .foundation-status-grid,
+  .foundation-depth-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .foundation-motion-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .foundation-palette-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .foundation-section-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .foundation-swatches {
+    gap: 2px;
+  }
+
+  .foundation-swatch-chip {
+    height: 25px;
+  }
+
+  .foundation-status-grid,
+  .foundation-depth-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .foundation-theme-compare,
+  .foundation-theme-swatches {
+    grid-template-columns: 1fr;
+  }
+
+  .foundation-type-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .foundation-type-meta {
+    text-align: left;
+  }
+
+  .foundation-space-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .foundation-icon-row,
+  .foundation-control-row,
+  .foundation-z-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .foundation-motion-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Scenario live preview: reduce container padding ──
+   The Live scenario / SCENARIO DESKTOP frame should use the available
+   space efficiently, with minimal exterior padding so the scenario
+   content is the focus. These overrides apply only to scenario routes
+   (scenario-viewport / scenario-page) and never to component previews. */
+.scenario-page {
+  padding: 24px 24px 16px;
+}
+
+.scenario-page .page-heading {
+  margin-bottom: 20px;
+}
+
+.scenario-viewport .canvas {
+  padding: 16px 16px 20px;
+}
+
+.scenario-viewport .preview-viewport {
+  padding: 8px;
+}
+
+.scenario-viewport .preview-stage {
+  padding: 8px 4px;
+}
+
+.scenario-viewport .scenario-stage {
+  padding: 4px;
+}
+
+/* ── Preview chrome: progressive compaction ──
+   The preview frame keeps its identity (border, labels, footer, tinted
+   canvas) but gives back horizontal space as the viewport narrows.
+   Component previews and live scenarios compact independently: scenario
+   routes already run leaner chrome, so they compact further. Typography,
+   borders and vertical rhythm are untouched. */
+@media (max-width: 900px) {
+  .canvas {
+    padding: 26px 18px 30px;
+  }
+  .preview-viewport {
+    padding: 10px;
+  }
+  .preview-stage {
+    padding: 20px 10px;
+  }
+  .scenario-page {
+    padding: 20px 20px 14px;
+  }
+  .scenario-viewport .canvas {
+    padding: 12px 12px 16px;
+  }
+  .scenario-viewport .preview-viewport {
+    padding: 6px;
+  }
+  .scenario-viewport .preview-stage {
+    padding: 6px 3px;
+  }
+  .scenario-viewport .scenario-stage {
+    padding: 3px;
+  }
+}
+
+@media (max-width: 640px) {
+  .canvas {
+    padding: 20px 12px 24px;
+  }
+  .preview-viewport {
+    padding: 8px;
+  }
+  .preview-stage {
+    padding: 16px 8px;
+  }
+  .scenario-page {
+    padding: 14px 12px 12px;
+  }
+  .scenario-page .page-heading {
+    margin-bottom: 16px;
+  }
+  .scenario-viewport .canvas {
+    padding: 10px 8px 14px;
+  }
+  .scenario-viewport .preview-viewport {
+    padding: 4px;
+  }
+  .scenario-viewport .preview-stage {
+    padding: 4px 2px;
+  }
+  .scenario-viewport .scenario-stage {
+    padding: 2px;
+  }
+}
+
+@media (max-width: 380px) {
+  .canvas {
+    padding: 16px 8px 20px;
+  }
+  .preview-viewport {
+    padding: 6px;
+  }
+  .preview-stage {
+    padding: 12px 6px;
+  }
+  .scenario-page {
+    padding: 10px 8px 10px;
+  }
+  .scenario-viewport .canvas {
+    padding: 8px 6px 12px;
+  }
+  .scenario-viewport .preview-viewport {
+    padding: 3px;
+  }
+  .scenario-viewport .preview-stage {
+    padding: 3px 2px;
+  }
+  .scenario-viewport .scenario-stage {
+    padding: 2px;
   }
 }

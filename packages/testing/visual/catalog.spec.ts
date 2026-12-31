@@ -202,7 +202,11 @@ test("every component is selectable and mounts a real element", async ({
     await page.evaluate((hash) => (location.hash = hash), `#/${id}`);
     const launcher = page.locator(".preview-stage > .preview-launch");
     if (await launcher.count()) await launcher.click();
-    await expect(page.locator(`.preview-stage > strata-${id}`)).toBeAttached({
+    // Descendant selector: story previews may mount inside a shadow-scope
+    // wrapper (cite numbering is document-global), which Playwright pierces.
+    await expect(
+      page.locator(`.preview-stage strata-${id}`).first(),
+    ).toBeAttached({
       timeout: 5_000,
     });
   }
@@ -477,16 +481,19 @@ test("single-line form controls share one control height", async ({ page }) => {
   const textField = await measure("/#/text-field", "strata-text-field");
   const select = await measure("/#/select", "strata-select");
   const searchField = await measure("/#/search-field", "strata-search-field");
-  // All single-line field controls render the same 44px control box.
+  // All single-line field controls render the same 40px control box
+  // (--strata-control-height-medium).
   for (const h of [textField, select, searchField]) {
-    expect(Math.round(h)).toBe(44);
+    expect(Math.round(h)).toBe(40);
   }
 });
 
 test("global playground keeps a compact, persistent properties popover", async ({
   page,
 }) => {
-  await page.goto("/#/card");
+  // domcontentloaded: the card preview pulls third-party images whose loads
+  // can stall past the test timeout without affecting what we assert.
+  await page.goto("/#/card", { waitUntil: "domcontentloaded" });
   await expect(
     page.getByRole("heading", { name: "Preview", exact: true }),
   ).toBeVisible();
@@ -499,9 +506,7 @@ test("global playground keeps a compact, persistent properties popover", async (
   );
   await expect(popover.getByText("Elevation", { exact: true })).toHaveCount(0);
   await expect(popover.getByText("Font group", { exact: true })).toHaveCount(0);
-  await expect(
-    popover.getByText("Monochrome images", { exact: true }),
-  ).toBeVisible();
+  await expect(popover.getByText("orientation", { exact: true })).toBeVisible();
 
   // Quick view cards live outside the popover; using them must not close it.
   await page
@@ -510,11 +515,10 @@ test("global playground keeps a compact, persistent properties popover", async (
     .locator(".quick-view-card-select")
     .click();
   await expect(popover).toBeVisible();
-  // Card seeds a rich media fixture, so the shared preview keeps is_media=true.
-  await expect(page.locator(".preview-stage > strata-card")).toHaveJSProperty(
-    "is_media",
-    true,
-  );
+  // Card seeds a rich media fixture, so the shared preview keeps its media.
+  await expect(
+    page.locator(".preview-stage > strata-card .strata-card__media"),
+  ).toBeAttached();
 
   await popover.getByRole("button", { name: "Close properties" }).click();
   await expect(popover).toHaveCount(0);

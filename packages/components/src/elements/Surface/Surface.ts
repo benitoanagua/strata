@@ -32,7 +32,7 @@ export class StrataSurface extends LitElement {
       color: var(--strata-color-text-primary);
     }
     :host([variant="ink"]) .strata-surface {
-      background-color: var(--strata-color-black);
+      background-color: var(--strata-color-overlay);
     }
   `;
 

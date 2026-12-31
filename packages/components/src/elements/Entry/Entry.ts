@@ -17,8 +17,8 @@ export class StrataEntry extends StrataElement {
       article {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 12px;
-        padding: 16px 0;
+        gap: var(--strata-space-3);
+        padding: var(--strata-space-3) 0;
         border-bottom: var(--strata-border-small) solid
           var(--strata-color-border-subtle);
       }
@@ -41,7 +41,7 @@ export class StrataEntry extends StrataElement {
       }
       .body {
         display: grid;
-        gap: 6px;
+        gap: var(--strata-space-2);
         min-width: 0;
       }
       h3 {
@@ -65,10 +65,14 @@ export class StrataEntry extends StrataElement {
         font: var(--strata-type-reading-small) var(--strata-font-serif);
         color: var(--strata-color-text-secondary);
       }
+      /* Badge group: same rhythm contract as .strata-badge-group — flex gap
+         owns row and column separation, never line-height. */
       .tags {
         display: flex;
         flex-wrap: wrap;
-        gap: 4px 6px;
+        align-items: center;
+        align-content: flex-start;
+        gap: var(--strata-space-2);
       }
       mark {
         color: inherit;

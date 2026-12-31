@@ -63,6 +63,8 @@ function onSubmit(event: Event) {
 function onReset(event: Event) {
   const form = event.target;
   if (form instanceof HTMLFormElement && isGuarded(form)) {
+    // A canceled reset leaves the form unchanged, so keep the dirty flag.
+    if (event.defaultPrevented) return;
     // reset fires before the form resets; clear on the next microtask so the
     // cleared state reflects the restored values.
     queueMicrotask(() => clearDirty(form));

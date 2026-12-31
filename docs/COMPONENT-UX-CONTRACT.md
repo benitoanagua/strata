@@ -26,7 +26,7 @@ Action hierarchy (primary vs. soft emphasis) belongs to `variant`.
 
 ## 2. Color law for components
 
-Monochrome establishes structure; semantic color communicates intent.
+Neutral surfaces establish structure; semantic color communicates intent.
 
 - Color is **required** when its absence reduces the clarity, hierarchy or
   comprehension of an action: destructive actions, success confirmation,

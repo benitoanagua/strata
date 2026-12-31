@@ -31,7 +31,15 @@ describe("shared feedback tone primitives", () => {
 
   it("defines the full semantic role set for every tone", () => {
     for (const tone of TONES) {
-      for (const role of ["fg", "bg", "border", "accent", "strong"]) {
+      for (const role of [
+        "fg",
+        "bg",
+        "border",
+        "accent",
+        "strong",
+        "solid",
+        "on-solid",
+      ]) {
         expect(feedbackToneStyles.cssText).toContain(
           `--strata-feedback-${role}`,
         );
@@ -58,6 +66,12 @@ describe("shared feedback tone primitives", () => {
       );
       expect(feedbackToneStyles.cssText).toContain(
         `--strata-feedback-strong: var(--strata-color-status-${tone}-strong);`,
+      );
+      expect(feedbackToneStyles.cssText).toContain(
+        `--strata-feedback-solid: var(--strata-color-status-${tone}-solid);`,
+      );
+      expect(feedbackToneStyles.cssText).toContain(
+        `--strata-feedback-on-solid: var(--strata-color-status-${tone}-on-solid);`,
       );
     }
   });

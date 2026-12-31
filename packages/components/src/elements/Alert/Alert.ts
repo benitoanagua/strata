@@ -28,7 +28,7 @@ export class StrataAlert extends StrataElement {
       }
       :host([mode="snackbar"]) {
         position: fixed;
-        z-index: 1000;
+        z-index: var(--strata-z-alert);
         width: min(480px, calc(100vw - 32px));
         max-width: calc(100vw - 32px);
         pointer-events: none;
@@ -43,10 +43,10 @@ export class StrataAlert extends StrataElement {
         bottom: 16px;
       }
       :host([mode="snackbar"][placement$="start"]) {
-        left: 16px;
+        inset-inline-start: 16px;
       }
       :host([mode="snackbar"][placement$="end"]) {
-        right: 16px;
+        inset-inline-end: 16px;
       }
       :host([mode="snackbar"][placement$="center"]) {
         left: 50%;
@@ -58,7 +58,7 @@ export class StrataAlert extends StrataElement {
         gap: 12px;
         padding: 12px 14px;
         border: 1px solid var(--strata-feedback-border);
-        border-left: var(--strata-border-large) solid
+        border-inline-start: var(--strata-border-large) solid
           var(--strata-feedback-accent);
         border-radius: var(--strata-radius-small);
         background: var(--strata-feedback-bg);
@@ -121,7 +121,12 @@ export class StrataAlert extends StrataElement {
   private dismissTimer?: ReturnType<typeof setTimeout>;
 
   protected updated(changed: Map<string, unknown>) {
-    if (changed.has("open") || changed.has("mode") || changed.has("duration")) {
+    if (
+      changed.has("open") ||
+      changed.has("mode") ||
+      changed.has("duration") ||
+      changed.has("tone")
+    ) {
       this.scheduleDismissTimer();
     }
   }
@@ -147,6 +152,7 @@ export class StrataAlert extends StrataElement {
       this.isConnected &&
       this.open &&
       this.mode === "snackbar" &&
+      this.tone !== "error" &&
       this.duration > 0
     ) {
       this.dismissTimer = setTimeout(

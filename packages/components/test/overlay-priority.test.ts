@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import "../src/elements/index.js";
+import { floatingLayerRoot } from "../src/utils/floating-layer.js";
 
 type OverlayEl = HTMLElement & {
   open: boolean;
@@ -83,8 +84,8 @@ describe("overlay stack priority", () => {
     );
     await select.updateComplete;
     expect(
-      select
-        .shadowRoot!.querySelector(".strata-select__popup")
+      floatingLayerRoot(select)
+        ?.querySelector(".strata-select__popup")
         ?.hasAttribute("hidden"),
     ).toBe(false);
     // Escape inside the select closes only the popup (stopPropagation).
@@ -98,8 +99,8 @@ describe("overlay stack priority", () => {
     );
     await settle(select);
     expect(
-      select
-        .shadowRoot!.querySelector(".strata-select__popup")
+      floatingLayerRoot(select)
+        ?.querySelector(".strata-select__popup")
         ?.hasAttribute("hidden"),
     ).toBe(true);
     expect(drawer.open).toBe(true);
@@ -117,18 +118,19 @@ describe("overlay stack priority", () => {
       "strata-tooltip",
     )) as HTMLElement & { updateComplete: Promise<unknown> };
     (tooltip as unknown as { text: string }).text = "Hint";
+    (tooltip as unknown as { delay: number }).delay = 0;
     await tooltip.updateComplete;
     drawer.open = true;
     await settle(drawer);
     const inner =
       tooltip.shadowRoot!.querySelector<HTMLElement>(".strata-tooltip")!;
     inner.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
+    // Show delay (0ms) + Lit update + hide delay are all timer-driven.
+    await new Promise((resolve) => setTimeout(resolve, 20));
     await tooltip.updateComplete;
-    expect(
-      tooltip
-        .shadowRoot!.querySelector("[role='tooltip']")
-        ?.getAttribute("aria-hidden"),
-    ).toBe("false");
+    const bubble = () =>
+      floatingLayerRoot(tooltip)?.querySelector("[role='tooltip']");
+    expect(bubble()?.getAttribute("aria-hidden")).toBe("false");
     // Escape targeted inside the tooltip hides it and stops there.
     inner.dispatchEvent(
       new KeyboardEvent("keydown", {
@@ -138,12 +140,9 @@ describe("overlay stack priority", () => {
         cancelable: true,
       }),
     );
+    await new Promise((resolve) => setTimeout(resolve, 150));
     await tooltip.updateComplete;
-    expect(
-      tooltip
-        .shadowRoot!.querySelector("[role='tooltip']")
-        ?.getAttribute("aria-hidden"),
-    ).toBe("true");
+    expect(bubble()?.getAttribute("aria-hidden")).toBe("true");
     expect(drawer.open).toBe(true);
     drawer.remove();
     tooltip.remove();

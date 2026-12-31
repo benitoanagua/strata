@@ -2,11 +2,15 @@ import { describe, it, expect, vi } from "vitest";
 // Import only ContextSwitcher: its side-effect import of Select must register
 // both elements without relying on the barrel import order.
 import "../src/elements/ContextSwitcher/ContextSwitcher.js";
+import { floatingLayerRoot } from "../src/utils/floating-layer.js";
 
 type SwitcherEl = HTMLElement & {
   label: string;
   value: string;
   name: string;
+  contextType: string;
+  disabled: boolean;
+  loading: boolean;
   options: unknown[];
   updateComplete: Promise<unknown>;
 };
@@ -27,6 +31,7 @@ function innerSelect(el: HTMLElement) {
     options: unknown[];
     value: string;
     name: string;
+    disabled: boolean;
     updateComplete: Promise<unknown>;
   };
 }
@@ -39,7 +44,7 @@ function trigger(select: HTMLElement) {
 
 function listboxOptions(select: HTMLElement) {
   return Array.from(
-    select.shadowRoot?.querySelectorAll('[role="option"]') ?? [],
+    floatingLayerRoot(select)?.querySelectorAll('[role="option"]') ?? [],
   ) as HTMLElement[];
 }
 
@@ -153,6 +158,83 @@ describe("strata-context-switcher composition", () => {
     expect(labelId).toBeTruthy();
     expect(label?.id).toBe(labelId);
     expect(label?.textContent?.trim()).toBe("Espacio de trabajo");
+    el.remove();
+  });
+
+  it("accepts context-type as an HTML attribute", async () => {
+    const el = document.createElement(
+      "strata-context-switcher",
+    ) as unknown as SwitcherEl;
+    el.setAttribute("context-type", "workspace");
+    el.options = OPTIONS;
+    document.body.appendChild(el);
+    await el.updateComplete;
+    expect(el.getAttribute("context-type")).toBe("workspace");
+    el.remove();
+  });
+
+  it("disables the underlying select when disabled is set", async () => {
+    const el = await mount({ disabled: true, options: OPTIONS });
+    const select = innerSelect(el);
+    expect(select.disabled).toBe(true);
+    const combobox = trigger(select);
+    expect(combobox.disabled).toBe(true);
+    el.remove();
+  });
+
+  it("reflects the loading state as an attribute", async () => {
+    const el = await mount({ loading: true, options: OPTIONS });
+    expect(el.getAttribute("loading")).toBe("");
+    el.remove();
+  });
+
+  it("filters out invalid or incomplete options before reaching Select", async () => {
+    const el = await mount({
+      options: [
+        { label: "Valida", value: "valid" },
+        { value: "no-label" },
+        { label: "no-value" },
+        { label: "", value: "" },
+        "string-option",
+        null,
+        { label: "Otra", value: "otra" },
+      ],
+    });
+    const select = innerSelect(el);
+    expect(select.options).toEqual([
+      { label: "Valida", value: "valid" },
+      { label: "Otra", value: "otra" },
+    ]);
+    el.remove();
+  });
+
+  it("emits exactly one strata-context-change with { contextType, value } and no extra strata-change", async () => {
+    const el = await mount({
+      contextType: "case",
+      value: "wiki",
+      options: OPTIONS,
+    });
+    const select = innerSelect(el);
+    const contextChanges = vi.fn();
+    const changes = vi.fn();
+    el.addEventListener("strata-context-change", contextChanges);
+    el.addEventListener("strata-change", changes);
+
+    trigger(select).click();
+    await select.updateComplete;
+    listboxOptions(select)[1].click();
+    await select.updateComplete;
+    await el.updateComplete;
+
+    expect(contextChanges).toHaveBeenCalledTimes(1);
+    expect((contextChanges.mock.calls[0][0] as CustomEvent).detail).toEqual({
+      contextType: "case",
+      value: "research",
+    });
+    // Select's own strata-change bubbles once; the switcher does not
+    // re-dispatch it, so there is no second change event.
+    expect(changes).toHaveBeenCalledTimes(1);
+    expect(el.value).toBe("research");
     el.remove();
   });
 });

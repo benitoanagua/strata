@@ -16,6 +16,8 @@ export interface AccordionToggleEvent extends CustomEvent {
 
 declare global {
   interface HTMLElementEventMap {
+    "strata-accordion-toggle": AccordionToggleEvent;
+    /** @deprecated Use `strata-accordion-toggle`. */
     "accordion-toggle": AccordionToggleEvent;
   }
 }

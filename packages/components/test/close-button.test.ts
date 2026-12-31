@@ -70,6 +70,21 @@ describe("strata-close-button", () => {
     close.remove();
   });
 
+  it("tiene dimensiones proporcionadas (control-height-small, 32px) y uso de icono real", async () => {
+    const close = await mount();
+    const css = [...(close.shadowRoot?.querySelectorAll("style") ?? [])]
+      .map((s) => s.textContent ?? "")
+      .join("\n");
+    // El botón usa control-height-small (32px), no medium (40px)
+    expect(css).toContain("width: var(--strata-control-height-small)");
+    expect(css).toContain("height: var(--strata-control-height-small)");
+    expect(css).not.toContain("width: var(--strata-control-height-medium)");
+    // Icono real de Carbon, nunca carácter ASCII
+    const icon = close.shadowRoot?.querySelector("iconify-icon");
+    expect(icon?.getAttribute("icon")).toBe("carbon:close");
+    close.remove();
+  });
+
   it("carries no detail payload in the close event", async () => {
     const close = await mount();
     let detail: unknown = undefined;

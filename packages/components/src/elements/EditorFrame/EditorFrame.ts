@@ -52,11 +52,21 @@ export class StrataEditorFrame extends StrataElement {
         border-radius: 50%;
         background: var(--strata-color-text-secondary);
       }
+      /* El texto de estado coincide cromáticamente con el punto indicador:
+         nunca un indicador coloreado con etiqueta monocromática.
+         "saving" es una operación en curso, no una selección/interacción,
+         por tanto usa info (azul), nunca Teal. */
+      .status[data-state="dirty"] {
+        color: var(--strata-color-status-warning);
+      }
       .status[data-state="dirty"]::before {
         background: var(--strata-color-status-warning-accent);
       }
+      .status[data-state="saving"] {
+        color: var(--strata-color-status-info);
+      }
       .status[data-state="saving"]::before {
-        background: var(--strata-color-action-primary);
+        background: var(--strata-color-status-info-accent);
       }
       .actions {
         display: flex;

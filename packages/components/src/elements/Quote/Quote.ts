@@ -14,13 +14,14 @@ export class StrataQuote extends StrataElement {
     css`
       figure {
         margin: 0;
-        padding: 12px 0 12px 16px;
-        border-left: var(--strata-border-medium) solid
+        padding-block: 12px;
+        padding-inline: 16px 0;
+        border-inline-start: var(--strata-border-medium) solid
           var(--strata-color-border-strong);
       }
       :host([variant="pull"]) figure {
         padding: 16px 0;
-        border-left: 0;
+        border-inline-start: 0;
         border-top-style: double;
         border-top-width: var(--strata-editorial-divider-double);
         border-bottom-style: double;

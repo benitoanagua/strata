@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import "../src/elements/index.ts";
+import "../src/extras/sticky.js";
+import "../src/extras/ticker.js";
+import "../src/extras/ranked-list.js";
+import "../src/extras/gallery.js";
 import { hueForLabel, resolveHue, TAG_HUES } from "../src/utils/hue";
 import { parseItems, safeHref } from "../src/utils/items";
 
@@ -73,6 +77,27 @@ describe("items parsing", () => {
     expect(safeHref("/wiki/Page")).toBe("/wiki/Page");
     expect(safeHref("https://example.org")).toBe("https://example.org");
   });
+  it("rejects obfuscated, control-character and unsupported schemes", () => {
+    expect(safeHref("java script:alert(1)")).toBe("");
+    expect(safeHref("java\tscript:alert(1)")).toBe("");
+    expect(safeHref("JAVASCRIPT:alert(1)")).toBe("");
+    expect(safeHref("Java\nScript:alert(1)")).toBe("");
+    expect(safeHref("https://example.org/\u0007")).toBe("");
+    expect(safeHref("ftp://example.org/")).toBe("");
+    expect(safeHref("")).toBe("");
+    expect(safeHref("   ")).toBe("");
+    expect(safeHref(null as unknown as string)).toBe("");
+    expect(safeHref(42 as unknown as string)).toBe("");
+  });
+  it("allows safe schemes and valid relative URLs without altering them", () => {
+    expect(safeHref("http://example.org/")).toBe("http://example.org/");
+    expect(safeHref("HTTPS://EXAMPLE.ORG/")).toBe("HTTPS://EXAMPLE.ORG/");
+    expect(safeHref("mailto:ana@test.c")).toBe("mailto:ana@test.c");
+    expect(safeHref("tel:+34600000000")).toBe("tel:+34600000000");
+    expect(safeHref("/post?id=1#sec")).toBe("/post?id=1#sec");
+    expect(safeHref("../sibling")).toBe("../sibling");
+    expect(safeHref("#section")).toBe("#section");
+  });
 });
 
 describe("news / wiki components", () => {
@@ -93,17 +118,105 @@ describe("news / wiki components", () => {
     expect(author).toBe("Ana");
   });
 
-  it("share builds encoded URLs and exposes names", async () => {
+  it("share copies the URL and confirms in link mode", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
     const el = await mount("strata-share", {
       url: "https://e.org/a b",
-      text: "T&C",
-      networks: "x|email|copy|bogus",
+      mode: "link",
     });
-    const links = el.shadowRoot!.querySelectorAll("a");
-    expect(links).toHaveLength(2);
-    expect(links[0].href).toContain(encodeURIComponent("https://e.org/a b"));
-    expect(links[0].getAttribute("aria-label")).toBe("Share on X");
-    expect(el.shadowRoot!.querySelectorAll("button")).toHaveLength(1);
+    const shared = vi.fn();
+    el.addEventListener("strata-share", shared);
+    const button = el.shadowRoot!.querySelector("strata-button")!;
+    expect(button.getAttribute("icon")).toBe("carbon:copy");
+    button.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    await el.updateComplete;
+    expect(writeText).toHaveBeenCalledWith("https://e.org/a b");
+    const status = el.shadowRoot!.querySelector(".status");
+    expect(status?.textContent).toContain("Link copied");
+    expect(status?.classList.contains("status--success")).toBe(true);
+    expect(shared).toHaveBeenCalledOnce();
+    expect((shared.mock.calls[0][0] as CustomEvent).detail).toMatchObject({
+      mode: "link",
+      method: "clipboard",
+      url: "https://e.org/a b",
+    });
+  });
+
+  it("share uses the Web Share API in native mode when available", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: share,
+    });
+    const el = await mount("strata-share", {
+      mode: "native",
+      url: "https://e.org/doc",
+      title: "Doc",
+      text: "Notas",
+    });
+    const button = el.shadowRoot!.querySelector("strata-button")!;
+    expect(button.getAttribute("icon")).toBe("carbon:share");
+    button.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    await el.updateComplete;
+    expect(share).toHaveBeenCalledWith({
+      title: "Doc",
+      text: "Notas",
+      url: "https://e.org/doc",
+    });
+    delete (navigator as { share?: unknown }).share;
+  });
+
+  it("share falls back to copying when Web Share is unavailable", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    delete (navigator as { share?: unknown }).share;
+    const el = await mount("strata-share", {
+      mode: "native",
+      url: "https://e.org/doc",
+    });
+    const shared = vi.fn();
+    el.addEventListener("strata-share", shared);
+    el.shadowRoot!.querySelector("strata-button")!.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    await el.updateComplete;
+    expect(writeText).toHaveBeenCalledWith("https://e.org/doc");
+    expect((shared.mock.calls[0][0] as CustomEvent).detail.method).toBe(
+      "clipboard",
+    );
+    expect(el.shadowRoot!.querySelector(".status")?.textContent).toContain(
+      "Link copied",
+    );
+  });
+
+  it("share reports clipboard errors without faking success", async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error("denied"));
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    const el = await mount("strata-share", {
+      url: "https://e.org/a",
+      mode: "link",
+    });
+    el.shadowRoot!.querySelector("strata-button")!.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    await el.updateComplete;
+    const status = el.shadowRoot!.querySelector(".status");
+    expect(status?.textContent).toContain("Could not copy link");
+    expect(status?.classList.contains("status--error")).toBe(true);
   });
 
   it("filter-bar emits category/view/sort and uses Badge chips", async () => {
@@ -115,7 +228,7 @@ describe("news / wiki components", () => {
     );
     const chips = el.shadowRoot!.querySelectorAll<HTMLElement>("strata-badge");
     expect(chips).toHaveLength(3);
-    chips[2].shadowRoot!.querySelector<HTMLButtonElement>("button")!.click();
+    chips[2].click();
     await el.updateComplete;
     expect(detail).toEqual({
       category: "Ciencia",
@@ -125,9 +238,7 @@ describe("news / wiki components", () => {
       filters: {},
     });
     expect(
-      Array.from(chips).filter((chip) =>
-        chip.shadowRoot?.querySelector('button[aria-pressed="true"]'),
-      ),
+      Array.from(chips).filter((chip) => chip.hasAttribute("pressed")),
     ).toHaveLength(1);
   });
 

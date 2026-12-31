@@ -15,12 +15,12 @@ export class StrataMenuItem extends StrataElement {
       }
       .item {
         width: 100%;
-        gap: 10px;
+        gap: var(--strata-space-2);
         font: var(--strata-type-body-medium) var(--strata-font-sans);
       }
       iconify-icon {
         flex: 0 0 auto;
-        font-size: 16px;
+        font-size: var(--strata-icon-small);
       }
     `,
   ];

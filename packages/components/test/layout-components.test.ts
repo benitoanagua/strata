@@ -84,6 +84,12 @@ describe("strata-app-shell", () => {
     expect(root.querySelector(".strata-shell__backdrop")).toBeNull();
     expect(btn.getAttribute("aria-expanded")).toBe("false");
     expect(btn.textContent).toContain("Open navigation");
+    // The toggle is the single navigation entry point and lives inside the
+    // header row, not in a separate strip below the banner.
+    expect(root.querySelector(".strata-shell__header")?.contains(btn)).toBe(
+      true,
+    );
+    expect(btn.getAttribute("aria-label")).toBeTruthy();
     btn.click();
     await settle(el);
     expect(drawer.open).toBe(true);

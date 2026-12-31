@@ -24,6 +24,8 @@ export class StrataArticleNav extends StrataElement {
         border-radius: var(--strata-radius-small);
         color: var(--strata-color-text-primary);
         text-decoration: none;
+        transition: background var(--strata-motion-fast)
+          var(--strata-ease-standard);
       }
       a:hover {
         background: var(--strata-color-surface-hover);
@@ -34,7 +36,15 @@ export class StrataArticleNav extends StrataElement {
       }
       .next {
         grid-column: 2;
-        text-align: right;
+        text-align: end;
+      }
+      /* A lone prev/next link spans the full row instead of leaving an
+         empty column. */
+      nav:has(> :only-child) {
+        grid-template-columns: 1fr;
+      }
+      nav:has(> :only-child) .next {
+        grid-column: 1;
       }
       .dir {
         display: inline-flex;

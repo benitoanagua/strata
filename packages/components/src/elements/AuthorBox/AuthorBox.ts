@@ -73,11 +73,11 @@ export class StrataAuthorBox extends StrataElement {
     return html`<article
       aria-label=${`${this.eyebrow || this.t("editorial.authorBoxEyebrow")}: ${this.name}`}
     >
+      <!-- Auto resolution: photo when the avatar URL is set, initials otherwise. -->
       <strata-avatar
         .label=${this.name}
         .src=${this.avatar}
         .alt=${this.name}
-        variant="photo"
       ></strata-avatar>
       <h3 class="name">
         ${href ? html`<a href=${href}>${this.name}</a>` : this.name}

@@ -2,7 +2,7 @@
 /**
  * scripts/pack-nuget.mjs
  *
- * Builds the STRATA web asset bundle, copies the 4 artifact files into the
+ * Builds the STRATA web asset bundle, copies the 5 web assets into the
  * Razor Class Library's wwwroot/, validates sha256 against manifest.json,
  * and runs `dotnet pack` to produce the .nupkg.
  *
@@ -65,7 +65,7 @@ for (const entry of manifest.files) {
 }
 console.log("All sha256 hashes verified.");
 
-// Step 3: copy the 4 files into nuget/wwwroot/
+// Step 3: copy all manifest assets plus manifest.json into nuget/wwwroot/
 // wwwroot is gitignored; it is populated fresh on every pack run.
 fs.rmSync(wwwrootDir, { recursive: true, force: true });
 fs.mkdirSync(wwwrootDir, { recursive: true });
@@ -100,7 +100,7 @@ execFileSync(
   { stdio: "inherit" },
 );
 
-// Step 6: verify the .nupkg was produced and report size
+// Step 6: verify the .nupkg was produced and inspect its packaged assets.
 const nupkg = path.join(
   artifactsDir,
   `StrataDesignSystem.Web.${version}.nupkg`,
@@ -109,6 +109,65 @@ if (!fs.existsSync(nupkg)) {
   console.error(`Expected .nupkg not found: ${nupkg}`);
   process.exit(1);
 }
+
+// A NuGet package is a ZIP archive. Inspect its entries so a successful
+// dotnet pack cannot silently omit Static Web Assets or target assemblies.
+const listCommand = process.platform === "win32" ? "tar" : "unzip";
+const listArgs = process.platform === "win32" ? ["-tf", nupkg] : ["-Z1", nupkg];
+let packageEntries;
+try {
+  packageEntries = execFileSync(listCommand, listArgs, { encoding: "utf8" })
+    .split(/\r?\n/)
+    .filter(Boolean);
+} catch (error) {
+  console.error(
+    `Could not inspect NuGet archive. Ensure ${listCommand} is available: ${error instanceof Error ? error.message : String(error)}`,
+  );
+  process.exit(1);
+}
+// Razor Class Library static web assets are packed under staticwebassets/
+// (not wwwroot/) and mapped to /_content/<PackageId>/ by the generated
+// build/Microsoft.AspNetCore.StaticWebAssets.props — verify both.
+const requiredPackageEntries = [
+  "staticwebassets/strata.css",
+  "staticwebassets/strata-fonts.css",
+  "staticwebassets/strata.js",
+  "staticwebassets/strata-wiki.js",
+  "staticwebassets/manifest.json",
+  "build/Microsoft.AspNetCore.StaticWebAssets.props",
+  "lib/net10.0/StrataDesignSystem.Web.dll",
+  "lib/net8.0/StrataDesignSystem.Web.dll",
+];
+for (const entry of requiredPackageEntries) {
+  if (
+    !packageEntries.some((item) => item === entry || item.endsWith(`/${entry}`))
+  ) {
+    console.error(`Required NuGet package entry missing: ${entry}`);
+    process.exit(1);
+  }
+}
+
+// The props file is what actually serves the assets at
+// /_content/StrataDesignSystem.Web/ — a package without it would 404.
+const propsEntry = packageEntries.find((item) =>
+  item.endsWith("/build/Microsoft.AspNetCore.StaticWebAssets.props"),
+);
+if (propsEntry) {
+  const props = execFileSync(
+    listCommand === "tar" ? "tar" : "unzip",
+    listCommand === "tar"
+      ? ["-xOf", nupkg, propsEntry]
+      : ["-p", nupkg, propsEntry],
+    { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
+  );
+  if (!props.includes("_content/StrataDesignSystem.Web")) {
+    console.error(
+      "StaticWebAssets props does not map assets to /_content/StrataDesignSystem.Web/",
+    );
+    process.exit(1);
+  }
+}
+
 const { size } = fs.statSync(nupkg);
 console.log(
   `\n✓ ${path.relative(process.cwd(), nupkg)} (${(size / 1024).toFixed(1)} kB)`,

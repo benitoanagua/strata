@@ -1,8 +1,3 @@
-import { createHighlighterCore } from "shiki/core";
-import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
-import html from "shiki/langs/html.mjs";
-import javascript from "shiki/langs/javascript.mjs";
-import bash from "shiki/langs/bash.mjs";
 import { strataDocThemes } from "./shiki-themes";
 import type { HighlighterCore, ThemedToken } from "shiki/types";
 
@@ -24,11 +19,22 @@ let highlighterPromise: Promise<HighlighterCore> | null = null;
  * synchronous re-tokenize.
  */
 export function getHighlighter(): Promise<HighlighterCore> {
-  highlighterPromise ??= createHighlighterCore({
-    themes: strataDocThemes(),
-    langs: [html, javascript, bash],
-    engine: createJavaScriptRegexEngine(),
-  });
+  // Shiki is imported on demand so its grammars stay out of the initial
+  // bundle; the first highlighted snippet pays the chunk fetch once.
+  highlighterPromise ??= (async () => {
+    const [core, engine, htmlLang, jsLang, bashLang] = await Promise.all([
+      import("shiki/core"),
+      import("shiki/engine/javascript"),
+      import("shiki/langs/html.mjs"),
+      import("shiki/langs/javascript.mjs"),
+      import("shiki/langs/bash.mjs"),
+    ]);
+    return core.createHighlighterCore({
+      themes: strataDocThemes(),
+      langs: [htmlLang.default, jsLang.default, bashLang.default],
+      engine: engine.createJavaScriptRegexEngine(),
+    });
+  })();
   return highlighterPromise;
 }
 

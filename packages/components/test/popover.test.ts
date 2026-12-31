@@ -96,6 +96,16 @@ describe("Popover trigger and panel semantics", () => {
 });
 
 describe("Popover open/close lifecycle", () => {
+  it("emits popover-open when the panel opens", async () => {
+    const popover = mountPopover();
+    await popover.updateComplete;
+    const events: string[] = [];
+    popover.addEventListener("popover-open", () => events.push("open"));
+    popover.open = true;
+    await popover.updateComplete;
+    expect(events).toEqual(["open"]);
+  });
+
   it("does not close when clicking inside the panel", async () => {
     const popover = mountPopover();
     await popover.updateComplete;
@@ -337,5 +347,54 @@ describe("Popover positioning", () => {
     const types = removeSpy.mock.calls.map(([type]) => type);
     expect(types).toContain("pointerdown");
     expect(types).toContain("keydown");
+  });
+});
+
+describe("Popover custom trigger ARIA mirroring", () => {
+  it("mirrors dialog semantics onto a slotted trigger and restores them on disconnect", async () => {
+    const popover = mountPopover();
+    const custom = document.createElement("button");
+    custom.id = "custom-trigger";
+    custom.slot = "trigger";
+    custom.textContent = "Details";
+    custom.setAttribute("aria-label", "Details");
+    popover.appendChild(custom);
+    await popover.updateComplete;
+
+    expect(custom.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(custom.getAttribute("aria-expanded")).toBe("false");
+    const panelId = custom.getAttribute("aria-controls");
+    expect(panelId).toBeTruthy();
+    expect(popover.shadowRoot!.getElementById(panelId!)).not.toBeNull();
+
+    popover.open = true;
+    await popover.updateComplete;
+    expect(custom.getAttribute("aria-expanded")).toBe("true");
+    popover.open = false;
+    await popover.updateComplete;
+    expect(custom.getAttribute("aria-expanded")).toBe("false");
+
+    // The consumer's own aria-label is untouched; mirrored attrs are removed.
+    popover.remove();
+    expect(custom.getAttribute("aria-label")).toBe("Details");
+    expect(custom.hasAttribute("aria-haspopup")).toBe(false);
+    expect(custom.hasAttribute("aria-expanded")).toBe(false);
+    expect(custom.hasAttribute("aria-controls")).toBe(false);
+  });
+
+  it("does not clobber pre-existing trigger ARIA while connected", async () => {
+    const popover = mountPopover();
+    const custom = document.createElement("button");
+    custom.setAttribute("slot", "trigger");
+    custom.setAttribute("aria-expanded", "maybe");
+    popover.appendChild(custom);
+    await popover.updateComplete;
+    popover.open = true;
+    await popover.updateComplete;
+    // While connected the component owns the semantics…
+    expect(custom.getAttribute("aria-expanded")).toBe("true");
+    // …but the original value is restored when the popover disconnects.
+    popover.remove();
+    expect(custom.getAttribute("aria-expanded")).toBe("maybe");
   });
 });

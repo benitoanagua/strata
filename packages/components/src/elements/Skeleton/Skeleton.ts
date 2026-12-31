@@ -9,6 +9,9 @@ export class StrataSkeleton extends LitElement {
     :host {
       display: block;
       width: 100%;
+      /* Ancho intrínseco mínimo para que no se encoja a 0 dentro de un
+         contenedor flex centrado; aún honra width: 100% en layouts. */
+      min-width: var(--strata-space-10);
     }
 
     .strata-skeleton {
@@ -21,7 +24,7 @@ export class StrataSkeleton extends LitElement {
       display: block;
       width: var(--sk-w, 100%);
       height: var(--sk-h, var(--strata-space-4));
-      background: var(--strata-color-gray-200);
+      background: var(--strata-color-surface-subtle);
       animation: strata-skeleton-pulse 1.2s ease-in-out infinite;
     }
 

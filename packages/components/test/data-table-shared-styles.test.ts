@@ -32,7 +32,10 @@ describe("DataTable shared shadow and SSR styles", () => {
       'strata-data-table[vertical-align="top"]',
       ':host([responsive="stack"]) td',
       'strata-data-table[responsive="stack"] td',
+      ':host([responsive="auto"]) td',
+      'strata-data-table[responsive="auto"] td',
       'td[data-label]:not([data-label=""])::before',
+      'strata-data-table[responsive="auto"]\n    td[data-label]:not([data-label=""])::before',
     ]) {
       expect(stylesheet).toContain(selector);
     }

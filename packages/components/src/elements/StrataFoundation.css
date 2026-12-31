@@ -6,3 +6,30 @@
   border: 0;
   border-top: var(--strata-border-small) solid var(--strata-color-border-subtle);
 }
+/* Shared rhythm for wrapping badge/chip groups in light DOM (catalog
+   fixtures, SSR/Razor hosts). Flex `gap` — never the container's
+   line-height — owns the separation, so wrapped rows keep a constant
+   row-gap equal to the column-gap at any width and badge count. Shadow-DOM
+   groups (strata-filter-bar chips, strata-entry tags) mirror this contract
+   with the same tokens. */
+.strata-badge-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: var(--strata-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+/* Vertical rhythm for host-composed light-DOM stacks — e.g. a section
+   header followed by a badge group. `gap` owns the separation (never
+   per-child margins); space-4 keeps it clearly larger than the badge
+   group row-gap so title and content read as separate levels. */
+.strata-stack {
+  display: grid;
+  gap: var(--strata-space-4);
+  align-content: start;
+  min-width: 0;
+}

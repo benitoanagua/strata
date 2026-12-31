@@ -8,6 +8,7 @@ import {
   feedbackToneIcons,
   feedbackToneStyles,
 } from "../../utils/feedback-styles.js";
+import { emitStrataEvent } from "../../events.js";
 
 type MessageBarPosition = "top" | "bottom";
 type MessageBarTone = "neutral" | "info" | "success" | "warning" | "error";
@@ -33,12 +34,7 @@ export class StrataMessageBar extends StrataElement {
   private close = () => {
     if (!this.open) return;
     this.open = false;
-    this.dispatchEvent(
-      new CustomEvent("message-bar-close", {
-        bubbles: true,
-        composed: true,
-      }),
-    );
+    emitStrataEvent(this, "message-bar-close");
   };
 
   render() {

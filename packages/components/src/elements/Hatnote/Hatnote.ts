@@ -10,7 +10,6 @@ export class StrataHatnote extends StrataElement {
     strataComponentStyles,
     css`
       aside {
-        padding-left: 1.5em;
         font: var(--strata-type-reading-small) var(--strata-font-serif);
         font-style: italic;
         color: var(--strata-color-text-secondary);

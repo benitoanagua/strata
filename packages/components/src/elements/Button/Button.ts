@@ -11,8 +11,18 @@ import type {
 } from "../../types/button.js";
 import { safeHref } from "../../utils/items.js";
 import { attachFormInternals } from "../../utils/formAssociated.js";
+import { adoptLightDomStylesInShadow } from "../../utils/light-dom-styles.js";
 import { strataTranslate } from "../../i18n.js";
 import "../Spinner/Spinner.js";
+
+// The button renders into light DOM, so `static styles` never applies: at
+// document level components.css provides the rules, but inside another
+// component's shadow root nothing reaches the inner control. Adopting the
+// same sheet onto the containing shadow root keeps the official styling —
+// sizes, variants, states and focus ring — wherever the button is composed.
+// Only componentCSS is adopted: component-base.css starts with an @import,
+// which constructable stylesheets cannot resolve.
+const shadowFallbackCSS = componentCSS;
 
 @customElement("strata-button")
 export class StrataButton extends LitElement {
@@ -86,6 +96,11 @@ export class StrataButton extends LitElement {
     return this;
   }
 
+  override connectedCallback() {
+    super.connectedCallback();
+    adoptLightDomStylesInShadow(this, shadowFallbackCSS, "strata-button");
+  }
+
   private get isEffectivelyDisabled(): boolean {
     return this.disabled || this.loading || this.formDisabled;
   }
@@ -150,7 +165,7 @@ export class StrataButton extends LitElement {
     return html`<strata-modal
       ?open=${this.confirmOpen}
       title=${this.confirmTitle || strataTranslate(this, "common.confirm")}
-      @modal-close=${() => (this.confirmOpen = false)}
+      @strata-modal-close=${() => (this.confirmOpen = false)}
     >
       ${this.confirmMessage ? html`<p>${this.confirmMessage}</p>` : nothing}
       <strata-button
@@ -271,7 +286,6 @@ export class StrataButton extends LitElement {
         <a
           class="${classes}"
           href="${href}"
-          role="button"
           aria-label=${this.ariaLabel || nothing}
           aria-busy=${this.loading ? "true" : nothing}
           @click="${this.handleClick}"

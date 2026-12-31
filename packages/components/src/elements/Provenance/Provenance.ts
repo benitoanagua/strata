@@ -2,6 +2,7 @@ import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { arrayProp } from "../../utils/array-prop.js";
+import { resolveHue, tagHueStyles, type TagHueInput } from "../../utils/hue.js";
 
 export interface StrataProvenanceItem {
   id?: string;
@@ -13,6 +14,7 @@ export interface StrataProvenanceItem {
   relation?: string;
   status?: string;
   href?: string;
+  hue?: TagHueInput;
 }
 
 /** Read-only provenance chain; the host supplies authorized records only. */
@@ -20,6 +22,7 @@ export interface StrataProvenanceItem {
 export class StrataProvenance extends StrataElement {
   static styles = [
     strataComponentStyles,
+    tagHueStyles,
     css`
       ol {
         display: grid;
@@ -29,17 +32,52 @@ export class StrataProvenance extends StrataElement {
       }
       li {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 8px 12px;
-        padding: 10px 0;
+        grid-template-columns: 14px minmax(0, 1fr) auto;
+        gap: 4px 10px;
+        padding: 9px 8px;
+        margin: 0 -8px;
         border-bottom: 1px solid var(--strata-color-border-subtle);
+        align-items: center;
+      }
+      li:last-child {
+        border-bottom: 0;
+      }
+      li:hover {
+        background: var(--strata-color-surface-hover);
+      }
+      .marker {
+        place-self: center;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--_ink, var(--strata-color-text-secondary));
+      }
+      /* Origen: punto de partida, punto de anclaje ligeramente mayor. */
+      .strata-hue--blue .marker {
+        width: 10px;
+        height: 10px;
+      }
+      /* Relación: forma y color van de la mano (doble código, legible
+         también en escala de grises). */
+      .strata-hue--green .marker {
+        /* Contrastado */
+        border-radius: var(--strata-radius-small);
+      }
+      .strata-hue--violet .marker {
+        /* Derivado */
+        border-radius: 0;
+        clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      }
+      .strata-hue--orange .marker {
+        /* Adjunto */
+        border-radius: 0;
       }
       h3 {
         margin: 0;
-        font: var(--strata-type-title-small) var(--strata-font-sans);
+        font: var(--strata-type-title-small) var(--strata-font-serif);
       }
       a {
-        color: var(--strata-color-action-primary);
+        color: var(--strata-color-accent-link);
         text-underline-offset: 3px;
       }
       .meta {
@@ -50,15 +88,24 @@ export class StrataProvenance extends StrataElement {
         color: var(--strata-color-text-secondary);
         font: var(--strata-type-label-small) var(--strata-font-mono);
       }
-      .relation {
-        align-self: start;
-        color: var(--strata-color-text-secondary);
+      .relation-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 1px 6px;
+        border-radius: var(--strata-radius-small);
+        background: var(--_tint, var(--strata-color-surface-subtle));
+        color: var(--_ink, var(--strata-color-text-primary));
         font: var(--strata-type-label-small) var(--strata-font-sans);
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
       }
     `,
   ];
 
   @property({ type: String }) label = "";
+  @property({ type: String }) hue: TagHueInput = "auto";
   @property({ attribute: false }) items: StrataProvenanceItem[] = [];
 
   private safeHref(value?: string) {
@@ -82,8 +129,13 @@ export class StrataProvenance extends StrataElement {
                 <ol>
                   ${items.map((item) => {
                     const href = this.safeHref(item.href);
+                    const hue = resolveHue(
+                      item.hue ?? this.hue,
+                      item.relation || item.kind || item.title,
+                    );
                     return html`
-                      <li>
+                      <li class=${`strata-hue--${hue}`}>
+                        <span class="marker" aria-hidden="true"></span>
                         <div>
                           <h3>
                             ${
@@ -108,7 +160,7 @@ export class StrataProvenance extends StrataElement {
                         </div>
                         ${
                           item.relation
-                            ? html`<span class="relation"
+                            ? html`<span class="relation-chip"
                                 >${item.relation}</span
                               >`
                             : nothing

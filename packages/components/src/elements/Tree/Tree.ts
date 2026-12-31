@@ -462,7 +462,17 @@ export class StrataTree extends LitElement {
                 e.stopPropagation();
                 if (hasChildren) this.setNodeExpanded(node.id, !isOpen);
               }}
-              >${hasChildren ? (isOpen ? "⌄" : "›") : ""}</span
+              >${
+                hasChildren
+                  ? html`<iconify-icon
+                      class="strata-tree__caret-icon"
+                      icon=${
+                        isOpen ? "carbon:chevron-down" : "carbon:chevron-right"
+                      }
+                      aria-hidden="true"
+                    ></iconify-icon>`
+                  : ""
+              }</span
             >
             ${
               node.icon
@@ -476,9 +486,12 @@ export class StrataTree extends LitElement {
             <span class="strata-tree__label">${node.label}</span>
             ${
               node.href
-                ? html`<span class="strata-tree__href" aria-hidden="true"
-                    >↗</span
-                  >`
+                ? html`<span class="strata-tree__href" aria-hidden="true">
+                    <iconify-icon
+                      icon="carbon:maximize"
+                      aria-hidden="true"
+                    ></iconify-icon>
+                  </span>`
                 : nothing
             }
             ${

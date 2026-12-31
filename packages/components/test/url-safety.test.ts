@@ -1,7 +1,6 @@
 import { describe, it, expect, afterEach } from "vitest";
 import "../src/elements/index.ts";
 import "../src/extras/tile.js";
-import "../src/extras/card.js";
 
 async function mount<T extends HTMLElement>(tag: string): Promise<T> {
   const el = document.createElement(tag) as T;
@@ -15,57 +14,37 @@ afterEach(() => {
 });
 
 describe("URL safety contract", () => {
-  it("strata-card strips javascript: URLs from title, media, author and tag links", async () => {
+  it("strata-card does not render a link for unsafe URLs", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
-      title: string;
       url: string;
-      feature_image: string;
-      author_name: string;
-      author_url: string;
-      tag_name: string;
-      tag_url: string;
       updateComplete: Promise<unknown>;
     };
-    card.title = "Unsafe";
     card.url = "javascript:alert(1)";
-    card.feature_image = "https://example.test/a.jpg";
-    card.author_name = "Author";
-    card.author_url = "/author/author";
-    card.tag_name = "Tag";
-    card.tag_url = "/tag/tag";
     await card.updateComplete;
 
-    const hrefs = [...card.querySelectorAll("a")].map((a) =>
-      a.getAttribute("href"),
-    );
-    expect(hrefs.length).toBeGreaterThanOrEqual(3);
-    for (const href of hrefs) {
-      expect(href ?? "").not.toMatch(/^\s*javascript:/i);
-    }
-    // Unsafe title/media URLs degrade to empty hrefs, never javascript:.
-    expect(
-      card.querySelector("a.strata-card__title-link")?.getAttribute("href"),
-    ).toBe("");
+    // An unsafe scheme is dropped by safeHref, so the root stays a section,
+    // never an anchor carrying a javascript: URL.
+    expect(card.shadowRoot?.querySelector("section")).toBeTruthy();
+    expect(card.shadowRoot?.querySelector("a[href^='javascript']")).toBeNull();
     card.remove();
   });
 
-  it("strata-card keeps safe and relative URLs", async () => {
+  it("strata-card renders the sanitized URL as a link", async () => {
     const card = (await mount("strata-card")) as HTMLElement & {
-      title: string;
       url: string;
       updateComplete: Promise<unknown>;
     };
-    card.title = "Safe";
     card.url = "/docs/guide";
     await card.updateComplete;
-    expect(
-      card.querySelector("a.strata-card__title-link")?.getAttribute("href"),
-    ).toBe("/docs/guide");
+    const link = card.shadowRoot?.querySelector("a");
+    expect(link).toBeTruthy();
+    expect(link!.getAttribute("href")).toBe("/docs/guide");
+
     card.url = "https://example.test/x";
     await card.updateComplete;
-    expect(
-      card.querySelector("a.strata-card__title-link")?.getAttribute("href"),
-    ).toBe("https://example.test/x");
+    expect(card.shadowRoot?.querySelector("a")!.getAttribute("href")).toBe(
+      "https://example.test/x",
+    );
     card.remove();
   });
 

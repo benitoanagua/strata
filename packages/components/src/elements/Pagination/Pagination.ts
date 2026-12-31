@@ -2,6 +2,7 @@ import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { focusRingStyles } from "../../utils/interaction-styles.js";
+import { emitStrataEvent } from "../../events.js";
 
 /** Numbered page slot or an ellipsis marker between non-adjacent pages. */
 type PageItem = number | "gap";
@@ -68,10 +69,10 @@ export class StrataPagination extends StrataElement {
         align-items: center;
         justify-content: center;
         min-width: 32px;
-        height: 32px;
+        height: var(--strata-control-height-small);
         padding: 0 8px;
         border: 0;
-        border-radius: var(--strata-radius-small);
+        border-radius: var(--strata-radius-medium);
         background: transparent;
         color: var(--strata-color-text-primary);
         font: var(--strata-type-label-medium) var(--strata-font-mono);
@@ -93,7 +94,7 @@ export class StrataPagination extends StrataElement {
         align-items: center;
         justify-content: center;
         min-width: 24px;
-        height: 32px;
+        height: var(--strata-control-height-small);
         color: var(--strata-color-text-secondary);
         font: var(--strata-type-label-medium) var(--strata-font-mono);
         user-select: none;
@@ -111,13 +112,9 @@ export class StrataPagination extends StrataElement {
     if (!Number.isFinite(next) || next < 1 || next > total) return;
     if (next === toPage(this.page, total)) return;
     this.page = next;
-    this.dispatchEvent(
-      new CustomEvent("pagination-change", {
-        bubbles: true,
-        composed: true,
-        detail: { page: this.page, pages: total },
-      }),
-    );
+    emitStrataEvent(this, "pagination-change", {
+      detail: { page: this.page, pages: total },
+    });
   }
 
   render() {

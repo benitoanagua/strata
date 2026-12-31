@@ -33,19 +33,19 @@ export class StrataBreadcrumb extends StrataElement {
       ol,
       ::slotted(ol) {
         display: flex;
-        gap: 8px;
+        gap: var(--strata-space-2);
         padding: 0;
         margin: 0;
         list-style: none;
         align-items: center;
         flex-wrap: wrap;
-        font: var(--strata-type-label-medium) var(--strata-font-mono);
+        font: var(--strata-type-label-medium) var(--strata-font-sans);
       }
       li,
       ::slotted(li) {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: var(--strata-space-2);
       }
       ::slotted(a) {
         color: var(--strata-color-accent-link);

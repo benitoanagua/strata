@@ -8,6 +8,44 @@ export const focusRingStyles = css`
   }
 `;
 
+/**
+ * Windows High Contrast / forced-colors support. System color keywords are
+ * the only palette allowed to survive forced-color adjustment, so focus,
+ * selection and state indicators are re-declared with them inside the media
+ * query. Included by `strataComponentStyles`, so every StrataElement gets it.
+ */
+export const forcedColorsStyles = css`
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+    ::selection,
+    ::target-text {
+      background: Highlight;
+      color: HighlightText;
+    }
+    /* State indicators that rely on tinted surfaces keep a visible
+       system-highlight outline when author colors are stripped. */
+    [aria-selected="true"],
+    [aria-checked="true"],
+    [aria-pressed="true"],
+    [aria-current],
+    :host([selected]),
+    :host([aria-selected="true"]),
+    :host([aria-checked="true"]),
+    :host([aria-current]) {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+    :disabled,
+    [aria-disabled="true"],
+    [disabled] {
+      color: GrayText;
+    }
+  }
+`;
+
 /** Shared visual reset for semantic ordered and unordered content lists. */
 export const listResetStyles = css`
   ol,
@@ -28,13 +66,13 @@ export const navigationItemStyles = css`
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 40px;
-    padding: 8px 12px;
+    min-height: var(--strata-control-height-small);
+    padding: var(--strata-space-1) var(--strata-space-3);
     border: 0;
     border-radius: var(--strata-radius-small);
     background: transparent;
     color: var(--strata-color-text-primary);
-    text-align: left;
+    text-align: start;
     text-decoration: none;
     cursor: pointer;
   }

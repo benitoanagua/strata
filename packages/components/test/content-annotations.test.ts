@@ -24,6 +24,52 @@ describe("Content annotation components", () => {
     el.remove();
   });
 
+  it("maps each annotation status to its semantic badge tone", async () => {
+    const cases: Array<[string, string, string]> = [
+      ["pending", "warning", "Pending"],
+      ["in-review", "info", "In review"],
+      ["resolved", "success", "Resolved"],
+      ["rejected", "error", "Rejected"],
+      ["dismissed", "neutral", "Dismissed"],
+    ];
+    for (const [status, tone, label] of cases) {
+      const el = document.createElement("strata-annotation") as any;
+      el.status = status;
+      document.body.append(el);
+      await el.updateComplete;
+      await customElements.whenDefined("strata-badge");
+      const badge = el.shadowRoot.querySelector("strata-badge") as any;
+      expect(badge, status).toBeTruthy();
+      expect(badge.tone).toBe(tone);
+      expect(badge.label).toBe(label);
+      el.remove();
+    }
+  });
+
+  it("hides the status badge for empty or unknown statuses", async () => {
+    for (const status of ["", "archived"]) {
+      const el = document.createElement("strata-annotation") as any;
+      el.status = status;
+      document.body.append(el);
+      await el.updateComplete;
+      expect(el.shadowRoot.querySelector("strata-badge")).toBeNull();
+      el.remove();
+    }
+  });
+
+  it("localizes the status badge label", async () => {
+    const el = document.createElement("strata-annotation") as any;
+    el.setAttribute("lang", "es");
+    el.status = "in-review";
+    document.body.append(el);
+    await el.updateComplete;
+    await customElements.whenDefined("strata-badge");
+    expect((el.shadowRoot.querySelector("strata-badge") as any).label).toBe(
+      "En revisión",
+    );
+    el.remove();
+  });
+
   it("renders host-provided upload states and clamps progress", async () => {
     const el = document.createElement("strata-upload-queue") as any;
     el.setAttribute("lang", "es");

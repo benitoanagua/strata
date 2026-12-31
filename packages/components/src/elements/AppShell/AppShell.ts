@@ -41,7 +41,7 @@ export class StrataAppShell extends StrataElement {
       .strata-shell {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "header" "toggle" "sidebar" "main";
+        grid-template-areas: "header" "sidebar" "main";
         min-width: 0;
         min-height: 100vh;
         min-height: 100dvh;
@@ -51,9 +51,17 @@ export class StrataAppShell extends StrataElement {
         position: relative;
         z-index: 2;
         min-width: 0;
+        /* The drawer toggle lives inside the header row on narrow layouts,
+           so the menu control never occupies its own strip below the banner. */
+        display: flex;
+        align-items: center;
         border-bottom: var(--strata-border-small) solid
           var(--strata-color-border-subtle);
         background: var(--strata-color-surface-page);
+      }
+      slot[name="header"]::slotted(*) {
+        flex: 1 1 auto;
+        min-width: 0;
       }
       .strata-shell__sidebar {
         grid-area: sidebar;
@@ -76,7 +84,7 @@ export class StrataAppShell extends StrataElement {
         position: absolute;
         left: -9999px;
         top: 0;
-        z-index: 100;
+        z-index: var(--strata-z-overlay-panel);
         padding: var(--strata-space-2) var(--strata-space-3);
         background: var(--strata-color-surface-raised);
         color: var(--strata-color-text-primary);
@@ -85,7 +93,7 @@ export class StrataAppShell extends StrataElement {
         border-radius: var(--strata-radius-small);
       }
       .strata-shell__skip:focus {
-        left: var(--strata-space-2);
+        inset-inline-start: var(--strata-space-2);
         top: var(--strata-space-2);
       }
       .strata-shell__skip:focus-visible,
@@ -95,12 +103,17 @@ export class StrataAppShell extends StrataElement {
       }
       .strata-shell__toggle {
         display: none;
+        flex: none;
+      }
+      .strata-shell__toggle-label {
+        white-space: nowrap;
       }
       .strata-shell__toggle {
         align-items: center;
         gap: var(--strata-space-2);
         min-height: var(--strata-space-10);
         padding: var(--strata-space-2) var(--strata-space-3);
+        margin-inline-end: var(--strata-space-3);
         border: var(--strata-border-small) solid
           var(--strata-color-border-subtle);
         border-radius: var(--strata-radius-small);
@@ -121,9 +134,20 @@ export class StrataAppShell extends StrataElement {
         }
         :host([collapsible="auto"]) .strata-shell__toggle {
           display: inline-flex;
-          grid-area: toggle;
-          justify-self: start;
-          margin: var(--strata-space-2) var(--strata-space-3);
+          /* Sit on the header's first row instead of centering against a
+             possibly two-row banner (brand row + full-width search row). */
+          align-self: flex-start;
+          margin-block: var(--strata-space-2);
+        }
+      }
+      @container strata-app-shell (width < 40rem) {
+        /* Icon-only toggle: the text label would consume a third of a
+           phone-width header; the accessible name comes from aria-label. */
+        :host([collapsible="auto"]) .strata-shell__toggle-label {
+          display: none;
+        }
+        :host([collapsible="auto"]) .strata-shell__toggle {
+          padding-inline: var(--strata-space-2);
         }
       }
       @container strata-app-shell (width >= 56.25rem) {
@@ -312,25 +336,29 @@ export class StrataAppShell extends StrataElement {
           >
         </slot>
         <slot name="header"></slot>
+        ${
+          collapsible
+            ? html`<button
+                class="strata-shell__toggle"
+                type="button"
+                ?inert=${backgroundInert}
+                aria-expanded=${this.drawerOpen}
+                aria-controls="${this.uid}-sidebar"
+                aria-label=${this.t(this.drawerOpen ? "nav.close" : "nav.open")}
+                title=${this.t(this.drawerOpen ? "nav.close" : "nav.open")}
+                @click=${this.toggleSidebar}
+              >
+                <iconify-icon
+                  icon=${this.drawerOpen ? "carbon:close" : "carbon:menu"}
+                  aria-hidden="true"
+                ></iconify-icon>
+                <span class="strata-shell__toggle-label"
+                  >${this.t(this.drawerOpen ? "nav.close" : "nav.open")}</span
+                >
+              </button>`
+            : nothing
+        }
       </header>
-      ${
-        collapsible
-          ? html`<button
-              class="strata-shell__toggle"
-              type="button"
-              ?inert=${backgroundInert}
-              aria-expanded=${this.drawerOpen}
-              aria-controls="${this.uid}-sidebar"
-              @click=${this.toggleSidebar}
-            >
-              <iconify-icon
-                icon=${this.drawerOpen ? "carbon:close" : "carbon:menu"}
-                aria-hidden="true"
-              ></iconify-icon>
-              ${this.t(this.drawerOpen ? "nav.close" : "nav.open")}
-            </button>`
-          : nothing
-      }
       ${
         collapsible && this.drawerMounted
           ? html`<strata-drawer
@@ -338,8 +366,8 @@ export class StrataAppShell extends StrataElement {
               position="left"
               title=${navLabel}
               ?open=${this.drawerOpen}
-              @drawer-close=${this.onDrawerClose}
-              @drawer-hidden=${this.onDrawerHidden}
+              @strata-drawer-close=${this.onDrawerClose}
+              @strata-drawer-hidden=${this.onDrawerHidden}
             >
               ${this.renderSidebarNav("strata-shell__drawer-nav")}
             </strata-drawer>`

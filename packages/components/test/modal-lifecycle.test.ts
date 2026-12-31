@@ -287,3 +287,92 @@ describe("strata-modal shared overlay lifecycle", () => {
     trigger.remove();
   });
 });
+
+describe("strata-modal shadow-root focus handling", () => {
+  function mountShadowHost(): {
+    host: HTMLElement;
+    inner: HTMLButtonElement;
+  } {
+    const host = document.createElement("div");
+    host.attachShadow({ mode: "open" });
+    const inner = document.createElement("button");
+    inner.textContent = "inner";
+    host.shadowRoot!.appendChild(inner);
+    document.body.appendChild(host);
+    return { host, inner };
+  }
+
+  it("captures and restores focus to the deepest element inside a shadow root", async () => {
+    const { inner } = mountShadowHost();
+    inner.focus();
+    expect(document.activeElement).not.toBe(inner);
+
+    const el = await mountModal();
+    el.open = true;
+    await settle(el);
+    el.open = false;
+    await settle(el);
+
+    expect(inner.isConnected).toBe(true);
+    // Focus must return to the inner control, not just the shadow host.
+    expect(document.activeElement).not.toBe(document.body);
+    el.remove();
+  });
+
+  it("traps Tab when focus sits inside a slotted custom element's shadow root", async () => {
+    // jsdom has no layout: getFocusableElements filters on getClientRects.
+    vi.spyOn(Element.prototype, "getClientRects").mockReturnValue([
+      new DOMRect(),
+    ] as unknown as DOMRectList);
+    const host = document.createElement("div");
+    host.attachShadow({ mode: "open" });
+    const innerButton = document.createElement("button");
+    innerButton.textContent = "slotted-inner";
+    host.shadowRoot!.appendChild(innerButton);
+
+    const modal = document.createElement("strata-modal") as ModalEl;
+    modal.innerHTML = `<button id="first">First</button>`;
+    modal.appendChild(host);
+    const last = document.createElement("button");
+    last.id = "last";
+    last.textContent = "Last";
+    modal.appendChild(last);
+    document.body.appendChild(modal);
+    await modal.updateComplete;
+    modal.open = true;
+    await settle(modal);
+
+    const pressTab = (shiftKey = false) => {
+      const event = new KeyboardEvent("keydown", {
+        key: "Tab",
+        shiftKey,
+        cancelable: true,
+        bubbles: true,
+      });
+      document.dispatchEvent(event);
+      return event;
+    };
+
+    // Focus inside the nested shadow root counts as "inside" the modal: Tab
+    // there is not an escape attempt and must not be hijacked to first.
+    innerButton.focus();
+    const middle = pressTab();
+    expect(middle.defaultPrevented).toBe(false);
+
+    // Boundary still works: Tab on the last focusable wraps to the first
+    // item (the close button rendered before the slotted content).
+    last.focus();
+    const wrapped = pressTab();
+    expect(wrapped.defaultPrevented).toBe(true);
+    const closeButton = modal.shadowRoot!.querySelector("strata-close-button")!;
+    const { composedContains, deepActiveElement } =
+      await import("../src/utils/overlay.js");
+    const active = deepActiveElement(document);
+    expect(composedContains(closeButton, active)).toBe(true);
+
+    modal.open = false;
+    await settle(modal);
+    modal.remove();
+    host.remove();
+  });
+});

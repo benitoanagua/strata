@@ -24,8 +24,14 @@ export interface ModalBeforeCloseEvent extends CustomEvent {
 
 declare global {
   interface HTMLElementEventMap {
+    "strata-modal-open": ModalOpenEvent;
+    "strata-modal-close": ModalCloseEvent;
+    "strata-modal-before-close": ModalBeforeCloseEvent;
+    /** @deprecated Use `strata-modal-open`. */
     "modal-open": ModalOpenEvent;
+    /** @deprecated Use `strata-modal-close`. */
     "modal-close": ModalCloseEvent;
+    /** @deprecated Use `strata-modal-before-close`. */
     "modal-before-close": ModalBeforeCloseEvent;
   }
 }

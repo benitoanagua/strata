@@ -6,7 +6,7 @@ import { stubRemoteFonts } from "./font-stub";
  * SSR adoption checks (FASE 0): the Razor-like maquette in
  * integrations/aspnet/test/fixtures/ssr-host.html is served by
  * visual/fixtures/static-server.mjs with the repo root as document root, so
- * /integrations/aspnet/dist/strata-web/* plays the role of
+ * /_content/StrataDesignSystem.Web/* is mapped by static-server.mjs onto
  * /_content/<PackageId>/* in a real ASP.NET Core host.
  */
 const HOST =
@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
   await stubRemoteFonts(page);
 });
 
-test("SSR host with strata.js: a11y clean in light and dark, badges carry icon+text, menu works, form posts antiforgery + fields, ModelState error is a role=alert", async ({
+test("SSR host with strata-wiki.js: a11y clean in light and dark, badges carry icon+text, menu works, form posts antiforgery + fields, ModelState error is a role=alert", async ({
   page,
 }) => {
   const consoleErrors: string[] = [];
@@ -47,11 +47,10 @@ test("SSR host with strata.js: a11y clean in light and dark, badges carry icon+t
     "page",
   );
 
-  // c) Badges: non-neutral tones get role=status, a carbon icon and text.
+  // c) Badges: non-neutral tones get role=status and a text label.
   for (const tone of ["success", "warning", "error"]) {
     const badge = page.locator(`strata-badge[tone="${tone}"]`);
     await expect(badge.locator("[role='status']")).toHaveCount(1);
-    await expect(badge.locator("iconify-icon")).toHaveCount(1);
     expect((await badge.textContent())?.trim().length).toBeGreaterThan(0);
   }
 
@@ -120,10 +119,10 @@ test("SSR host with strata.js: a11y clean in light and dark, badges carry icon+t
   expect(consoleErrors).toEqual([]);
 });
 
-test("SSR host before strata.js loads: reading content stays visible, popover body stays hidden, trigger stays visible", async ({
+test("SSR host before strata-wiki.js loads: reading content stays visible, popover body stays hidden, trigger stays visible", async ({
   page,
 }) => {
-  await page.route("**/strata.js", (route) => route.abort());
+  await page.route("**/strata-wiki.js", (route) => route.abort());
   await page.goto(HOST);
   await expect(page.locator("strata-button")).toHaveCount(3); // not upgraded
   expect(

@@ -14,7 +14,7 @@ describe("catalog ↔ canonical profile sync (ADR-0002)", () => {
       if (canonical) {
         expect(entry.profile, entry.tagName).toBe(canonical);
       } else {
-        // Tags outside the canonical 104 default to the wiki profile.
+        // Legacy or non-canonical tags default to the wiki profile.
         expect(entry.profile).toBe("wiki");
       }
     }

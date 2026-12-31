@@ -12,7 +12,7 @@ export class StrataSpinner extends StrataElement {
         width: 20px;
         height: 20px;
         border: 2px solid currentColor;
-        border-right-color: transparent;
+        border-inline-end-color: transparent;
         border-radius: 50%;
         animation: strata-spin 0.7s linear infinite;
       }

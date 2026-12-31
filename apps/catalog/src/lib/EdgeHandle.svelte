@@ -39,7 +39,7 @@
     border-radius: var(--strata-radius-small) 0 0 var(--strata-radius-small);
     background: var(--strata-color-surface-raised);
     color: var(--strata-color-text-secondary);
-    box-shadow: var(--catalog-shadow-1);
+    box-shadow: var(--strata-shadow-card);
     cursor: pointer;
     transition: right 180ms ease, transform 180ms ease, background 120ms ease, color 120ms ease;
   }

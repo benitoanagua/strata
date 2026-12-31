@@ -4,6 +4,8 @@ export {
   registerStrataI18n,
   strataLangFor,
   strataT,
+  en,
+  es,
 } from "@strata-design-system/core";
 export type { StrataI18nDictionary } from "@strata-design-system/core";
 

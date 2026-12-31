@@ -41,6 +41,7 @@ export interface ProvenanceItem {
   relation?: string;
   status?: string;
   href?: string;
+  hue?: "blue" | "green" | "violet" | "orange";
 }
 
 export interface ReviewCheck {
@@ -159,6 +160,7 @@ export function createProvenanceItems(
       title: sources[0].title,
       kind: sources[0].kind,
       relation: "Origen",
+      hue: "blue",
       actor: featured.author.organization,
       date: formatEs(betweenDays(faker, 25, 55)),
       status: sources[0].status,
@@ -168,6 +170,7 @@ export function createProvenanceItems(
       title: sources[1].title,
       kind: sources[1].kind,
       relation: "Contrastado",
+      hue: "green",
       actor: featured.author.organization,
       date: formatEs(betweenDays(faker, 8, 38)),
       status: sources[1].status,
@@ -177,6 +180,7 @@ export function createProvenanceItems(
       title: featured.title,
       kind: "Artículo",
       relation: "Derivado",
+      hue: "violet",
       actor: featured.author.name,
       date: featured.updatedAt,
     },
@@ -185,6 +189,7 @@ export function createProvenanceItems(
       title: assets[0].name,
       kind: "Activo",
       relation: "Adjunto",
+      hue: "orange",
       actor: featured.author.organization,
       date: assets[0].updatedAt,
       status: "Confirmada",

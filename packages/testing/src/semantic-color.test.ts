@@ -4,8 +4,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+// src/tokens.json stores "@palette.step" references; the public contract is
+// the resolved artifact emitted by build-css.mjs to dist/tokens.json.
 const tokens = JSON.parse(
-  fs.readFileSync(path.resolve(here, "../../tokens/src/tokens.json"), "utf8"),
+  fs.readFileSync(path.resolve(here, "../../tokens/dist/tokens.json"), "utf8"),
 );
 const stylesCss = fs.readFileSync(
   path.resolve(here, "../../tokens/dist/styles.css"),

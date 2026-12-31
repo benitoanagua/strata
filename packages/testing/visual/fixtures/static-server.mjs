@@ -36,6 +36,14 @@ const MIME = {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   let pathname = decodeURIComponent(url.pathname);
+  // Map the ASP.NET Core static-web-assets path used by the SSR maquette
+  // onto the built bundle, exactly like /_content/<PackageId>/ resolution.
+  if (pathname.startsWith("/_content/StrataDesignSystem.Web/")) {
+    pathname = pathname.replace(
+      "/_content/StrataDesignSystem.Web/",
+      "/integrations/aspnet/dist/strata-web/",
+    );
+  }
   if (pathname.endsWith("/")) pathname += "index.html";
   const filePath = path.join(repoRoot, pathname);
   if (

@@ -46,7 +46,7 @@ export class StrataTextarea extends StrataElement {
       }
       .strata-textarea__counter {
         margin: 0;
-        text-align: right;
+        text-align: end;
         font: var(--strata-type-numeric-small) var(--strata-font-mono);
         font-variant-numeric: tabular-nums;
         color: var(--strata-color-text-secondary);

@@ -6,8 +6,8 @@
   align-items: center;
   justify-content: center;
 
-  width: 2.75rem;
-  height: 2.75rem;
+  width: var(--strata-control-height-medium);
+  height: var(--strata-control-height-medium);
   padding: 0;
   border: 1px solid var(--strata-color-border-strong);
   border-radius: var(--strata-radius-medium);

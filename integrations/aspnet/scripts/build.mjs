@@ -11,6 +11,7 @@
  * workspace builds — never duplicates token or prose definitions by hand.
  */
 import crypto from "node:crypto";
+import zlib from "node:zlib";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -130,7 +131,7 @@ function readProfileElements(profile) {
   }
   const names = [
     ...match[1].matchAll(
-      /(?:"([a-z0-9-]+)"|([a-zA-Z][\w-]*))\s*:\s*"(wiki|media)"/g,
+      /(?:"([a-z0-9-]+)"|([a-zA-Z][\w-]*))\s*:\s*"(wiki|media|extra)"/g,
     ),
   ]
     .filter((m) => m[3] === profile)
@@ -280,6 +281,14 @@ const manifest = {
       file: "strata-wiki.js",
       elements: readProfileElements("wiki"),
     },
+    media: {
+      file: null,
+      elements: readProfileElements("media"),
+    },
+    extra: {
+      file: null,
+      elements: readProfileElements("extra"),
+    },
   },
   fonts: {
     provider: "google-fonts",
@@ -293,6 +302,29 @@ fs.writeFileSync(
   "utf8",
 );
 
+// 6. Size budget: gzip is what consumers actually pay on the wire. Budgets
+//    carry ~10% headroom over the measured baseline (see README); the build
+//    fails when a bundle grows past its cap.
+const sizeBudgets = {
+  "strata.js": 170_000,
+  "strata-wiki.js": 145_000,
+};
+let budgetFailed = false;
+for (const [file, budget] of Object.entries(sizeBudgets)) {
+  const gzipBytes = zlib.gzipSync(
+    fs.readFileSync(path.join(outDir, file)),
+  ).length;
+  const status = gzipBytes <= budget ? "ok" : "OVER BUDGET";
+  if (gzipBytes > budget) budgetFailed = true;
+  console.log(`  ${file}: ${gzipBytes}B gzip (budget ${budget}B) ${status}`);
+}
+
 console.log(
   `built dist/strata-web (${fileEntries.map((f) => `${f.path}: ${f.bytes}B`).join(", ")})`,
 );
+if (budgetFailed) {
+  console.error(
+    "strata-web bundle exceeded its gzip size budget; profile or component weight regressed.",
+  );
+  process.exit(1);
+}

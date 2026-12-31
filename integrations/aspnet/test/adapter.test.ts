@@ -74,6 +74,19 @@ describe("@strata/integration-aspnet artifact contract", () => {
     // Profile metadata: wiki bundle element list is a subset of the full
     // catalog and every listed element is a real catalog element.
     expect(manifest.profiles.wiki.file).toBe("strata-wiki.js");
+    expect(manifest.profiles.media.file).toBeNull();
+    expect(manifest.profiles.extra.file).toBeNull();
+    expect(manifest.profiles.media.elements.length).toBeGreaterThan(0);
+    expect(manifest.profiles.extra.elements.length).toBeGreaterThan(0);
+    const allProfileElements = [
+      ...manifest.profiles.wiki.elements,
+      ...manifest.profiles.media.elements,
+      ...manifest.profiles.extra.elements,
+    ];
+    expect([...allProfileElements].sort()).toEqual(
+      [...manifest.elements].sort(),
+    );
+    expect(new Set(allProfileElements).size).toBe(allProfileElements.length);
     const catalogElements = new Set(manifest.elements);
     for (const el of manifest.profiles.wiki.elements) {
       expect(catalogElements.has(el)).toBe(true);
@@ -90,6 +103,33 @@ describe("@strata/integration-aspnet artifact contract", () => {
     }
 
     expect(manifest.elements).toEqual(readCatalogElements());
+  });
+
+  it("includes the theme toggle in the published wiki profile contract", () => {
+    const catalogPath = path.join(
+      repoRoot,
+      "packages/components/src/elements/ComponentCatalog.ts",
+    );
+    const catalogSource = fs.readFileSync(catalogPath, "utf8");
+    expect(catalogSource).toMatch(/"theme-toggle":\s*"wiki"/);
+
+    const wikiEntry = fs.readFileSync(
+      path.join(repoRoot, "packages/components/src/wiki.ts"),
+      "utf8",
+    );
+    expect(wikiEntry).toContain("export { StrataThemeToggle }");
+    expect(wikiEntry).toContain('"strata-theme-toggle"');
+
+    const antiFouc = fs.readFileSync(
+      path.join(pkgRoot, "src/anti-fouc.css"),
+      "utf8",
+    );
+    expect(antiFouc).toContain("strata-theme-toggle:not(:defined)");
+
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(distDir, "manifest.json"), "utf8"),
+    );
+    expect(manifest.profiles.wiki.elements).toContain("strata-theme-toggle");
   });
 
   it("produces deterministic asset hashes across repeated builds", () => {

@@ -25,7 +25,7 @@ export class StrataTextField extends StrataElement {
         gap: 6px;
       }
       input {
-        min-height: 44px;
+        min-height: var(--strata-control-height-medium);
       }
       .strata-text-field__error {
         display: flex;

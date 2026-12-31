@@ -4,16 +4,10 @@ import { StrataElement, strataComponentStyles } from "../StrataBase.js";
 import { resolveHue, tagHueStyles, type TagHueInput } from "../../utils/hue.js";
 import { feedbackToneStyles } from "../../utils/feedback-styles.js";
 import { safeHref } from "../../utils/items.js";
+import { emitStrataEvent } from "../../events.js";
 
 export type StrataBadgeTone =
   "neutral" | "error" | "warning" | "success" | "info";
-
-const TONE_ICONS = {
-  error: "carbon:error",
-  warning: "carbon:warning-alt",
-  success: "carbon:checkmark",
-  info: "carbon:information",
-} as const;
 
 /**
  * Unified compact label for status and content categories.
@@ -27,16 +21,22 @@ export class StrataBadge extends StrataElement {
     feedbackToneStyles,
     css`
       :host {
-        display: inline-block;
+        /* inline-flex (not inline-block): the host shrink-wraps the chip
+           exactly — an inline-block host would wrap the inline-flex chip in
+           a line box whose strut inherits the surrounding line-height,
+           adding phantom vertical space inside every badge. */
+        display: inline-flex;
       }
       .strata-badge {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        font: var(--strata-type-label-medium) var(--strata-font-mono);
+        font: var(--strata-type-label-small) var(--strata-font-sans);
         font-weight: 500;
-        padding: 2px 6px;
-        border-radius: var(--strata-radius-small);
+        padding: 2px 7px;
+        /* Capsule geometry: a radius far beyond half the height yields
+           straight sides with semicircular ends — never an ellipse. */
+        border-radius: 9999px;
         border: var(--strata-border-small) solid
           var(--strata-feedback-border, var(--strata-color-border-subtle));
         background: var(
@@ -48,18 +48,22 @@ export class StrataBadge extends StrataElement {
           var(--_ink, var(--strata-color-text-primary))
         );
       }
-      /* Semantic borders stay discreet on a compact chip: soften the shared
-         status border toward the badge's own tint instead of full strength. */
+      /* Semantic tones are solid status chips: the tone's solid fill carries
+         the capsule and the paired on-solid ink carries the text label, so a
+         status reads at a glance next to the tinted taxonomy hues. The edge
+         is a whisper of the on-solid ink — definition without a second hue. */
       .strata-badge:is(
         .strata-feedback-tone--info,
         .strata-feedback-tone--success,
         .strata-feedback-tone--warning,
         .strata-feedback-tone--error
       ) {
+        background: var(--strata-feedback-solid);
+        color: var(--strata-feedback-on-solid);
         border-color: color-mix(
           in srgb,
-          var(--strata-feedback-border) 60%,
-          var(--strata-feedback-bg)
+          var(--strata-feedback-on-solid) 30%,
+          var(--strata-feedback-solid)
         );
       }
       .strata-badge[data-hue]:not([data-hue="neutral"]) {
@@ -77,9 +81,10 @@ export class StrataBadge extends StrataElement {
         outline: 2px solid var(--strata-color-focus-ring);
         outline-offset: 1px;
       }
-      .strata-badge iconify-icon {
-        font-size: 0.9em;
-      }
+      /* Semantic tones render as solid status chips without decorative
+         indicators: the fill and the on-solid ink carry the meaning, and the
+         text label communicates the state. No icons, bullets or geometry
+         prefixes are added to the chip. */
       .strata-badge--interactive {
         cursor: pointer;
         text-transform: uppercase;
@@ -87,20 +92,39 @@ export class StrataBadge extends StrataElement {
       }
       .strata-badge--interactive:hover {
         border-color: var(
-          --strata-feedback-accent,
-          var(--_ink, var(--strata-color-border-strong))
+          --strata-feedback-on-solid,
+          var(
+            --strata-feedback-accent,
+            var(--_ink, var(--strata-color-border-strong))
+          )
         );
       }
+      /* Pressed is a *selected* state, not a primary button: each color
+         channel keeps its own surface and moves the accent to border +
+         label, always on token pairs with guaranteed contrast. On solid
+         tones the fill stays put and the on-solid ink draws the edge. */
       .strata-badge--interactive[aria-pressed="true"] {
         background: var(
-          --strata-feedback-strong,
-          var(--_ink, var(--strata-color-action-primary))
+          --strata-feedback-solid,
+          var(
+            --strata-feedback-bg,
+            var(--_tint, var(--strata-color-surface-selected))
+          )
         );
         border-color: var(
-          --strata-feedback-strong,
-          var(--_ink, var(--strata-color-action-primary))
+          --strata-feedback-on-solid,
+          var(
+            --strata-feedback-strong,
+            var(--_ink, var(--strata-color-action-primary))
+          )
         );
-        color: var(--strata-color-surface-page);
+        color: var(
+          --strata-feedback-on-solid,
+          var(
+            --strata-feedback-strong,
+            var(--_ink, var(--strata-color-text-primary))
+          )
+        );
         font-weight: 700;
       }
       .strata-badge--interactive:focus-visible {
@@ -116,6 +140,11 @@ export class StrataBadge extends StrataElement {
         color: inherit;
         cursor: pointer;
       }
+      .strata-badge--interactive:disabled,
+      .strata-badge[aria-disabled="true"] {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
     `,
   ];
 
@@ -126,18 +155,19 @@ export class StrataBadge extends StrataElement {
   @property({ type: Boolean }) removable = false;
   /** Render as an accessible pressed-state control (e.g. a filter chip). */
   @property({ type: Boolean }) interactive = false;
-  @property({ type: Boolean }) pressed = false;
+  @property({ type: Boolean, reflect: true }) pressed = false;
+  /** Disabled badges are inert: the interactive variant renders a real
+     disabled button, link/span variants expose aria-disabled. */
+  @property({ type: Boolean, reflect: true }) disabled = false;
 
   private content() {
-    const icon = TONE_ICONS[this.tone as keyof typeof TONE_ICONS];
-    return html`${icon ? html`<iconify-icon icon=${icon} aria-hidden="true"></iconify-icon>` : ""}
-    ${this.label || html`<slot></slot>`}
+    return html`${this.label || html`<slot></slot>`}
     ${
       this.removable
         ? html`<button
             type="button"
             aria-label=${this.t("common.remove")}
-            @click=${() => this.dispatchEvent(new CustomEvent("remove", { bubbles: true, composed: true }))}
+            @click=${() => emitStrataEvent(this, "remove")}
           >
             <iconify-icon icon="carbon:close" aria-hidden="true"></iconify-icon>
           </button>`
@@ -146,8 +176,15 @@ export class StrataBadge extends StrataElement {
   }
 
   render() {
-    const hue = resolveHue(this.hue, this.label || this.textContent || "");
-    const href = safeHref(this.href);
+    // tone and hue are mutually exclusive channels: a semantic status badge
+    // never also carries a taxonomy hue, so the two color systems cannot
+    // express the same meaning twice on one chip.
+    const hue =
+      this.tone === "neutral"
+        ? resolveHue(this.hue, this.label || this.textContent || "")
+        : "neutral";
+    const href = this.disabled ? "" : safeHref(this.href);
+    const ariaDisabled = this.disabled ? "true" : nothing;
     // Only semantic tones carry the shared feedback palette; neutral badges
     // keep the taxonomy hue path (--_ink/--_tint) untouched.
     const toneClass =
@@ -160,6 +197,7 @@ export class StrataBadge extends StrataElement {
         class="${classes} strata-badge--interactive"
         data-hue=${hue}
         aria-pressed=${String(this.pressed)}
+        ?disabled=${this.disabled}
       >
         ${this.content()}
       </button>`;
@@ -169,7 +207,11 @@ export class StrataBadge extends StrataElement {
         >${this.content()}</a
       >`;
     }
-    return html`<span class=${classes} data-hue=${hue} role=${role}
+    return html`<span
+      class=${classes}
+      data-hue=${hue}
+      role=${role}
+      aria-disabled=${ariaDisabled}
       >${this.content()}</span
     >`;
   }
